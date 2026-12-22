@@ -1,0 +1,606 @@
+{
+ "title": "Security Testing for QA — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is OWASP and why should QA engineers know about it?",
+   "a": "OWASP, the Open Worldwide Application Security Project, is a nonprofit community that publishes free security guidance, tools and standards. QA engineers use its materials as a shared vocabulary for common web risks and as a source of test ideas. Knowing it lets testers add basic security checks to normal test cycles instead of treating security as someone else's job.",
+   "topic": "OWASP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the OWASP Top 10?",
+   "a": "It is a regularly updated awareness document listing the most critical web application security risk categories, based on community data and expert input. It is not a complete checklist or a standard to certify against, but a starting point. Categories change between editions, so check the current edition on the OWASP site rather than relying on memorised numbering.",
+   "topic": "OWASP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you use the OWASP Top 10 to shape a test plan?",
+   "a": "Map each current category (access control, injection, misconfiguration, vulnerable components and so on) to the features of your app, then derive concrete test ideas such as accessing another user's record or sending malformed input. Prioritise by exposure and data sensitivity. Review the mapping each release and when OWASP publishes a new edition, since the list evolves.",
+   "topic": "OWASP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a vulnerability, a threat and a risk?",
+   "a": "A vulnerability is a weakness, such as unvalidated input. A threat is something or someone that could exploit it, such as an attacker. Risk is the combination of the likelihood of exploitation and the business impact if it happens, which is what you use to prioritise fixes.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the CIA triad?",
+   "a": "CIA stands for Confidentiality (only authorised parties see data), Integrity (data is not altered improperly) and Availability (systems are usable when needed). It is a simple model for classifying security requirements and findings. A test case can usually be tied to at least one of the three, for example checking encryption supports confidentiality.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between authentication and authorization?",
+   "a": "Authentication verifies who you are, for example with a password and a second factor. Authorization decides what that verified identity is allowed to do. Many serious bugs come from getting the second wrong even when the first is solid, so testers should check both separately.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does defence in depth mean and how does it affect testing?",
+   "a": "It means layering multiple independent controls, such as input validation, parameterised queries, least-privilege database accounts and network segmentation, so one failure is not catastrophic. For testing, you should not assume a bug is harmless because another layer 'should' catch it. Report issues in each layer and verify controls individually where you can.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the principle of least privilege with a testing example.",
+   "a": "Every user, service and process should have only the permissions it needs. A test example is logging in as a read-only role and trying to call create, update and delete endpoints directly, expecting denials. Also check service accounts, since an over-privileged database user turns a small injection bug into a major breach.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common test cases for a login page?",
+   "a": "Test valid and invalid credentials, empty fields, account lockout or throttling after repeated failures, and generic error messages that do not reveal whether a username exists. Check password masking, that credentials are not sent in the URL, and that HTTPS is enforced. Also verify logout invalidates the session and the back button does not restore it.",
+   "topic": "Authentication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test for username enumeration?",
+   "a": "Compare responses for a valid username with a wrong password and an invalid username, including message text, status code, response size and timing. Check login, registration, and password reset flows, as each can leak existence. A secure app returns the same message and similar timing for all cases, such as 'invalid credentials'.",
+   "topic": "Authentication",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test brute-force and credential-stuffing protection?",
+   "a": "Send repeated failed logins against one account and across many accounts, and observe whether lockout, rate limiting, CAPTCHA or progressive delays kick in. Check protection is applied per account and per IP and is not trivially bypassed by changing headers. Do this only in a test environment you are authorised to attack, and make sure lockout cannot be abused to deny service to real users.",
+   "topic": "Authentication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-factor authentication and what should you test?",
+   "a": "MFA requires two or more factor types, such as something you know and something you have. Test that the second step cannot be skipped by navigating directly to post-login pages, that codes expire and are single use, and that retries are limited. Also test recovery flows, since a weak fallback undermines the factor.",
+   "topic": "Authentication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you test in a password reset flow?",
+   "a": "Check that reset tokens are random, single use, short lived and tied to the account, and that old tokens die when a new one is issued. Verify the flow does not reveal whether an email is registered and that the link is not exposed via referrer headers or logs. Also confirm active sessions are invalidated after a reset.",
+   "topic": "Authentication",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a good password policy test include?",
+   "a": "Check minimum length, rejection of common or breached passwords, and that the system supports long passphrases and paste into the field. Verify passwords are never shown in emails, logs or URLs. Current guidance such as NIST recommends favouring length and blocklists over forced complexity and frequent rotation, so check the latest guidance.",
+   "topic": "Authentication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should passwords be stored and how can QA check this?",
+   "a": "They should be hashed with a slow, salted algorithm designed for passwords such as bcrypt, scrypt or Argon2, never stored in plain text or with fast hashes like plain MD5. QA usually cannot see the database, so review design docs, ask developers, or look for evidence like emailed plain passwords on reset, which indicates a problem. In a code review or a test database dump, inspect the hash format.",
+   "topic": "Authentication",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test an OAuth 2.0 or OpenID Connect login integration?",
+   "a": "Check the redirect URI is strictly validated, the state parameter is used and verified to prevent CSRF, and PKCE is used for public clients. Verify the app validates the ID token signature, issuer, audience and expiry, and does not accept tokens meant for another client. Also test scope handling and what happens when the user revokes consent. Follow the current OAuth security best-practice documents.",
+   "topic": "Authentication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an IDOR (insecure direct object reference)?",
+   "a": "IDOR is when an app exposes an identifier such as /orders/1234 and fails to check that the caller owns that object. A tester logs in as user A, captures a request, and swaps the ID for user B's. If B's data is returned, access control is broken. It falls under broken access control in the OWASP Top 10.",
+   "topic": "Authorization",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test for horizontal and vertical privilege escalation?",
+   "a": "Horizontal means accessing another user's data at the same privilege level, tested by swapping IDs between two accounts. Vertical means gaining higher privileges, tested by calling admin endpoints with a normal user's token or modifying role fields in requests. Test via the API directly, not just the UI, because hidden buttons are not access control.",
+   "topic": "Authorization",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is hiding a button in the UI not an authorization control?",
+   "a": "The UI is client-side and users can call the underlying endpoint directly with a proxy, curl or script. Real enforcement must happen on the server for every request. A good test removes the UI from the equation and replays the call with a lower-privileged or no token.",
+   "topic": "Authorization",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build an access control test matrix?",
+   "a": "List roles as columns and actions or endpoints as rows, then state the expected allow or deny for each cell. Execute each combination, ideally automated against the API, and record unexpected results. The matrix doubles as living documentation and catches regressions when new roles or endpoints are added.",
+   "topic": "Authorization",
+   "level": "Mid"
+  },
+  {
+   "q": "What is forced browsing?",
+   "a": "It is directly requesting URLs that are not linked in the UI, like /admin or /backup.zip, to see if they are accessible without proper authorisation. Testers try guessable paths while logged out and as low-privilege users. Unprotected admin pages, old files and debug endpoints are frequent findings.",
+   "topic": "Authorization",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a mass assignment vulnerability and how do you test for it?",
+   "a": "It happens when an API binds client-supplied JSON directly to an internal object, letting attackers set fields they should not, such as role or isAdmin. To test, add extra properties to create or update requests and see whether they are persisted or change behaviour. Fixes include allowlisting bindable fields and using separate input models.",
+   "topic": "Authorization",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is SQL injection?",
+   "a": "It occurs when untrusted input is concatenated into a SQL query so that input is interpreted as SQL code. For example, a quote character that breaks the statement may reveal errors or change logic. The main defence is parameterised queries or prepared statements, with least-privilege database accounts as a second layer.",
+   "topic": "Injection",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a tester safely check for basic SQL injection?",
+   "a": "In an authorised test environment, submit characters like a single quote or typical benign probes in input fields and look for database errors, changed results or timing differences. Compare responses to normal input. Keep tests non-destructive and avoid payloads that modify or delete data, and use an agreed scanner where policy allows.",
+   "topic": "Injection",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is blind SQL injection and how is it detected?",
+   "a": "In blind SQLi the app does not show query results or errors, so attackers infer data from behaviour. Boolean-based tests compare responses to true and false conditions, and time-based tests use deliberate delays. Detection relies on subtle differences in response content or latency, so tools and careful baselining are needed.",
+   "topic": "Injection",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do parameterised queries prevent SQL injection?",
+   "a": "The query structure is sent to the database separately from the values, so user input is always treated as data rather than executable SQL. Even input containing quotes cannot change the statement's logic. They do not protect dynamic parts such as table or column names, which need allowlists.",
+   "topic": "Injection",
+   "level": "Mid"
+  },
+  {
+   "q": "What is command injection?",
+   "a": "It is when user input is passed into an operating system command, allowing an attacker to append their own commands. Common in features that call shell utilities with filenames or hostnames. Prevention is to avoid shelling out, use safe APIs with argument arrays, and validate inputs against allowlists.",
+   "topic": "Injection",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cross-site scripting (XSS)?",
+   "a": "XSS lets an attacker get their script to run in another user's browser in the context of your site, usually because user input is output without proper encoding. It can steal sessions, perform actions as the victim or deface pages. It is categorised as stored, reflected or DOM-based.",
+   "topic": "XSS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between stored, reflected and DOM-based XSS?",
+   "a": "Stored XSS is saved on the server, such as in a comment, and affects everyone who views it. Reflected XSS is echoed from the request, such as a search term in the URL, and needs a victim to click a crafted link. DOM-based XSS occurs entirely in client-side JavaScript that writes unsafe data into the page.",
+   "topic": "XSS",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test for XSS in an authorised environment?",
+   "a": "Enter harmless marker strings and special characters like angle brackets and quotes into every input, header and URL parameter, then inspect where and how they appear in the response and DOM. If they are not encoded in their context, escalate to a benign proof such as a harmless alert. Also test rich-text editors, file names and error pages.",
+   "topic": "XSS",
+   "level": "Mid"
+  },
+  {
+   "q": "How is XSS prevented?",
+   "a": "The main defence is context-aware output encoding for HTML, attributes, JavaScript and URLs, usually provided by modern frameworks by default. Add input validation, avoid dangerous sinks such as innerHTML, and use a Content Security Policy as defence in depth. Flag usages that bypass framework protection like raw-HTML directives.",
+   "topic": "XSS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Content Security Policy and what does QA verify about it?",
+   "a": "CSP is an HTTP response header telling the browser which sources of scripts, styles and other content are allowed. QA checks the header is present on all pages, avoids unsafe-inline and wildcards where feasible, and that the app still works under it. Report-only mode helps roll it out safely, and tools can evaluate policy strength.",
+   "topic": "XSS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CSRF?",
+   "a": "Cross-site request forgery tricks a logged-in user's browser into sending an unwanted request to a site that trusts their cookies. For instance, a hidden form on a malicious page submits a money transfer. Defences include anti-CSRF tokens, SameSite cookies and checking origin headers.",
+   "topic": "CSRF",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test for CSRF protection?",
+   "a": "Capture a state-changing request, then replay it without the anti-CSRF token, with an invalid token, and with another user's token, and see if it succeeds. Also check that GET requests do not change state and that cookies carry the SameSite attribute. Verify tokens are unpredictable and tied to the session.",
+   "topic": "CSRF",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the SameSite cookie attribute help?",
+   "a": "SameSite=Lax or Strict stops the browser from sending the cookie on many cross-site requests, which blocks classic CSRF. Browser default behaviour varies by version, so check current documentation and set it explicitly. It complements, not replaces, tokens for sensitive actions.",
+   "topic": "CSRF",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you test about session management?",
+   "a": "Check that session IDs are long and random, change after login, are invalidated on logout and have sensible idle and absolute timeouts. Verify cookies use the Secure, HttpOnly and appropriate SameSite flags. Also ensure the session ID is never put in the URL.",
+   "topic": "Sessions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is session fixation and how do you test for it?",
+   "a": "In session fixation an attacker sets or learns a victim's session ID before login, then uses it after the victim authenticates. To test, note the session ID before login and confirm a new one is issued afterward. If it stays the same, the app is vulnerable.",
+   "topic": "Sessions",
+   "level": "Mid"
+  },
+  {
+   "q": "What do the HttpOnly and Secure cookie flags do?",
+   "a": "HttpOnly prevents JavaScript from reading the cookie, limiting theft via XSS. Secure makes the browser send the cookie only over HTTPS. Testers verify both flags using browser dev tools or a proxy for session and auth cookies.",
+   "topic": "Sessions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test session timeout and concurrent sessions?",
+   "a": "Log in, stay idle beyond the configured timeout, then try an action and confirm re-authentication is required. Also check the absolute lifetime and that logging out in one tab affects others. Where policy limits concurrent sessions, verify the behaviour defined in the requirements.",
+   "topic": "Sessions",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you check in JSON Web Token based sessions beyond the basics?",
+   "a": "Verify tokens expire, cannot be reused after logout where required, and are stored safely on the client. Check how refresh tokens are protected and revoked. Review what claims are placed in the payload, as it is only encoded, not encrypted, so it must not contain secrets.",
+   "topic": "Tokens",
+   "level": "Mid"
+  },
+  {
+   "q": "What are risks of storing tokens in localStorage versus cookies?",
+   "a": "localStorage is readable by any script on the page, so an XSS bug can steal the token. HttpOnly cookies are shielded from scripts but then require CSRF protection. Neither is universally best, so evaluate against the threat model and check current recommendations.",
+   "topic": "Tokens",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test refresh token handling?",
+   "a": "Check refresh tokens are long random values stored securely, bound to the client where possible, and rotated on use. Test that reusing an old rotated token is rejected and ideally revokes the token family. Also verify logout and password change revoke refresh tokens.",
+   "topic": "Tokens",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why must login pages and APIs use HTTPS and how do you check it?",
+   "a": "HTTPS encrypts traffic and authenticates the server so credentials and tokens cannot be read or altered in transit. Verify HTTP redirects to HTTPS, the certificate is valid, and no mixed content loads. Check HSTS is set so browsers refuse plain HTTP in future.",
+   "topic": "Transport",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is HSTS?",
+   "a": "HTTP Strict Transport Security is a header that tells browsers to use only HTTPS for a domain for a set period. It protects against downgrade and stripping attacks after the first visit. Testers check the header, a reasonable max-age and whether subdomains are covered as intended.",
+   "topic": "Transport",
+   "level": "Beginner"
+  },
+  {
+   "q": "What TLS issues might a tester look for?",
+   "a": "Look for expired or mismatched certificates, support for old protocol versions and weak cipher suites, and missing certificate chain. Tools such as SSL Labs style scanners or testssl-type tools help assess configuration. Acceptable versions change over time, so compare with current industry guidance.",
+   "topic": "Transport",
+   "level": "Mid"
+  },
+  {
+   "q": "Which security headers should QA check on web responses?",
+   "a": "Common ones include Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options or frame-ancestors, Referrer-Policy and Permissions-Policy. Also check cookies' flags. Browser extensions and online scanners make a quick header review easy.",
+   "topic": "Headers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is clickjacking and how is it prevented?",
+   "a": "Clickjacking tricks users into clicking something hidden by loading the target site in an invisible frame. It is prevented with the CSP frame-ancestors directive or the older X-Frame-Options header. A test is to try embedding your page in an iframe from another origin and seeing if the browser blocks it.",
+   "topic": "Headers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sensitive data exposure and what do testers look for?",
+   "a": "It is when data like passwords, tokens, personal or payment details is revealed unintentionally or unprotected. Look in URLs, logs, error messages, API responses, client storage and unencrypted channels. Check responses return only fields the caller needs.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test that sensitive data is not logged?",
+   "a": "Exercise flows with passwords, tokens, card numbers and personal data, then inspect application and proxy logs in the test environment. Look for plain values or full request bodies. Where logs are needed, confirm masking or tokenisation is applied.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What privacy checks fit into QA test cycles?",
+   "a": "Verify consent flows, data minimisation, retention and deletion requests, and that personal data in test environments is anonymised or synthetic. Check exports contain only the requester's data. Legal requirements vary by region, so involve privacy and legal teams rather than guessing.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What are basic security tests for a REST API?",
+   "a": "Call endpoints without a token, with an expired token and with another user's token, expecting 401 or 403. Try unexpected methods, oversized or malformed bodies and extra fields. Check responses for excess data and that errors do not leak internals.",
+   "topic": "API Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is excessive data exposure in APIs?",
+   "a": "The API returns more fields than the client needs, such as internal flags or other users' details, relying on the front end to hide them. Testers inspect raw responses rather than the UI. Fix by shaping responses with explicit output models.",
+   "topic": "API Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test rate limiting?",
+   "a": "Send bursts of requests to sensitive endpoints such as login, OTP and search, and look for 429 responses or other throttling. Check limits are enforced per user and per IP and cannot be bypassed by header tricks. Keep volumes small and coordinated with the team to avoid disrupting shared environments.",
+   "topic": "API Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is broken object property level authorization?",
+   "a": "It combines excess exposure and mass assignment: a user can read or write properties of an object they should not, even if they may access the object itself. Test by comparing fields returned to different roles and trying to update restricted fields. It appears in OWASP's API list, so check the current edition for naming.",
+   "topic": "API Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test GraphQL endpoints for security issues?",
+   "a": "Check whether introspection is exposed in production, whether query depth and complexity are limited, and whether batching enables brute force. Test authorization on every resolver, not only at the top level. Verify error messages and field suggestions do not leak schema details.",
+   "topic": "API Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What security checks apply to file upload features?",
+   "a": "Test restricting file types by content as well as extension, size limits, and renamed storage paths. Try double extensions, oversized files and path traversal in file names. Uploaded files should not be executable or served from the application's origin without safeguards, and ideally be scanned.",
+   "topic": "API Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SSRF?",
+   "a": "Server-side request forgery makes the server fetch a URL chosen by the attacker, possibly reaching internal services or cloud metadata endpoints. Test any feature that takes a URL, such as webhooks or image import, with internal addresses in an authorised environment. Defences include allowlists and network egress controls.",
+   "topic": "Web Vulns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is path traversal?",
+   "a": "It is when input such as ../ sequences lets an attacker read or write files outside the intended directory. Test file download and include parameters with traversal strings and encoded variants. Prevention is canonicalising paths and restricting to a base directory.",
+   "topic": "Web Vulns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an open redirect and why does it matter?",
+   "a": "An open redirect sends users to an attacker-chosen URL via a parameter such as ?next=. It makes phishing links look legitimate, and can be chained into OAuth attacks. Test redirect parameters with external domains and validate against allowlists.",
+   "topic": "Web Vulns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is XXE and when might it apply?",
+   "a": "XML External Entity attacks abuse XML parsers that process external entities, enabling file reads, SSRF or denial of service. It applies where the app parses XML, including SOAP and file formats like Office docs. Test with an authorised approach and fix by disabling DTDs and external entities in the parser.",
+   "topic": "Web Vulns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is insecure deserialization?",
+   "a": "It is when an app deserialises untrusted data into objects, which can lead to remote code execution or logic tampering depending on the language and available classes. Testers look for serialised blobs in cookies or parameters. Prefer data-only formats like JSON and integrity-protect any serialised data.",
+   "topic": "Web Vulns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are business logic vulnerabilities and why do scanners miss them?",
+   "a": "These are flaws in workflows, like applying a coupon repeatedly, skipping a payment step or changing a price client-side. Scanners lack knowledge of intended behaviour so cannot judge them. Human testers who understand requirements are best placed to find them with abuse-case testing.",
+   "topic": "Web Vulns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a race condition vulnerability in web apps?",
+   "a": "It arises when concurrent requests exploit a gap between check and use, such as redeeming a single-use voucher many times at once. Test by sending parallel requests for such actions and verifying only one succeeds. Fixes include atomic operations and database constraints.",
+   "topic": "Web Vulns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a security misconfiguration?",
+   "a": "It is an insecure setting such as default credentials, verbose errors, unnecessary services or open cloud storage. It is common because systems have many settings. Testers check hardening checklists and compare environments.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can QA check for exposed secrets?",
+   "a": "Scan source repositories, build logs, client bundles and config files for API keys, tokens and passwords with a secret-scanning tool. Check front-end JavaScript for embedded credentials. If one is found, report it, rotate it and treat it as compromised.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "What is software composition analysis (SCA)?",
+   "a": "SCA tools inventory third-party libraries and flag known vulnerabilities and licence issues. It addresses the 'vulnerable and outdated components' risk. QA can review reports and verify that critical findings are fixed before release.",
+   "topic": "Components",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an SBOM and why is it useful?",
+   "a": "A software bill of materials lists the components and versions in a product. When a new vulnerability is announced, you can quickly check whether you are affected. Formats like SPDX and CycloneDX exist, so check which your organisation uses.",
+   "topic": "Components",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SAST?",
+   "a": "Static application security testing analyses source code or binaries without running the app to find patterns such as injection and hard-coded secrets. It runs early and points to exact lines. It can produce false positives and cannot see runtime configuration.",
+   "topic": "SAST DAST",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DAST?",
+   "a": "Dynamic application security testing probes a running application from the outside, like an attacker would, sending crafted requests and analysing responses. It finds runtime and configuration issues and needs no source code. It is slower and less precise about the code location.",
+   "topic": "SAST DAST",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is IAST and how does it differ from SAST and DAST?",
+   "a": "Interactive application security testing places an agent inside the running app that observes code execution during tests, combining runtime context with code-level detail. It often yields fewer false positives but needs instrumentation and good test coverage. Support depends on language and tool, so check vendor documentation.",
+   "topic": "SAST DAST",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you triage SAST false positives?",
+   "a": "Review each finding's data flow and confirm whether tainted input actually reaches the sink without sanitisation. Mark confirmed false positives with a justification and tune rules rather than blanket-suppress. Track suppression counts to avoid hiding real issues.",
+   "topic": "SAST DAST",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you combine SAST, DAST and SCA in a pipeline?",
+   "a": "Run SAST and SCA on every pull request or commit for fast feedback, and DAST against a deployed test environment on a schedule or pre-release. Set severity thresholds for blocking builds. Feed results into the same tracker so developers see one backlog.",
+   "topic": "SAST DAST",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a proxy tool like Burp Suite or OWASP ZAP used for conceptually?",
+   "a": "It sits between the browser and the server so you can see, modify and replay requests and responses. Testers use it to tamper with parameters, test authorisation and run scans. Use only against systems you are authorised to test.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between passive and active scanning?",
+   "a": "Passive scanning only observes traffic and flags issues like missing headers, so it is safe for any environment. Active scanning sends attack-style requests to find vulnerabilities and can alter data or cause load. Run active scans only in agreed test environments.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you use ZAP in a CI pipeline?",
+   "a": "ZAP offers automation options and packaged scans that can run headless against a deployed test build and output reports, with baseline scans being passive and quick. Teams fail the build on agreed severity. Check current documentation for supported flags and Docker images.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the limits of automated vulnerability scanners?",
+   "a": "They miss business logic and complex authorisation flaws, can struggle with authenticated, JavaScript-heavy apps, and produce false positives. They give coverage and consistency, not assurance. Combine with manual testing and code review.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What does shift-left security mean?",
+   "a": "It means moving security activities earlier in the lifecycle, such as threat modelling in design, SAST in the IDE and security acceptance criteria in stories. Earlier fixes are cheaper than late ones. QA contributes by adding security cases alongside functional ones.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can QA add security acceptance criteria to user stories?",
+   "a": "Add testable statements like 'only the order owner can view the order' or 'password reset links expire after a short time'. Review stories for data sensitivity and trust boundaries. This makes security a definition-of-done item rather than a late surprise.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a penetration test and a vulnerability scan?",
+   "a": "A vulnerability scan is an automated check for known weaknesses. A penetration test is a goal-oriented, manual-led attempt to exploit weaknesses and chain them to show real impact. They complement each other and are often done by different specialists.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a security regression test and how do you build the suite?",
+   "a": "It is an automated test that proves a previously fixed vulnerability stays fixed. After each fix, add a test reproducing the original exploit input and asserting it is now rejected. Keep these in the standard regression pack.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is threat modelling?",
+   "a": "It is a structured way to identify what could go wrong in a system by examining assets, entry points and trust boundaries. It is best done at design time with developers, architects and QA together. The output is a list of threats and mitigations that become test cases.",
+   "topic": "Threat Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is STRIDE?",
+   "a": "STRIDE is a mnemonic for threat categories: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege. Walking each element of a data flow diagram against these categories prompts test ideas. For example, tampering suggests checking integrity of client-controlled values.",
+   "topic": "Threat Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "How does QA use a threat model to derive tests?",
+   "a": "Take each identified threat and write a test or abuse case that tries to realise it, then verify the mitigation. For example, for 'attacker modifies cart price', send a manipulated price and expect rejection. Keep the model updated as the design changes.",
+   "topic": "Threat Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you do a lightweight threat modelling session for a new feature?",
+   "a": "Sketch a data flow diagram with trust boundaries, apply STRIDE per element, and rank threats by likelihood and impact. Capture mitigations and assign owners in the backlog. Timebox it to under an hour and revisit when the design changes significantly.",
+   "topic": "Threat Modelling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should a good vulnerability report contain?",
+   "a": "It should have a clear title, affected component, steps to reproduce, expected versus actual results, evidence such as requests and screenshots, impact and suggested severity. Include environment and version details. Keep it factual and free of sensitive data beyond what is needed.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you rate severity of a finding?",
+   "a": "Consider exploitability, impact on confidentiality, integrity and availability, required privileges and exposure. Many teams use CVSS as a common scoring framework, but check the current version and add business context. Severity then drives fix priority and release decisions.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is responsible disclosure?",
+   "a": "It means privately reporting a vulnerability to the owner and giving them reasonable time to fix before any public discussion. It avoids putting users at risk. Many organisations publish a security contact or disclosure policy to follow.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you do if you find a serious vulnerability in production?",
+   "a": "Stop testing further, avoid accessing or copying real user data, and report immediately through the security incident channel. Document what you did and found. Do not discuss it in open channels or tickets with broad access.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do you need written authorisation before security testing?",
+   "a": "Testing without permission may be illegal and can disrupt systems. Authorisation defines scope, timing, methods and rules of engagement. Always confirm what is in and out of scope, especially for third-party and production systems.",
+   "topic": "Ethics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test safely in shared or production-like environments?",
+   "a": "Prefer isolated test environments with synthetic data, avoid destructive payloads, throttle scans and notify stakeholders in advance. Have a rollback and contact plan. Never run active scans against production without explicit approval.",
+   "topic": "Ethics",
+   "level": "Mid"
+  },
+  {
+   "q": "What security tests are specific to mobile apps?",
+   "a": "Check local storage for secrets, certificate validation and pinning behaviour, jailbreak or root handling, deep link abuse, and logging of sensitive data. Inspect network traffic through a proxy in a test build. Refer to the OWASP mobile guidance, noting that it is versioned and updates over time.",
+   "topic": "Mobile and Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test container and infrastructure-as-code security in a pipeline?",
+   "a": "Scan images for vulnerable packages, run lint and policy checks on IaC templates, and ensure containers do not run as root or include secrets. Fail builds on policy violations. Specific tools and rules differ, so check current documentation for your stack.",
+   "topic": "Mobile and Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you test a multi-tenant SaaS application for tenant isolation?",
+   "a": "Create at least two tenants and attempt to read, modify and list the other tenant's data through every API, search, export and background job. Check tenant identifiers cannot be tampered with in tokens or parameters, and that caches and file storage are partitioned. Isolation failures are severe, so make this a standing regression suite.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a JWT algorithm confusion attack and how do you check for it?",
+   "a": "If a server trusts the algorithm named in the token header, an attacker may switch to none or use a public key as an HMAC secret to forge tokens. Test by submitting tampered tokens with altered headers and expecting rejection. The server must pin accepted algorithms and keys.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test for insecure direct use of client-side validation?",
+   "a": "Bypass the browser entirely by sending crafted requests with a proxy or script that violate field rules, length limits and enum values. The server should enforce every rule independently. A mismatch between client and server validation is a common finding.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you assess the security of third-party integrations and webhooks?",
+   "a": "Verify webhook signatures and timestamps are checked to prevent forgery and replay, that secrets are stored safely and that the app does not trust payload data blindly. Review scopes granted to integrations and failure behaviour. Test with forged and replayed calls.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a security test strategy for a CI/CD pipeline itself?",
+   "a": "Pipelines are targets: check that secrets are masked, runners are isolated, third-party actions or plugins are pinned and reviewed, and artefacts are signed where possible. Limit who can modify pipeline definitions. Supply-chain attacks make the pipeline part of the attack surface.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you measure the effectiveness of a security testing programme?",
+   "a": "Track vulnerabilities found by phase, time to fix, escaped vulnerabilities found in production, scan coverage and recurrence of fixed issue types. Avoid vanity counts such as total findings. Use trends to decide where to invest, such as more design reviews or training.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is input validation and why is it important?",
+   "a": "It checks that data conforms to expected type, length, format and range before processing. It reduces the chance of injection and logic errors. It should be done server-side with allowlists, as client-side checks are easily bypassed.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a WAF and does it replace secure coding?",
+   "a": "A web application firewall filters malicious HTTP traffic using rules. It helps as a compensating layer and for virtual patching but can be bypassed and does not fix the underlying bug. Testers should still report vulnerabilities even when a WAF is present.",
+   "topic": "Misc",
+   "level": "Beginner"
+  }
+ ]
+}

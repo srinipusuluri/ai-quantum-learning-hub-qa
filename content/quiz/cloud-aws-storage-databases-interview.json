@@ -1,0 +1,115 @@
+{
+ "title": "AWS Storage & Databases Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does S3 versioning provide?",
+   "options": [
+    "Compresses older copies of objects automatically to lower storage costs",
+    "Locks objects so they cannot be deleted for a fixed retention period",
+    "Tracks object changes in a log that S3 replays to another region",
+    "Keeps prior versions of objects so deletes and overwrites can be undone"
+   ],
+   "answer": 3,
+   "explain": "Versions let you restore previous object states."
+  },
+  {
+   "q": "How does Amazon EFS differ from EBS?",
+   "options": [
+    "EFS is a shared file system for many instances; EBS is block storage usually attached to one",
+    "EFS is block storage attached to a single instance; EBS is a network file system shared across AZs",
+    "EFS is object storage with an HTTP API; EBS is a network file system mounted by many hosts",
+    "EFS and EBS are both block storage, but EFS volumes can be replicated across regions"
+   ],
+   "answer": 0,
+   "explain": "EFS is NFS-based and multi-AZ; EBS is block storage."
+  },
+  {
+   "q": "What are DynamoDB partition key and sort key used for?",
+   "options": [
+    "The partition key encrypts items; the sort key decides which index they appear in",
+    "The partition key distributes items; the sort key orders items within a partition",
+    "The partition key picks the region; the sort key orders items across all regions",
+    "The sort key distributes items; the partition key orders items inside each sort range"
+   ],
+   "answer": 1,
+   "explain": "Together they form the primary key."
+  },
+  {
+   "q": "What is the difference between eventually and strongly consistent reads in DynamoDB?",
+   "options": [
+    "Eventual reads return the latest write; strong reads lock the item until other writes finish",
+    "Strong reads work across tables in a transaction; eventual reads only work within one table",
+    "Strong reads return the latest committed write; eventual reads may briefly return stale data",
+    "They differ only in billing; both return the latest committed write on every request"
+   ],
+   "answer": 2,
+   "explain": "Eventual consistency may lag recent writes."
+  },
+  {
+   "q": "What does S3 Cross-Region Replication require?",
+   "options": [
+    "Versioning enabled on both source and destination buckets",
+    "Public access enabled on the destination bucket for replication",
+    "Both buckets in the same account and the same storage class",
+    "Default encryption disabled on the source bucket"
+   ],
+   "answer": 0,
+   "explain": "CRR requires versioning and an IAM role."
+  },
+  {
+   "q": "What happens during an RDS Multi-AZ failover?",
+   "options": [
+    "The primary is resized to a larger instance class while existing connections stay open",
+    "A read replica in another region is promoted, and the endpoint changes to a new name",
+    "Recent transactions are discarded and the database restarts from the last snapshot",
+    "The standby is promoted and the endpoint DNS points to it, so apps must reconnect"
+   ],
+   "answer": 3,
+   "explain": "Failover updates DNS; connections drop briefly."
+  },
+  {
+   "q": "When might you use Aurora Serverless v2?",
+   "options": [
+    "For archival data that is rarely queried and must be stored at the lowest cost",
+    "For variable or unpredictable workloads needing fine-grained capacity scaling",
+    "For steady workloads that run at the same fixed capacity all year round",
+    "For key-value lookups at any scale where a relational schema is not needed"
+   ],
+   "answer": 1,
+   "explain": "Capacity scales in small increments with demand."
+  },
+  {
+   "q": "You see DynamoDB throttling although total capacity is sufficient. Why?",
+   "options": [
+    "Eventually consistent reads cost more capacity than strongly consistent ones",
+    "DynamoDB Streams consume a share of the table's write capacity",
+    "A hot partition receives disproportionate traffic from a skewed key",
+    "The table has too many attributes per item for its provisioned size"
+   ],
+   "answer": 2,
+   "explain": "Per-partition limits apply; distribute keys evenly."
+  },
+  {
+   "q": "An S3 PUT-heavy workload sees 503 Slow Down errors. What helps?",
+   "options": [
+    "Move the objects to S3 Glacier so writes are queued instead of rejected",
+    "Spread requests across prefixes, add retries with backoff and reduce bursts",
+    "Disable versioning so each PUT has less metadata to write per object",
+    "Consolidate all keys under a single prefix so S3 keeps one hot partition warm"
+   ],
+   "answer": 1,
+   "explain": "Request rates are per prefix and clients should back off."
+  },
+  {
+   "q": "What does DMS with the Schema Conversion Tool help with in an Oracle to Aurora PostgreSQL migration?",
+   "options": [
+    "Converting schema and continuously replicating data to minimize downtime",
+    "Rewriting all application SQL automatically so no regression testing is needed",
+    "Encrypting the source database and copying its backups into S3",
+    "Upgrading the Oracle engine in place to PostgreSQL-compatible mode"
+   ],
+   "answer": 0,
+   "explain": "SCT converts objects and DMS handles full load plus change replication."
+  }
+ ]
+}

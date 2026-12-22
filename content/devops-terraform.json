@@ -1,0 +1,606 @@
+{
+ "title": "Terraform & Infrastructure as Code — 100 Questions",
+ "category": "DevOps & Cloud Native",
+ "questions": [
+  {
+   "q": "What is Infrastructure as Code and why use it?",
+   "a": "IaC defines infrastructure (servers, networks, DNS, IAM) in version-controlled text files instead of clicking in consoles. It gives repeatability, peer review, audit history, and the ability to recreate environments quickly. It also reduces configuration drift between dev, staging, and prod.",
+   "topic": "IaC Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between declarative and imperative IaC?",
+   "a": "Declarative tools (Terraform, CloudFormation) describe the desired end state and the tool works out the steps. Imperative approaches (shell scripts, SDK calls) list the exact steps to run. Declarative is easier to reason about and re-run safely, while imperative offers more flexibility for odd workflows.",
+   "topic": "IaC Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the core Terraform workflow look like?",
+   "a": "Write configuration, run `terraform init` to set up providers and backend, `terraform plan` to preview changes, then `terraform apply` to make them. `terraform destroy` removes managed resources. In teams, plan and apply typically run in CI/CD with review in between.",
+   "topic": "Core Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `terraform init` do?",
+   "a": "It initializes the working directory: downloads providers and modules, configures the backend, and writes the `.terraform` directory and the dependency lock file. You must re-run it after changing providers, modules, or backend config. It is safe to run repeatedly.",
+   "topic": "Core Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of `terraform plan`?",
+   "a": "Plan compares your configuration with the state and real infrastructure, then shows what would be created, changed, or destroyed. It makes no changes. Saving it with `-out=tfplan` lets you apply exactly the reviewed plan later with `terraform apply tfplan`.",
+   "topic": "Core Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do `terraform fmt` and `terraform validate` do?",
+   "a": "`fmt` rewrites files to canonical HCL style so diffs stay clean. `validate` checks syntax and internal consistency (argument names, types, references) without contacting remote APIs. Both are cheap and are commonly the first CI checks.",
+   "topic": "Core Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is HCL and what does a basic resource block look like?",
+   "a": "HCL is HashiCorp Configuration Language, the declarative syntax Terraform uses. A resource block has a type, a local name, and arguments, for example `resource \"aws_s3_bucket\" \"logs\" { bucket = \"my-logs\" }`. You refer to it elsewhere as `aws_s3_bucket.logs`.",
+   "topic": "HCL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Terraform provider?",
+   "a": "A provider is a plugin that lets Terraform talk to an API such as AWS, Azure, GCP, Kubernetes, or GitHub. It defines the resource and data source types available. Providers are declared in `required_providers` and downloaded during `init`.",
+   "topic": "Providers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why pin provider versions?",
+   "a": "Provider updates can change behavior or deprecate arguments, so unpinned versions can cause surprise diffs. Use `required_providers` with a version constraint like `~> 5.0`, and commit `.terraform.lock.hcl` so every machine uses the same exact version. Upgrade deliberately with `terraform init -upgrade`.",
+   "topic": "Providers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you declare and use an input variable?",
+   "a": "Declare `variable \"region\" { type = string, default = \"us-east-1\" }` and reference it as `var.region`. Values can come from `-var`, `.tfvars` files, `TF_VAR_name` environment variables, or defaults. Adding `type`, `description`, and `validation` makes modules self-documenting and safer.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are output values used for?",
+   "a": "Outputs expose values from a configuration, like a load balancer DNS name, after apply. In a child module they are the only way to pass data back to the caller. Root outputs are shown on the CLI and can be read by other configurations via `terraform_remote_state`. Mark sensitive ones with `sensitive = true`.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are locals and when should you use them?",
+   "a": "`locals` define named expressions computed within a module, such as `local.name_prefix = \"${var.app}-${var.env}\"`. Use them to avoid repeating expressions or to name complex values. Unlike variables, they cannot be set from outside the module.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data source?",
+   "a": "A data source, declared with `data \"type\" \"name\" {}`, reads information from outside the current configuration, such as the latest AMI or an existing VPC. It is read-only and does not create anything. Reference it as `data.aws_ami.ubuntu.id`.",
+   "topic": "Data Sources",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Terraform state and why does it exist?",
+   "a": "State is a file (usually JSON) mapping your configuration's resources to real-world objects and caching their attributes. Terraform uses it to compute diffs and to know what it manages. Losing or corrupting it makes Terraform lose track of resources.",
+   "topic": "State",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you not commit `terraform.tfstate` to Git?",
+   "a": "State often contains secrets in plain text, such as database passwords, and can change on every apply, causing merge conflicts. It also has no locking in Git. Use a remote backend with encryption, access control, and locking instead.",
+   "topic": "State",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a remote backend and which are common?",
+   "a": "A backend defines where state is stored and where operations run. Common choices are S3 (with DynamoDB or native lockfile), Azure Blob Storage, GCS, and HCP Terraform/Terraform Enterprise. Remote backends enable team collaboration, encryption, versioning, and locking.",
+   "topic": "Remote Backends",
+   "level": "Mid"
+  },
+  {
+   "q": "How does state locking work with the S3 backend?",
+   "a": "Historically the S3 backend used a DynamoDB table with a `LockID` key to ensure only one operation modifies state at a time. Newer Terraform versions also support S3-native locking via `use_lockfile`; check current documentation for the version you run. If a run crashes, `terraform force-unlock <ID>` clears a stale lock, but only after confirming nobody is applying.",
+   "topic": "Locking",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you configure an S3 backend securely?",
+   "a": "Use a dedicated bucket with versioning, server-side encryption (KMS), public access blocked, and a least-privilege IAM policy. Add locking and separate state per environment via key paths or buckets. Example: `backend \"s3\" { bucket = \"tf-state\" key = \"prod/app.tfstate\" region = \"us-east-1\" encrypt = true }`.",
+   "topic": "Remote Backends",
+   "level": "Mid"
+  },
+  {
+   "q": "What is `terraform state` and which subcommands do you use most?",
+   "a": "The `terraform state` command inspects and edits state without touching infrastructure. Common ones are `state list`, `state show <addr>`, `state mv` (rename or move resources), and `state rm` (stop managing a resource). Always back up state first, and prefer `moved` blocks for refactors where possible.",
+   "topic": "State",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between `count` and `for_each`?",
+   "a": "`count` creates N instances indexed by number, so removing an item in the middle shifts indexes and can force recreation. `for_each` iterates over a map or set and keys instances by stable strings, so adding or removing items affects only those. Prefer `for_each` for collections of distinct things.",
+   "topic": "Meta-arguments",
+   "level": "Mid"
+  },
+  {
+   "q": "How does `depends_on` work and when is it needed?",
+   "a": "Terraform builds a dependency graph from references, so explicit `depends_on` is only needed for hidden dependencies, like an IAM policy that must exist before an instance uses it without a direct reference. Overusing it makes plans less precise and can cause unnecessary diffs. Prefer implicit references.",
+   "topic": "Meta-arguments",
+   "level": "Mid"
+  },
+  {
+   "q": "What are dynamic blocks?",
+   "a": "A `dynamic` block generates repeated nested blocks from a collection, such as multiple `ingress` rules in a security group: `dynamic \"ingress\" { for_each = var.ports content { from_port = ingress.value ... } }`. Use sparingly, since heavy use hurts readability.",
+   "topic": "Expressions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do conditional expressions and `for` expressions work?",
+   "a": "Conditionals use `condition ? true_val : false_val`, often to toggle a resource with `count = var.enabled ? 1 : 0`. `for` expressions transform collections, e.g. `[for s in var.subnets : upper(s)]` or `{for k, v in var.tags : k => lower(v)}`. They let you reshape data without external tooling.",
+   "topic": "Expressions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Terraform module?",
+   "a": "A module is a directory of `.tf` files that is called from another configuration with a `module` block. The root directory is itself the root module. Modules package reusable infrastructure patterns with inputs (variables) and outputs, and can come from local paths, Git, or a registry.",
+   "topic": "Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a good reusable module?",
+   "a": "It has a focused purpose, clear typed variables with validation and descriptions, sensible defaults, and minimal required outputs. It avoids hardcoded provider config, is versioned with semantic tags, and includes examples and tests. Avoid thin wrappers around a single resource that add no abstraction.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version and pin modules?",
+   "a": "For registry modules use the `version` argument, e.g. `version = \"~> 5.1\"`. For Git sources pin a tag or commit with `?ref=v1.2.0`. Pinning prevents upstream changes from altering your plan unexpectedly; upgrade through a reviewed PR.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Terraform CLI workspaces and are they good for environments?",
+   "a": "Workspaces let one configuration keep multiple state files, selected via `terraform workspace select`, and available as `terraform.workspace`. They share the same code and backend, so they are poor at isolating prod from dev in permissions or in diverging config. Many teams prefer separate directories or root modules per environment, with HCP Terraform workspaces (a different concept) for isolation.",
+   "topic": "Workspaces",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `lifecycle` block offer?",
+   "a": "It customizes resource behavior: `create_before_destroy` builds the replacement first, `prevent_destroy` errors on destroy plans, `ignore_changes` ignores attribute drift, and `replace_triggered_by` forces replacement based on other resources. Also supports `precondition` and `postcondition`. Use these deliberately, as they can hide real problems.",
+   "topic": "Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use `ignore_changes`?",
+   "a": "When something outside Terraform legitimately modifies an attribute, like an autoscaler changing `desired_capacity` or a deploy tool changing a task definition image. Listing it in `ignore_changes` stops perpetual diffs. Document why, because it can also mask unwanted manual changes.",
+   "topic": "Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you bring existing infrastructure under Terraform?",
+   "a": "Use an `import` block: `import { to = aws_s3_bucket.logs id = \"my-logs\" }` and run `terraform plan`, optionally with `-generate-config-out=generated.tf` to draft config. The older `terraform import` CLI command adds to state only and requires you to write config yourself. Always run plan afterward to confirm zero unexpected diff.",
+   "topic": "Import",
+   "level": "Mid"
+  },
+  {
+   "q": "What is configuration drift and how do you detect it?",
+   "a": "Drift is when real infrastructure differs from what Terraform state and code describe, usually from manual console changes. `terraform plan` (or `plan -refresh-only`) reveals it. Scheduled plans in CI or HCP Terraform health checks can alert, and the fix is either to apply code over it or to update code to match.",
+   "topic": "Drift",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `terraform plan -refresh-only` do?",
+   "a": "It updates state to match the real infrastructure without proposing changes to resources from your configuration. It replaces the old `terraform refresh` command, with the advantage of showing you what would change in state before approving. It is useful for reconciling known out-of-band changes.",
+   "topic": "Drift",
+   "level": "Mid"
+  },
+  {
+   "q": "How should secrets be handled in Terraform?",
+   "a": "Avoid putting secrets in code or `.tfvars` committed to Git. Pull them from a secret manager at runtime (data sources or environment variables) and mark variables and outputs `sensitive`. Remember sensitive values still appear in state, so encrypt and restrict the backend. Newer versions add ephemeral values and write-only arguments to keep secrets out of state; check current documentation.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `sensitive = true` actually protect?",
+   "a": "It hides the value in CLI plan and apply output and in outputs. It does not encrypt the value in the state file. Anyone with state access can read it, so state security is essential.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you test Terraform code?",
+   "a": "Layers include `validate`, linters like tflint, static security scanners like Checkov or Trivy, the native `terraform test` framework with `.tftest.hcl` files, and integration tests with Terratest that deploy real resources. Use plan-only or mocked-provider tests for speed, and real applies in sandbox accounts for confidence.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is `terraform test`?",
+   "a": "It is Terraform's built-in testing framework, using `.tftest.hcl` files with `run` blocks and `assert` conditions, executed with `terraform test`. Tests can run in plan or apply mode, and newer versions support mock providers. Check current documentation for the features in your version.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is policy as code in a Terraform context?",
+   "a": "It means encoding rules like 'no public S3 buckets' or 'only approved instance types' as automated checks on plans. Tools include Sentinel (HCP Terraform), Open Policy Agent/Conftest, and Checkov. They run in CI before apply and block noncompliant changes.",
+   "topic": "Policy as Code",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe a typical Terraform CI/CD pipeline.",
+   "a": "On a pull request: fmt, validate, lint, security scan, and `terraform plan` with the output posted to the PR. After review and merge, a pipeline runs apply using the saved plan, ideally with approval gates for prod. Use OIDC-based short-lived cloud credentials instead of stored keys.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "Why apply a saved plan file instead of re-planning during apply?",
+   "a": "A saved plan guarantees you apply exactly what was reviewed, even if the infrastructure or code moved in between. A fresh plan may include different changes. Treat plan files as sensitive, since they can contain secret values.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use multiple provider configurations (aliases)?",
+   "a": "Declare additional configurations with `alias`, e.g. `provider \"aws\" { alias = \"west\" region = \"us-west-2\" }`, then select them with `provider = aws.west` on resources, or pass them to modules via `providers = { aws = aws.west }`. This is how you manage multi-region or multi-account setups from one root.",
+   "topic": "Providers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the dependency lock file?",
+   "a": "`.terraform.lock.hcl` records the exact provider versions and checksums chosen during init. Commit it so teams and CI get identical provider builds and detect tampering. Use `terraform providers lock` to add hashes for multiple platforms.",
+   "topic": "Providers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do `moved` blocks help refactoring?",
+   "a": "A `moved { from = aws_instance.a to = aws_instance.b }` block tells Terraform that a resource was renamed or moved into a module, so it updates state instead of destroying and recreating. It is declarative, reviewable, and shareable with module consumers, unlike manual `state mv`.",
+   "topic": "Refactoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `terraform destroy` do and what is a safe habit with it?",
+   "a": "It plans and deletes all resources managed by the current state. Run `terraform plan -destroy` first to review, and use `prevent_destroy` or separate state for critical data stores. Restrict who can run it in production.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between `terraform apply -auto-approve` and a normal apply?",
+   "a": "A normal apply shows the plan and asks for confirmation. `-auto-approve` skips the prompt, which is common in automated pipelines but risky when used without a reviewed plan. Use it with a saved plan file or in non-production only.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What data types does Terraform support?",
+   "a": "Primitives are string, number, and bool. Collections are list, set, and map; structural types are object and tuple. There is also `any` for flexible inputs. Strong typing in variables catches mistakes early.",
+   "topic": "HCL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you validate a variable's value?",
+   "a": "Add a `validation` block with a `condition` and `error_message`, e.g. `condition = contains([\"dev\",\"prod\"], var.env)`. Terraform checks it at plan time and fails early with your message. It is a good way to enforce naming and sizing rules in modules.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Terraform Registry?",
+   "a": "It is a public index of providers and modules at registry.terraform.io, with documentation and versions. You can also run private registries in HCP Terraform or Artifactory-style tools. Always review a community module's code and maintenance before adopting it.",
+   "topic": "Registry",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `terraform state list` show?",
+   "a": "It lists the resource addresses tracked in the current state, such as `aws_instance.web` or `module.vpc.aws_subnet.private[0]`. Combine it with `state show` to inspect attributes. It is a read-only command.",
+   "topic": "State",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage dev, staging, and prod with Terraform?",
+   "a": "Common patterns are separate root-module directories per environment that call shared modules with different variables, or separate workspaces and state per environment. Each environment should have its own state and ideally its own cloud account and credentials. Avoid copy-pasting code; share through modules.",
+   "topic": "Environments",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Terraform decide the order of operations?",
+   "a": "It builds a dependency graph from resource references and `depends_on`, then walks it, creating independent resources in parallel (default 10 concurrent operations, adjustable with `-parallelism`). Destroys run in reverse dependency order. `terraform graph` outputs it in DOT format.",
+   "topic": "Graph",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are provisioners considered a last resort?",
+   "a": "Provisioners like `local-exec` and `remote-exec` run scripts at create or destroy time, but Terraform cannot model or detect drift in what they do and failures leave tainted resources. Prefer user data, cloud-init, images baked with Packer, or configuration management tools. Use them only when no declarative option exists.",
+   "topic": "Provisioners",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you force a resource to be recreated?",
+   "a": "Use `terraform apply -replace=aws_instance.web`, which supersedes the older `terraform taint`. It shows replacement in the plan so reviewers can see it. In config you can also use `replace_triggered_by`.",
+   "topic": "Taint/Replace",
+   "level": "Mid"
+  },
+  {
+   "q": "How does HCP Terraform differ from the open-source CLI?",
+   "a": "HCP Terraform (formerly Terraform Cloud) is a managed service offering remote runs, state storage and locking, RBAC, policy enforcement, private registry, run triggers, and drift detection. The CLI alone gives you the engine, and you assemble backend, CI, and policy yourself. Check current documentation for plan tiers and features.",
+   "topic": "Workspaces",
+   "level": "Mid"
+  },
+  {
+   "q": "What can go wrong when two people apply to the same state without locking?",
+   "a": "Concurrent writes can corrupt state or overwrite each other's changes, producing orphaned resources or duplicates in the cloud. Locking prevents simultaneous operations by holding a lock during plan/apply. Even with locking, long applies block teammates, so split state into smaller units.",
+   "topic": "State Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you decide how to split state files across a large organization?",
+   "a": "Split by blast radius, change frequency, and ownership: for example network foundation, shared services, and each application stack in separate states. Smaller states plan faster and limit damage, but cross-state dependencies need `terraform_remote_state`, data sources, or published outputs. Avoid a monolithic state, but avoid splitting so far that coordination becomes painful.",
+   "topic": "State Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you share data between separate Terraform configurations?",
+   "a": "Options include the `terraform_remote_state` data source, which couples consumers to the producer's backend and exposes all root outputs, or looking up resources by tags or IDs with ordinary data sources. Many teams prefer data sources or a parameter store (SSM, Consul) to reduce coupling and permissions. Choose based on how tightly the stacks are related.",
+   "topic": "State Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "State is corrupted or lost. How do you recover?",
+   "a": "First restore from backend versioning (S3 versions, HCP state history) or a backup. If none exists, rebuild by re-importing resources with `import` blocks or `terraform import`, then run plan until clean. Preventing it matters more: enable versioning, restrict write access, and never edit state by hand without a backup.",
+   "topic": "State Recovery",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a resource whose replacement would cause downtime, like an RDS instance or a load balancer?",
+   "a": "Use `create_before_destroy` where names allow it, `prevent_destroy` to guard against accidents, and review any `forces replacement` markers in the plan. For databases prefer in-place modifications, snapshots, and blue/green strategies. Sometimes a unique name suffix with `name_prefix` is needed so both resources can coexist.",
+   "topic": "Lifecycle",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a module registry strategy for many teams?",
+   "a": "Publish versioned modules from Git repos with semantic tags to a private registry, with CI that runs validate, lint, and tests on each release. Define interface contracts, a deprecation policy, and a changelog, and let consumers pin versions and upgrade via automated PRs (Renovate/Dependabot). Provide a few opinionated 'golden' modules rather than many ad hoc ones.",
+   "topic": "Modules",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the downsides of deeply nested modules?",
+   "a": "They obscure what is being created, make provider passing awkward, complicate `moved` refactors, and slow reviews. Passing many variables through layers creates boilerplate and brittle interfaces. Prefer flat composition where a root module combines small modules.",
+   "topic": "Modules",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should Terraform authenticate to cloud providers in CI?",
+   "a": "Use short-lived credentials via workload identity or OIDC federation (GitHub Actions to AWS IAM role, for example) rather than long-lived access keys. Scope roles per environment with least privilege, and separate plan (read-only) from apply roles. Log and audit all applies.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What security risks exist in a Terraform pipeline?",
+   "a": "State and plan files contain secrets, the apply role is powerful, and malicious PRs could run arbitrary code via modules, providers, or `external` data sources and provisioners during plan. Mitigate with protected branches, required reviews, ephemeral runners, restricted apply roles, and state encryption. Treat the pipeline as part of your attack surface.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Sentinel and OPA differ for Terraform policy?",
+   "a": "Sentinel is HashiCorp's policy language, integrated into HCP Terraform and Enterprise. OPA uses Rego and is vendor-neutral, typically applied to the JSON plan via Conftest or in CI. Both support advisory versus hard-mandatory enforcement. Pick based on platform and whether you need policies across other tools too.",
+   "topic": "Policy as Code",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes slow Terraform plans in large states and how do you improve them?",
+   "a": "Refreshing thousands of resources via API calls, rate limiting, and large graphs are the main causes. Fixes include splitting state, `-target` only for emergencies, tuning `-parallelism`, `-refresh=false` when safe, and provider-level optimizations. Smaller blast radius per state is the real long-term fix.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug a Terraform run that fails with unclear errors?",
+   "a": "Set `TF_LOG=DEBUG` (or TRACE) and optionally `TF_LOG_PATH` to see provider API calls. Check provider documentation and issue tracker, run `terraform console` to test expressions, and isolate with a minimal config. For cycle errors, use `terraform graph` to find the loop.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does '(known after apply)' mean and why can it cause problems?",
+   "a": "It marks values that cannot be determined until the resource is created, like generated IDs. Problems arise when such values feed `count` or `for_each` keys, because those must be known at plan time, producing errors. Restructure so keys derive from static inputs.",
+   "topic": "Planning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do OpenTofu and Terraform relate?",
+   "a": "OpenTofu is a community fork of Terraform created in 2023 after HashiCorp changed Terraform's license to BSL; it is hosted by the Linux Foundation under MPL 2.0. It is largely compatible with Terraform configurations and has diverged with features like native state encryption. Verify current feature parity and licensing in the official docs before choosing.",
+   "topic": "Alternatives",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Terraform compare with CloudFormation?",
+   "a": "CloudFormation is AWS-only, fully managed, with state handled by AWS, and supports rollbacks on failure. Terraform is multi-cloud, has a larger provider ecosystem, a plan step with richer diffs, and requires you to manage state. Choose CloudFormation for AWS-native simplicity and Terraform for multi-provider or non-AWS resources.",
+   "topic": "Alternatives",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Pulumi differ from Terraform?",
+   "a": "Pulumi defines infrastructure in general-purpose languages (TypeScript, Python, Go, C#) rather than HCL, enabling loops, functions, and unit tests with familiar tooling. Terraform's HCL is more constrained and uniform, which many teams like for readability and review. Both use state and many overlapping providers.",
+   "topic": "Alternatives",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Ansible instead of Terraform?",
+   "a": "Ansible excels at configuring what runs inside machines (packages, files, services) and ad hoc orchestration, while Terraform excels at provisioning and lifecycle of infrastructure resources. They are often combined: Terraform creates VMs and networks, Ansible configures them. Immutable image workflows with Packer reduce the need for the latter.",
+   "topic": "Alternatives",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent manual changes in the console?",
+   "a": "Restrict console write permissions via IAM, use SCPs or policies that only allow the CI role to modify resources, and run scheduled drift detection. Break-glass access should be audited. Culture matters too: make the pipeline the easiest path.",
+   "topic": "Drift",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you roll out a Terraform change across 100 accounts safely?",
+   "a": "Use a pipeline that iterates through accounts in waves, starting with a canary or non-production set, with plans reviewed and automated checks between waves. Apply per-account state with assumed roles, and stop on failures. Tools like Terragrunt, Atlantis, or HCP Terraform stacks help orchestrate; check current documentation for each.",
+   "topic": "Large Scale",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Terragrunt and why do teams use it?",
+   "a": "Terragrunt is a thin wrapper around Terraform/OpenTofu that reduces repetition, such as generating backend and provider config, managing dependencies between stacks, and running commands across many directories. It helps keep DRY structure for many environments. Some teams skip it and use plain modules plus pipeline tooling instead.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Atlantis do?",
+   "a": "Atlantis is a self-hosted tool that runs Terraform plan and apply from pull request comments (`atlantis plan`, `atlantis apply`). It posts plan output to the PR and applies on approval, centralizing credentials and locking per directory. It is a lightweight GitOps-style workflow for Terraform.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tflint and Checkov used for?",
+   "a": "tflint is a linter that catches provider-specific problems such as invalid instance types and deprecated syntax. Checkov (and Trivy) scan IaC for security misconfigurations such as open security groups or unencrypted storage. Run both in CI before plan.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you constrain the Terraform version itself?",
+   "a": "Set `required_version` in a `terraform {}` block, e.g. `required_version = \">= 1.6, < 2.0\"`, and use a version manager like tfenv or mise to match. This stops colleagues from applying with incompatible versions, which can upgrade state format irreversibly.",
+   "topic": "Versions",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a newer Terraform version make state unreadable by older versions?",
+   "a": "When a newer version writes state, it may upgrade the schema version and record its own version, and older binaries refuse to read it. This is why teams pin versions and upgrade centrally. Back up state before upgrading, and upgrade CI and developer machines together.",
+   "topic": "State Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a data source and a resource referencing an existing object?",
+   "a": "A data source only reads and never changes or destroys the object, so it is safe for things owned elsewhere. A managed resource gives Terraform lifecycle ownership, including deletion. Use data for shared or externally managed items and resources only for what the stack owns.",
+   "topic": "Data Sources",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `provider` meta-argument do?",
+   "a": "It selects which provider configuration (by alias) a resource uses, such as a specific region or account. Without it, the default configuration of the same provider is used. Modules receive providers explicitly through the `providers` map.",
+   "topic": "Meta-arguments",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when you remove a resource block from code?",
+   "a": "On the next plan, Terraform sees it in state but not in config and plans to destroy the real object. To stop managing without destroying, use a `removed` block with `lifecycle { destroy = false }` or `terraform state rm`. Always read destroy lines in a plan carefully.",
+   "topic": "Edge Cases",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle resources that depend on values only known after another stack applies?",
+   "a": "Split into layers and apply in order, passing outputs through remote state or a parameter store. Avoid `-target` as a normal workflow, because it can leave inconsistent state. Pipeline orchestration or Terragrunt dependencies manage this ordering.",
+   "topic": "Edge Cases",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can Terraform help with cost control?",
+   "a": "Tag everything via `default_tags`, use plan-time cost estimation tools like Infracost in PRs, and enforce size limits with policy checks. Ephemeral environments created and destroyed by pipelines reduce idle cost. Visibility in code review prevents expensive surprises.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you apply consistent tags to all AWS resources?",
+   "a": "The AWS provider supports `default_tags { tags = { Owner = \"platform\" } }` in the provider block, applying tags to all supporting resources. Resource-level tags merge with them. Consistent tagging supports cost allocation and ownership.",
+   "topic": "Tagging",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is using `-target` discouraged for routine work?",
+   "a": "It applies only a subset of the graph, bypassing dependency checks and leaving the rest of the configuration out of sync with state. It is meant for exceptional recovery. Frequent need for it suggests state is too large or dependencies are poorly modeled.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a dependency cycle error and how do you fix it?",
+   "a": "Terraform reports a cycle when resources reference each other in a loop, such as two security groups each referencing the other in inline rules. Break it by moving rules into separate `aws_security_group_rule` resources or restructuring references. `terraform graph` helps visualize it.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why shouldn't you edit the state file manually?",
+   "a": "Hand edits can break JSON structure, serial numbers, and lineage, leading to corruption and lost track of resources. Use `terraform state` subcommands or `import`/`moved`/`removed` blocks instead. If you must, back up first.",
+   "topic": "Pitfalls",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you test a module in CI without cost?",
+   "a": "Use `terraform validate`, tflint, and `terraform test` in plan mode or with mock providers, which require no cloud resources. For deeper tests, deploy to an isolated sandbox account with Terratest or `terraform test` apply mode and always destroy afterward, with TTL tags and cleanup jobs.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build ephemeral preview environments with Terraform?",
+   "a": "Parameterize a stack by a unique name such as the PR number, use separate state keys per environment, and create on PR open and destroy on close in CI. Add TTL tags and a reaper job for orphaned stacks. Keep stacks small and fast to provision to make this practical.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you manage Kubernetes resources: Terraform or GitOps?",
+   "a": "Terraform suits cluster infrastructure (VPC, EKS, node groups, IAM). In-cluster app workloads are usually better managed by GitOps tools like Argo CD or Flux, because of continuous reconciliation and drift correction. Mixing both for the same objects causes conflicts, so define a clear boundary.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are ephemeral resources and write-only arguments?",
+   "a": "They are newer Terraform features that let you use secrets or temporary values, such as short-lived tokens, during a run without persisting them to state or plan files. Support depends on the Terraform and provider versions, so check current documentation before relying on them.",
+   "topic": "State Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you output a sensitive value and still read it when needed?",
+   "a": "Declare `sensitive = true` on the output, which masks it in CLI output. You can still read it with `terraform output -raw name` or `terraform output -json`, so access control to state is the real protection. Better, store secrets in a secret manager and output only references.",
+   "topic": "Outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "What do `templatefile`, `file`, and `jsonencode` do?",
+   "a": "`file(path)` reads a file's contents, `templatefile(path, vars)` renders a template with variables (e.g. user data scripts), and `jsonencode(value)` converts HCL values to JSON, handy for IAM policies. They keep large strings out of the HCL and avoid hand-written JSON quoting mistakes.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `cidrsubnet` do?",
+   "a": "It carves a subnet from a larger CIDR block: `cidrsubnet(\"10.0.0.0/16\", 8, 1)` returns `10.0.1.0/24`. It makes network layouts computed and consistent rather than hand-typed. Used widely in VPC modules.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enforce standards across many teams without blocking them?",
+   "a": "Provide golden modules and templates, enforce policies as code at plan time with clear error messages, and offer a self-service pipeline. Use guardrails (SCPs, policy checks) for hard rules and advisory warnings for soft ones. Collect feedback so rules evolve with the teams.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are provider configuration best practices inside modules?",
+   "a": "Do not configure providers inside reusable modules; declare required providers and let the root module pass configurations. This avoids problems when removing modules and allows multi-region use. Child modules should only declare `required_providers` with constraints.",
+   "topic": "Providers",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate from CloudFormation or manual infrastructure to Terraform?",
+   "a": "Inventory resources, write Terraform for them in small slices, import with `import` blocks, and iterate until plan shows no diff. For CloudFormation, retain stack resources by setting DeletionPolicy and removing them from the stack carefully. Migrate low-risk stacks first and keep rollback paths.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does `terraform show` do?",
+   "a": "It displays the human-readable state or a saved plan file, and with `-json` produces machine-readable output used by policy tools. For example `terraform show -json tfplan` feeds OPA or Checkov. It is read-only.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `terraform output` do?",
+   "a": "It prints root module output values from state, optionally a single one with `terraform output vpc_id`. Use `-json` or `-raw` for scripting. It reads from state, so run it in an initialized directory.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do `precondition` and `postcondition` differ from variable validation?",
+   "a": "Variable validation checks inputs. `precondition` checks assumptions before a resource or data source is evaluated, and `postcondition` checks guarantees about its results after, such as that an AMI is the expected architecture. They fail the run with your message, giving contracts around real infrastructure.",
+   "topic": "Meta-arguments",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you import many existing resources efficiently?",
+   "a": "Use `import` blocks with `for_each` (supported in newer versions), generate config with `-generate-config-out`, then clean and refactor the generated code. Alternatively, tools like Terraformer or provider-specific exporters can bootstrap. Always iterate until plan is clean.",
+   "topic": "Import",
+   "level": "Mid"
+  }
+ ]
+}

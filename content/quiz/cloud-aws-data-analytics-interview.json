@@ -1,0 +1,115 @@
+{
+ "title": "AWS Data & Analytics Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why is S3 commonly used as the foundation of a data lake?",
+   "options": [
+    "It stores only structured data, so schemas are enforced",
+    "It runs SQL joins natively without a separate query engine",
+    "It provides fixed provisioned capacity for predictable speed",
+    "It is durable, scalable and cheap for any data format"
+   ],
+   "answer": 3,
+   "explain": "S3 decouples storage from compute and holds raw, curated and any file type."
+  },
+  {
+   "q": "What does the Glue Data Catalog store?",
+   "options": [
+    "Copies of the data files in a columnar format",
+    "Streaming records kept for later replay",
+    "Metadata such as table definitions and schemas",
+    "Query results cached so repeated runs are faster"
+   ],
+   "answer": 2,
+   "explain": "The catalog is a central metastore used by Athena, EMR and Redshift Spectrum."
+  },
+  {
+   "q": "Athena charges mainly based on what?",
+   "options": [
+    "Number of query servers running",
+    "Amount of data scanned by queries",
+    "Provisioned IOPS for the query engine",
+    "Number of tables in the Glue catalog"
+   ],
+   "answer": 1,
+   "explain": "Reducing scanned data via partitioning and columnar formats lowers cost."
+  },
+  {
+   "q": "What is the recommended efficient way to load large data into Redshift?",
+   "options": [
+    "COPY command from S3",
+    "Many single-row INSERT statements",
+    "Exporting to CSV by hand",
+    "Using SELECT * over JDBC"
+   ],
+   "answer": 0,
+   "explain": "COPY loads in parallel across slices and is much faster than row inserts."
+  },
+  {
+   "q": "What defines the capacity of a Kinesis Data Streams shard?",
+   "options": [
+    "The amount of history retained by the stream",
+    "The number of consumers attached to it",
+    "Fixed read and write throughput per shard",
+    "The record size the producer application sends"
+   ],
+   "answer": 2,
+   "explain": "Each shard supports a set ingest and read rate, so capacity scales with shard count."
+  },
+  {
+   "q": "Why does SELECT * hurt Athena queries on Parquet?",
+   "options": [
+    "It reads all columns instead of just the needed ones",
+    "It disables partition pruning for the whole table",
+    "It forces Athena to convert the files to CSV first",
+    "It bypasses compression, so files are read uncompressed"
+   ],
+   "answer": 0,
+   "explain": "Columnar storage lets Athena skip unneeded columns, so naming columns reduces scanned bytes."
+  },
+  {
+   "q": "A Kinesis consumer is lagging behind. Which is a typical remedy?",
+   "options": [
+    "Reduce the retention period",
+    "Add shards or use enhanced fan-out",
+    "Delete the stream and recreate it",
+    "Switch producers to bigger payloads"
+   ],
+   "answer": 1,
+   "explain": "More parallelism or dedicated throughput per consumer addresses read bottlenecks."
+  },
+  {
+   "q": "How does Lake Formation help with fine-grained access?",
+   "options": [
+    "It replaces S3 as the storage layer for governed tables",
+    "It encrypts each column with a separate KMS key per user",
+    "It replaces IAM entirely, so analysts need no IAM policies at all",
+    "It grants column and row level permissions on catalog tables"
+   ],
+   "answer": 3,
+   "explain": "Lake Formation centralizes data permissions beyond plain IAM and S3 policies."
+  },
+  {
+   "q": "For a streaming pipeline, how are late-arriving events usually handled?",
+   "options": [
+    "Use event-time windows with watermarks or allowed lateness",
+    "Drop any event that arrives more than one minute late",
+    "Process events strictly in arrival order, ignoring timestamps",
+    "Restart the stream daily to reprocess the late events"
+   ],
+   "answer": 0,
+   "explain": "Watermarks define how long to wait for out-of-order data before closing windows."
+  },
+  {
+   "q": "What problem do data skew issues cause in Spark jobs?",
+   "options": [
+    "Jobs finish faster but use more memory on the driver",
+    "A few tasks get most of the data and slow the whole job",
+    "Partitions are merged, so the job runs on one executor",
+    "Schemas drift between stages and columns are silently lost"
+   ],
+   "answer": 1,
+   "explain": "Uneven key distribution overloads some executors; salting or repartitioning helps."
+  }
+ ]
+}

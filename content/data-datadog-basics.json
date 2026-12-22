@@ -1,0 +1,606 @@
+{
+ "title": "Datadog Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is the Datadog Agent?",
+   "a": "Software that runs on a host, container or serverless environment to collect metrics, logs and traces and forward them to Datadog. It runs as a lightweight service and is configured mainly through `datadog.yaml`.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which file holds the main Agent configuration?",
+   "a": "`datadog.yaml` holds the main Agent settings such as the API key, site, tags and log/APM toggles. Its location depends on the OS, for example `/etc/datadog-agent/` on Linux.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What command shows the Agent's health and running checks?",
+   "a": "`datadog-agent status` prints the Agent's status, including collectors, running checks, forwarder state and log/APM sections. It is the first command to run when troubleshooting.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an API key versus an application key in Datadog?",
+   "a": "The API key identifies your organization and is used by the Agent to submit data. The application key, together with an API key, authorizes programmatic reads and management calls through the API.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Datadog Site setting?",
+   "a": "It selects the regional Datadog endpoint (for example US, EU or others) that the Agent sends data to. It must match the site where your account lives, so check current documentation for the list of sites.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Agent run in Kubernetes?",
+   "a": "Typically as a DaemonSet deployed via the Datadog Helm chart or the Datadog Operator, so one Agent pod runs per node. A separate Cluster Agent handles cluster-level data.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Datadog Cluster Agent?",
+   "a": "A component that collects cluster-level metadata and serves it to node Agents, reducing load on the Kubernetes API server. It also powers features such as external metrics for autoscaling and cluster checks.",
+   "topic": "Agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Datadog integration?",
+   "a": "A prebuilt connection to a technology such as NGINX, PostgreSQL or AWS that collects its metrics, logs or events. Many ship with default dashboards and monitors.",
+   "topic": "Integrations",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where are Agent integration checks configured?",
+   "a": "In `conf.d/<integration>.d/conf.yaml` files under the Agent configuration directory. Each file defines instances, such as host and port, for that check.",
+   "topic": "Integrations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the AWS integration collect CloudWatch metrics?",
+   "a": "Datadog assumes an IAM role in your AWS account and polls CloudWatch APIs, or can ingest metric streams. Data is delayed compared to Agent metrics, so check current documentation for setup options.",
+   "topic": "Integrations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Autodiscovery?",
+   "a": "A mechanism that detects containers and services as they start and applies integration check templates automatically. Templates are provided through annotations, labels or config files using template variables like `%%host%%`.",
+   "topic": "Integrations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main Datadog metric types?",
+   "a": "Count, rate, gauge, histogram and distribution. Each one defines how submitted values are aggregated over the flush interval.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a gauge metric?",
+   "a": "A gauge represents a value at a point in time, such as memory usage or queue depth. The last value submitted in an interval is kept.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a count metric?",
+   "a": "A count totals the number of events occurring in a flush interval, such as requests handled. It is summed when aggregated across time.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a distribution metric differ from a histogram?",
+   "a": "A distribution aggregates raw values server-side across all hosts so percentiles are globally accurate. An Agent histogram computes percentiles per host and cannot be accurately merged across hosts.",
+   "topic": "Metrics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are custom metrics?",
+   "a": "Metrics you submit yourself via DogStatsD, the API or custom checks, rather than from an out-of-the-box integration. They are billed by the number of unique metric and tag combinations, so check current documentation for pricing.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DogStatsD?",
+   "a": "A StatsD-compatible metrics server bundled in the Agent, listening on UDP port 8125 by default. Applications use client libraries to send metrics, events and service checks to it, with tag extensions.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Datadog metrics query `avg:system.cpu.user{env:prod} by {host}` mean?",
+   "a": "It averages the `system.cpu.user` metric over series tagged `env:prod`, grouped so there is one line per host. The parts are space aggregation, metric, scope filter and group-by.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between time and space aggregation?",
+   "a": "Time aggregation rolls up points within each series over an interval, while space aggregation combines multiple series across tags such as host. Both are chosen in the query editor.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `.rollup()` function do?",
+   "a": "It controls the time aggregation method and interval used to combine points, for example `.rollup(avg, 60)`. It changes granularity of the displayed series.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are metric functions like `rate()` and `derivative()` used for?",
+   "a": "They transform series, such as converting a monotonically increasing counter to a per-second rate. `derivative` shows change per second between points.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tags in Datadog?",
+   "a": "Key:value labels attached to metrics, logs, traces and hosts used to filter, group and aggregate data. They are the main way to slice data across infrastructure.",
+   "topic": "Tags",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is unified service tagging?",
+   "a": "Using the reserved tags `env`, `service` and `version` consistently across metrics, traces and logs. It lets you correlate all telemetry for a service.",
+   "topic": "Tags",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can tags be assigned to a host?",
+   "a": "Through the `tags` setting in `datadog.yaml`, environment variable `DD_TAGS`, cloud provider metadata, container labels or the UI host map. Check current documentation for the precedence rules.",
+   "topic": "Tags",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tag cardinality and why does it matter?",
+   "a": "Cardinality is the number of distinct values for a tag. High-cardinality tags like user ID create many custom metric series and raise cost and noise.",
+   "topic": "Tags",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you limit tags on a custom metric to control cost?",
+   "a": "Use Metrics without Limits to configure which tag keys are queryable for a metric, and optionally keep only chosen aggregations. Ingested data remains but indexed series are reduced.",
+   "topic": "Tags",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a Dashboard and a Notebook?",
+   "a": "Dashboards are real-time operational displays of widgets. Notebooks combine graphs with text for investigations, postmortems and reports with a fixed historical time frame.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are template variables?",
+   "a": "Dropdown filters on a dashboard that dynamically change the scope of widgets, for example `$env` or `$host`. They let one dashboard serve many environments.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Timeboards and Screenboards?",
+   "a": "These are legacy terms: timeboards had a grid layout with a shared time, while screenboards had free-form layouts. Modern dashboards support both layouts, so check current documentation.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What widget would you use to show a single current value with thresholds?",
+   "a": "A Query Value widget, which displays one number and can color it based on conditional formatting. Other options include the Top List and Check Status widgets.",
+   "topic": "Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you overlay deployment events on a graph?",
+   "a": "Use the Event Overlay option on timeseries widgets, filtering events by tag or search. This helps correlate changes with metric shifts.",
+   "topic": "Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Datadog monitor?",
+   "a": "A configured check that evaluates metrics, logs, traces or other data against conditions and notifies when thresholds are crossed. Types include metric, log, APM, composite and more.",
+   "topic": "Monitors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the alert states of a monitor?",
+   "a": "Typically OK, Warn, Alert and No Data, plus others such as Unknown or Skipped depending on type. Notifications can be configured per state.",
+   "topic": "Monitors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a multi-alert monitor?",
+   "a": "A monitor grouped by tags, such as host or service, that evaluates and alerts separately for each group. A simple alert aggregates everything into one alert.",
+   "topic": "Monitors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an evaluation window and recovery threshold?",
+   "a": "The evaluation window is how long data is analyzed, for example last 5 minutes. A recovery threshold adds a separate value that must be reached for the monitor to resolve, reducing flapping.",
+   "topic": "Monitors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a composite monitor?",
+   "a": "A monitor that combines the status of several existing monitors with boolean logic like `a && b`. It reduces noise by alerting only when multiple conditions hold.",
+   "topic": "Monitors",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an anomaly monitor?",
+   "a": "One that uses algorithms such as basic, agile or robust to detect deviations from a metric's expected, seasonally aware pattern. It is useful when static thresholds are hard to define.",
+   "topic": "Monitors",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a forecast monitor and when is it useful?",
+   "a": "It predicts when a metric will cross a threshold based on a trend and alerts ahead of time. It suits disk space or quota exhaustion.",
+   "topic": "Monitors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you mute a monitor during maintenance?",
+   "a": "Create a downtime (scheduled or one-time) scoped to monitors or tags. Notifications are suppressed while monitor evaluation continues.",
+   "topic": "Monitors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do notification handles like `@pagerduty` or `@slack-channel` work?",
+   "a": "Typing `@` followed by an integration handle or email in the monitor message routes notifications to that target. Message template variables such as `{{host.name}}` add context.",
+   "topic": "Monitors",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you handle a monitor reporting No Data?",
+   "a": "Configure the notify-on-no-data option and its timeframe, or choose to treat missing data as OK, and enable it only when data absence indicates a problem. For gauges that report intermittently, use fill functions.",
+   "topic": "Monitors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Datadog APM?",
+   "a": "Application Performance Monitoring that collects distributed traces, service metrics and profiles from instrumented applications. It shows latency, errors and request flow across services.",
+   "topic": "APM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a trace and a span?",
+   "a": "A trace represents a single request across systems, and spans are individual units of work within it, such as a database call. Spans have names, durations, tags and parent-child relationships.",
+   "topic": "APM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Datadog tracer?",
+   "a": "A language-specific library such as `dd-trace-py` or `dd-trace-java` that instruments an application and sends traces to the Agent. Many frameworks are auto-instrumented.",
+   "topic": "APM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are traces sent from an app to Datadog?",
+   "a": "The tracer sends them to the local Agent, which listens on port 8126 by default, and the Agent forwards them to Datadog. Agentless modes exist for some serverless cases, so check current documentation.",
+   "topic": "APM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the service map?",
+   "a": "A visualization of services and their dependencies built from trace data, with health and request flow shown. It helps spot upstream and downstream issues.",
+   "topic": "APM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are ingestion controls and retention filters?",
+   "a": "Ingestion controls set sampling rules that decide which spans are sent and ingested. Retention filters decide which ingested spans are indexed for search and for how long.",
+   "topic": "APM",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does trace context propagation matter?",
+   "a": "Headers passed between services carry the trace and parent span IDs so spans join into one trace. Datadog supports its own headers and W3C Trace Context.",
+   "topic": "APM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does head-based sampling differ from tail-based approaches?",
+   "a": "Head-based sampling decides at the start of the trace, so interesting traces can be missed. Intelligent retention in Datadog keeps diverse and error traces after ingestion, though specifics should be checked in current documentation.",
+   "topic": "APM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Continuous Profiler?",
+   "a": "A feature that continuously collects low-overhead code profiles such as CPU, memory and locks, linked to traces. It shows which functions consume resources.",
+   "topic": "APM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you link traces and logs?",
+   "a": "Inject trace and span IDs into log records, using the tracer's log injection or the `dd.trace_id` and `dd.span_id` attributes. Datadog then lets you pivot from a trace to its logs.",
+   "topic": "APM",
+   "level": "Mid"
+  },
+  {
+   "q": "What does OpenTelemetry support in Datadog look like?",
+   "a": "Datadog can ingest OTLP data through the Agent or the OpenTelemetry Collector Datadog exporter. This lets teams use vendor-neutral instrumentation.",
+   "topic": "APM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enable log collection in the Agent?",
+   "a": "Set `logs_enabled: true` in `datadog.yaml` and configure log sources with files, ports or container collection. Logs are then shipped to Datadog.",
+   "topic": "Logs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a log pipeline?",
+   "a": "An ordered set of processors that parse and enrich logs after ingestion. Pipelines are filtered by query so only matching logs pass through.",
+   "topic": "Logs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Grok parser do?",
+   "a": "It extracts structured attributes from unstructured log text using Grok patterns and rules. It is a processor in a log pipeline.",
+   "topic": "Logs",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Log Facets and Measures?",
+   "a": "Facets are qualitative attributes used for grouping and filtering, and measures are quantitative attributes used for numeric aggregates. Both are defined on log attributes.",
+   "topic": "Logs",
+   "level": "Mid"
+  },
+  {
+   "q": "What are log indexes and exclusion filters?",
+   "a": "Indexes store logs for search and monitoring with a retention period. Exclusion filters drop a portion of logs from an index to control cost while the logs still pass through pipelines and archives.",
+   "topic": "Logs",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Logging without Limits and archives?",
+   "a": "Logs can be ingested, processed and generated into metrics without being indexed, with archives sending copies to your own storage like S3. Rehydration can later bring archived logs back for search.",
+   "topic": "Logs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a log-based metric?",
+   "a": "A metric generated from logs by counting matches or aggregating a numeric attribute. It lets you graph and alert on log patterns without indexing them.",
+   "topic": "Logs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the reserved attribute `status` in logs used for?",
+   "a": "It sets the log severity level such as info, warn or error. Remappers can map source fields to it.",
+   "topic": "Logs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do sensitive data scanner rules help?",
+   "a": "They detect and redact or hash patterns such as credit card numbers in logs, based on built-in or custom rules. They reduce exposure of sensitive data.",
+   "topic": "Logs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Real User Monitoring?",
+   "a": "Collection of performance and behavior data from real browsers and mobile apps, using an SDK. It reports page loads, user actions, errors and resource timing.",
+   "topic": "RUM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Core Web Vitals in RUM?",
+   "a": "Metrics such as Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift that measure loading, responsiveness and visual stability. RUM tracks them per view.",
+   "topic": "RUM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is session replay?",
+   "a": "A feature that reconstructs user sessions visually from recorded DOM changes. It helps understand user behavior and debug issues, with privacy masking options.",
+   "topic": "RUM",
+   "level": "Mid"
+  },
+  {
+   "q": "How does RUM connect to backend APM traces?",
+   "a": "The SDK can add trace headers to requests via `allowedTracingUrls`, linking frontend views to backend traces. This gives end-to-end visibility.",
+   "topic": "RUM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a RUM application and client token?",
+   "a": "A RUM application defines the app being monitored, and the client token authorizes the browser SDK to send data. The token is public, so it must not be an API key.",
+   "topic": "RUM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Datadog Synthetic Monitoring?",
+   "a": "Scripted tests that proactively simulate requests or user journeys from managed or private locations. They check availability and performance even without real traffic.",
+   "topic": "Synthetics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What test types are available in Synthetics?",
+   "a": "API tests (HTTP, SSL, DNS, TCP, gRPC and others), multistep API tests and browser tests, plus mobile app tests. Check current documentation for the full list.",
+   "topic": "Synthetics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are private locations?",
+   "a": "Containers you deploy inside your network that run Synthetic tests against internal endpoints. They report results to Datadog.",
+   "topic": "Synthetics",
+   "level": "Mid"
+  },
+  {
+   "q": "How can Synthetics run in CI/CD?",
+   "a": "Using the `datadog-ci` CLI or a CI integration to trigger tests and fail pipelines on test failure. This provides pre-release checks.",
+   "topic": "Synthetics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are assertions in API tests?",
+   "a": "Conditions such as status code, response time or body content that must be met for the test to pass. Failed assertions mark the run as failed.",
+   "topic": "Synthetics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an SLO in Datadog?",
+   "a": "A target for service reliability, such as 99.9% success over 30 days, tracked against an SLI. Datadog displays status, error budget and burn.",
+   "topic": "SLOs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What SLO types does Datadog support?",
+   "a": "Metric-based SLOs (good events over total events) and monitor-based SLOs (uptime from monitor state), plus time slice SLOs. Check current documentation for the latest types.",
+   "topic": "SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an error budget?",
+   "a": "The permitted amount of unreliability implied by the SLO target, for example 0.1% for a 99.9% target. Remaining budget guides release and reliability decisions.",
+   "topic": "SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a burn rate alert?",
+   "a": "An alert triggered when the error budget is being consumed faster than a set rate over a window. Multi-window burn rates catch both fast and slow burns.",
+   "topic": "SLOs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Datadog Cloud Security cover?",
+   "a": "Products for posture management, workload protection, application security and vulnerability detection. Names and packaging change, so check current documentation.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Cloud SIEM in Datadog?",
+   "a": "A feature that applies detection rules to logs for threat detection and generates security signals. Signals can be triaged and routed to notifications.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How can the Agent help with runtime security?",
+   "a": "The Agent can run runtime security monitoring that watches kernel-level file and process activity using rules. Detections are generated as signals.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Application Security Management?",
+   "a": "Detection and blocking of attacks and vulnerable code paths in running applications using the tracer. It leverages the same instrumentation as APM.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How should API keys be protected?",
+   "a": "Store them in a secrets manager, rotate them regularly, scope application keys, and avoid committing them to source control. Revoke any exposed key immediately.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What drives Datadog cost?",
+   "a": "Typically hosts, containers, custom metrics, ingested and indexed logs, APM spans and add-on products. Check current documentation for pricing details.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where can you see your usage?",
+   "a": "In the Plan & Usage page, which breaks down consumption by product and the usage API. Estimated cost views are also available.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you reduce log costs?",
+   "a": "Use exclusion filters, sampling, log-based metrics, archives and shorter retention. Avoid indexing noisy debug logs.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Metrics without Limits used for?",
+   "a": "Controlling which tags are queryable on custom metrics so you pay only for series you use. Datadog suggests tag configurations based on usage.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you set usage alerts?",
+   "a": "Create monitors on the estimated usage metrics, such as `datadog.estimated_usage.*`. They notify you before overages occur.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Is there a Terraform provider for Datadog?",
+   "a": "Yes, the `DataDog/datadog` provider manages monitors, dashboards, SLOs and more as code. Credentials are given by API and application keys.",
+   "topic": "Terraform/API",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which resource creates a monitor in Terraform?",
+   "a": "`datadog_monitor` defines the name, type, query, message and thresholds. Dashboards use `datadog_dashboard_json` or the typed `datadog_dashboard` resource.",
+   "topic": "Terraform/API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you post a custom metric through the HTTP API?",
+   "a": "Send a POST to the series endpoint with the `DD-API-KEY` header and a payload of metric name, points and tags. Check current documentation for the API version path.",
+   "topic": "Terraform/API",
+   "level": "Mid"
+  },
+  {
+   "q": "What header authenticates Datadog API calls?",
+   "a": "`DD-API-KEY` carries the API key, and `DD-APPLICATION-KEY` is added for endpoints that read or manage resources.",
+   "topic": "Terraform/API",
+   "level": "Mid"
+  },
+  {
+   "q": "How can the Agent be configured to use a proxy?",
+   "a": "Set the `proxy` section in `datadog.yaml` or `DD_PROXY_HTTP` and `DD_PROXY_HTTPS` env vars so traffic goes through your proxy. Allow outbound access to the Datadog endpoints for your site.",
+   "topic": "Agent",
+   "level": "Advanced"
+  },
+  {
+   "q": "What ports and protocols does the Agent use to send data?",
+   "a": "It sends data outbound over HTTPS (port 443) to Datadog endpoints by default. Some features like logs may use TCP or others, so check current documentation.",
+   "topic": "Agent",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Agent check collector flush interval default?",
+   "a": "Agent checks run every 15 seconds by default, which can be changed per check with `min_collection_interval`. Metrics are aggregated before being sent.",
+   "topic": "Agent",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce alert fatigue from flapping monitors?",
+   "a": "Use longer evaluation windows, recovery thresholds, composite monitors, anomaly detection or downtimes. Also tune thresholds to actionable levels.",
+   "topic": "Monitors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Datadog compute trace metrics if traces are sampled?",
+   "a": "The Agent computes request, error and latency stats over all traces it receives before sampling, so metrics remain accurate. Note that client-side sampling can reduce this, so check current documentation.",
+   "topic": "APM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can logs be correlated to infrastructure metrics?",
+   "a": "Shared tags such as host, service and env let you pivot from a graph to logs and back. Unified service tagging makes it consistent.",
+   "topic": "Logs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a browser test handle login to protect secrets?",
+   "a": "Store credentials as global variables marked secure, which are obfuscated in results. Reference them in steps instead of hardcoding.",
+   "topic": "Synthetics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an Incident Management feature in Datadog?",
+   "a": "A feature to declare, track and resolve incidents with timelines, tasks and postmortems. It integrates with monitors and chat tools.",
+   "topic": "Incidents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Datadog Service Catalog?",
+   "a": "A registry of services showing ownership, dependencies, health and documentation. Its name has changed over time, so check current documentation.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Datadog Marketplace?",
+   "a": "A catalog of integrations and apps created by partners. Some require separate licensing.",
+   "topic": "Integrations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Metrics Explorer?",
+   "a": "A UI for searching metrics, building graphs and exploring tags without building a dashboard. It is a quick way to inspect data.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  }
+ ]
+}

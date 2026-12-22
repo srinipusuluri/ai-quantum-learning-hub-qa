@@ -1,0 +1,115 @@
+{
+ "title": "Quantum Chemistry & Materials Science — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why is molecular electronic structure considered a natural fit for quantum computers?",
+   "options": [
+    "Chemical bonds only form near absolute zero temperature",
+    "Classical computers cannot store real-valued numbers at all",
+    "Exact states need exponentially many classical amplitudes",
+    "Quantum machines run every program faster than classical ones"
+   ],
+   "answer": 2,
+   "explain": "Electrons are quantum particles, and describing their joint state exactly grows exponentially with system size on classical machines."
+  },
+  {
+   "q": "What does the Born-Oppenheimer approximation assume?",
+   "options": [
+    "Nuclei are held fixed while electrons are solved",
+    "Electrons are held fixed while nuclei move quantum-mechanically",
+    "Electron-electron repulsion can be ignored in the calculation",
+    "All particles are treated as purely classical objects"
+   ],
+   "answer": 0,
+   "explain": "Because nuclei are much heavier, one solves the electronic problem at fixed nuclear positions, giving a potential energy surface."
+  },
+  {
+   "q": "What is the role of the Jordan-Wigner transformation?",
+   "options": [
+    "Reduces the basis set to fewer atomic orbitals for the problem",
+    "Converts nuclear coordinates into internal coordinates of motion",
+    "Corrects readout errors using the molecular point group",
+    "Maps fermionic operators onto Pauli strings on qubits"
+   ],
+   "answer": 3,
+   "explain": "Fermionic creation and annihilation operators must be encoded as qubit operators, and Jordan-Wigner does this using Pauli strings."
+  },
+  {
+   "q": "Why does VQE give an upper bound on the ground-state energy?",
+   "options": [
+    "Because the optimiser always converges to the exact minimum value",
+    "Variational principle: trial energies cannot go below ground energy",
+    "Because measurement noise can only ever raise the energy estimate",
+    "Because quantum hardware cannot represent lower-energy states exactly"
+   ],
+   "answer": 1,
+   "explain": "The variational principle guarantees that the expectation value of H in any normalised state is greater than or equal to the true ground-state energy."
+  },
+  {
+   "q": "In the simplest mapping of a molecule, how many qubits are needed?",
+   "options": [
+    "One per nucleus in the molecule, plus one per bond",
+    "One per electron, regardless of the basis set chosen",
+    "One per atomic orbital pair across all the atoms",
+    "About one per spin orbital in the chosen basis"
+   ],
+   "answer": 3,
+   "explain": "Each spin orbital is occupied or empty, so the standard mapping assigns one qubit to each spin orbital."
+  },
+  {
+   "q": "What is quantum phase estimation used for in chemistry?",
+   "options": [
+    "Reading energy eigenvalues, but needing deep fault-tolerant circuits",
+    "Tuning circuit parameters with a classical optimiser on noisy devices",
+    "Choosing which orbitals to include in an active space for DFT",
+    "Converting a molecule's geometry into a suitable basis set quickly"
+   ],
+   "answer": 0,
+   "explain": "QPE reads out eigenphases of the time-evolution operator, which gives energies with high precision but requires long coherent circuits."
+  },
+  {
+   "q": "What does density functional theory (DFT) use as its central quantity?",
+   "options": [
+    "The full many-electron wavefunction without any approximation",
+    "The positions of the nuclei and their vibrational modes only",
+    "The electron density with an approximate exchange-correlation term",
+    "A random sample of molecular configurations from a simulation"
+   ],
+   "answer": 2,
+   "explain": "DFT replaces the wavefunction by the electron density, trading exactness for speed through an approximate functional."
+  },
+  {
+   "q": "Why do single-reference methods like CCSD(T) struggle when bonds are stretched or broken?",
+   "options": [
+    "Basis sets cannot be defined for molecules with stretched bonds",
+    "Strong correlation means no single determinant dominates",
+    "Nuclei begin moving faster than the electrons can follow them",
+    "Energies become complex numbers once the bond is stretched"
+   ],
+   "answer": 1,
+   "explain": "Bond breaking creates near-degenerate configurations, so a method built around one reference determinant loses accuracy."
+  },
+  {
+   "q": "What distinguishes ADAPT-VQE from VQE with a fixed UCCSD ansatz?",
+   "options": [
+    "It uses no parameters and needs no classical optimiser at all",
+    "It swaps measurement for exact classical simulation of the state",
+    "It works only for the hydrogen molecule in a minimal basis",
+    "It grows the ansatz step by step using the largest gradients"
+   ],
+   "answer": 3,
+   "explain": "ADAPT-VQE grows a compact circuit iteratively by selecting the operator whose energy gradient is largest, often giving shallower circuits."
+  },
+  {
+   "q": "What does qubit tapering exploit to save qubits?",
+   "options": [
+    "The fact that some atoms in the molecule are identical in mass",
+    "Noise correlations between neighbouring qubits on the device",
+    "Hamiltonian symmetries, such as particle number or parity",
+    "A smaller basis set that is chosen at random each run"
+   ],
+   "answer": 2,
+   "explain": "Z2 symmetries let certain qubits be fixed to known values and removed, reducing the register without changing the relevant spectrum."
+  }
+ ]
+}

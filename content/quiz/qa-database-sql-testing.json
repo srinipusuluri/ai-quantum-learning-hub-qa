@@ -1,0 +1,115 @@
+{
+ "title": "Database & SQL Testing for QA — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does GROUP BY do in SQL?",
+   "options": [
+    "Sorts result rows by the listed columns in ascending order",
+    "Collapses rows sharing values for per-group aggregates",
+    "Deletes duplicate tables from the schema",
+    "Joins two tables on matching keys"
+   ],
+   "answer": 1,
+   "explain": "GROUP BY collapses rows sharing values, enabling functions like COUNT or SUM per group."
+  },
+  {
+   "q": "Which join returns every row from the left table even without a match on the right?",
+   "options": [
+    "INNER JOIN",
+    "CROSS JOIN",
+    "LEFT JOIN",
+    "SELF JOIN"
+   ],
+   "answer": 2,
+   "explain": "LEFT JOIN keeps every left row and fills unmatched right columns with NULL, useful for finding orphans."
+  },
+  {
+   "q": "What does the LIKE pattern 'A%' match?",
+   "options": [
+    "Values that end with the letter A only",
+    "Values that never contain an A",
+    "Values of exactly one character",
+    "Values that begin with the letter A"
+   ],
+   "answer": 3,
+   "explain": "The percent sign matches any run of characters, so 'A%' matches values starting with A."
+  },
+  {
+   "q": "What do the letters in ACID stand for in transaction theory?",
+   "options": [
+    "Atomicity, Consistency, Isolation, Durability",
+    "Atomicity, Concurrency, Integrity, Durability",
+    "Availability, Consistency, Isolation, Distribution",
+    "Authorise, Create, Import, Drop"
+   ],
+   "answer": 0,
+   "explain": "ACID guarantees reliable transactions: all-or-nothing, valid state, isolated and persistent."
+  },
+  {
+   "q": "How do you find rows in a source table that are missing from the target after a migration?",
+   "options": [
+    "SELECT * from the target table alone",
+    "INNER JOIN source to target on the business key",
+    "Compare the count of columns only",
+    "LEFT JOIN or EXCEPT, keeping rows with no match"
+   ],
+   "answer": 3,
+   "explain": "An anti-join or EXCEPT reveals records that did not migrate."
+  },
+  {
+   "q": "Why can NOT IN return surprising results?",
+   "options": [
+    "It silently removes duplicates from the result",
+    "A NULL in the list makes the result unknown",
+    "It is limited to ten listed values",
+    "It always forces a full index scan"
+   ],
+   "answer": 1,
+   "explain": "Comparisons with NULL are unknown, so NOT IN yields nothing; NOT EXISTS is safer."
+  },
+  {
+   "q": "What is join fan-out?",
+   "options": [
+    "A join the optimiser rewrites automatically",
+    "A join on the primary key of one table",
+    "A one-to-many join that inflates totals",
+    "A join across three or more indexes"
+   ],
+   "answer": 2,
+   "explain": "Duplicated parent rows after a one-to-many join cause sums and counts to be overstated."
+  },
+  {
+   "q": "What is a safe habit before running an UPDATE or DELETE on test data?",
+   "options": [
+    "Preview with a SELECT, then use a transaction",
+    "Run it inside autocommit so changes are logged",
+    "Run it on production first to compare",
+    "Turn off all constraints beforehand"
+   ],
+   "answer": 0,
+   "explain": "Previewing and using a transaction lets you verify affected rows and roll back mistakes."
+  },
+  {
+   "q": "What does testing a Type 2 slowly changing dimension verify?",
+   "options": [
+    "Old rows are overwritten without history",
+    "History is kept with effective dates and one current row",
+    "The table never receives any updates",
+    "The current row is overwritten and a history flag is set"
+   ],
+   "answer": 1,
+   "explain": "Type 2 keeps prior versions with validity ranges while exactly one row is flagged current."
+  },
+  {
+   "q": "A query is slow only on production-size data. What should you inspect first?",
+   "options": [
+    "The count of columns in the SELECT list",
+    "The order of columns in the CREATE TABLE",
+    "The execution plan, indexes and statistics",
+    "The font used in the SQL client"
+   ],
+   "answer": 2,
+   "explain": "Plans reveal full scans or poor join strategies that only hurt at scale, guiding index or query changes."
+  }
+ ]
+}

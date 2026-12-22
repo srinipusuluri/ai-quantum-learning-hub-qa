@@ -1,0 +1,606 @@
+{
+ "title": "Oracle SQL & PL/SQL — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "How do you find the nth highest salary in Oracle?",
+   "a": "Use DENSE_RANK: SELECT * FROM (SELECT e.*, DENSE_RANK() OVER (ORDER BY sal DESC) r FROM emp e) WHERE r = 3. Alternatively use OFFSET n-1 ROWS FETCH NEXT 1 ROW ONLY after selecting distinct salaries. DENSE_RANK handles ties correctly.",
+   "topic": "Analytic functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What are cursor attributes?",
+   "a": "%FOUND, %NOTFOUND, %ISOPEN and %ROWCOUNT describe the state of the most recent fetch. For implicit cursors, use the SQL% prefix. Check them immediately after the operation.",
+   "topic": "PL/SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you write a MERGE-based or bulk upsert in PL/SQL with error logging?",
+   "a": "Use MERGE for set-based work and DML error logging with LOG ERRORS INTO err$_t (REJECT LIMIT UNLIMITED) so bad rows are captured without failing the statement. For row-wise flexibility use FORALL with SAVE EXCEPTIONS. Prefer set-based SQL unless row logic requires PL/SQL.",
+   "topic": "PL/SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a SQL profile versus SQL patch?",
+   "a": "A SQL profile, created by the SQL Tuning Advisor, stores corrective statistics that improve cardinality estimates without changing the SQL text. A SQL patch injects hints into a statement without code changes. Both fix plans in production when code cannot be modified; availability depends on edition and licences.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain checkpoints and instance recovery.",
+   "a": "A checkpoint advances the point from which redo must be applied, by flushing dirty buffers via DBWR and updating headers. After a crash, SMON performs roll-forward using redo and then rolls back uncommitted transactions using undo. Checkpoint frequency trades recovery time against I/O.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is partition exchange and how is it used in data loading?",
+   "a": "ALTER TABLE t EXCHANGE PARTITION p WITH TABLE stage swaps a staging table with a partition as a metadata operation, loading large data almost instantly. It requires matching structure and constraints, with options such as INCLUDING INDEXES and WITHOUT VALIDATION. It is common in warehouse refresh.",
+   "topic": "Partitioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a PL/SQL block and what are its sections?",
+   "a": "A block has DECLARE for variables, BEGIN ... END for executable statements and an optional EXCEPTION section for error handling. Blocks can be anonymous or named such as procedures, functions and triggers. They can be nested.",
+   "topic": "PL/SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main memory structures SGA and PGA?",
+   "a": "The SGA is shared memory containing the buffer cache, shared pool, redo log buffer and more, used by all sessions. The PGA is private memory per server process for sorts, hashes and session data. Automatic memory management can size them, so check current documentation for your version.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare bitmap and B-tree indexes in OLTP versus warehouse systems.",
+   "a": "Bitmap indexes are compact on low-cardinality columns and combine efficiently with AND/OR in analytical queries, but bitmap locks cover many rows, so concurrent DML causes contention. B-tree indexes handle high-cardinality, concurrent OLTP well. Use bitmaps in read-mostly warehouses.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between CHAR, VARCHAR2 and NVARCHAR2?",
+   "a": "CHAR is fixed length and blank-padded, VARCHAR2 is variable length and the recommended string type, and NVARCHAR2 stores Unicode in the national character set. VARCHAR2 needs a length with BYTE or CHAR semantics, e.g. VARCHAR2(50 CHAR). Oracle treats the empty string as NULL.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a procedure and a function?",
+   "a": "A function must RETURN a value and can be used in SQL expressions if it meets purity rules, while a procedure performs actions and returns values only via OUT parameters. Both can be stored in the database or inside packages. Use functions for computations and procedures for operations.",
+   "topic": "PL/SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the DUAL table in Oracle?",
+   "a": "DUAL is a one-row, one-column table owned by SYS, used when you need a SELECT without a real table, such as SELECT SYSDATE FROM dual or SELECT my_seq.NEXTVAL FROM dual. Oracle requires a FROM clause in SELECT statements, which DUAL satisfies. Recent versions (23c) also allow SELECT without FROM; check current documentation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are undo and redo?",
+   "a": "Undo stores before-images for rollback, read consistency and flashback, and lives in the undo tablespace. Redo logs record all changes for recovery and are written by LGWR to online redo log files, then archived in ARCHIVELOG mode. Undo is for reversing, redo is for replaying.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between invoker's rights and definer's rights?",
+   "a": "Definer's rights (default) run with the privileges of the owner, enabling controlled access through procedures. AUTHID CURRENT_USER runs with the caller's privileges and resolves objects in the caller's schema. Choose invoker's rights for generic utilities and definer's rights for secured data access layers.",
+   "topic": "PL/SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are implicit and explicit cursors?",
+   "a": "Implicit cursors are created automatically for each DML and single-row SELECT INTO, exposing attributes like SQL%ROWCOUNT. Explicit cursors are declared by the developer for multi-row queries, with OPEN, FETCH and CLOSE. Cursor FOR loops simplify explicit cursor handling.",
+   "topic": "PL/SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are BULK COLLECT and FORALL?",
+   "a": "BULK COLLECT fetches many rows into a collection in one round trip between the PL/SQL and SQL engines, and FORALL sends all DML for a collection in one call. Together they reduce context switches and speed up batch processing dramatically. Use LIMIT with BULK COLLECT to cap memory.",
+   "topic": "Bulk",
+   "level": "Mid"
+  },
+  {
+   "q": "How does exception handling work in PL/SQL?",
+   "a": "Errors raise exceptions that transfer control to the EXCEPTION section where WHEN handlers match by name, such as NO_DATA_FOUND, TOO_MANY_ROWS or OTHERS. Use RAISE and RAISE_APPLICATION_ERROR(-20001,'msg') for custom errors. Avoid swallowing errors in WHEN OTHERS without logging or re-raising.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SQL%ROWCOUNT and a cursor FOR loop?",
+   "a": "SQL%ROWCOUNT reports how many rows the last DML affected. A cursor FOR loop implicitly opens, fetches into a record and closes a cursor, keeping code concise. It still processes row by row unless combined with BULK COLLECT.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are edition-based redefinition and package state invalidation?",
+   "a": "Edition-based redefinition lets you deploy new versions of PL/SQL and views alongside old ones for online upgrades. Package state is session-bound, and recompiling a package can raise ORA-04068 for sessions holding state. Design stateless packages or SERIALLY_REUSABLE where feasible.",
+   "topic": "PL/SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes ORA-01555 and how do you fix it?",
+   "a": "The query needs undo older than what remains because committed undo was overwritten, often during long queries on heavily updated tables or with too small undo retention. Fix by increasing UNDO_RETENTION and undo tablespace size, tuning long queries and avoiding frequent commits inside fetch loops over the same table.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between autonomous transactions and normal ones?",
+   "a": "PRAGMA AUTONOMOUS_TRANSACTION lets a subprogram commit or roll back independently of the caller's transaction. It is commonly used for logging errors that must persist even if the main transaction rolls back. Misuse can cause lock waits and inconsistent data.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is an empty string treated as NULL in Oracle?",
+   "a": "Oracle historically treats zero-length character values as NULL, unlike many other databases. So WHERE col = '' never matches and you must use IS NULL. This affects concatenation and porting from other databases.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are predefined, user-defined and non-predefined exceptions?",
+   "a": "Predefined ones such as NO_DATA_FOUND and ZERO_DIVIDE have names. Non-predefined ORA errors can be named with PRAGMA EXCEPTION_INIT, and user-defined ones are declared and RAISEd. DBMS_UTILITY.FORMAT_ERROR_BACKTRACE helps locate the line of failure.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between correlated and non-correlated subqueries, and EXISTS versus IN?",
+   "a": "A correlated subquery references the outer query and runs per outer row logically, while a non-correlated one runs once. EXISTS stops at the first match and handles NULLs safely, while NOT IN returns no rows if the subquery yields a NULL. Prefer NOT EXISTS for anti-joins.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "What join syntaxes does Oracle support?",
+   "a": "ANSI joins such as INNER JOIN, LEFT OUTER JOIN, FULL OUTER JOIN and CROSS JOIN, and the older (+) outer-join syntax. ANSI style is recommended because it separates join and filter conditions and supports full outer joins cleanly. The (+) operator is Oracle-specific legacy.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are collections in PL/SQL?",
+   "a": "Associative arrays (index-by tables), nested tables and VARRAYs hold sets of elements. Associative arrays are PL/SQL only and sparse, nested tables can be stored in columns and become sparse after delete, and VARRAYs have a max size. They are the basis for bulk operations.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you concatenate strings and handle NULLs in Oracle?",
+   "a": "Use the double-pipe operator or CONCAT (two arguments). NULL concatenated with a string yields the string, because NULL is treated as empty in concatenation. Use NVL(col,'x') or COALESCE to substitute defaults.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does LISTAGG do?",
+   "a": "LISTAGG(name, ', ') WITHIN GROUP (ORDER BY name) concatenates values from multiple rows into one string. It raises an error if the result exceeds the VARCHAR2 limit, though newer versions offer ON OVERFLOW TRUNCATE. It can also be used as an analytic function with OVER.",
+   "topic": "Analytic functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do COMMIT, ROLLBACK and SAVEPOINT work?",
+   "a": "COMMIT makes changes permanent and visible to others, ROLLBACK undoes uncommitted work, and SAVEPOINT marks a point to roll back to partially. DDL statements issue an implicit commit. Oracle starts a transaction automatically with the first DML.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain RMAN at a high level and the role of ARCHIVELOG mode.",
+   "a": "RMAN is Oracle's backup and recovery manager, performing full, incremental and block-level backups and restores. ARCHIVELOG mode archives filled redo logs, enabling online backups and point-in-time recovery. Without it, you can only restore to the last cold backup.",
+   "topic": "Backup",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are global temporary tables?",
+   "a": "They hold session-private or transaction-private data, defined with ON COMMIT DELETE ROWS or PRESERVE ROWS, while the structure is permanent. They are useful for intermediate results. Newer versions also offer private temporary tables; check current documentation.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "What are SQL plan baselines and how do they prevent regressions?",
+   "a": "Plan baselines store accepted execution plans for a statement, so the optimiser only uses verified plans and evaluates new ones before accepting. They protect against plan changes after upgrades or statistics refreshes. They are managed via DBMS_SPM; check current documentation for evolution settings.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a package and why use one?",
+   "a": "A package groups related procedures, functions, types and variables, with a specification as the public interface and a body as the implementation. Benefits include modularity, encapsulation, session state, overloading and fewer invalidation cascades. Packages load into memory on first use.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are bind variables and why do they matter?",
+   "a": "Bind variables replace literals in SQL, e.g. WHERE id = :id, allowing the shared pool to reuse cursors and avoiding hard parses. They also prevent SQL injection. Bind peeking and adaptive cursor sharing handle skewed data.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between WHERE and HAVING?",
+   "a": "WHERE filters rows before grouping and cannot use aggregates, while HAVING filters groups after aggregation. Put non-aggregate filters in WHERE so fewer rows are grouped. Example: SELECT dept, COUNT(*) FROM emp WHERE sal > 1000 GROUP BY dept HAVING COUNT(*) > 5.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a safe queue-like processing table with SKIP LOCKED?",
+   "a": "Workers run SELECT id FROM jobs WHERE status='NEW' FOR UPDATE SKIP LOCKED FETCH FIRST 10 ROWS ONLY, then update and commit. SKIP LOCKED lets parallel workers pick disjoint rows without waiting. Oracle Advanced Queuing is an alternative built for this.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle pagination in Oracle?",
+   "a": "In 12c use ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY. In older versions nest ROWNUM subqueries. For large offsets, keyset pagination with WHERE id > :last is more efficient.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a stored procedure and an anonymous block?",
+   "a": "A stored procedure is compiled and saved in the database with a name, can be granted to others and reused. An anonymous block is compiled each time it runs and is not stored. Use stored units for application logic and anonymous blocks for ad hoc scripts.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read an explain plan in Oracle?",
+   "a": "Run EXPLAIN PLAN FOR your_sql and then SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY) or use DBMS_XPLAN.DISPLAY_CURSOR for actual plans. Look at access paths (TABLE ACCESS FULL, INDEX RANGE SCAN), join methods (NESTED LOOPS, HASH JOIN), cardinality and cost. Compare estimated rows against actual rows to spot bad statistics.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain ROW_NUMBER, RANK and DENSE_RANK.",
+   "a": "ROW_NUMBER gives unique sequential numbers, RANK gives ties the same number and skips following numbers, and DENSE_RANK gives ties the same number without gaps. Use OVER (PARTITION BY dept ORDER BY sal DESC). To get the top earner per department, wrap them in a subquery and filter on rank = 1.",
+   "topic": "Analytic functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL, and what set operators exist?",
+   "a": "UNION removes duplicates through a sort or hash, UNION ALL keeps all rows and is faster. INTERSECT returns common rows, and MINUS (Oracle's version of EXCEPT) returns rows in the first query not in the second. Column counts and types must match.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DISTINCT and GROUP BY?",
+   "a": "DISTINCT removes duplicate rows from the result, while GROUP BY groups rows so you can apply aggregates such as COUNT or SUM. Without aggregates, both yield the same set, and Oracle often uses the same plan. Use GROUP BY when you need aggregation or HAVING.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do hierarchical queries with CONNECT BY work?",
+   "a": "SELECT LEVEL, ename FROM emp START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr walks the tree from the root downward. PRIOR marks the parent side, LEVEL gives depth, and ORDER SIBLINGS BY sorts within a level. SYS_CONNECT_BY_PATH builds a path string.",
+   "topic": "Hierarchical",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare nested loops, hash join and sort merge join.",
+   "a": "Nested loops are efficient for small outer sets with indexed inner access. Hash join builds a hash table on the smaller input and suits large unsorted sets with equality joins. Sort merge handles non-equality joins or pre-sorted inputs. The optimiser chooses by cost.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute a running total or moving average?",
+   "a": "Use SUM(amount) OVER (ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) for a running total, and AVG(amount) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) for a 7-row moving average. The window clause controls the frame. Without ROWS, the default RANGE frame treats ties as peers.",
+   "topic": "Analytic functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you convert between dates and strings?",
+   "a": "TO_DATE('2025-01-31','YYYY-MM-DD') converts strings to dates, and TO_CHAR(date,'DD-Mon-YYYY') does the reverse. Always specify the format mask rather than relying on NLS_DATE_FORMAT. Use TO_NUMBER for numeric conversion.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What partitioning methods does Oracle offer?",
+   "a": "Range, list, hash and composite partitioning, plus interval and reference partitioning. Partition pruning limits scans to relevant partitions, and partitions can be maintained individually (drop, exchange). It is a licensed option in some editions; check current documentation.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the NUMBER datatype?",
+   "a": "NUMBER(p,s) holds numerics with precision p and scale s, such as NUMBER(10,2) for money. It is Oracle's universal numeric type, with INTEGER and others being subtypes. Use BINARY_FLOAT or BINARY_DOUBLE only when you need IEEE floating behaviour.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why might Oracle ignore an index?",
+   "a": "Reasons include low selectivity or small tables where full scans are cheaper, functions applied to the indexed column, implicit datatype conversion, stale statistics, leading-wildcard LIKE, or NULLs with B-tree indexes. Check the explain plan and statistics before forcing hints.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do external tables and SQL*Loader differ?",
+   "a": "External tables let you query flat files as tables using ORACLE_LOADER or ORACLE_DATAPUMP, enabling SQL transforms during load. SQL*Loader is a client utility with control files for direct-path loads. External tables suit ETL inside the database, SQL*Loader suits straightforward file loads.",
+   "topic": "Data movement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a ref cursor and when do you use it?",
+   "a": "A REF CURSOR is a cursor variable that points to a query result set and can be passed between subprograms and to client applications. Use SYS_REFCURSOR for returning result sets from procedures. It supports dynamic queries via OPEN ... FOR.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between temporary, permanent and undo tablespaces?",
+   "a": "Permanent tablespaces hold persistent objects, temporary ones hold sort and hash spill data and global temporary tables, and undo tablespaces hold undo segments. Temp files are not backed up like regular datafiles. Size TEMP for large sorts and joins.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What are optimiser statistics and how are they gathered?",
+   "a": "Statistics describe row counts, distinct values, histograms and index clustering, used by the cost-based optimiser to estimate cardinalities. Gather with DBMS_STATS.GATHER_TABLE_STATS, usually via the automatic maintenance job. Stale or missing statistics cause bad plans.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "What are %TYPE and %ROWTYPE?",
+   "a": "%TYPE declares a variable with the datatype of a column or variable, and %ROWTYPE declares a record matching a table or cursor row. They keep code in sync with schema changes. Example: v_sal emp.sal%TYPE; r emp%ROWTYPE;.",
+   "topic": "PL/SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do roles, privileges and profiles work in Oracle?",
+   "a": "System privileges allow actions like CREATE TABLE, and object privileges grant access such as SELECT on a specific table. Roles bundle privileges for easy assignment, but roles are not active inside definer's rights procedures. Profiles manage password policies and resource limits.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Oracle flashback features?",
+   "a": "Flashback Query (AS OF TIMESTAMP) reads past data using undo, Flashback Table restores a table, Flashback Drop recovers dropped tables from the recycle bin, and Flashback Database rewinds the DB. Their reach depends on undo retention and configuration. Check current documentation for edition limits.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the MERGE statement work in Oracle?",
+   "a": "MERGE INTO target t USING source s ON (t.id = s.id) WHEN MATCHED THEN UPDATE SET ... WHEN NOT MATCHED THEN INSERT ... performs an upsert in one statement. It can also include DELETE WHERE inside the matched branch. It is atomic and efficient for bulk synchronisation.",
+   "topic": "MERGE",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the differences between ROWID and primary key based access?",
+   "a": "ROWID is the fastest physical locator, but it can change after operations such as table move, partition changes or row migration, so do not store it long term. Primary keys are logical and stable. ROWID is acceptable within one transaction, e.g. update by ROWID after a select.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose a query that suddenly became slow?",
+   "a": "Compare the current plan with historical ones via AWR or DBA_HIST_SQL_PLAN, check for statistics changes, bind peeking, data volume shifts and new indexes. Use SQL monitoring, DBMS_XPLAN.DISPLAY_CURSOR with ALLSTATS LAST to compare estimated and actual rows, then fix using statistics, indexes or baselines.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Oracle differ from other databases regarding isolation levels?",
+   "a": "It supports READ COMMITTED (default) and SERIALIZABLE, plus READ ONLY, using multiversioning, so readers do not block writers and vice versa. Serializable in Oracle is snapshot isolation and can raise ORA-08177 on conflicts. Write skew is possible, so use explicit locking when needed.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are IN, OUT and IN OUT parameters, and NOCOPY?",
+   "a": "IN is read-only, OUT returns a value, and IN OUT passes and returns. By default, OUT and IN OUT are copied; NOCOPY hints passing by reference, speeding large collections but with side effects on exceptions. Use it carefully.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the mutating table error?",
+   "a": "ORA-04091 occurs when a row-level trigger reads or modifies the table that is currently being changed by the triggering statement. Solutions include compound triggers, statement-level logic, or restructuring so rows are collected then processed after. Avoid querying the same table in row triggers.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect cycles in a hierarchy?",
+   "a": "Add NOCYCLE after CONNECT BY, and use CONNECT_BY_ISCYCLE to flag rows that loop back to an ancestor. Without NOCYCLE, a cycle raises ORA-01436. Recursive subquery factoring (WITH ... UNION ALL) is the ANSI alternative with a CYCLE clause.",
+   "topic": "Hierarchical",
+   "level": "Mid"
+  },
+  {
+   "q": "What is PIVOT and UNPIVOT?",
+   "a": "PIVOT turns row values into columns: SELECT * FROM t PIVOT (SUM(sales) FOR quarter IN ('Q1' AS q1, 'Q2' AS q2)). UNPIVOT does the reverse. The column list for PIVOT must be static unless using XML or dynamic SQL.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "What are PL/SQL context switches and how do you minimise them?",
+   "a": "Each call between the PL/SQL and SQL engines costs overhead, which is severe in row-by-row loops, and calling PL/SQL functions inside SQL per row adds more. Use set-based SQL where possible, BULK COLLECT and FORALL, and the WITH FUNCTION clause or the UDF pragma in recent versions. Measure with the profiler.",
+   "topic": "PL/SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are views and materialised views?",
+   "a": "A view is a stored query, with no data of its own. A materialised view stores query results physically and is refreshed on demand, on commit, or on a schedule using complete or fast refresh with materialised view logs. They speed up aggregations and remote data access.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the multitenant architecture (CDB and PDB)?",
+   "a": "A container database holds a root and one or more pluggable databases that appear as separate databases to applications. It simplifies consolidation, patching and cloning, since many PDBs share one instance. It has been the standard architecture in recent releases.",
+   "topic": "Multitenant",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is subquery factoring with WITH?",
+   "a": "WITH name AS (SELECT ...) defines named subqueries that can be reused, improving readability and sometimes performance via materialisation (the MATERIALIZE hint). Recursive WITH supports hierarchies. Oracle may inline or materialise automatically.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "What constraint types does Oracle provide?",
+   "a": "PRIMARY KEY, UNIQUE, FOREIGN KEY, NOT NULL and CHECK. Constraints can be enabled, disabled, deferred or set NOVALIDATE. Foreign keys should usually be indexed to avoid locking problems.",
+   "topic": "Constraints",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ROWNUM and how does it differ from ROWID?",
+   "a": "ROWNUM is a pseudo-column assigning sequence numbers to rows as they are returned, before ORDER BY is applied. ROWID is the physical address of a row, unique and the fastest access path. ROWNUM is for limiting result sets, ROWID for locating rows.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug and instrument PL/SQL code?",
+   "a": "Use DBMS_OUTPUT for simple tracing, an autonomous-transaction logging table for persistence, DBMS_APPLICATION_INFO to tag sessions and the PL/SQL hierarchical profiler (DBMS_HPROF) for performance. IDE debuggers such as SQL Developer allow breakpoints. Use FORMAT_ERROR_BACKTRACE in handlers.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Data Guard and RAC?",
+   "a": "RAC runs multiple instances against one shared database for scalability and instance-level high availability. Data Guard maintains a standby copy of the database, possibly remote, for disaster recovery and read offload with Active Data Guard. They are often combined; check licensing details.",
+   "topic": "High availability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a high-volume ETL load efficiently in Oracle?",
+   "a": "Use direct-path inserts with INSERT /*+ APPEND */ and NOLOGGING where recovery policy allows, parallel DML, partition exchange and external tables. Drop or disable indexes and constraints during load when safe, and gather statistics afterwards. Weigh logging against recoverability.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens during a commit, and what is the role of the log writer?",
+   "a": "On commit, the transaction gets an SCN and LGWR writes the redo buffer to the online redo log, and only then does the commit return, so data is durable even if dirty buffers are not yet written to datafiles by DBWR. Group commit batches multiple transactions. Commit time depends on redo log disk latency.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are tablespaces and datafiles?",
+   "a": "A tablespace is a logical storage container made of one or more datafiles on disk. Segments such as tables and indexes live in tablespaces, which are divided into extents and blocks. Common ones are SYSTEM, SYSAUX, UNDO, TEMP and user data tablespaces.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DELETE, TRUNCATE and DROP?",
+   "a": "DELETE removes rows with a WHERE clause, generates undo and can be rolled back. TRUNCATE removes all rows quickly, is DDL with an implicit commit and cannot be rolled back, and resets the high-water mark. DROP removes the table itself, possibly into the recycle bin.",
+   "topic": "DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do pipelined table functions work?",
+   "a": "A pipelined function returns rows incrementally using PIPE ROW and is queried with TABLE(func()), so consumers start receiving rows before the function finishes and memory stays low. It is useful for ETL transformations in SQL. Parallel-enabled pipelined functions can scale further.",
+   "topic": "PL/SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are ROLLUP, CUBE and GROUPING SETS?",
+   "a": "ROLLUP produces subtotals along a hierarchy plus a grand total, CUBE produces subtotals for all column combinations, and GROUPING SETS lets you list exactly which groupings you want. The GROUPING function distinguishes super-aggregate NULLs from real NULLs. They save multiple UNION ALL queries.",
+   "topic": "SQL features",
+   "level": "Mid"
+  },
+  {
+   "q": "What index types does Oracle provide?",
+   "a": "B-tree (default), bitmap, function-based, reverse key, composite, unique, domain and partitioned indexes, plus index-organised tables. Bitmap suits low-cardinality columns in read-heavy warehouses and is poor under concurrent DML. Choose by selectivity and workload.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is adaptive cursor sharing and bind peeking?",
+   "a": "With bind peeking, the optimiser looks at the first bind values at hard parse to pick a plan, which may be wrong for other values on skewed data. Adaptive cursor sharing lets Oracle create multiple child cursors for different bind ranges after detecting poor performance. Histograms are required to detect skew.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do parallel query and parallel DML work?",
+   "a": "The query coordinator splits work among parallel execution servers using a degree of parallelism, for large scans, joins and loads. Parallel DML needs ALTER SESSION ENABLE PARALLEL DML and a commit before further access. It helps big batch operations but can overload systems if overused.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do LAG and LEAD work?",
+   "a": "LAG(col, n, default) OVER (ORDER BY ...) reads a value from n rows before the current row, and LEAD reads ahead. They avoid self joins when comparing consecutive rows, e.g. month-over-month change. Partition by group to restart per group.",
+   "topic": "Analytic functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do sequences work in Oracle?",
+   "a": "CREATE SEQUENCE s START WITH 1 INCREMENT BY 1 CACHE 20; then use s.NEXTVAL and s.CURRVAL. Sequences are not gap-free because of caching, rollbacks and restarts. From 12c, identity columns (GENERATED ALWAYS AS IDENTITY) use sequences internally.",
+   "topic": "Sequences",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a compound trigger?",
+   "a": "A compound trigger combines BEFORE STATEMENT, BEFORE EACH ROW, AFTER EACH ROW and AFTER STATEMENT sections in one body with shared variables. It is a clean fix for the mutating table problem and for batching work. Available from 11g.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use a function-based index?",
+   "a": "When queries filter on an expression, such as WHERE UPPER(name) = 'ABC', a normal index cannot be used. CREATE INDEX i ON t (UPPER(name)) lets the optimiser use it. The expression in the query must match the indexed expression.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are NVL, NVL2, COALESCE and NULLIF?",
+   "a": "NVL(a,b) returns b if a is NULL. NVL2(a,b,c) returns b if a is not NULL, otherwise c. COALESCE returns the first non-null of many arguments and is ANSI standard, and NULLIF returns NULL when two values are equal. COALESCE short-circuits evaluation.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get the current date and time in Oracle?",
+   "a": "SYSDATE returns the database server date and time as DATE, SYSTIMESTAMP returns TIMESTAMP WITH TIME ZONE, and CURRENT_DATE uses the session time zone. Format with TO_CHAR(SYSDATE,'YYYY-MM-DD HH24:MI:SS'). DATE in Oracle includes a time component.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a trigger and what types exist?",
+   "a": "A trigger is stored code that fires automatically on events such as INSERT, UPDATE, DELETE, DDL or logon. They can be BEFORE or AFTER, row-level (FOR EACH ROW) or statement-level, and INSTEAD OF for views. Use sparingly, since hidden logic complicates debugging.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do row locks and deadlocks work in Oracle?",
+   "a": "DML takes row-level exclusive locks and a table-level row-exclusive lock, with readers never blocked. A deadlock arises when two sessions wait for each other, and Oracle raises ORA-00060 for one statement, which the application must handle. SELECT ... FOR UPDATE locks rows explicitly, and NOWAIT or SKIP LOCKED control waiting.",
+   "topic": "Locks",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does WHERE ROWNUM > 1 return no rows?",
+   "a": "ROWNUM is assigned as rows pass the filter, so the first candidate row gets ROWNUM 1, fails the condition, and the next candidate also becomes row 1. Use a subquery that exposes ROWNUM as a column, or OFFSET/FETCH.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do result caching and deterministic functions improve performance?",
+   "a": "RESULT_CACHE stores function or query results in the SGA and invalidates them when dependent data changes, helping lookup-heavy code. DETERMINISTIC tells the optimiser the function returns the same output for the same input, enabling function-based indexes and reuse. Misdeclaring either gives wrong results.",
+   "topic": "PL/SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dynamic SQL and how do you use it safely?",
+   "a": "EXECUTE IMMEDIATE runs SQL built at runtime, and DBMS_SQL gives lower-level control. Use bind variables with USING to avoid SQL injection and parse overhead, and DBMS_ASSERT for validating identifiers. Never concatenate untrusted input directly.",
+   "topic": "PL/SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does DECODE do and how does it compare with CASE?",
+   "a": "DECODE(expr, search1, result1, ..., default) is Oracle's inline if-else. CASE is ANSI standard, supports ranges and conditions, and works in PL/SQL too. Prefer CASE for readability and portability.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are hints and when should you use them?",
+   "a": "Hints such as /*+ INDEX(e emp_idx) */ or /*+ USE_HASH(a b) */ steer the optimiser. They are a last resort after fixing statistics, indexes and query shape, since they hard-code decisions that go stale. SQL plan baselines and SQL profiles are more maintainable alternatives.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you auto-generate a primary key in Oracle?",
+   "a": "In 12c and later use GENERATED BY DEFAULT AS IDENTITY on the column. In older versions use a sequence plus a BEFORE INSERT trigger that assigns :NEW.id := seq.NEXTVAL. Identity columns are simpler and less error-prone.",
+   "topic": "Sequences",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you fetch the top N rows in Oracle?",
+   "a": "Classic: SELECT * FROM (SELECT * FROM emp ORDER BY sal DESC) WHERE ROWNUM <= 5, because ROWNUM is assigned before sorting. From 12c you can write SELECT * FROM emp ORDER BY sal DESC FETCH FIRST 5 ROWS ONLY. Use OFFSET n ROWS for pagination.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is index clustering factor and why does it matter?",
+   "a": "The clustering factor measures how well table row order matches index order, from number of blocks (good) up to number of rows (poor). A high factor makes range scans through the index expensive because each entry hits a different block, so the optimiser prefers full scans. Rebuilding the table in index order or choosing different keys can help.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle errors in FORALL?",
+   "a": "Use SAVE EXCEPTIONS to continue past failures, then inspect SQL%BULK_EXCEPTIONS for the index and error code of each failing element. The block raises ORA-24381 at the end. Without SAVE EXCEPTIONS, the first error stops the statement and rolls back its changes.",
+   "topic": "Bulk",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a synonym?",
+   "a": "A synonym is an alias for a table, view, sequence or other object, helping hide schema ownership and location. Public synonyms are visible to all users, private ones only to the owner. They simplify application code when objects move.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Oracle handle read consistency?",
+   "a": "Oracle uses multiversion concurrency: readers see a consistent snapshot as of query start, reconstructed from undo, and never block writers. Writers block only on the same row. ORA-01555 snapshot too old happens when needed undo has been overwritten.",
+   "topic": "SQL features",
+   "level": "Mid"
+  }
+ ]
+}

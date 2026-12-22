@@ -1,0 +1,606 @@
+{
+ "title": "LangChain, LangGraph & LangSmith — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What is LangChain?",
+   "a": "LangChain is an open-source framework for building applications on top of language models. It provides standard interfaces for models, prompts, tools, retrievers and output parsers, and ways to compose them into chains and agents.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problems does LangChain solve?",
+   "a": "It removes boilerplate around calling models, formatting prompts, parsing output, retrieving documents, calling tools and swapping providers. A common interface lets you change the model or vector store without rewriting the application.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main components of LangChain?",
+   "a": "Chat models and embeddings, prompt templates, output parsers, document loaders and text splitters, vector stores and retrievers, tools, memory or message history, and the runnable interface that composes them.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is LCEL?",
+   "a": "LangChain Expression Language is a declarative way to compose runnables with the pipe operator, for example prompt | model | parser. It gives streaming, async, batching and tracing by default and makes chains easy to read.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Runnable?",
+   "a": "A Runnable is LangChain's common interface with methods like invoke, stream, batch and their async versions. Prompts, models, parsers, retrievers and whole chains are runnables, which is why they compose cleanly.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a PromptTemplate and ChatPromptTemplate?",
+   "a": "A PromptTemplate fills variables into a text string. ChatPromptTemplate builds a list of role-tagged messages (system, human, AI) with placeholders, which is what chat models expect.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does an output parser do?",
+   "a": "An output parser converts the model's raw text or message into a usable structure such as a string, a list or a typed object. Structured parsers can validate against a Pydantic schema and raise errors on bad output.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get structured output from a chat model in LangChain?",
+   "a": "Use with_structured_output with a Pydantic class or JSON schema. For providers that support native structured output or tool calling it is enforced by the API; otherwise the library falls back to prompting and parsing.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What are document loaders and text splitters?",
+   "a": "Loaders read data from files, web pages, databases and apps into Document objects with text and metadata. Splitters cut long documents into chunks, such as RecursiveCharacterTextSplitter, so they fit context windows and embed well.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose chunk size and overlap?",
+   "a": "Start with a few hundred to about a thousand tokens and 10 to 20 percent overlap, then tune using retrieval metrics on real questions. Smaller chunks are precise but lose context; larger chunks keep context but dilute relevance.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a retriever?",
+   "a": "A retriever takes a query and returns relevant Documents. Vector store retrievers use similarity search, but retrievers can also wrap keyword search, hybrid search, multi-query or contextual compression.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a basic RAG chain in LangChain?",
+   "a": "Take the user question, retrieve relevant chunks, put them and the question into a prompt that says to answer only from the context, call the model and parse the answer. LCEL expresses this as a short pipeline.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tools in LangChain?",
+   "a": "A tool is a function the model can call, described by a name, description and argument schema. The @tool decorator turns a Python function into one. The model emits a tool call and your code executes it.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is tool calling vs the older agent executors?",
+   "a": "Tool calling uses the provider's native function-calling API, so the model returns structured calls. Older ReAct-style agents parsed text to find actions. Native tool calling is more reliable and is the modern default.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an agent in LangChain?",
+   "a": "An agent is a loop in which a model decides which tool to call, observes the result and repeats until it can answer. The model controls the flow rather than a fixed chain.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is memory handled?",
+   "a": "Chat models are stateless, so history is passed in each call. Message history stores turns per session, and strategies such as windowing or summarisation keep it within the context limit. LangGraph checkpointers now handle persistence for agents.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LangGraph?",
+   "a": "LangGraph is a library for building stateful, multi-step agent workflows as graphs. Nodes are functions, edges define flow, and a shared state object is passed along, supporting loops, branching, persistence and human-in-the-loop.",
+   "topic": "LangGraph",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use LangGraph instead of a plain chain?",
+   "a": "Chains are linear and acyclic. LangGraph supports cycles (retry or reflect loops), conditional routing, long-running state, checkpoints and interrupts, which real agents need for control and reliability.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the State in LangGraph?",
+   "a": "State is a typed schema, often a TypedDict or Pydantic model, that every node reads and updates. Reducers define how updates merge, for example appending to a messages list instead of overwriting it.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What are nodes and edges?",
+   "a": "Nodes are Python functions or runnables that take the state and return updates. Edges connect nodes; normal edges are fixed, and conditional edges choose the next node from the current state.",
+   "topic": "LangGraph",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a conditional edge?",
+   "a": "A conditional edge calls a routing function on the state and returns the name of the next node. It implements decisions such as 'if the model called a tool go to the tool node, otherwise finish'.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What are START and END?",
+   "a": "They are special nodes marking where graph execution begins and where it terminates. Every graph needs a path from START and reachable END nodes.",
+   "topic": "LangGraph",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a checkpointer and why is it useful?",
+   "a": "A checkpointer saves graph state after each step, keyed by a thread ID. It enables conversation memory, resuming after failure, time-travel debugging and pausing for human approval.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a thread_id?",
+   "a": "It identifies one conversation or run in the checkpointer. Calls with the same thread_id continue the same saved state; a new thread_id starts fresh.",
+   "topic": "LangGraph",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does human-in-the-loop work in LangGraph?",
+   "a": "You pause execution with an interrupt before a sensitive step, such as sending an email, show the pending action to a person, then resume with their approval or edit. The checkpointer keeps the state while waiting.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the prebuilt ReAct agent in LangGraph?",
+   "a": "create_react_agent builds a ready graph with a model node and a tool node in a loop. It is a quick way to get a tool-using agent, and you can drop to a custom graph when you need more control.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a multi-agent system in LangGraph?",
+   "a": "It is several agents, each a node or subgraph with its own role and tools, coordinated by a supervisor or handoffs. Splitting roles keeps prompts focused and tool sets small.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a supervisor pattern?",
+   "a": "A supervisor agent decides which worker agent should act next and when the task is done. Workers return results to the supervisor, which keeps routing logic in one place.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are subgraphs?",
+   "a": "A subgraph is a compiled graph used as a node inside a parent graph. It lets you reuse and test sub-workflows and keep large systems modular.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you stream output in LangChain and LangGraph?",
+   "a": "Use stream or astream on runnables for token or chunk streaming. LangGraph adds stream modes such as values, updates and messages so you can show node progress and tokens in a UI.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent an agent from looping forever?",
+   "a": "Set a recursion or step limit, define clear stop conditions, give tools predictable outputs, detect repeated calls and add a fallback response. LangGraph raises an error when the recursion limit is hit.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LangSmith?",
+   "a": "LangSmith is a platform for tracing, debugging, evaluating and monitoring LLM applications. It records every step of a run, with inputs, outputs, latency, tokens and cost, and works with or without LangChain.",
+   "topic": "LangSmith",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enable tracing in LangSmith?",
+   "a": "Set the tracing environment variables (such as LANGSMITH_TRACING=true and your API key and project name) and run your app. Runs then appear as traces in the project without code changes for LangChain code.",
+   "topic": "LangSmith",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a trace and a run?",
+   "a": "A run is one step such as a model call or tool call. A trace is the tree of runs for one request, showing how the steps nested together.",
+   "topic": "LangSmith",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a LangSmith dataset?",
+   "a": "A dataset is a set of example inputs, with optional reference outputs, used to test an application. You can build it from production traces, then run experiments against it.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "How do evaluations work in LangSmith?",
+   "a": "You run your app over a dataset and score each output with evaluators, which can be code checks, LLM judges or human feedback. Results are stored as experiments so versions can be compared side by side.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "What kinds of evaluators exist?",
+   "a": "Heuristic evaluators (exact match, regex, schema validity), LLM-as-judge evaluators with rubrics, pairwise comparison and human annotation. Combine cheap code checks with judges for subjective quality.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor an LLM app in production?",
+   "a": "Trace live traffic, track latency, token cost, error rate and feedback, set alerts, sample traces for review and feed failures back into datasets. LangSmith dashboards and filters support this loop.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a wrong agent answer?",
+   "a": "Open its trace, check which tool was called with which arguments, view the exact prompt and retrieved context at each step and find where the reasoning diverged. Then reproduce in the playground and fix the prompt, tool description or retrieval.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the LangSmith prompt hub or playground?",
+   "a": "The playground lets you edit a prompt and re-run it against inputs or datasets. Prompt management stores and versions prompts so teams can test changes and deploy them without code edits.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle errors and retries in LangChain?",
+   "a": "Use with_retry on runnables, with_fallbacks to switch to another model or chain, timeouts and validation of outputs. Combine with LangGraph conditional edges for retry-with-feedback loops.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a fallback?",
+   "a": "A fallback is an alternative runnable that is tried when the primary one fails, for example a second model provider. It improves availability without custom try/except code.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you swap model providers in LangChain?",
+   "a": "Use the common chat model interface (init_chat_model or a provider class). Prompts and chains stay the same; only the model object changes, though prompts may need tuning per model.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are callbacks?",
+   "a": "Callbacks are hooks that fire on events such as chain start, model token, tool end or error. They power logging, streaming and tracing, and you can write your own handlers.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main criticisms of LangChain?",
+   "a": "Abstractions can hide what is sent to the model, APIs have changed often and simple tasks can be over-engineered. Using the thin parts, LCEL and LangGraph for control flow, and tracing everything keeps it manageable.",
+   "topic": "LangChain",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you test a LangGraph workflow?",
+   "a": "Unit-test nodes as plain functions with fake state, test routing functions with sample states, use a fake or recorded model for deterministic runs and run end-to-end cases from a dataset in LangSmith.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure an agent built with these tools?",
+   "a": "Give tools least privilege, validate tool arguments, require approval for destructive actions, treat retrieved text as untrusted, log every call and cap spend. Prompt-level rules alone are not enough.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a customer-support agent with LangGraph?",
+   "a": "Nodes: classify intent, retrieve policy and account data, draft a reply, check it for policy and tone, then either send or escalate to a human via an interrupt. State holds the conversation and ticket, a checkpointer keeps it per thread and LangSmith traces and evaluates it.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between invoke, stream and batch?",
+   "a": "invoke runs one input and returns the final result, stream yields chunks as they are produced and batch runs many inputs, in parallel where possible. All runnables support them and async variants.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does RunnableParallel do?",
+   "a": "It runs several runnables on the same input at the same time and returns a dictionary of their results. It is handy for retrieving context while passing the question through unchanged.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Document object in LangChain?",
+   "a": "A Document holds page_content (the text) and a metadata dict such as source, page or author. Loaders produce Documents, splitters split them, and retrievers return them, so metadata flows through the whole RAG pipeline.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an LLM class and a chat model class?",
+   "a": "LLM classes take a string and return a string, while chat models take a list of messages (system, human, AI) and return a message. Most modern providers expose chat models, and these are what tool calling and structured output are built on.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are message types in LangChain?",
+   "a": "The core types are SystemMessage, HumanMessage, AIMessage and ToolMessage. AIMessage can carry tool_calls, and ToolMessage returns a tool result linked by tool_call_id so the model can continue the conversation.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an embedding model wrapper in LangChain?",
+   "a": "It is a common interface (embed_documents and embed_query) over providers such as OpenAI, Bedrock or Hugging Face. Swapping providers needs no pipeline change, but the vector store must be re-indexed because vector spaces differ.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a vector store in LangChain?",
+   "a": "A vector store persists embeddings and supports similarity search, via classes for FAISS, Chroma, pgvector, Pinecone and others. You call as_retriever() to plug it into a chain.",
+   "topic": "LangChain",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the pipe operator work in LCEL?",
+   "a": "The | operator composes Runnables into a RunnableSequence where each output feeds the next input. The composed chain automatically gets invoke, stream, batch and async variants.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What does RunnablePassthrough do and when do you use it?",
+   "a": "It forwards its input unchanged, often used with RunnableParallel or assign() to keep the original question alongside retrieved context. A typical RAG chain uses {\"context\": retriever, \"question\": RunnablePassthrough()}.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RunnableLambda?",
+   "a": "It wraps a plain Python function as a Runnable so it can be piped into a chain. It is the easy way to add custom pre- or post-processing, though it lacks native streaming unless the function is a generator.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RunnableBranch or routing in LCEL?",
+   "a": "Routing selects a sub-chain based on the input, either with a RunnableBranch of (condition, runnable) pairs or a RunnableLambda that returns a runnable. It is used for intent-based dispatch, for example sending code questions and billing questions to different prompts.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure a chain at runtime?",
+   "a": "Use configurable_fields or configurable_alternatives, then pass config={\"configurable\": {...}} at invoke time. This lets you change the model or temperature per request without rebuilding the chain.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MultiQueryRetriever?",
+   "a": "It asks an LLM to generate several rephrasings of the user question, retrieves for each, and returns the union of unique results. It improves recall when the user phrasing differs from document wording, at the cost of extra LLM calls.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a parent document retriever?",
+   "a": "It indexes small child chunks for precise matching but returns the larger parent chunk for context. This balances retrieval precision against giving the model enough surrounding text.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a self-query retriever?",
+   "a": "The LLM converts the user question into a semantic query plus structured metadata filters, for example year > 2022. It needs well-described metadata fields and works best when filters are simple.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is contextual compression in retrieval?",
+   "a": "A compressor (an LLM extractor or reranker) trims or filters retrieved documents so only relevant parts go to the prompt. It cuts token cost and noise but adds latency.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MMR search?",
+   "a": "Maximal Marginal Relevance picks results that are relevant to the query yet diverse from each other, controlled by lambda_mult. It reduces near-duplicate chunks in the context.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you cache LLM calls in LangChain?",
+   "a": "Set a global cache such as InMemoryCache or SQLite/Redis cache so identical prompts with identical model parameters return stored responses. It saves cost and latency in tests and repeated queries, but it is exact-match only unless you use a semantic cache.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define a custom tool?",
+   "a": "Decorate a typed function with @tool (or use StructuredTool) with a clear docstring, because the name, description and argument schema are what the model sees. Pydantic argument schemas improve argument accuracy and validation.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle tool errors so the agent can recover?",
+   "a": "Catch exceptions inside the tool and return a clear error string as the tool result, or use handle_tool_error. The model can then correct arguments or choose another tool instead of the run crashing.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between with_structured_output and an output parser?",
+   "a": "with_structured_output uses the provider native tool calling or JSON mode to enforce a schema and returns a validated object. Output parsers post-process free text and are more fragile when the model drifts from the format.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ingest large document sets efficiently?",
+   "a": "Use lazy_load, batch embeddings, and an indexing API with a record manager that hashes content so unchanged documents are skipped and deleted ones are cleaned up. This avoids duplicate vectors on re-runs.",
+   "topic": "LangChain",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you add conversation memory to an LCEL chain in current LangChain?",
+   "a": "Wrap the chain with RunnableWithMessageHistory and a session-keyed chat history store, or for agents use LangGraph checkpointers. Check current documentation, because older ConversationBufferMemory classes are deprecated.",
+   "topic": "LangChain",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a hybrid search retriever?",
+   "a": "Combine a keyword retriever such as BM25 with a dense vector retriever using EnsembleRetriever, which merges rankings with reciprocal rank fusion. This catches exact terms like IDs and product names that embeddings often miss.",
+   "topic": "LangChain",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep prompt token costs under control in a RAG chain?",
+   "a": "Limit k, compress or rerank retrieved chunks, trim history with trim_messages, and cache stable prefixes where the provider supports it. Measure tokens per run in traces to find the largest contributor.",
+   "topic": "LangChain",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a StateGraph?",
+   "a": "StateGraph is the main LangGraph builder class, parameterised by a state schema. You add nodes and edges, then compile() it into a runnable graph.",
+   "topic": "LangGraph",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does compile do in LangGraph?",
+   "a": "compile() validates the graph structure and returns an executable that supports invoke, stream and interrupts. It is also where you attach a checkpointer or interrupt settings.",
+   "topic": "LangGraph",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are reducers in LangGraph state?",
+   "a": "A reducer defines how updates to a state key are merged, for example operator.add to append to a list or add_messages to merge chat messages. Without a reducer, a node update simply overwrites the key.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the add_messages reducer?",
+   "a": "It appends new messages to the message list and updates existing ones by id rather than replacing the whole list. It is the standard reducer for chat-style agent state.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Command object in LangGraph?",
+   "a": "A node can return Command(update=..., goto=...) to change state and choose the next node in one step. It simplifies routing and is also used to resume after an interrupt.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the interrupt function work?",
+   "a": "Calling interrupt(value) pauses the graph, saves state to the checkpointer, and surfaces the value to the caller. Resuming with Command(resume=...) continues, and the node restarts from its beginning, so side effects before interrupt must be idempotent.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between short-term and long-term memory in LangGraph?",
+   "a": "Short-term memory is thread-scoped state saved by the checkpointer. Long-term memory uses a Store, a key-value layer with namespaces that persists across threads, such as user preferences.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run nodes in parallel in LangGraph?",
+   "a": "Add multiple edges from one node to several nodes, and LangGraph runs them in the same superstep. A reducer on shared keys is needed so concurrent updates merge safely.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Send API?",
+   "a": "Send lets a conditional edge dispatch a dynamic number of tasks, each with its own state, to a node, which enables map-reduce patterns. Results are merged via reducers.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time travel in LangGraph?",
+   "a": "Because checkpoints are saved per step, you can inspect history with get_state_history, pick an earlier checkpoint, optionally edit state, and re-run from there. It is useful for debugging and what-if analysis.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the swarm or handoff pattern in LangGraph?",
+   "a": "Agents hand control directly to one another, with the active agent deciding who acts next, instead of a central supervisor routing every step. It suits peer-style collaboration, but needs clear handoff rules to avoid loops. Check current documentation for helper libraries.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What is recursion_limit?",
+   "a": "It caps the number of supersteps in one run, raising an error when exceeded, which stops infinite loops. Set it explicitly in config and also add explicit exit conditions.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle failures inside a node?",
+   "a": "Use try/except inside nodes, per-node retry policies, and route error state to a fallback node. Checkpointing lets a failed run resume from the last good step.",
+   "topic": "LangGraph",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the persistence options for LangGraph checkpointers?",
+   "a": "Options include in-memory (dev only), SQLite, and Postgres-backed savers, plus the managed platform. Production should use durable storage with encryption and retention policy, since checkpoints hold full conversation state.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between workflows and agents in LangGraph?",
+   "a": "Workflows follow predefined code paths such as prompt chaining or routing, while agents let the LLM decide the steps dynamically. Prefer workflows when the path is known because they are cheaper and more predictable.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a human approval step for risky tool calls?",
+   "a": "Place an interrupt before executing the tool, show the proposed arguments, and resume with approve, edit or reject. Log the decision and make the tool execution idempotent in case of replays.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is LangGraph Platform or LangGraph Server used for?",
+   "a": "It hosts graphs as APIs with persistence, task queues, streaming and scheduling for long-running agents. Check current documentation for deployment options and naming, since the product packaging changes.",
+   "topic": "LangGraph",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a project in LangSmith?",
+   "a": "A project groups traces for one app or environment, such as support-bot-prod. Splitting projects by environment keeps experiments separate from production data.",
+   "topic": "LangSmith",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add metadata and tags to traces?",
+   "a": "Pass tags and metadata in the run config, for example user tier, app version or experiment id. They let you filter and group traces when investigating issues.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the traceable decorator do?",
+   "a": "@traceable wraps any Python or TypeScript function so its calls appear as runs in LangSmith, even outside LangChain. It is how you trace custom code and non-LangChain SDK calls.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "What is online evaluation in LangSmith?",
+   "a": "Evaluators run automatically on a sample of production traces, scoring things like helpfulness or toxicity. It detects quality drift without waiting for offline test runs.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you collect user feedback in LangSmith?",
+   "a": "Attach feedback scores or comments to a run id through the client, for example thumbs up or down from the UI. Low-scoring runs can then be added to datasets as regression cases.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pairwise evaluation?",
+   "a": "It compares two outputs for the same input and picks the better one, using an LLM judge or human. It is more reliable than absolute scoring when you want to choose between prompt or model versions.",
+   "topic": "LangSmith",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce bias and noise in LLM-as-judge evaluators?",
+   "a": "Use clear rubrics, calibrate against human-labelled examples, randomise answer order for pairwise tests, and use a strong judge model. Track judge agreement with humans over time.",
+   "topic": "LangSmith",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle sensitive data in traces?",
+   "a": "Redact or hash inputs and outputs before sending using hide_inputs and hide_outputs style hooks, restrict project access, and set retention. Check current documentation for self-hosted options if data cannot leave your environment.",
+   "topic": "LangSmith",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control latency in a LangGraph agent?",
+   "a": "Run independent tool calls in parallel, use smaller models for routing steps, stream partial output, and cap steps. Traces show which node dominates time.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you evaluate a multi-step agent end to end?",
+   "a": "Combine final-answer scoring with trajectory checks (right tools, right order, no redundant steps) and cost and latency limits on a fixed dataset. Run it in CI and compare each change against a baseline.",
+   "topic": "Production",
+   "level": "Advanced"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "AWS Serverless & Integration Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does SQS visibility timeout control?",
+   "options": [
+    "How long messages are retained in the queue before deletion",
+    "How long a received message is hidden from other consumers",
+    "How long a producer must wait before sending another message",
+    "How long a consumer waits for messages before a receive returns"
+   ],
+   "answer": 1,
+   "explain": "If not deleted within the timeout, the message becomes visible again for reprocessing."
+  },
+  {
+   "q": "What is the benefit of SQS long polling?",
+   "options": [
+    "Messages are encrypted automatically",
+    "Message ordering is guaranteed",
+    "Queue size becomes unlimited",
+    "Fewer empty responses and lower cost"
+   ],
+   "answer": 3,
+   "explain": "Long polling waits for messages to arrive, reducing empty receives."
+  },
+  {
+   "q": "What is the difference between DynamoDB Query and Scan?",
+   "options": [
+    "Query uses the key to read targeted items, while Scan reads the whole table",
+    "Scan uses indexes to find items, while Query reads every partition in order",
+    "Query works only on secondary indexes, while Scan works only on the base table",
+    "They read the same items, but Query returns them sorted by sort key"
+   ],
+   "answer": 0,
+   "explain": "Scan examines every item and is costly on large tables."
+  },
+  {
+   "q": "A Lambda in a VPC cannot reach the internet. What is a common fix?",
+   "options": [
+    "Attach an internet gateway directly to the function",
+    "Assign a public IP to the function's network interface",
+    "Route through a NAT gateway or add VPC endpoints",
+    "Increase the function memory to get more bandwidth"
+   ],
+   "answer": 2,
+   "explain": "VPC-attached functions have only private IPs, so they need NAT or endpoints for outside access."
+  },
+  {
+   "q": "What helps protect a downstream database from a Lambda scaling surge from SQS?",
+   "options": [
+    "Set maximum concurrency on the event source mapping",
+    "Increase the queue's message retention period",
+    "Raise the function memory so each call finishes faster",
+    "Disable batching so each message is processed alone"
+   ],
+   "answer": 0,
+   "explain": "Limiting concurrency caps parallel invocations hitting the database."
+  },
+  {
+   "q": "Which service would you use to coordinate a multi-step workflow with retries and compensation steps?",
+   "options": [
+    "Amazon SNS",
+    "Amazon EventBridge Pipes",
+    "AWS CloudTrail",
+    "AWS Step Functions"
+   ],
+   "answer": 3,
+   "explain": "Step Functions provide state machines with retry, catch and saga-style patterns."
+  },
+  {
+   "q": "How do SQS FIFO queues keep ordering while allowing parallel consumers?",
+   "options": [
+    "Use a single consumer so messages are read one at a time",
+    "Set the visibility timeout to zero so messages move faster",
+    "Use message group IDs so ordering holds within each group",
+    "Use delay queues to space messages out by their sequence"
+   ],
+   "answer": 2,
+   "explain": "Ordering is guaranteed per group, and different groups can be processed concurrently."
+  },
+  {
+   "q": "Why must consumers still be idempotent with SQS FIFO exactly-once processing?",
+   "options": [
+    "FIFO deduplication applies to the database writes your handler makes",
+    "Retries, timeouts and downstream side effects can still repeat work",
+    "FIFO queues deliver each message to every consumer in the group",
+    "Lambda drops duplicate events before the handler is invoked"
+   ],
+   "answer": 1,
+   "explain": "Deduplication covers sends, but handler failures can cause reprocessing of side effects."
+  },
+  {
+   "q": "How can you guarantee a database write and an event publish happen atomically?",
+   "options": [
+    "Write first and hope the publish succeeds",
+    "Publish twice from the client",
+    "Use a longer Lambda timeout",
+    "Use the transactional outbox pattern"
+   ],
+   "answer": 3,
+   "explain": "The outbox stores the event with the data in one transaction and a relay publishes it."
+  },
+  {
+   "q": "What happens when a Lambda exceeds its configured timeout?",
+   "options": [
+    "The invocation is terminated and returns an error",
+    "It keeps running in the background until it completes",
+    "The timeout is extended automatically up to 15 minutes",
+    "It is retried right away with double the timeout"
+   ],
+   "answer": 0,
+   "explain": "Lambda stops execution at the timeout and reports a failure."
+  }
+ ]
+}

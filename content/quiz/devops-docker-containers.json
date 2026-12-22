@@ -1,0 +1,115 @@
+{
+ "title": "Docker & Containers — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "How does a container fundamentally differ from a virtual machine?",
+   "options": [
+    "It shares the host kernel and isolates processes",
+    "It runs its own full guest kernel on virtual hardware",
+    "It always needs a hypervisor to start",
+    "It can only run on Linux hosts with no isolation"
+   ],
+   "answer": 0,
+   "explain": "Containers are isolated processes sharing the host kernel, while VMs run a separate guest OS."
+  },
+  {
+   "q": "Which command lists all containers, including stopped ones?",
+   "options": [
+    "docker images -a",
+    "docker ps -a",
+    "docker ls --running",
+    "docker stats --all"
+   ],
+   "answer": 1,
+   "explain": "docker ps -a shows running and stopped containers; plain docker ps shows only running."
+  },
+  {
+   "q": "Why is package.json usually copied before the rest of the source in a Node Dockerfile?",
+   "options": [
+    "To make the image smaller by skipping source files",
+    "To run the app before dependencies are installed",
+    "To let the dependency install layer be cached",
+    "Because Docker requires JSON files first"
+   ],
+   "answer": 2,
+   "explain": "Layer caching means dependencies are reinstalled only when package.json changes."
+  },
+  {
+   "q": "What is the main purpose of a multi-stage build?",
+   "options": [
+    "Run several containers from one Dockerfile at once",
+    "Build the same image on multiple hosts in parallel",
+    "Encrypt each layer with a separate key",
+    "Keep build tools out of the final smaller image"
+   ],
+   "answer": 3,
+   "explain": "Later stages copy only needed artifacts, so compilers and build dependencies are left behind."
+  },
+  {
+   "q": "What does the EXPOSE instruction in a Dockerfile do?",
+   "options": [
+    "Opens the port on the host firewall",
+    "Maps the container port to a random host port",
+    "Documents a port without publishing it",
+    "Forces the app to bind to that port"
+   ],
+   "answer": 2,
+   "explain": "EXPOSE is metadata; publishing requires -p or -P at run time."
+  },
+  {
+   "q": "What is the difference between ARG and ENV?",
+   "options": [
+    "ARG is runtime only; ENV is build-time only",
+    "ARG is build-time only; ENV persists in the running container",
+    "ARG is for secrets; ENV is for public values only",
+    "They are identical aliases"
+   ],
+   "answer": 1,
+   "explain": "ARG values exist during build, whereas ENV values remain set in containers started from the image."
+  },
+  {
+   "q": "Which statement about Compose depends_on is correct?",
+   "options": [
+    "It guarantees the dependency is fully ready to accept traffic",
+    "It restarts dependencies when they fail",
+    "It copies volumes between services",
+    "It controls start order but not application readiness"
+   ],
+   "answer": 3,
+   "explain": "Without a healthcheck condition, depends_on only orders container startup."
+  },
+  {
+   "q": "Why should --privileged generally be avoided?",
+   "options": [
+    "It grants broad host capabilities and device access",
+    "It makes containers run slower than normal",
+    "It prevents the container from using networking",
+    "It disables image layer caching"
+   ],
+   "answer": 0,
+   "explain": "Privileged containers weaken isolation, so a compromise can affect the host."
+  },
+  {
+   "q": "What does a manifest list (multi-arch image) allow?",
+   "options": [
+    "Several containers to share one filesystem",
+    "One image tag to resolve to the right platform variant",
+    "Images to be signed without a registry",
+    "Layers to be merged across architectures"
+   ],
+   "answer": 1,
+   "explain": "The manifest list maps platforms like amd64 and arm64 to platform-specific images under one tag."
+  },
+  {
+   "q": "Which Linux kernel features primarily make containers possible?",
+   "options": [
+    "Kernel modules and initramfs",
+    "Systemd units and journald",
+    "Namespaces and cgroups",
+    "SELinux and iptables only"
+   ],
+   "answer": 2,
+   "explain": "Namespaces isolate what a process sees, and cgroups limit the resources it can use."
+  }
+ ]
+}

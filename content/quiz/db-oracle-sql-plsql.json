@@ -1,0 +1,115 @@
+{
+ "title": "Oracle SQL & PL/SQL — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "In Oracle, what is the result of comparing an empty string literal with = ''?",
+   "options": [
+    "True, because both sides are the same zero-length string",
+    "Unknown, because an empty string is treated as NULL",
+    "False, because '' and NULL are different values",
+    "An error is raised"
+   ],
+   "answer": 1,
+   "explain": "Oracle treats '' as NULL, so equality yields unknown; use IS NULL."
+  },
+  {
+   "q": "Which statement removes all rows quickly and cannot be rolled back as part of normal DML?",
+   "options": [
+    "DELETE FROM table",
+    "ROLLBACK table",
+    "UPDATE table SET NULL",
+    "TRUNCATE TABLE"
+   ],
+   "answer": 3,
+   "explain": "TRUNCATE is DDL; it deallocates storage and commits implicitly."
+  },
+  {
+   "q": "What is the main benefit of bind variables?",
+   "options": [
+    "Statements share parsed plans and are protected from SQL injection",
+    "They force every query to use an index instead of a full table scan",
+    "They cache result sets permanently so queries never re-execute",
+    "They let statements skip redo logging, so commits are much faster"
+   ],
+   "answer": 0,
+   "explain": "Bind variables avoid repeated hard parses and keep user input separate from SQL text."
+  },
+  {
+   "q": "What is the difference between RANK and DENSE_RANK?",
+   "options": [
+    "DENSE_RANK leaves gaps after ties, RANK does not",
+    "RANK works only on numeric columns, DENSE_RANK on any",
+    "RANK leaves gaps after ties, DENSE_RANK does not",
+    "They differ only in speed, giving identical results"
+   ],
+   "answer": 2,
+   "explain": "After two tied rows at rank 1, RANK gives 3 next while DENSE_RANK gives 2."
+  },
+  {
+   "q": "Which PL/SQL feature reduces context switches between the SQL and PL/SQL engines for many rows?",
+   "options": [
+    "Nested cursor FOR loops",
+    "Autonomous transactions",
+    "BULK COLLECT with FORALL",
+    "Row-by-row EXECUTE IMMEDIATE"
+   ],
+   "answer": 2,
+   "explain": "Bulk operations process arrays in a single switch rather than one per row."
+  },
+  {
+   "q": "What do undo segments primarily provide?",
+   "options": [
+    "Read consistency and the ability to roll back changes",
+    "Archiving a copy of the redo log for media recovery",
+    "Workspace for sorts and hash joins that spill to disk",
+    "A mirrored backup of the control file and datafiles"
+   ],
+   "answer": 0,
+   "explain": "Undo holds before-images used for rollback and for consistent reads."
+  },
+  {
+   "q": "When might Oracle choose a full table scan despite an available index?",
+   "options": [
+    "When the index is on the primary key and the column is unique",
+    "When the table has fewer than ten columns in its definition",
+    "When the WHERE clause uses a bind variable for the value",
+    "When the query reads a large fraction of the table's rows"
+   ],
+   "answer": 3,
+   "explain": "The optimizer is cost-based and favors multiblock scans if an index would touch most blocks."
+  },
+  {
+   "q": "What does CONNECT BY PRIOR do in a query?",
+   "options": [
+    "Joins two tables on their primary and foreign keys",
+    "Walks a hierarchy by relating parent and child rows",
+    "Locks the selected rows before they are updated",
+    "Combines the results of two queries into one set"
+   ],
+   "answer": 1,
+   "explain": "Hierarchical queries use START WITH and CONNECT BY PRIOR to traverse tree-structured data."
+  },
+  {
+   "q": "Why does ROWNUM <= 5 with an ORDER BY in the same query level not return the top 5 sorted rows?",
+   "options": [
+    "ROWNUM is assigned before the sort is applied",
+    "ROWNUM can be used only together with GROUP BY",
+    "ORDER BY is ignored whenever ROWNUM is present",
+    "ROWNUM starts counting from zero, not from one"
+   ],
+   "answer": 0,
+   "explain": "Wrap the sorted query in a subquery, or use FETCH FIRST, to apply ordering first."
+  },
+  {
+   "q": "What is a function-based index useful for?",
+   "options": [
+    "Storing the compiled source code of a PL/SQL function in the index",
+    "Making a table read-only",
+    "Replacing the primary key constraint",
+    "Speeding queries that filter on an expression such as UPPER(name)"
+   ],
+   "answer": 3,
+   "explain": "Without it, wrapping an indexed column in a function prevents the index from being used."
+  }
+ ]
+}

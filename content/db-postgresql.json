@@ -1,0 +1,606 @@
+{
+ "title": "PostgreSQL — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "What is PostgreSQL and what makes it different from other relational databases?",
+   "a": "PostgreSQL is an open-source object-relational database known for standards compliance, strong ACID guarantees and extensibility. It supports advanced types (JSONB, arrays, ranges, geometric), custom types and functions, many index types and extensions such as PostGIS. It uses MVCC so readers do not block writers. Its licence is permissive and it has a very active community.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a schema in PostgreSQL and how does it differ from a database?",
+   "a": "A database is a top-level container with its own catalog, and you connect to one at a time. A schema is a namespace inside a database that groups tables, views and functions, so names can repeat across schemas, such as sales.orders and hr.orders. The search_path setting controls which schemas are searched for unqualified names. Schemas are useful for organisation and permissions.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the psql command-line tool provide?",
+   "a": "psql is the interactive terminal client for running SQL and administrative meta-commands. Examples are \\dt to list tables, \\d tablename to describe one, \\l for databases, \\du for roles and \\timing to time statements. It can run scripts with -f and supports variables and output formatting. DBAs use it daily for diagnostics.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain MVCC in PostgreSQL.",
+   "a": "Multi-Version Concurrency Control keeps multiple versions of a row so readers see a consistent snapshot while writers create new versions, meaning reads do not block writes. An UPDATE writes a new tuple version and marks the old one as expired, and each tuple carries transaction ID metadata (xmin and xmax). Old versions that no transaction can see are dead tuples cleaned by VACUUM. This design gives high concurrency but needs routine vacuuming.",
+   "topic": "MVCC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are dead tuples and why do they matter?",
+   "a": "Dead tuples are old row versions left behind by UPDATEs and DELETEs that are no longer visible to any transaction. They occupy space and slow scans until VACUUM reclaims them for reuse. Excess dead tuples cause table and index bloat. You can see counts in pg_stat_user_tables.n_dead_tup.",
+   "topic": "MVCC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does VACUUM do and how is VACUUM FULL different?",
+   "a": "Plain VACUUM marks dead tuple space reusable within the table and updates the visibility map, without blocking normal reads and writes. VACUUM FULL rewrites the entire table into a new file, returning space to the operating system, but takes an ACCESS EXCLUSIVE lock for the duration. Use FULL rarely, for severe bloat, or consider tools like pg_repack. VACUUM ANALYZE also refreshes statistics.",
+   "topic": "Vacuum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is autovacuum?",
+   "a": "Autovacuum is a background process that automatically runs VACUUM and ANALYZE on tables once enough rows have changed, determined by thresholds and scale factors. It prevents bloat and keeps planner statistics fresh without manual effort. Parameters such as autovacuum_vacuum_scale_factor can be tuned globally or per table. Disabling it is almost always a mistake.",
+   "topic": "Vacuum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the default index type in PostgreSQL and when is it used?",
+   "a": "B-tree is the default and supports equality and range operators (=, <, >, BETWEEN) and ordering. It suits most columns such as IDs, timestamps and text used in comparisons. Example: CREATE INDEX idx_orders_date ON orders(order_date);. Other index types serve special needs like full-text or geometric search.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use a GIN index?",
+   "a": "GIN (Generalised Inverted Index) is built for values containing multiple elements, such as arrays, JSONB documents and full-text search tsvector columns. It answers containment queries like jsonb @> '{...}' or tsvector @@ tsquery efficiently. It is slower to update than B-tree, though fastupdate pending lists help. Example: CREATE INDEX ON docs USING gin (body_tsv);.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a BRIN index?",
+   "a": "BRIN (Block Range Index) stores summary values like min and max for ranges of table blocks, making it tiny. It works well on very large tables where the column correlates with physical order, such as append-only timestamps. It is far smaller than a B-tree but less precise, so queries scan candidate block ranges. Poor correlation makes it ineffective.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are partial and expression indexes?",
+   "a": "A partial index covers only rows matching a predicate, e.g. CREATE INDEX ON orders(customer_id) WHERE status = 'open';, making it smaller and faster for that subset. An expression index indexes a computed value such as lower(email), allowing queries using the same expression to use it. Both reduce size and match specific query patterns. The query must include a compatible condition or expression.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does EXPLAIN do and how is EXPLAIN ANALYZE different?",
+   "a": "EXPLAIN shows the planner's chosen execution plan with estimated costs and rows without running the query. EXPLAIN ANALYZE actually executes it and reports real timings and row counts, letting you compare estimates with reality. Add BUFFERS for I/O details. Be careful running it on INSERT, UPDATE or DELETE: wrap in a transaction and roll back.",
+   "topic": "Query plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a sequential scan and an index scan?",
+   "a": "A sequential scan reads the whole table, while an index scan uses an index to jump to matching rows. For queries returning a large fraction of rows, a sequential scan is often cheaper than random index access. The planner decides based on statistics, so a seq scan is not automatically bad. Index-only scans can avoid the heap entirely when the index covers the columns and the visibility map is current.",
+   "topic": "Query plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is JSONB and how does it differ from JSON in PostgreSQL?",
+   "a": "JSON stores an exact text copy of the input, while JSONB stores a decomposed binary format that supports indexing and faster operations. JSONB removes duplicate keys and does not preserve whitespace or key order. Operators include ->, ->>, @> and #>. Use JSONB for most workloads; JSON only when preserving exact text matters.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you query a field inside a JSONB column?",
+   "a": "Use operators: SELECT data->>'name' FROM users WHERE data->'address'->>'city' = 'Pune';. The -> operator returns JSON and ->> returns text. For containment use data @> '{\"active\": true}', which can use a GIN index. SQL/JSON path functions like jsonb_path_query are also available.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common PostgreSQL data types for IDs and what is a sequence?",
+   "a": "You can use serial or bigserial (legacy), or the standard GENERATED ... AS IDENTITY columns, backed by sequences, which produce unique increasing numbers. UUID is available through the uuid type and gen_random_uuid(). Sequences are not rolled back, so gaps can appear. Prefer identity columns and bigint for large tables.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What isolation levels does PostgreSQL support?",
+   "a": "It supports Read Committed (default), Repeatable Read and Serializable, and Read Uncommitted behaves like Read Committed. Read Committed sees data committed before each statement, Repeatable Read uses one snapshot for the whole transaction, and Serializable detects anomalies and may abort with serialization failures. Applications at higher levels must retry failed transactions. Set with SET TRANSACTION ISOLATION LEVEL.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a WAL (write-ahead log) in PostgreSQL?",
+   "a": "WAL records every change before it is applied to data files, so after a crash the database can replay it to a consistent state. It guarantees durability and underpins replication and point-in-time recovery. WAL segments are stored in pg_wal. Settings such as wal_level and synchronous_commit influence safety and performance.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is streaming replication?",
+   "a": "A standby server connects to the primary and continuously receives WAL records, replaying them to stay nearly identical. It provides high availability and read scale-out through hot standbys that accept read-only queries. It can be asynchronous (default) or synchronous for zero data loss at the cost of write latency. Setup uses a replication role and pg_basebackup.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is logical replication and how does it differ from physical streaming replication?",
+   "a": "Logical replication publishes row-level changes for selected tables using publications and subscriptions, and the subscriber can be a different version or have different indexes and extra tables. Physical replication copies the whole cluster byte-for-byte via WAL. Logical suits upgrades, selective sync and data integration, while physical suits HA clones. DDL is not replicated automatically in logical replication.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use a connection pooler like PgBouncer?",
+   "a": "Each PostgreSQL connection is a separate process with notable memory overhead, so thousands of direct connections hurt performance. A pooler maintains a small set of server connections and multiplexes many client connections onto them. PgBouncer modes include session, transaction and statement pooling. Transaction pooling gives the best reuse but restricts session-level features.",
+   "topic": "Connections",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do roles and privileges work in PostgreSQL?",
+   "a": "PostgreSQL uses roles for both users and groups; a role with LOGIN can connect, and roles can be members of others to inherit privileges. Permissions are given with GRANT, e.g. GRANT SELECT ON ALL TABLES IN SCHEMA app TO analyst;. Default privileges handle future objects. Follow least privilege and avoid using the superuser for applications.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pg_hba.conf?",
+   "a": "It is the host-based authentication file that controls which hosts, users and databases may connect and by which method (scram-sha-256, cert, md5, peer, etc.). Rules are evaluated top to bottom and the first match wins. Prefer scram-sha-256 and restrict address ranges. Reload the config with pg_ctl reload or SELECT pg_reload_conf();.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between pg_dump and pg_basebackup?",
+   "a": "pg_dump makes a logical backup of a database (schema and data as SQL or custom format) that can be restored with pg_restore or psql, even to another version. pg_basebackup takes a physical copy of the whole cluster's files, usable with WAL archiving for point-in-time recovery. Logical is flexible for migrations; physical is faster for big systems and PITR. Choose by recovery needs.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is point-in-time recovery (PITR)?",
+   "a": "PITR restores a base backup and then replays archived WAL up to a chosen timestamp, transaction or named restore point, undoing mistakes like an accidental DROP. It requires continuous WAL archiving via archive_command. Recovery is configured with recovery_target_time and a recovery.signal file. Tools like pgBackRest and Barman automate it.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are PostgreSQL extensions? Name a few popular ones.",
+   "a": "Extensions package additional functionality that is installed with CREATE EXTENSION. Popular ones include PostGIS for geospatial data, pg_stat_statements for query statistics, pgcrypto for encryption, pg_trgm for fuzzy text matching, and TimescaleDB for time series. Availability depends on the hosting environment, especially on managed services. Check what your provider supports.",
+   "topic": "Extensions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between row-level and table-level locks?",
+   "a": "Row-level locks (FOR UPDATE, FOR SHARE) protect individual rows and are taken by UPDATE and DELETE. Table-level locks range from ACCESS SHARE (plain SELECT) to ACCESS EXCLUSIVE (DROP, many ALTER TABLE operations). Readers do not block writers under MVCC, but DDL can queue behind and block everything. Inspect with pg_locks.",
+   "topic": "Locks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CTE and are CTEs always materialised in PostgreSQL?",
+   "a": "A common table expression defines a named subquery with WITH, improving readability and enabling recursion. Before version 12, CTEs were always materialised acting as optimisation fences; newer versions can inline non-recursive, side-effect-free CTEs automatically. You can force behaviour with MATERIALIZED or NOT MATERIALIZED. Check current documentation for details.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does INSERT ... ON CONFLICT work?",
+   "a": "It is PostgreSQL's upsert: INSERT INTO t(id, v) VALUES (1,'a') ON CONFLICT (id) DO UPDATE SET v = EXCLUDED.v;. If a unique constraint conflict occurs, you can update the existing row or do nothing. EXCLUDED refers to the row proposed for insertion. It is atomic and safe under concurrency. Newer versions also offer MERGE; check current documentation.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the pg_stat_statements extension help?",
+   "a": "It records execution statistics for each normalised query, including calls, total and mean time, rows and buffer usage. Sorting by total_exec_time quickly reveals the heaviest queries to optimise. Enable it via shared_preload_libraries and CREATE EXTENSION. Reset stats with pg_stat_statements_reset() when benchmarking.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "A table has heavy update traffic and is bloating despite autovacuum. How do you diagnose and fix it?",
+   "a": "Check pg_stat_user_tables for dead tuples and last_autovacuum, and look for long-running transactions, idle-in-transaction sessions or stale replication slots holding back the xmin horizon. Tune per-table settings like autovacuum_vacuum_scale_factor and cost limits so vacuum runs sooner and faster. Lower fillfactor to enable HOT updates, and use pg_repack for existing bloat. Fix the root cause rather than just running VACUUM FULL.",
+   "topic": "Vacuum",
+   "level": "Mid"
+  },
+  {
+   "q": "What is transaction ID wraparound and how is it prevented?",
+   "a": "Transaction IDs are 32-bit values compared circularly, so after about two billion transactions old rows could suddenly appear to be in the future. VACUUM freezes old tuples to make them permanently visible, and autovacuum runs anti-wraparound vacuums as age(relfrozenxid) approaches autovacuum_freeze_max_age. If it gets close to the limit, PostgreSQL stops accepting writes to protect data. Monitor age(datfrozenxid) and avoid blocking vacuum.",
+   "topic": "Vacuum",
+   "level": "Mid"
+  },
+  {
+   "q": "What are HOT updates?",
+   "a": "Heap-Only Tuple updates happen when an UPDATE changes no indexed column and the new version fits on the same page, so no new index entries are required. This avoids index bloat and write amplification and allows cheap page pruning. Setting a lower fillfactor leaves room in pages to increase HOT chances. Check n_tup_hot_upd in pg_stat_user_tables.",
+   "topic": "Vacuum",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a covering index and what does INCLUDE do?",
+   "a": "A covering index contains all columns a query needs so PostgreSQL can answer it with an index-only scan without visiting the table. INCLUDE adds non-key payload columns: CREATE INDEX ON orders(customer_id) INCLUDE (total);. This keeps key columns small while still covering the query. It depends on the visibility map being current, so vacuum matters.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain GiST versus GIN for full-text search.",
+   "a": "GIN is typically faster for lookups and larger and slower to build and update, making it ideal for mostly-read text corpora. GiST is lossy and smaller with faster updates but slower searches that need recheck. For static or read-heavy data choose GIN, for high-write data consider GiST. GiST also serves geometric, range and nearest-neighbour searches.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might PostgreSQL ignore an index you created?",
+   "a": "The planner may judge a sequential scan cheaper because the query returns a large part of the table, statistics are stale, or the table is small. Type mismatches, functions wrapped around the column or a leading wildcard in LIKE prevent index use. Collation or operator class mismatches also matter. Check with EXPLAIN, run ANALYZE and compare cost settings like random_page_cost.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create an index without blocking writes?",
+   "a": "Use CREATE INDEX CONCURRENTLY, which builds the index without taking a lock that blocks writes, at the cost of taking longer and doing two table scans. It cannot run inside a transaction block. If it fails it leaves an invalid index that must be dropped. REINDEX CONCURRENTLY offers similar non-blocking rebuilds in modern versions.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the downsides of too many indexes?",
+   "a": "Each index slows INSERT, UPDATE and DELETE because it must also be maintained, consumes disk and memory and increases vacuum work. They can also reduce HOT updates. Find unused ones with pg_stat_user_indexes where idx_scan is zero over a meaningful period. Drop redundant or overlapping indexes.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read an EXPLAIN ANALYZE output to find the problem?",
+   "a": "Compare estimated rows with actual rows at each node: big mismatches mean bad statistics or correlation the planner does not know. Look for nodes with the highest actual time, nested loops with many iterations, sorts spilling to disk, and seq scans on large tables with selective filters. Use BUFFERS to see cache hits versus reads. Fix via ANALYZE, indexes, extended statistics or query rewrites.",
+   "topic": "Query plans",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the join algorithms in PostgreSQL and when is each chosen?",
+   "a": "Nested loop is best for small outer sets with indexed lookups, hash join suits larger unsorted inputs with equality conditions, and merge join suits inputs already sorted or sortable cheaply. The planner chooses based on row estimates and available indexes. Wrong estimates produce bad choices, such as nested loops over millions of rows. Tuning statistics usually fixes this.",
+   "topic": "Query plans",
+   "level": "Mid"
+  },
+  {
+   "q": "What are extended statistics?",
+   "a": "By default the planner assumes columns are independent, which gives bad estimates for correlated columns like city and zip code. CREATE STATISTICS name (dependencies, ndistinct, mcv) ON col1, col2 FROM table; teaches it the relationships. After running ANALYZE the plans for multi-column filters and groupings can improve markedly. Use when you see persistent row estimate errors.",
+   "topic": "Query plans",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you index JSONB data efficiently?",
+   "a": "A GIN index on the whole column supports containment and key-existence queries: CREATE INDEX ON events USING gin (payload);. With jsonb_path_ops it is smaller and faster for @> only. For a frequently queried field use an expression B-tree index, such as ((payload->>'user_id')). Avoid storing highly relational data as JSONB blobs.",
+   "topic": "JSONB",
+   "level": "Mid"
+  },
+  {
+   "q": "How does declarative partitioning work in PostgreSQL?",
+   "a": "You create a parent table with PARTITION BY RANGE, LIST or HASH and attach child partitions: CREATE TABLE logs (...) PARTITION BY RANGE (created_at);. Queries filtering on the partition key benefit from partition pruning, and old partitions can be dropped or detached instantly. Indexes are created per partition, and primary keys must include the partition key. Use extensions such as pg_partman to automate creation.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "When is partitioning worth it and when is it not?",
+   "a": "It helps with very large tables where queries filter on the partition key, retention by dropping partitions and parallel maintenance. It adds complexity, and queries not using the key scan all partitions. Too many partitions slows planning. A well-indexed table of tens of millions of rows often does not need it.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do replication slots work and what risk do they carry?",
+   "a": "A replication slot makes the primary retain WAL until the consumer (standby or logical subscriber) has received it, preventing it from falling behind irrecoverably. If the consumer goes away, WAL accumulates and can fill the disk. Monitor pg_replication_slots and drop unused slots. Settings like max_slot_wal_keep_size limit the risk in recent versions.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure and handle replication lag?",
+   "a": "On the primary, pg_stat_replication shows sent, write, flush and replay positions, and on the standby you can use pg_last_xact_replay_timestamp(). Lag arises from network issues, slow disks, heavy writes or long-running queries on the standby conflicting with replay. Remedies include tuning max_standby_streaming_delay, hot_standby_feedback, faster storage and reducing write bursts. Alert on lag thresholds.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe synchronous replication and its trade-offs.",
+   "a": "With synchronous_commit and synchronous_standby_names set, a commit waits until the standby confirms WAL receipt or flush (levels like remote_write or remote_apply), ensuring no committed data loss on failover. The cost is higher commit latency and the risk of stalling writes if the standby is down, unless you use quorum or multiple candidates. Choose levels based on RPO needs. Many deployments use quorum sync with several standbys.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What tools are commonly used for PostgreSQL high availability and failover?",
+   "a": "Patroni with etcd or Consul manages leader election and automatic failover, repmgr offers simpler management, and Pacemaker/Corosync is used in cluster stacks. Connection routing is done with HAProxy, PgBouncer or virtual IPs. Managed services like RDS or Cloud SQL handle failover for you. Test failovers regularly and guard against split-brain.",
+   "topic": "HA",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you size max_connections and the pool?",
+   "a": "Each connection costs memory (work_mem usage, backend overhead) and contention rises with high active counts, so more is not better. A rough starting point is a pool size near cores x 2 plus disk spindles for active queries, with max_connections kept moderate and clients going through PgBouncer. Measure with pg_stat_activity. Check current documentation and benchmark for your workload.",
+   "topic": "Connections",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the key memory parameters in PostgreSQL?",
+   "a": "shared_buffers sets PostgreSQL's own cache, commonly around 25 percent of RAM as a starting point. work_mem is per sort or hash operation per query, so high concurrency multiplies it, and maintenance_work_mem speeds vacuum and index builds. effective_cache_size tells the planner how much the OS cache is likely to hold. Tune from monitoring rather than copying values blindly.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What do checkpoints do and what happens if they are too frequent?",
+   "a": "A checkpoint flushes dirty buffers to disk and records a recovery start point, limiting WAL replay after a crash. If max_wal_size is too small, checkpoints trigger frequently, causing I/O spikes and extra full-page writes in WAL. Raise max_wal_size and checkpoint_timeout and spread writes with checkpoint_completion_target. Review checkpoint stats in pg_stat_bgwriter or its successor views.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of random_page_cost and effective_io_concurrency?",
+   "a": "random_page_cost tells the planner how expensive non-sequential disk reads are compared with sequential ones, defaulting to 4, which is pessimistic for SSDs; lowering it to around 1.1 favours index scans. effective_io_concurrency affects prefetching for bitmap scans. Changing them influences plan choice, so test on representative queries. Use values suited to your storage.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find and resolve blocking queries?",
+   "a": "Query pg_stat_activity and pg_locks, or use pg_blocking_pids(pid), to see which session blocks which. Resolve by letting the blocker finish, or cancel with pg_cancel_backend(pid) or terminate with pg_terminate_backend(pid). Idle-in-transaction sessions are common culprits, so set idle_in_transaction_session_timeout. Use lock_timeout for DDL to avoid queue pile-ups.",
+   "topic": "Locks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deadlock and how does PostgreSQL handle it?",
+   "a": "A deadlock occurs when two transactions each hold a lock the other needs. PostgreSQL detects it after deadlock_timeout (default 1s) and aborts one transaction with an error. Prevent by locking rows in a consistent order, keeping transactions short and using SELECT ... FOR UPDATE carefully. Applications should retry the aborted transaction.",
+   "topic": "Locks",
+   "level": "Mid"
+  },
+  {
+   "q": "What does SELECT ... FOR UPDATE SKIP LOCKED do?",
+   "a": "It locks the selected rows but skips any rows already locked by other transactions, instead of waiting. This enables simple job queues where many workers pick different tasks without blocking each other. Example: SELECT id FROM jobs WHERE status='new' ORDER BY id LIMIT 10 FOR UPDATE SKIP LOCKED;. Results are non-deterministic across workers by design.",
+   "topic": "Locks",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up WAL archiving and a restore strategy?",
+   "a": "Set wal_level to replica or higher, archive_mode on and an archive_command (or archive_library) that copies segments to durable storage, typically with pgBackRest or Barman. Take regular base backups and test restores, including PITR to a chosen time. Define retention to match RPO and RTO. A backup never restored is unproven.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you implement row-level security?",
+   "a": "Enable it with ALTER TABLE t ENABLE ROW LEVEL SECURITY; and create policies such as CREATE POLICY tenant_isolation ON t USING (tenant_id = current_setting('app.tenant')::int);. Policies apply to queries per role, and table owners bypass them unless forced. It suits multi-tenant apps. Test carefully, as policy functions can affect performance.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you encrypt connections and data in PostgreSQL?",
+   "a": "Enable SSL/TLS with ssl = on and server certificates, and require it using hostssl lines in pg_hba.conf. PostgreSQL has no built-in transparent data encryption in core, so rely on disk or filesystem encryption, or managed-service encryption, and pgcrypto for column-level needs. Secure secrets with a vault. Check current documentation for newer encryption options.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are window functions and how do they differ from GROUP BY?",
+   "a": "Window functions compute values across a set of rows related to the current row without collapsing them, e.g. SELECT id, amount, SUM(amount) OVER (PARTITION BY customer ORDER BY created_at) FROM orders;. GROUP BY returns one row per group. Common ones are ROW_NUMBER, RANK, LAG, LEAD and running aggregates. They are essential for analytics and top-N per group.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run a query that returns the latest row per group in PostgreSQL?",
+   "a": "Use DISTINCT ON: SELECT DISTINCT ON (customer_id) * FROM orders ORDER BY customer_id, created_at DESC;. Alternatives are ROW_NUMBER() in a subquery or a LATERAL join. DISTINCT ON is PostgreSQL-specific and concise. An index on (customer_id, created_at DESC) makes it fast.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a materialized view and how do you refresh it?",
+   "a": "It stores the result of a query physically so repeated reads are fast. Refresh with REFRESH MATERIALIZED VIEW name; which locks reads, or REFRESH MATERIALIZED VIEW CONCURRENTLY name; which needs a unique index but allows reads during refresh. It does not update automatically, so schedule refreshes with cron or pg_cron. It is useful for heavy reporting queries.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are table inheritance and foreign data wrappers?",
+   "a": "Inheritance lets a child table inherit columns from a parent and is a legacy approach largely replaced by declarative partitioning. Foreign data wrappers (postgres_fdw, file_fdw, others) let you query external data sources as if they were local tables. postgres_fdw can join remote and local data with some pushdown. Performance depends on how much work is pushed down.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "How do triggers and stored functions work in PostgreSQL?",
+   "a": "Functions can be written in PL/pgSQL and other languages, and triggers call a function BEFORE or AFTER row or statement events. They enforce auditing or derived values, for example setting updated_at. Overuse hides logic and can hurt performance. Event triggers react to DDL.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "Which system views help monitor a PostgreSQL instance?",
+   "a": "pg_stat_activity shows sessions and running queries, pg_stat_user_tables and pg_stat_user_indexes show usage, and pg_stat_database shows commits, rollbacks and cache hits. pg_stat_replication tracks replicas, and pg_locks the locks. Add pg_stat_statements for query-level data and log_min_duration_statement to log slow queries. Tools like pgBadger analyse logs.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform a major version upgrade with minimal downtime?",
+   "a": "pg_upgrade converts the cluster in place or with --link in minutes and then you must run ANALYZE to rebuild statistics. Alternatively use logical replication to a new-version server and switch applications over after catching up, which gives near-zero downtime. Test extensions compatibility and rehearse on a copy. Always take a backup before starting.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between TRUNCATE and DELETE in PostgreSQL?",
+   "a": "DELETE removes rows one at a time, fires row triggers, can be filtered with WHERE and leaves dead tuples for vacuum. TRUNCATE removes all rows quickly by deallocating storage, takes an ACCESS EXCLUSIVE lock and does not fire row triggers; it is transactional in PostgreSQL. Use RESTART IDENTITY to reset sequences. Foreign key references require CASCADE.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How does PostgreSQL implement snapshot isolation and where can anomalies still occur?",
+   "a": "Each transaction (or statement in Read Committed) gets a snapshot defining which transaction IDs are visible, and tuple xmin and xmax determine row visibility. Repeatable Read prevents non-repeatable and phantom reads but still allows write skew anomalies. Serializable uses Serializable Snapshot Isolation, tracking read-write dependencies and aborting transactions when a dangerous structure appears. Applications must handle serialization_failure with retries.",
+   "topic": "MVCC",
+   "level": "Advanced"
+  },
+  {
+   "q": "A long-running transaction and an abandoned replication slot are preventing vacuum from cleaning. How do you find and fix both?",
+   "a": "Query pg_stat_activity for old xact_start and backend_xmin, and pg_replication_slots for inactive slots with old xmin or restart_lsn. Terminate or fix the long transaction and drop the stale slot, then run VACUUM to reclaim. Also check prepared transactions in pg_prepared_xacts. Prevent recurrence with idle_in_transaction_session_timeout, slot monitoring and alerting on xmin age.",
+   "topic": "Vacuum",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain full-page writes and their effect on WAL volume.",
+   "a": "After a checkpoint, the first modification of a page writes the entire page image to WAL to protect against torn page writes during a crash. This inflates WAL right after checkpoints, so frequent checkpoints raise WAL volume substantially. Larger checkpoint intervals and wal_compression reduce the cost. Turning off full_page_writes is only safe on filesystems that guarantee atomic page writes.",
+   "topic": "WAL",
+   "level": "Advanced"
+  },
+  {
+   "q": "A query is fast on one run and slow on another with the same parameters. What are the possible causes in PostgreSQL?",
+   "a": "Plan changes due to prepared statements switching from custom to generic plans, parameter-sensitive skew, stale or newly updated statistics, cold versus warm caches, lock waits or autovacuum contention can explain this. Compare plans with auto_explain and EXPLAIN (ANALYZE, BUFFERS), and check for waits in pg_stat_activity. Fix with fresh stats, extended statistics, plan_cache_mode adjustments or query changes. Also check concurrent load and I/O.",
+   "topic": "Query plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you tune a query with a large sort or hash that spills to disk?",
+   "a": "EXPLAIN ANALYZE shows Sort Method: external merge Disk or hash batches greater than one, meaning work_mem was too small. Raise work_mem for that session or role rather than globally, add an index that provides the order, or reduce rows earlier with filters. Parallel query and incremental sort can help. Watch memory across concurrent sessions.",
+   "topic": "Query plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a 2 TB unpartitioned table to a partitioned one with minimal downtime?",
+   "a": "Create the partitioned parent and partitions, then backfill in batches while keeping new writes in sync using triggers or logical replication. Alternatively attach the existing table as a partition with a CHECK constraint validated beforehand and split the rest. Switch over with a quick rename in a short lock window, test constraints, indexes and foreign keys, and keep rollback ready. Rehearse on a copy.",
+   "topic": "Partitioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design logical replication for a zero-downtime major upgrade, and what limitations must you handle?",
+   "a": "Set up a new-version cluster with the schema copied (logical replication does not carry DDL), create a publication and subscription, let initial sync and catch-up complete, then pause writes, wait for lag zero and switch the application. Limitations include sequences not being replicated, large objects, tables lacking primary keys needing REPLICA IDENTITY, and DDL during migration. Verify row counts and reset sequences before cutover.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you avoid split-brain in a Patroni-managed PostgreSQL cluster?",
+   "a": "Patroni uses a distributed consensus store such as etcd to hold a leader key with a TTL, and only the node holding it may act as primary. If the primary cannot renew the lock it demotes itself, and watchdog devices can force a reboot for safety. Use synchronous replication or quorum for stronger guarantees and an odd number of DCS nodes. Fencing at the connection layer prevents clients writing to a stale primary.",
+   "topic": "HA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you troubleshoot high CPU on a PostgreSQL server?",
+   "a": "Identify top queries via pg_stat_statements and active sessions in pg_stat_activity, then check plans for seq scans, bad joins or runaway parallelism. Look at autovacuum workers, connection storms, and excessive context switching from too many connections. Use OS tools such as top and perf to confirm. Fix with indexes, query rewrites, a pooler and tuning, and add rate limits for bad clients.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose and resolve index bloat?",
+   "a": "Estimate bloat with pgstattuple or pgstatindex or community bloat queries and compare index size against the expected size. Rebuild with REINDEX CONCURRENTLY or pg_repack, avoiding long exclusive locks. Reduce future bloat by tuning autovacuum, enabling HOT updates and avoiding wide churn on indexed columns. B-tree deduplication in recent versions also helps.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the structure of a heap page and tuple in PostgreSQL, and why does it matter for performance?",
+   "a": "Tables are stored as 8 KB pages with a header, line pointers and tuples growing from the end, and each tuple has a header with xmin, xmax and other info totalling roughly 23 bytes. Large values go to TOAST. Row width affects how many rows fit per page and thus I/O, and column ordering can influence padding. Understanding this explains bloat, HOT updates and why wide rows scan slowly.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is TOAST?",
+   "a": "The Oversized-Attribute Storage Technique stores large column values, typically over about 2 KB, compressed and out of line in a separate TOAST table, leaving a pointer in the main row. It lets rows exceed the page size and keeps the main table compact when large columns are not selected. Selecting wide columns incurs extra fetches, so avoid SELECT * on tables with big text or JSONB. Storage strategy per column can be tuned.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does parallel query work in PostgreSQL and when is it not used?",
+   "a": "The leader launches background workers to scan, join or aggregate portions of the data, gathering results with a Gather node, controlled by max_parallel_workers_per_gather and related settings. It benefits large scans and aggregates but is skipped for small tables, queries that write data, and some constructs marked parallel unsafe. Overhead means it can slow small queries. Check EXPLAIN for Workers Planned and Launched.",
+   "topic": "Parallelism",
+   "level": "Advanced"
+  },
+  {
+   "q": "What options exist for scaling PostgreSQL horizontally, and what are their trade-offs?",
+   "a": "Read replicas scale reads with replication lag trade-offs. Partitioning plus application sharding or extensions like Citus distribute data across nodes, at the cost of cross-shard query and transaction complexity. Managed distributed offerings or Postgres-compatible systems like CockroachDB or Aurora can reduce effort but differ in behaviour. Always exhaust vertical scaling, indexing and caching first.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you harden a PostgreSQL deployment for a regulated environment?",
+   "a": "Use TLS everywhere, scram-sha-256 authentication, restrictive pg_hba.conf rules, and separate roles without superuser privileges for applications. Revoke default public schema privileges, enable pgaudit for audit logging, use row-level security and column privileges where needed, and encrypt storage and backups. Patch regularly and secure secrets with a vault. Review extension use and monitor logs.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would a PostgreSQL monitoring baseline and alert set include?",
+   "a": "Track connections versus max, replication lag, disk and WAL volume, transaction ID age, dead tuples and autovacuum activity, cache hit ratio, slow queries via pg_stat_statements, lock waits and checkpoint behaviour. Alert on thresholds for wraparound age, inactive slots and lag, and long transactions. Store metrics with Prometheus and postgres_exporter or a managed equivalent. Review trends after releases.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "Disk is filling quickly on the primary. How do you find out why and respond?",
+   "a": "Check whether pg_wal is growing from a stuck replication slot, failing archive_command or heavy writes, and whether table or index bloat, temp files from big sorts, or logs are consuming space. Use pg_ls_waldir, pg_replication_slots and du on the data directory. Free space safely by fixing the archive, dropping dead slots, and cleaning old logs; never delete WAL manually. Then add alerts and capacity.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do advisory locks work and when would you use them?",
+   "a": "Advisory locks are application-defined locks identified by a number, taken with pg_advisory_lock or the try variant, held per session or transaction. They coordinate work such as ensuring a single scheduled job runs at a time without locking table rows. PostgreSQL does not enforce meaning, so your code must be consistent. They can be leaked in poolers using session pooling, so transaction-level variants are safer.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-tenant system on PostgreSQL and compare schema-per-tenant against shared tables?",
+   "a": "Shared tables with a tenant_id and row-level security scale to many tenants and keep operations simple, but noisy neighbours and careful indexing are concerns. Schema-per-tenant gives stronger isolation and per-tenant restore but struggles with thousands of tenants because of catalog bloat and migration overhead. Database-per-tenant is the most isolated and costly. Choose by tenant count, isolation requirements and operational capacity.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a LATERAL join and when is it useful?",
+   "a": "LATERAL lets a subquery in the FROM clause reference columns from preceding tables, like a per-row function call. For example SELECT c.id, o.* FROM customers c, LATERAL (SELECT * FROM orders WHERE customer_id = c.id ORDER BY created_at DESC LIMIT 3) o;. It is ideal for top-N per group and calling set-returning functions. With a proper index it can be very efficient.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do full-text search natively in PostgreSQL?",
+   "a": "Convert text to a tsvector with to_tsvector and query with to_tsquery or websearch_to_tsquery using the @@ operator, with a GIN index on the vector, often stored in a generated column. Ranking uses ts_rank, and dictionaries handle stemming and stop words per language. It suits moderate search needs without an external engine. For heavy relevance features, consider Elasticsearch.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does pg_trgm provide?",
+   "a": "The extension indexes trigrams of strings, enabling fast LIKE '%abc%', ILIKE and similarity searches with GIN or GiST indexes. It supports the % similarity operator and similarity() function for fuzzy matching and typos. Without it, leading-wildcard patterns force sequential scans. Install with CREATE EXTENSION pg_trgm;.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are generated columns and identity columns?",
+   "a": "A generated column stores a value computed from other columns, e.g. total numeric GENERATED ALWAYS AS (price * qty) STORED. Identity columns (GENERATED ALWAYS or BY DEFAULT AS IDENTITY) are the standards-compliant way to auto-number, replacing serial. They keep logic in the schema and reduce trigger use. Check current documentation for supported expression rules.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you change a column type on a huge table with minimal locking?",
+   "a": "Some type changes need a full table rewrite under ACCESS EXCLUSIVE lock, so for big tables add a new column, backfill in batches, keep it in sync with a trigger, and swap names in a short transaction. Adding a column with a constant default is fast in modern versions. Use lock_timeout so DDL does not queue behind long queries. Test on a copy.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common safe-migration practices for schema changes on a live PostgreSQL database?",
+   "a": "Set lock_timeout and statement_timeout for DDL, create indexes concurrently, add constraints as NOT VALID then VALIDATE separately, and avoid rewriting changes in a single step. Use expand-contract patterns so old and new code both work during deploys. Backfill in small batches to limit WAL and replication lag. Keep rollback scripts ready.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of the planner statistics target and how do you change it?",
+   "a": "default_statistics_target controls how many histogram buckets and most-common values ANALYZE collects, defaulting to 100. For columns with skewed distributions and poor estimates, raise it per column with ALTER TABLE t ALTER COLUMN c SET STATISTICS 500; and re-run ANALYZE. Higher values increase planning time and analyze cost slightly. Use targeted changes.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you log and analyse slow queries?",
+   "a": "Set log_min_duration_statement to a threshold such as 500ms, and consider log_line_prefix with timestamps and user, plus log_lock_waits. The auto_explain extension logs plans of slow queries. Analyse with pgBadger or combine with pg_stat_statements. Avoid logging all statements in production because of overhead.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Read Committed and Repeatable Read in practice?",
+   "a": "In Read Committed each statement sees data committed before it started, so two statements in a transaction can see different data. Repeatable Read keeps a single snapshot for the whole transaction, and concurrent update conflicts raise a serialization error to be retried. Use Repeatable Read for consistent reports across multiple queries. The default is fine for most OLTP.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how the PostgreSQL planner estimates costs and why row estimates drive plan quality.",
+   "a": "The planner uses statistics (histograms, most common values, n_distinct, correlation) with selectivity formulas to estimate row counts, then applies cost parameters like seq_page_cost, random_page_cost and cpu_tuple_cost to compare plans. Errors compound through joins, so one bad estimate can pick a terrible join order or method. Fixes include fresher or more granular stats, extended statistics and query restructuring. Verify with EXPLAIN ANALYZE comparing estimated and actual rows.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the visibility map and free space map, and how do they affect performance?",
+   "a": "The visibility map tracks pages whose tuples are all visible to every transaction, enabling index-only scans to skip heap lookups and letting vacuum skip those pages. The free space map tracks reusable space per page so inserts find room without extending the table. VACUUM maintains both, so stale maps degrade index-only scans and cause bloat. This is why regular vacuuming matters even for read-heavy tables.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "Standby queries are cancelled with conflict errors. Why does this happen and how do you balance it?",
+   "a": "Replay on the standby may need to remove row versions or take locks that a running query still needs, so PostgreSQL cancels the query after max_standby_streaming_delay. Setting hot_standby_feedback on tells the primary not to vacuum rows the standby needs but can cause bloat on the primary. Alternatives are longer delay settings, dedicated analytics replicas and tuning vacuum. Choose according to which side must be protected.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle a very write-heavy table such as event logs or time series in PostgreSQL?",
+   "a": "Partition by time and keep indexes minimal, ideally BRIN on timestamp, so inserts are cheap and old data is dropped via partition detach. Batch inserts with COPY, tune WAL (larger max_wal_size, wal_compression), and consider unlogged tables only for disposable data. Use TimescaleDB for compression and continuous aggregates if suitable. Ensure autovacuum is tuned for insert-only workloads by version.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement a reliable queue or outbox pattern on PostgreSQL?",
+   "a": "Write the event to an outbox table in the same transaction as the business change, then have workers poll using SELECT ... FOR UPDATE SKIP LOCKED to claim rows, mark them processed and delete or archive later. Alternatively use logical decoding (Debezium) to stream the outbox. Ensure idempotent consumers since delivery is at least once. Index by status and created time, and plan retention to avoid bloat.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you validate a backup and recovery strategy against RPO and RTO targets?",
+   "a": "Define RPO and RTO, then map them to base backup frequency, continuous WAL archiving and standby setups. Regularly automate restores into an isolated environment, run integrity checks, verify with checksums or pg_amcheck, and time the process end to end including PITR. Test failover and region-loss scenarios. Document and rehearse runbooks.",
+   "topic": "Backup",
+   "level": "Advanced"
+  }
+ ]
+}

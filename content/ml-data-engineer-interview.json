@@ -1,0 +1,606 @@
+{
+ "title": "Data Engineer Interview Prep — 100 Questions",
+ "category": "Machine Learning, Deep Learning & Data",
+ "questions": [
+  {
+   "q": "What does a data engineer do?",
+   "a": "Designs, builds and maintains pipelines and platforms that collect, transform, store and serve reliable data for analytics and machine learning.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ETL versus ELT?",
+   "a": "ETL transforms data before loading; ELT loads raw data first and transforms inside the warehouse or lakehouse.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data pipeline?",
+   "a": "Automated movement and transformation of data from sources to destinations on a schedule or continuously.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is batch versus stream processing?",
+   "a": "Batch processes bounded data periodically; streaming handles events continuously with low latency.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data warehouse, lake and lakehouse?",
+   "a": "Warehouse: structured data for analytics; lake: raw data at low cost; lakehouse: both on open table formats.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Parquet and its advantages?",
+   "a": "A columnar file format with compression and column pruning, efficient for analytics.",
+   "topic": "Formats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Delta Lake, Iceberg and Hudi?",
+   "a": "Open table formats adding ACID transactions, schema evolution and time travel to data lakes.",
+   "topic": "Formats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is partitioning?",
+   "a": "Dividing data by keys such as date so queries read only relevant parts.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the small files problem?",
+   "a": "Lake tables with very many tiny files, from frequent streaming writes or over-partitioning, cause heavy metadata listing, excess task launches and slow reads. Fix by tuning write batch sizes, avoiding over-partitioning and running compaction to merge them into files of roughly 128MB to 1GB. Delta, Iceberg and Hudi support automated compaction.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data modelling?",
+   "a": "Designing structures such as star schemas, facts and dimensions to support analytics.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a star schema?",
+   "a": "A central fact table linked to dimension tables, optimised for analytical queries.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are slowly changing dimensions?",
+   "a": "Dimensions that change over time. Type 1 overwrites; Type 2 stores history with new rows.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is normalisation versus denormalisation?",
+   "a": "Normalisation removes redundancy for transactional integrity; denormalisation duplicates data for faster reads.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache Spark?",
+   "a": "A distributed engine for large-scale data processing in batch and streaming.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are narrow and wide transformations?",
+   "a": "Narrow use data from one partition; wide require shuffling across partitions.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data skew and how do you fix it?",
+   "a": "Uneven key distribution causing slow tasks; use salting, broadcast joins or adaptive execution.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a broadcast join?",
+   "a": "The small table is shipped to every executor and joined in memory against the large table's partitions, so the large table is not shuffled. It works when one side fits in executor memory (the Spark default threshold is 10MB, often raised). The broadcast hint forces it and AQE can switch to it at runtime, but broadcasting too large a table causes out-of-memory errors.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Apache Kafka?",
+   "a": "A distributed event streaming platform for durable publish-subscribe messaging.",
+   "topic": "Streaming",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Kafka topics, partitions and consumer groups?",
+   "a": "Topics hold events, partitions provide parallelism and ordering within each, and consumer groups share partitions among consumers.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What does exactly-once processing mean?",
+   "a": "Exactly-once means each event's effect appears in the output once even with failures and retries. In practice it is at-least-once delivery combined with idempotent or transactional writes, such as Kafka idempotent producers and transactions, Flink or Spark checkpoints with transactional sinks, or key-based deduplication. It only holds end to end if the sink and any external side effects participate too.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Apache Airflow?",
+   "a": "A workflow orchestrator defining pipelines as Python DAGs with scheduling and monitoring.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a DAG?",
+   "a": "A directed acyclic graph of tasks with dependencies and no cycles.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is idempotency?",
+   "a": "An operation is idempotent when running it several times leaves the same final state as running it once. In pipelines this means overwriting a partition, using MERGE or upsert keys, or producing deterministic outputs instead of blind appends. It makes retries, backfills and failure recovery safe without duplicates or double counting.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a backfill?",
+   "a": "Re-running a pipeline over historical date ranges to load missing data, apply logic fixes or populate new columns. It relies on idempotent, date-parameterised tasks so each partition can be rebuilt independently. Orchestrators such as Airflow support backfills, and you should throttle concurrency so sources and clusters are not overloaded.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is change data capture?",
+   "a": "CDC captures row-level inserts, updates and deletes from a source database, ideally by reading its transaction log (for example with Debezium into Kafka) rather than polling, so source impact is low. Downstream jobs replay the events into a warehouse or lake via MERGE to stay in sync. Unlike timestamp-based incremental queries it preserves deletes and ordering.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dbt?",
+   "a": "A tool for SQL transformations with testing, documentation and version control.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data quality and how do you test it?",
+   "a": "Accuracy, completeness and consistency; test with schema, null, uniqueness and range checks and freshness monitors.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data lineage?",
+   "a": "Tracking data's origins and transformations to debug and audit.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data contract?",
+   "a": "A formal agreement between data producers and consumers covering schema, semantics, quality rules, freshness SLAs and ownership, usually versioned and enforced in CI. It stops upstream changes silently breaking downstream pipelines. Schema registries and automated tests validate compliance, and breaking changes follow a deprecation process.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is schema evolution?",
+   "a": "Schema evolution is a system's ability to cope with changes in source structure such as added, renamed or retyped columns without failing. Table formats like Delta and Iceberg support adding columns and some type promotions, while renames and drops need care. Use a schema registry or data contracts with backward or forward compatibility rules and alert on unexpected changes.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle late-arriving data?",
+   "a": "Use event time with watermarks, allow reprocessing windows and design idempotent merges.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a watermark in streaming?",
+   "a": "A threshold that tracks event-time progress and decides when late data is dropped or windows close.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SQL MERGE or upsert?",
+   "a": "A statement that updates existing rows and inserts new ones in a single operation.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are window functions?",
+   "a": "Functions such as ROW_NUMBER and LAG that compute across rows without collapsing them.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimise a slow SQL query?",
+   "a": "Check the execution plan, add or adjust indexes or partitions, filter early, avoid SELECT *, reduce joins and pre-aggregate.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an index?",
+   "a": "An index is an auxiliary structure, typically a B-tree, that lets the database find rows without scanning the whole table. It speeds up filters, joins and sorts on indexed columns but costs storage and slows inserts, updates and deletes. Cloud warehouses such as Snowflake and BigQuery rely instead on partitioning, clustering and columnar pruning.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data catalogue?",
+   "a": "A searchable inventory of datasets with metadata and ownership.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data governance?",
+   "a": "Policies for ownership, access, quality and compliance of data.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you secure data pipelines?",
+   "a": "Least-privilege access, encryption, secrets management, masking of sensitive data and audit logging.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is PII handling?",
+   "a": "Identifying, minimising, masking or tokenising personal data and restricting access.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the medallion architecture?",
+   "a": "Bronze raw, Silver cleaned and Gold curated layers.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the lambda vs kappa architecture?",
+   "a": "Lambda has separate batch and speed layers; kappa uses a single streaming pipeline with replay.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store?",
+   "a": "A system serving consistent features for ML training and inference.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor pipelines?",
+   "a": "Track run status, duration, freshness, volume and quality with alerts and runbooks.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you control cloud data costs?",
+   "a": "Partition and compress, use lifecycle policies, right-size compute, schedule jobs wisely and monitor query costs.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a pipeline to ingest clickstream data.",
+   "a": "Collect events to Kafka, process with a stream engine into raw and cleaned tables, aggregate for analytics and serve dashboards, with schema validation and monitoring.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a daily sales reporting pipeline.",
+   "a": "Extract from source systems with CDC or batch, load to a lake, transform with dbt into a star schema, test quality and publish to BI with scheduling and alerts.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate a warehouse to the cloud?",
+   "a": "Assess workloads, choose target platform, migrate schemas and data incrementally, validate results, switch consumers and decommission old systems.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Tell me about a pipeline failure you fixed.",
+   "a": "Describe detection, impact, root cause, fix and prevention steps.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between OLTP and OLAP?",
+   "a": "OLTP systems handle many small transactions with normalised schemas; OLAP systems run complex analytical queries over large historical data.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache Flink and how does it differ from Spark Structured Streaming?",
+   "a": "Flink is a distributed engine built for true event-at-a-time stream processing, with low latency, rich event-time semantics, large managed state and exactly-once checkpointing. Spark Structured Streaming traditionally uses micro-batches, giving high throughput and one API for batch and streaming but higher latency. Pick Flink for low-latency stateful event processing and Spark when you want a single engine across batch and streaming.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the grain of a fact table?",
+   "a": "Grain is what one row represents, such as one order line item. Defining it first prevents double counting and keeps measures consistent.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a surrogate key and why use one?",
+   "a": "It is a system-generated identifier independent of business keys. It supports slowly changing dimensions, joins across sources and stability when natural keys change.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a snowflake schema versus star schema?",
+   "a": "A snowflake normalises dimensions into related sub-tables, saving space but adding joins, while a star keeps dimensions denormalised for simpler, faster queries. Star is more common for analytics.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data vault modelling?",
+   "a": "It models data with hubs for business keys, links for relationships and satellites for history. It suits auditable, integration-heavy enterprise warehouses that change often.",
+   "topic": "Modelling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a bridge table or many-to-many relationship handling?",
+   "a": "A bridge or association table resolves many-to-many relationships between dimensions and facts. It must be handled carefully to avoid double counting measures.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is bucketing or clustering in tables?",
+   "a": "Rows are organised by hash or sort keys so related data is stored together. It speeds joins and filters by reducing data scanned.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is predicate pushdown and column pruning?",
+   "a": "Filters and column selection are applied at the storage layer so less data is read. Columnar formats such as Parquet enable both.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between row-oriented and columnar storage?",
+   "a": "Row stores keep whole records together, good for transactional access, while columnar stores keep each column together, good for scans and aggregation with better compression.",
+   "topic": "Formats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Avro and when is it chosen over Parquet?",
+   "a": "Avro is a row-based format with embedded schema and good schema evolution, well suited to streaming and write-heavy messaging. Parquet suits analytical reads.",
+   "topic": "Formats",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test and deploy data pipelines safely with CI/CD?",
+   "a": "Combine unit tests for transformation logic, data tests (dbt tests or Great Expectations) and integration tests in a staging environment with representative data. Run them in CI on every pull request and deploy through version-controlled infrastructure as code, promoting across dev, staging and production, with shadow runs for risky changes. Add post-deploy data-quality checks and a rollback plan.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time travel in table formats?",
+   "a": "Snapshots or versions let you query a table as of a past time or version. It supports audits, debugging and rollbacks.",
+   "topic": "Formats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Spark shuffle and why is it expensive?",
+   "a": "A shuffle redistributes data across partitions over the network and disk for operations such as joins and group-bys. Reducing shuffles is key to Spark performance.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between repartition and coalesce?",
+   "a": "Repartition can increase or decrease partitions with a full shuffle, while coalesce reduces partitions without a full shuffle. Use coalesce when only shrinking.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Adaptive Query Execution?",
+   "a": "AQE re-optimises plans at runtime using actual statistics, for example coalescing shuffle partitions and handling skewed joins. It is enabled by default in recent Spark versions.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you cache data in Spark appropriately?",
+   "a": "Cache datasets reused multiple times, choose a suitable storage level and unpersist when done. Caching rarely helps single-use data.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Spark DataFrames and RDDs?",
+   "a": "DataFrames have schemas and use the Catalyst optimiser, usually giving better performance and simpler code than RDDs. RDDs offer low-level control.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle out-of-memory errors in Spark?",
+   "a": "Increase executor memory or partitions, reduce skew, avoid collecting large data to the driver, tune joins and use efficient formats. Diagnose with the Spark UI first.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Spark Structured Streaming?",
+   "a": "It treats a stream as an unbounded table processed in micro-batches or continuous mode with the DataFrame API. It supports checkpointing, windows and watermarks.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Kafka offset and how are commits handled?",
+   "a": "An offset is a consumer's position in a partition, and committing records progress. Commit after processing to get at-least-once delivery.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Kafka log compaction?",
+   "a": "Compaction keeps the latest value per key and removes older records. It suits changelog topics that represent current state.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a schema registry?",
+   "a": "A service that stores and versions message schemas and checks compatibility for producers and consumers. It prevents breaking changes in streaming pipelines.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is backpressure in streaming systems?",
+   "a": "It occurs when consumers cannot keep up with producers, so systems slow ingestion or buffer data. Handle it with scaling, buffering limits and flow control.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tumbling, sliding and session windows?",
+   "a": "Tumbling windows are fixed non-overlapping, sliding windows overlap at intervals and session windows group events by gaps of inactivity. Choose by the analysis need.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the outbox pattern?",
+   "a": "An application writes events to an outbox table in the same transaction as its data, and a relay publishes them. It avoids dual-write inconsistencies.",
+   "topic": "Ingestion",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you ingest data from REST APIs reliably?",
+   "a": "Paginate, handle rate limits and retries with backoff, store raw responses, track watermarks for incremental loads and make loads idempotent.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is incremental loading and how do you implement it?",
+   "a": "Load only new or changed rows using timestamps, change-data-capture or high-water marks. Track state carefully and handle late updates and deletes.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle deletes in incremental pipelines?",
+   "a": "Use CDC delete events, soft-delete flags or periodic reconciliation against the source. Without this, deleted records linger in the target.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Airflow sensors and operators?",
+   "a": "Operators perform tasks, while sensors wait for a condition such as a file arriving. Use deferrable sensors to avoid occupying worker slots.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design Airflow DAGs for reliability?",
+   "a": "Keep tasks idempotent and small, set retries, timeouts and alerts, avoid heavy top-level code and use parameterised dates. Pass references, not large data, between tasks.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "What are dbt models, tests and materialisations?",
+   "a": "Models are SQL transformations, tests assert data quality and materialisations such as view, table or incremental control how results are stored. They create a documented, tested transformation layer.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dbt incremental model strategy?",
+   "a": "Incremental models process only new or changed rows using a unique key and filter, merging into the existing table. It lowers cost on large tables.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL?",
+   "a": "UNION removes duplicates, which requires extra work, while UNION ALL keeps all rows and is faster. Use UNION ALL when duplicates are impossible or acceptable.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between INNER, LEFT and FULL joins?",
+   "a": "Inner returns only matches, left keeps all left rows with nulls for non-matches and full keeps all rows from both. Choose by which unmatched rows you need.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find and remove duplicates in SQL?",
+   "a": "Use ROW_NUMBER over partition keys ordered by a tiebreaker and keep rank one, or GROUP BY with HAVING to detect them. Decide on the survivor rule first.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CTE and when is it better than a subquery?",
+   "a": "A common table expression names an intermediate result for readability and reuse within a query. It simplifies complex logic, and recursive CTEs handle hierarchies.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a query execution plan?",
+   "a": "It shows how the engine will run a query, including joins, scans and estimated costs. Reading it helps find full scans, bad join orders and missing indexes.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data masking and tokenisation?",
+   "a": "Masking obscures sensitive values, while tokenisation replaces them with reversible tokens held in a secure vault. Both reduce exposure in non-production and analytics.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is row-level and column-level security?",
+   "a": "Policies restrict which rows or columns a user can see based on attributes or roles. They enforce least privilege inside shared tables.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle GDPR right-to-be-forgotten requests in a data lake?",
+   "a": "Track personal data by key, support deletes via table formats with delete operations, propagate to downstream copies and backups per policy, and keep an audit record. Design for it from the start.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data observability?",
+   "a": "It monitors freshness, volume, schema, distribution and lineage of data to detect and diagnose issues automatically. It extends pipeline monitoring to the data itself.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are SLAs and SLOs for data pipelines?",
+   "a": "They set expectations such as data arriving by 6 am with 99 percent reliability. They guide alerting, on-call and prioritisation.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle pipeline failures and retries?",
+   "a": "Classify transient versus permanent failures, retry with backoff, alert on exhaustion, support re-runs of single partitions and keep runbooks. Idempotent tasks make recovery safe.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a dead-letter queue?",
+   "a": "A queue that stores messages which repeatedly fail processing so they do not block the pipeline. They are reviewed and replayed after fixing the cause.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between a warehouse and a lakehouse?",
+   "a": "A warehouse suits structured, SQL-centric analytics with managed performance, while a lakehouse supports diverse data types and ML on open formats. Many organisations combine them.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost model of cloud warehouses like BigQuery or Snowflake?",
+   "a": "BigQuery on-demand charges by bytes scanned and Snowflake by compute time and storage, with other options available. Partitioning, clustering and warehouse sizing control cost; check current pricing.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data mesh?",
+   "a": "A decentralised approach where domain teams own data as products with shared governance and platform tooling. It addresses scaling and ownership but needs organisational maturity.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a real-time fraud feature pipeline?",
+   "a": "Stream events through Kafka, compute windowed aggregates with a stream processor, serve features from a low-latency store and keep an offline copy for training consistency. Monitor lag and correctness.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a junk dimension?",
+   "a": "A junk dimension combines low-cardinality flags and indicators into one table to declutter the fact table. It simplifies models while keeping attributes queryable.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a conformed dimension?",
+   "a": "A dimension shared with identical meaning across multiple fact tables or data marts, such as a common customer dimension. It enables consistent cross-process analysis.",
+   "topic": "Modelling",
+   "level": "Mid"
+  }
+ ]
+}

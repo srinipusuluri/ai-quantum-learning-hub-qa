@@ -1,0 +1,606 @@
+{
+ "title": "Microservices Patterns: Resilience & Distributed Data — 100 Questions",
+ "category": "APIs & Microservices",
+ "questions": [
+  {
+   "q": "How would you model an order saga with payment, inventory and shipping?",
+   "a": "Order service starts in PENDING and the orchestrator asks Inventory to reserve, then Payment to charge, then Shipping to schedule, moving state to CONFIRMED. If payment fails, inventory reservation is released and the order is REJECTED. Each command includes the order ID as an idempotency key and has timeouts to detect lost replies.",
+   "topic": "Saga",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the retry storm problem?",
+   "a": "When a dependency slows down, every client retries, multiplying the load and preventing recovery. With retries at several layers, load multiplies (3 retries over 3 layers can mean 27 times the original load). Use limited retries, budgets, backoff with jitter and retry at one layer only.",
+   "topic": "Retries",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you test the resilience of a microservice system before production incidents do it for you?",
+   "a": "Combine load tests, fault injection (latency, errors, dependency kills) and chaos experiments with defined steady-state hypotheses, starting in staging and progressing to limited production with abort conditions. Verify fallbacks, breaker behavior, autoscaling and recovery times. Track findings as actions and rerun experiments regularly in game days.",
+   "topic": "Failure scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you rebuild a projection with zero downtime?",
+   "a": "Build a new version of the read model in parallel by replaying history from the event store or snapshot while the old one serves traffic, catching up on live events, then switch reads via an alias or flag once lag is near zero. Keep the old one for rollback. Make projectors idempotent and replay-safe, including not triggering side effects during replays.",
+   "topic": "CQRS",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the 'read your own writes' problem in CQRS and how do you address it?",
+   "a": "After a command, the user's next query may hit a read model that has not been updated, showing old data. Solutions include returning the updated resource from the command, optimistic UI updates, version tokens that the query waits for, or reading from the write store for that user briefly. Pick based on UX needs.",
+   "topic": "Consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle sagas that span days, such as approvals, and need timeouts and human steps?",
+   "a": "Use a durable workflow engine or state machine with persisted timers, correlation IDs and explicit states for waiting on human input. Define escalation and expiry actions that trigger compensation. Keep the saga versioned so in-flight instances finish on the definition they started with.",
+   "topic": "Saga",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can message brokers deliver duplicates, and what does that imply for consumers?",
+   "a": "At-least-once delivery redelivers a message if the consumer fails to acknowledge in time or crashes after processing but before ack. So consumers must be idempotent or deduplicate by message ID. Exactly-once effects are achieved through idempotent processing, not magic delivery.",
+   "topic": "Idempotency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are CRDTs and where might they appear in microservice systems?",
+   "a": "Conflict-free replicated data types are data structures (counters, sets, registers) whose merge operation is commutative, associative and idempotent, so replicas converge without coordination. They suit multi-region active-active data such as counters, carts or presence. They constrain the data model and may grow metadata; check current documentation for database support.",
+   "topic": "Consistency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you guarantee ordering of events from an outbox for a single aggregate?",
+   "a": "Write events with a per-aggregate sequence number and publish them in commit order using the aggregate ID as the partition key, so a single partition keeps order. With polling relays, avoid parallel publishers for the same aggregate or use ordering by sequence. Consumers should also check sequence numbers to detect gaps or reordering.",
+   "topic": "Outbox",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a compensating transaction?",
+   "a": "An action that semantically reverses the effect of an earlier committed step, for example refunding a payment or releasing reserved stock. It does not roll back the database; it adds a new business action. Compensations must be idempotent and sometimes cannot fully undo effects such as a sent email.",
+   "topic": "Saga",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a stale read and how can users be protected from confusion?",
+   "a": "A read that returns older data because replicas or projections have not yet caught up. Mitigate by showing pending states, reading your own writes from the primary or the returned response, and using version tokens. Define acceptable staleness per feature.",
+   "topic": "Consistency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a saga in microservices?",
+   "a": "A saga is a sequence of local transactions across services that together implement a business process, where each step publishes an event or triggers the next. If a step fails, previously completed steps are undone with compensating transactions. It replaces a distributed ACID transaction with eventual consistency.",
+   "topic": "Saga",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect and repair inconsistencies between services?",
+   "a": "Run reconciliation jobs that compare authoritative and derived data, emit discrepancies as alerts, and fix by replaying events or issuing corrective commands. Add checksums or counts as health indicators. Treat reconciliation as a normal part of operating eventually consistent systems.",
+   "topic": "Consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a service is slow rather than down, and why is that worse?",
+   "a": "Slow responses tie up caller threads and connections, queues grow and timeouts trigger retries, which increases load and spreads the failure. A dead service fails fast, whereas a slow one consumes resources. Detect with latency SLOs and slow-call circuit breakers.",
+   "topic": "Failure scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What is load shedding?",
+   "a": "Deliberately rejecting some requests when the system is overloaded so that it can continue serving the rest within acceptable latency. Typically low-priority or excess traffic gets a 503 or 429. It prevents total collapse under surges.",
+   "topic": "Failure scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which HTTP methods are idempotent by definition?",
+   "a": "GET, HEAD, PUT, DELETE, OPTIONS and TRACE are defined as idempotent, while POST and PATCH are not guaranteed to be. Implementations must still honor this, since a server can break the semantics. Use idempotency keys to make POST safe to retry.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is semantic versioning and how does it apply to APIs?",
+   "a": "Versions are expressed as MAJOR.MINOR.PATCH: major for breaking changes, minor for backward-compatible features, patch for fixes. For web APIs, only the major version usually appears in the URL or header. It communicates the risk of upgrading.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle changes to event schemas in an event-sourced system?",
+   "a": "Events are immutable history, so you evolve them with upcasting (transforming old versions to the new shape when reading), additive changes, or in rare cases a migration to a new stream. Keep event versions in metadata and keep consumers tolerant. Avoid rewriting history unless legally required.",
+   "topic": "Event sourcing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a graceful degradation strategy?",
+   "a": "Classify features by criticality, define which can be dropped or served from cache or defaults when dependencies fail, and implement feature-level fallbacks and flags to disable them. For example, checkout works without recommendations. Test degraded modes regularly with fault injection.",
+   "topic": "Failure scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you make a saga orchestrator highly available and recoverable?",
+   "a": "Persist every state transition durably (database or a workflow engine's history) before sending commands, so a restarted orchestrator resumes from the last recorded state. Use timers and idempotent commands and run multiple instances with per-saga locking or partitioning. Test crash recovery by killing the orchestrator mid-flow.",
+   "topic": "Saga",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement an idempotency key store reliably?",
+   "a": "Insert the key with status 'in progress' using a unique constraint before executing, store the response when done, and return it for repeats; concurrent duplicates either wait or get a conflict response. Store it in the same transaction as the business effect where possible. Expire keys after a window that covers the client's retry horizon.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare saga orchestration and choreography.",
+   "a": "Orchestration uses a coordinator that tells each participant what to do and tracks state, which is easy to follow and monitor but centralizes logic. Choreography has services react to each other's events with no coordinator, which is loosely coupled but harder to understand and debug as flows grow. Pick orchestration for complex flows and choreography for simple ones with few participants.",
+   "topic": "Saga",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should retries usually happen at only one layer?",
+   "a": "Retries at every layer multiply: a client with 3 attempts calling a service that makes 3 attempts to a database produces 9 database calls per user request. Choose the layer closest to the failure (often the immediate caller) and make the others fail fast. Document the policy per call path.",
+   "topic": "Retries",
+   "level": "Mid"
+  },
+  {
+   "q": "Does the outbox pattern provide exactly-once delivery?",
+   "a": "No. It guarantees that an event is recorded if and only if the transaction commits, and relays at least once. A relay crash after publishing but before marking sent produces duplicates. Consumers need idempotent processing, such as an inbox table of processed message IDs.",
+   "topic": "Outbox",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CQRS?",
+   "a": "Command Query Responsibility Segregation separates the model used to change state (commands) from the model used to read it (queries), often with different data stores. The read side is optimized for queries and updated asynchronously from the write side. It adds complexity and eventual consistency, so use it where read and write needs diverge.",
+   "topic": "CQRS",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make a naturally non-idempotent operation like 'increment balance' safe?",
+   "a": "Attach a unique operation ID and record applied IDs transactionally, skipping repeats; or model it as an append-only ledger of entries keyed by ID and compute the balance. Alternatively convert it to a set-to-value operation with versioning. The key is detecting repeats deterministically.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the bulkhead pattern?",
+   "a": "Isolating resources such as thread pools, connection pools or instances per dependency or client class, so a failure or slowness in one does not exhaust resources for others. It is named after ship compartments that limit flooding. For example, give the payments client its own pool of 20 connections.",
+   "topic": "Bulkhead",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do sagas handle lack of isolation (dirty reads and lost updates)?",
+   "a": "Because each local transaction commits immediately, other transactions can see intermediate state. Use countermeasures such as semantic locks (a PENDING status flag), commutative updates, re-reading values before updating, and versioning with optimistic checks. Design the business process so intermediate states are safe to expose.",
+   "topic": "Saga",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why version APIs and events?",
+   "a": "Consumers upgrade at different times, so producers must evolve contracts without breaking them. Versioning (in URL, header or schema version) lets old and new coexist during migration. Prefer additive, backward-compatible changes so major versions are rare.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "When might you still choose 2PC or a distributed transaction coordinator?",
+   "a": "Within a bounded set of tightly controlled, homogeneous resources where strong atomicity is a hard requirement and latency or availability trade-offs are acceptable, such as certain financial or legacy integrations. Even then keep transactions short and few participants. Elsewhere, prefer sagas and redesigned invariants.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a schema registry help event-driven systems?",
+   "a": "It stores versioned schemas (Avro, Protobuf, JSON Schema) and enforces compatibility rules such as backward or forward compatible when producers register new versions. Messages carry a schema ID, keeping payloads compact and decoding consistent. It prevents breaking changes from reaching consumers; check current documentation for specific registries.",
+   "topic": "Schema evolution",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the limits of contract testing?",
+   "a": "It verifies structure and agreed interactions, not full business behavior, performance or non-functional properties. Contracts can drift if consumers overspecify fields they do not use. Complement with a few end-to-end tests, provider functional tests and production monitoring.",
+   "topic": "Contract testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep a CQRS read model in sync with the write model?",
+   "a": "The write side publishes domain events (preferably via an outbox), and projectors consume them to update denormalized read tables or search indexes idempotently. Track the last processed position to resume and support rebuilds from scratch. Monitor projection lag as a key metric.",
+   "topic": "CQRS",
+   "level": "Mid"
+  },
+  {
+   "q": "What are connect, read and overall request timeouts?",
+   "a": "The connect timeout bounds establishing the connection, the read timeout bounds waiting for data between bytes, and the overall (total) timeout bounds the whole request including retries. Setting only a read timeout still allows a slow trickle of data to stretch a request. Set all three, plus pool acquisition timeouts.",
+   "topic": "Timeouts",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a retry policy for a payment service call that must not double-charge?",
+   "a": "Use an idempotency key sent on every attempt, retry only on transient errors with exponential backoff and full jitter within a total deadline, and on ambiguous outcomes query payment status before retrying new charges. Cap attempts, count them against a retry budget and alert on exhaustion. Reconcile with the provider's records daily.",
+   "topic": "Retries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reason about a network partition between two services that both handle writes for the same entity?",
+   "a": "Decide per entity which side is authoritative, to avoid split brain, using single-writer ownership, leader election or quorum. If both sides must accept writes, define conflict resolution (last-write-wins with clocks, versioning, CRDTs or manual merge) knowing each has trade-offs. Make the choice explicit with business input about acceptable anomalies.",
+   "topic": "Failure scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain backward, forward and full compatibility.",
+   "a": "Backward: new schema can read data written with the old schema. Forward: old schema can read data written with the new one. Full: both. The mode you need depends on whether you upgrade consumers first (backward) or producers first (forward).",
+   "topic": "Schema evolution",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain deadline propagation and why per-hop static timeouts are insufficient.",
+   "a": "Static timeouts at each hop can sum to more than the user's patience, so downstream work continues after the original caller gave up. Propagating an absolute deadline (as gRPC does) lets each hop know the remaining budget, set its timeouts accordingly and cancel work when it expires. This reduces wasted work and retry amplification.",
+   "topic": "Timeouts",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you apply bulkheads in Kubernetes deployments?",
+   "a": "Use resource requests and limits, namespaces with quotas, separate node pools or deployments for critical versus batch workloads, and separate replicas of a service per tenant tier. Pod anti-affinity limits blast radius from node failures. Combine with in-process pools per dependency.",
+   "topic": "Bulkhead",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the tolerant reader principle?",
+   "a": "A consumer should ignore fields it does not understand and depend only on the fields it needs, instead of failing on unexpected additions. It lets producers add fields without breaking consumers. Strict deserialization that rejects unknown properties is a common source of breakage.",
+   "topic": "Schema evolution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a fallback and give examples.",
+   "a": "An alternative response when a call fails, such as serving cached data, default values, a simplified result or queuing the request for later. For example, show generic recommendations when the recommender service is down. Fallbacks should be tested and should not themselves depend on the failing component.",
+   "topic": "Failure scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is exactly-once processing in distributed systems effectively a myth, and what do systems like Kafka transactions actually provide?",
+   "a": "Network failures make it impossible to know whether a remote action took place, so the achievable guarantee is at-least-once delivery combined with idempotent effects. Kafka transactions provide atomic writes across partitions and offset commits within Kafka, giving exactly-once semantics for consume-transform-produce pipelines inside Kafka only. Effects on external systems still need idempotency; check current documentation for details.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What tools or approaches exist for implementing orchestrated sagas?",
+   "a": "Workflow engines such as Temporal, Camunda, Netflix Conductor or AWS Step Functions persist workflow state, handle retries and timers, and make long-running flows durable. Alternatively write a state machine in your service backed by a database. Check current documentation of each tool for features and limits.",
+   "topic": "Saga",
+   "level": "Mid"
+  },
+  {
+   "q": "What consistency models are useful beyond strong and eventual?",
+   "a": "Read-your-writes, monotonic reads, causal consistency and session consistency give weaker but intuitive guarantees at lower cost. For example, routing a user's reads to the replica that has their latest write version provides read-your-writes. Choose the weakest model that meets the use case.",
+   "topic": "Consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a pivot transaction and a retriable transaction in a saga?",
+   "a": "The pivot is the step after which the saga will complete or has passed the point of no return, often the one that cannot be compensated. Steps before it are compensatable, and steps after it are retriable and must eventually succeed. Designing order so risky steps come before the pivot simplifies failure handling.",
+   "topic": "Saga",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are distributed transactions (2PC) rarely used between microservices?",
+   "a": "Two-phase commit locks resources across participants while waiting for a coordinator, reducing availability and throughput, and requires all participants to support the protocol. A coordinator failure can leave resources blocked. Sagas and eventual consistency are preferred for loosely coupled services.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between 2PC and sagas in terms of guarantees?",
+   "a": "2PC provides atomic commit and isolation across participants but blocks and couples availability. Sagas provide atomicity only eventually (through compensation) and no isolation, but keep services autonomous and available. Choose sagas for long-running business processes across services and 2PC only inside controlled homogeneous systems.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What problem does the transactional outbox pattern solve?",
+   "a": "A service must update its database and publish an event atomically, but a database and a broker cannot share one transaction (the dual-write problem). With an outbox, the event is written to an outbox table in the same local transaction as the business change, and a separate relay publishes it. This guarantees no lost or phantom events.",
+   "topic": "Outbox",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare thread-pool bulkheads and semaphore bulkheads.",
+   "a": "Thread-pool isolation runs calls in dedicated pools, enabling timeouts and isolation at the cost of context switching and memory. Semaphore isolation merely limits concurrent calls without extra threads, which is lighter but cannot interrupt a stuck call. Use semaphores in async or event-loop runtimes.",
+   "topic": "Bulkhead",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle concurrent duplicate requests with the same idempotency key?",
+   "a": "Use an atomic insert with a unique constraint on the key; the first request proceeds and the others see the in-progress record and either wait, poll or return 409 with Retry-After. On completion store the response and mark done. Handle the case where the first request crashes by using a lease timeout so the key can be recovered safely.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What challenges does event sourcing introduce for personal data deletion?",
+   "a": "Immutable events conflict with the right to erasure. Common approaches are keeping personal data outside events with references, or encrypting it per subject and deleting the key (crypto-shredding). Plan this before adopting event sourcing for regulated data.",
+   "topic": "Event sourcing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is optimistic concurrency control and how is it implemented?",
+   "a": "Each record carries a version number or ETag, and an update succeeds only if the version matches what the client read, otherwise it fails and the client retries. In SQL: UPDATE ... WHERE id=? AND version=?. It avoids locks and suits low-contention updates, including across HTTP via If-Match.",
+   "topic": "Consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose a timeout value?",
+   "a": "Base it on the dependency's observed latency percentiles, for example just above p99.9 of healthy latency, and the caller's remaining deadline. Too long causes resource exhaustion and too short causes spurious failures and retry amplification. Revisit as latency characteristics change.",
+   "topic": "Timeouts",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'fail fast' mean?",
+   "a": "Detect that a request cannot succeed and return an error immediately instead of tying up resources waiting. Circuit breakers, timeouts and input validation implement it. Fast failure frees capacity and allows callers to fall back or retry elsewhere.",
+   "topic": "Failure scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design inventory reservation to avoid overselling under eventual consistency?",
+   "a": "Keep stock authority in one service with transactional atomic decrement or reservation (conditional update, WHERE available >= qty), and let other services read from replicas for display only. Use time-limited reservations that expire and are confirmed on payment, with compensation for failures. Accept occasional backorders as a business policy where strictness is too costly.",
+   "topic": "Consistency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep the outbox table from growing without bound?",
+   "a": "Delete or archive rows after successful publishing, using a scheduled cleanup or a retention window, and partition the table by time to make deletion cheap. With CDC you can delete rows right away because the log, not the table, is read. Monitor the oldest unsent row as an alert signal.",
+   "topic": "Outbox",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the risk of cyclic dependencies in choreographed sagas?",
+   "a": "Services subscribing to each other's events can create cycles where it is unclear who triggers whom, producing loops or hard-to-trace flows. Document event flows, keep them acyclic and use correlation IDs and tracing to follow instances. Consider switching to orchestration when flow complexity grows.",
+   "topic": "Saga",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you rename a field in a public API or event without breaking consumers?",
+   "a": "Add the new field alongside the old, populate both, migrate consumers, deprecate the old field with a timeline and telemetry, then remove it in a later major version. Never rename in place. For events, publish both until all consumers have moved.",
+   "topic": "Schema evolution",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare URL, header and media-type API versioning.",
+   "a": "URL versioning (/v2/orders) is explicit and easy to route and cache but proliferates endpoints. Header or media-type versioning keeps URLs stable but is less visible and harder to test in a browser. Whichever you choose, apply it consistently and prefer additive evolution.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "A compensating action itself keeps failing. What do you do?",
+   "a": "Retry with backoff indefinitely, since the saga cannot be left half-done, while alerting if it exceeds a threshold. If it is a permanent failure, route to a manual intervention queue with full context, and design compensations to be as simple and reliable as possible. Track stuck sagas as a metric with an operational runbook.",
+   "topic": "Saga",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are snapshots in event sourcing?",
+   "a": "Periodic saved copies of an aggregate's state at a given event version, so rebuilding state replays only events after the snapshot instead of the full history. They are an optimization and can be discarded and regenerated. Frequency depends on stream length and load times.",
+   "topic": "Event sourcing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common jitter strategies?",
+   "a": "Full jitter picks a random delay between zero and the exponential cap, equal jitter keeps half the delay fixed and randomizes the rest, and decorrelated jitter bases the next delay on the previous one. Full jitter generally spreads load best. Pseudo: sleep = random(0, min(cap, base * 2^attempt)).",
+   "topic": "Retries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a saga step that times out without a reply?",
+   "a": "The outcome is unknown: the step may have succeeded. Retry with the same idempotency key, or query the participant's status; do not blindly compensate. If still uncertain after retries, escalate to a manual or reconciliation process. Distinguish timeouts from explicit failures in the state machine.",
+   "topic": "Saga",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the inbox pattern?",
+   "a": "The consumer records each processed message ID in a table within the same transaction as its business changes. When a duplicate arrives, the existing ID is detected and the message is skipped. It makes consumer processing effectively exactly-once even with at-least-once delivery.",
+   "topic": "Outbox",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the poison message a problem and how do you handle it?",
+   "a": "A message that always fails processing is redelivered repeatedly, blocking the partition or queue and wasting resources. Limit retries, then move it to a dead-letter queue with the error context for inspection and replay. Alert on DLQ depth.",
+   "topic": "Failure scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a backward-compatible schema change?",
+   "a": "A change that lets consumers using the new schema read data written with the old one, such as adding an optional field with a default. Backward-compatible changes allow upgrading consumers before producers. Removing or renaming required fields breaks compatibility.",
+   "topic": "Schema evolution",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test event-driven contracts (asynchronous messages) for compatibility?",
+   "a": "Use message contract tests such as Pact message pacts or schema registry compatibility checks in CI that block incompatible schema registrations. Add consumer tests with recorded sample payloads of every supported version. AsyncAPI definitions can document channels and schemas.",
+   "topic": "Contract testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe the two ways to relay events from an outbox table.",
+   "a": "Polling publisher periodically queries unsent rows and publishes them, then marks them sent; it is simple but adds latency and database load. Transaction log tailing (CDC, for example Debezium) reads the database log and publishes changes with low latency and no polling. Both give at-least-once delivery, so consumers must deduplicate.",
+   "topic": "Outbox",
+   "level": "Mid"
+  },
+  {
+   "q": "What is consumer-driven contract testing?",
+   "a": "Consumers define the interactions they expect from a provider as a contract, and the provider's build verifies it still satisfies all consumer contracts. It catches breaking changes without running a full integration environment. Tools such as Pact implement it; check current documentation for features.",
+   "topic": "Contract testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can an API make a POST payment request idempotent?",
+   "a": "The client sends a unique idempotency key header with the request. The server stores the key with the result, and if the same key arrives again it returns the stored result instead of repeating the action. Keys need an expiry and must be bound to the request payload to detect misuse.",
+   "topic": "Idempotency",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design isolation for a service that calls three downstreams with different criticality.",
+   "a": "Give each downstream its own connection pool, concurrency limit, timeout and breaker, sized by measured traffic, with the critical one having reserved capacity. Non-critical calls degrade to fallbacks or are skipped under pressure, and use separate worker pools for background versus user-facing work. Verify via fault injection that slowing the least critical dependency does not affect the others.",
+   "topic": "Bulkhead",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run a zero-downtime change from a synchronous API to an event-based integration?",
+   "a": "Introduce the event publication via an outbox while keeping the API, migrate consumers one at a time to build local read models from events, verify parity by comparing results, then deprecate API use. Maintain both paths until telemetry shows no consumers on the old path. Handle initial data backfill via snapshot events.",
+   "topic": "Schema evolution",
+   "level": "Advanced"
+  },
+  {
+   "q": "Walk through a post-mortem style analysis of a retry storm taking down a database.",
+   "a": "A slow query caused service timeouts, clients retried immediately across several layers and connection pools saturated, which slowed everything further. Fixes: timeouts tuned below deadlines, retries limited to one layer with backoff and jitter and a budget, load shedding at the edge, connection pool limits and circuit breakers. Add alerts on retry rate and pool saturation, and rehearse in a game day.",
+   "topic": "Failure scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a retry cause duplicate side effects even when the first call 'failed'?",
+   "a": "A timeout or lost response means the server may have completed the operation though the client saw an error. Retrying then repeats the side effect, such as charging twice. Idempotency keys and status lookups prevent it.",
+   "topic": "Failure scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between contract tests and end-to-end tests?",
+   "a": "Contract tests verify the interface agreement between two services in isolation, quickly and reliably, in each service's own pipeline. End-to-end tests exercise the whole system, are slow and flaky, and are harder to debug. A healthy pyramid has many unit and contract tests and few end-to-end tests.",
+   "topic": "Contract testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is event sourcing?",
+   "a": "Instead of storing only current state, you store the full sequence of domain events as the source of truth and derive state by replaying them. It gives a complete audit trail and the ability to rebuild projections or travel back in time. Costs include event versioning, replay time (mitigated with snapshots) and a steeper learning curve.",
+   "topic": "Event sourcing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How long should you support old API versions?",
+   "a": "Define a deprecation policy: announce with a Sunset or Deprecation header and documentation, monitor usage per version and client, contact heavy users, and retire when usage is near zero or the agreed window ends. Public APIs typically need longer windows than internal ones. Never remove without telemetry showing who is affected.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a circuit breaker make an outage worse and how do you avoid that?",
+   "a": "Breakers that open too eagerly or all reopen simultaneously can amplify instability (flapping) and the half-open probes can overload a recovering service. Mitigate with minimum volume thresholds, gradual ramp-up of traffic after recovery, jittered open durations and per-instance rather than global breakers. Verify behaviour with load and chaos tests.",
+   "topic": "Circuit breaker",
+   "level": "Advanced"
+  },
+  {
+   "q": "Should timeouts count as failures in a circuit breaker?",
+   "a": "Yes, and slow calls should also be counted since latency is often the first symptom of overload. Many libraries support a slow-call threshold alongside failure rate. Do not count client errors such as 400 or 404 as failures.",
+   "topic": "Circuit breaker",
+   "level": "Mid"
+  },
+  {
+   "q": "What is OpenAPI-based contract validation and how is it different from consumer-driven contracts?",
+   "a": "A provider publishes an OpenAPI specification, and tools validate that responses conform and that changes are not breaking via diff checks. It is provider-driven: it does not know what consumers actually use. Consumer-driven contracts capture real usage and allow safe removal of unused fields.",
+   "topic": "Contract testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main pitfalls teams hit with event sourcing in production?",
+   "a": "Poorly designed events that are too generic or leak internal structure, difficulty changing event schemas, slow replays without snapshots, ad hoc queries needing projections, and side effects firing during replay. Operational tooling for debugging and correcting history is also lacking. Adopt it only where audit and temporal needs justify it.",
+   "topic": "Event sourcing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does an orchestrated saga handle a failure in step 3 of 5?",
+   "a": "The orchestrator records the failure and triggers compensating actions for steps 2 and 1 in reverse order, persisting its state so it can resume after a crash. Compensations are retried until they succeed, since they must not fail permanently. The saga ends in a defined failed or cancelled state that is visible to users and operators.",
+   "topic": "Saga",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a circuit breaker?",
+   "a": "A wrapper around a remote call that tracks failures and, once a threshold is exceeded, opens to fail fast instead of calling the unhealthy dependency. After a cool-down it goes half-open to probe with a few trial calls and closes again if they succeed. It protects both the caller's resources and the struggling service.",
+   "topic": "Circuit breaker",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you tune circuit breaker thresholds?",
+   "a": "Base them on measured traffic: use a minimum request volume before evaluating, an error or slow-call rate threshold (for example 50% over a sliding window), a timed open interval and a small number of half-open probes. Too sensitive breakers flap and cause outages; too lax ones do not protect. Review thresholds using production data and tests.",
+   "topic": "Circuit breaker",
+   "level": "Mid"
+  },
+  {
+   "q": "Where should circuit breakers live: client library or service mesh?",
+   "a": "Libraries (Resilience4j, Polly) integrate with application fallbacks and per-call logic, while a mesh or proxy applies uniform policies without code changes across languages. Mesh breakers are coarser (connection or outlier-based) and lack business fallbacks. Many teams combine both.",
+   "topic": "Circuit breaker",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must every remote call have a timeout?",
+   "a": "Without a timeout a slow dependency holds threads and connections indefinitely, leading to resource exhaustion and cascading failure. Timeouts bound the waiting and enable fallbacks and retries. Many libraries default to infinite or very long timeouts, so set them explicitly.",
+   "topic": "Timeouts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is idempotency?",
+   "a": "An operation is idempotent if performing it multiple times has the same effect as performing it once. It is essential because networks and brokers retry, so duplicates occur. For example, PUT or setting a value is naturally idempotent, while 'add 10 dollars' is not unless made so.",
+   "topic": "Idempotency",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must saga steps and compensations be idempotent?",
+   "a": "Messages can be redelivered and steps retried after timeouts, so each step and compensation might run more than once. Idempotency ensures that repeated execution does not double-charge or double-refund. Use stored step state or unique operation IDs.",
+   "topic": "Saga",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the TCC (Try-Confirm-Cancel) pattern?",
+   "a": "A business-level reservation protocol where Try reserves resources, Confirm finalizes them and Cancel releases them if any participant fails. It gives better isolation than a plain saga because resources are held in a reserved state. Each participant must implement all three operations, and reservations need expiry.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which errors should you retry and which not?",
+   "a": "Retry transient failures such as timeouts, connection resets, 503 and 429 (honoring Retry-After), and only when the operation is idempotent or protected by an idempotency key. Do not retry validation errors (400s), authentication failures or business rejections, since they will fail again. Always cap attempts.",
+   "topic": "Retries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a thundering herd and how do you mitigate it in microservices?",
+   "a": "Many clients simultaneously retry or request the same resource, for example after a cache expiry or service restart, overwhelming the backend. Mitigate with jittered TTLs, request coalescing (single flight), staggered restarts, backoff with jitter and rate limiting. Warm caches before taking traffic.",
+   "topic": "Failure scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "Is event sourcing the same as publishing events from a service?",
+   "a": "No. Publishing integration events is just notifying others about changes and works with ordinary state storage. Event sourcing means the event log itself is the system of record from which state is derived. You can use one without the other.",
+   "topic": "Event sourcing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is eventual consistency?",
+   "a": "A model where, if no new updates occur, all replicas or services converge to the same state after some delay, rather than being identical at every instant. It is a consequence of asynchronous replication and event-based integration. Designs must tolerate stale reads and show states such as 'pending'.",
+   "topic": "Consistency",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Pact workflow integrate with CI/CD?",
+   "a": "Consumer tests generate pact files that are published to a broker. The provider pipeline fetches and verifies pacts, and the broker records verification results. A can-i-deploy check uses that matrix to gate releases. Check current Pact documentation for exact commands.",
+   "topic": "Contract testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Name the three circuit breaker states.",
+   "a": "Closed (calls flow normally while failures are counted), open (calls are rejected immediately without contacting the dependency) and half-open (a limited number of trial calls test whether recovery happened). The transitions depend on error rate thresholds and timers. Fallbacks are usually provided for the open state.",
+   "topic": "Circuit breaker",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do retries need exponential backoff and jitter?",
+   "a": "Immediate retries from many clients hammer an already struggling service and synchronize into waves. Exponential backoff spaces attempts increasingly far apart, and jitter randomizes the delay to spread load. Together they let the dependency recover.",
+   "topic": "Retries",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare the outbox pattern with listen-to-yourself and with the transaction log approach.",
+   "a": "Listen-to-yourself publishes the event first and has the service apply its own state change when consuming it, which avoids a dual write but changes the consistency model of the command. The outbox keeps the normal write path and relays asynchronously. Direct log tailing of business tables exposes internal schema as the event contract, so an outbox table with an explicit event schema is a cleaner boundary.",
+   "topic": "Outbox",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a retry budget?",
+   "a": "A limit on the share of requests that may be retries (for example 10% of recent requests) so retries cannot multiply load during an outage. It is enforced per client or service and complements per-request attempt limits. It is used in proxies such as Envoy and in Google SRE guidance.",
+   "topic": "Retries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a cascading failure?",
+   "a": "A failure in one component that increases load or latency on others, which then fail in turn, spreading across the system. A common trigger is a slow dependency exhausting caller threads and causing retries. Timeouts, circuit breakers, bulkheads and load shedding contain it.",
+   "topic": "Failure scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is CQRS a good fit and when is it overkill?",
+   "a": "It fits systems with very different read and write loads or shapes, complex query needs across aggregates, or collaboration-heavy domains. It is overkill for simple CRUD where one model serves both well. The added eventual consistency and infrastructure must be justified.",
+   "topic": "CQRS",
+   "level": "Mid"
+  }
+ ]
+}

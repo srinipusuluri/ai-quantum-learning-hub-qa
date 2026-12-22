@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Sales Cloud & Service Cloud Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is the case lifecycle and which statuses are typical?",
+   "a": "Typical statuses are New, Working, Escalated and Closed, customisable to the process. Status values can map to business milestones. Closed statuses have a flag that affects reporting.",
+   "topic": "Cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you implement lead routing to the right rep, with fallback rules?",
+   "a": "Use a Flow evaluating criteria such as territory, round-robin and capacity, falling back to a queue when none match. Store routing config in custom metadata. Log decisions for debugging.",
+   "topic": "Sales Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a service dashboard for managers versus executives?",
+   "a": "Managers need operational views such as queue backlog and agent workload, executives need trends like CSAT, cost per case and SLA attainment. Use filters, targets and drill-downs. Keep a small set of agreed metrics.",
+   "topic": "Analytics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do business hours and holidays affect SLA calculations?",
+   "a": "Entitlement processes and milestones can use business hours so timers run only within them. Set business hours per region or entitlement. Test across time zones and daylight changes.",
+   "topic": "Entitlements",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a lead is converted?",
+   "a": "Salesforce creates or matches an account and contact and optionally creates an opportunity, mapping lead fields to them via conversion field mapping. The lead is marked converted and kept for reporting. Duplicate matching on conversion should be designed to avoid creating duplicate accounts.",
+   "topic": "Leads",
+   "level": "Beginner"
+  },
+  {
+   "q": "Plan the migration of 30,000 articles from a legacy knowledge system into Salesforce Knowledge.",
+   "a": "Audit and prune content, map article types, categories and translations, migrate in batches including attachments and links and validate. Plan channel visibility and review workflow. Check current import tool constraints.",
+   "topic": "Knowledge",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe the lead-to-cash flow in Salesforce at a high level.",
+   "a": "A lead is captured and qualified, converted into an account, contact and opportunity, progressed through stages to Closed Won, then quoted, ordered and handed to billing or fulfilment. Salesforce usually owns the front half and an ERP or billing system the back half. Design the handoffs and system of record for each stage.",
+   "topic": "Lead-to-Cash",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you control which articles customers versus agents can see?",
+   "a": "Use channel visibility settings on articles such as internal app, customer or partner and data category visibility by role or profile. Review through test users. Plan the process for drafts and translations.",
+   "topic": "Knowledge",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an account, contact and opportunity?",
+   "a": "An account is a company or person-account customer, a contact is an individual associated with an account and an opportunity is a potential deal. Contact roles link people to an opportunity. Opportunities carry amount, stage and close date.",
+   "topic": "Opportunities",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you measure the value of Knowledge?",
+   "a": "Track article attach rate to cases, self-service resolution rate, search success, and time-to-resolution changes. Compare before and after. Remove or fix low-rated articles.",
+   "topic": "Knowledge",
+   "level": "Mid"
+  },
+  {
+   "q": "A VP says forecast accuracy is poor. What do you analyse and change?",
+   "a": "Compare forecast snapshots to actuals, look at category definitions, stage hygiene, close date slippage and manager adjustments. Introduce inspection rules and coaching. Consider predictive tools with caution regarding data quality.",
+   "topic": "Forecasting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you introduce macros and quick text to improve handle time?",
+   "a": "Macros automate repeated multi-step actions such as updating status and sending an email, and quick text provides reusable snippets. Co-design them with agents and measure handle time before and after. Maintain them as a governed library.",
+   "topic": "Service Console",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a telephony integration with call recording, transcript and sentiment into case records?",
+   "a": "Capture recordings and transcripts via the telephony provider or Voice, store links or text on activity records and analyse sentiment through supported services. Consider consent, retention and storage. Check current documentation.",
+   "topic": "CTI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you model products with variants, bundles and tiered pricing?",
+   "a": "Use product families and attributes, bundles through a CPQ-type product or custom structure and tiered pricing through price book entries or a pricing engine. Native objects handle simple needs, while complex rules usually require CPQ-style tooling. Check current product capabilities.",
+   "topic": "Products",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer wants AI-driven next-best-action across sales and service. How do you approach it?",
+   "a": "Define decision goals, data inputs, constraints and measurement first, then evaluate platform recommendation and Agentforce capabilities against fit. Start with a narrow pilot and monitor. Verify current feature availability and licensing.",
+   "topic": "Einstein",
+   "level": "Advanced"
+  },
+  {
+   "q": "A client reports revenue in Salesforce never matches finance. How do you diagnose and fix it?",
+   "a": "Compare definitions of revenue, timing of recognition, currency conversion and credit or cancellation handling, then trace sample deals across systems. Fix by establishing finance as the system of record for recognised revenue and showing booked value in Salesforce. Build reconciliation reports and an owner.",
+   "topic": "Lead-to-Cash",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is CTI and how does it integrate with Salesforce?",
+   "a": "Computer-telephony integration connects phone systems to Salesforce for screen pop, click-to-dial and call logging. Implementations use Open CTI, Service Cloud Voice or partner adapters. Choose based on telephony provider support.",
+   "topic": "CTI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you measure marketing-to-sales handoff effectiveness?",
+   "a": "Track lead response time, conversion rate by source, lead-to-opportunity rate and rejected-lead reasons. Agree an SLA between marketing and sales and report against it. Feed rejection reasons back to scoring.",
+   "topic": "Leads",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you capture customer satisfaction on cases?",
+   "a": "Trigger a survey on case closure through Salesforce Surveys or an external tool and store CSAT or NPS on the case or a survey response object. Handle low scores with follow-up tasks. Be careful with survey fatigue and data privacy.",
+   "topic": "Cases",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design SLAs differing by customer tier and priority?",
+   "a": "Create entitlement processes per tier with milestones varying by priority using criteria, and link entitlements to accounts or contracts. Maintain a clean mapping. Report compliance by tier.",
+   "topic": "Entitlements",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure capacity-based routing to prevent agent overload?",
+   "a": "Assign each work item type a capacity weight and each agent a total capacity so the system only routes when there is room. Tune by channel as chats consume more attention. Monitor wait times.",
+   "topic": "Omni-Channel",
+   "level": "Mid"
+  },
+  {
+   "q": "A client wants one org for B2B sales and a high-volume consumer support operation. What do you consider?",
+   "a": "Account model such as person accounts versus business accounts, sharing and licence cost for support users, case volume and archiving and separate processes via record types. Consider integration with telephony and knowledge. Consider whether a multi-org split is justified.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enforce data quality on opportunities without annoying reps?",
+   "a": "Use stage-dependent validation or Path required fields, defaults and auto-population, and limit mandatory fields to those that drive forecast and process. Provide guidance text. Review field usage regularly and remove unused fields.",
+   "topic": "Opportunities",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an end-to-end quote-to-cash architecture for a manufacturer with Salesforce, CPQ-style quoting and SAP.",
+   "a": "Keep configuration, pricing and quoting in Salesforce, send approved orders to SAP via middleware with idempotent keys, return fulfilment, invoice and payment status asynchronously. Define master data ownership for products, prices and customers. Include reconciliation, error handling and a timing strategy for pricing consistency.",
+   "topic": "Lead-to-Cash",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are email-to-case and web-to-case?",
+   "a": "Email-to-case turns inbound emails into cases and web-to-case does this from a web form. Both support assignment and auto-response rules. Email-to-case has On-Demand and Routing Address variants, so confirm current options.",
+   "topic": "Cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are opportunity stages and why do they matter?",
+   "a": "Stages represent progress through the sales process and drive default probability and forecast categories. They should reflect buyer-verifiable milestones rather than rep activity. Keep them few enough for consistent use.",
+   "topic": "Opportunities",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs of removing leads and creating opportunities directly from contacts, as some B2B teams do?",
+   "a": "It simplifies the process and avoids conversion issues but loses the qualification stage and marketing handoff reporting. It works when sales works known accounts. Keep a status model for pre-opportunity engagement.",
+   "topic": "Leads",
+   "level": "Mid"
+  },
+  {
+   "q": "A client wants real-time case SLA dashboards across 500 agents. What do you advise?",
+   "a": "Use standard reports and dashboards with appropriate refresh and consider Omni-Channel supervisor or analytics apps for live monitoring. Real-time wallboards may need streaming or external tools. Check current analytics capabilities.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Salesforce Knowledge?",
+   "a": "It is a knowledge base of articles authored, published and shared with agents and customers. Articles can be attached to cases and used for self-service. Setup involves data categories, article types or record types and publishing workflow, so check current documentation.",
+   "topic": "Knowledge",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do skills-based routing and queue-based routing differ?",
+   "a": "Queue-based sends work to agents in a queue by capacity and priority, while skills-based matches work requirements to agent skills. Skills suit specialised support. Skills need maintenance as teams change.",
+   "topic": "Omni-Channel",
+   "level": "Mid"
+  },
+  {
+   "q": "What are opportunity contact roles and why use them?",
+   "a": "They record which contacts are involved in a deal and their role such as decision maker. They support reporting on stakeholder coverage. Making a primary contact role required can improve data quality.",
+   "topic": "Opportunities",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a case escalation process with SLA breaches?",
+   "a": "Use entitlement processes and milestones with warning and violation actions, plus escalation rules for time-based reassignment and notifications. Define tiers and who gets alerted. Report on breach causes.",
+   "topic": "Cases",
+   "level": "Mid"
+  },
+  {
+   "q": "Service agents complain the console is slow. What do you check?",
+   "a": "Page layout components and related lists, number of wire calls and queries, large utilities and browser or network. Use page performance tools and simplify. Test with real data volumes.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an opportunity team and when would you use it?",
+   "a": "It lets several users share a deal with defined roles and access. Useful for overlay specialists or presales. Teams affect sharing and can also support credit splits depending on configuration.",
+   "topic": "Opportunities",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a milestone in an entitlement process?",
+   "a": "A milestone is a required step with a time target, such as first response in two hours. Actions can fire on warning or violation. Milestones show a timer on the case.",
+   "topic": "Entitlements",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are entitlements and service contracts?",
+   "a": "Entitlements define the support a customer is entitled to, such as number of cases or response times. They may link to service contracts or accounts. They drive which entitlement process applies to cases.",
+   "topic": "Entitlements",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle duplicate leads and contacts?",
+   "a": "Use matching and duplicate rules to alert or block, then merge or convert to an existing contact. Add data cleansing for imports and dedupe tools for historical data. Decide who owns merge decisions.",
+   "topic": "Leads",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-currency and what should be known before enabling it?",
+   "a": "It lets records carry different currencies converted to a corporate currency. Enabling it is hard to reverse, and dated exchange rates are a further option with their own considerations. Plan before enabling and check current documentation.",
+   "topic": "Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Collaborative Forecasts and opportunity-based reports?",
+   "a": "Collaborative Forecasts roll up forecast categories along the role hierarchy or territories, allow adjustments and snapshots. Reports are flexible but do not manage submitted or adjusted numbers. Check current documentation for forecast types supported.",
+   "topic": "Forecasting",
+   "level": "Beginner"
+  },
+  {
+   "q": "You inherit an org with 14 opportunity stages, five record types and heavy validation. How do you simplify safely?",
+   "a": "Analyse usage and conversion data, interview reps, merge or retire stages with a mapping for history and update automation and reports. Pilot with one team and release in waves. Communicate and train.",
+   "topic": "Opportunities",
+   "level": "Advanced"
+  },
+  {
+   "q": "A company merges two sales teams with different processes and wants one pipeline. How do you guide the redesign?",
+   "a": "Run workshops to compare processes, define a common stage model with allowed variation, migrate in-flight deals, align quotas and forecast categories and communicate change with training. Pilot before full rollout. Track adoption.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are forecast categories?",
+   "a": "They group opportunities such as Pipeline, Best Case, Commit and Closed based on stage mapping. Managers roll them up to see a forecast view. Mappings should match how the business defines commitment.",
+   "topic": "Forecasting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between territory forecasting and role-based forecasting?",
+   "a": "Role-based forecasts roll up through the user role hierarchy, while territory forecasting rolls up through the territory hierarchy. Territory forecasts suit teams with account-based coverage separate from reporting lines. Territory setup is a prerequisite and has its own limits to check in documentation.",
+   "topic": "Forecasting",
+   "level": "Mid"
+  },
+  {
+   "q": "A sales team says Salesforce is just admin overhead. How would you respond as a consultant?",
+   "a": "Understand their pain, map fields to what drives value for reps, remove unnecessary required fields, automate data capture and show what they get back such as pipeline visibility and coaching. Pilot improvements and measure adoption. Involve a respected rep as champion.",
+   "topic": "Scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you log email and meeting activity automatically?",
+   "a": "Use Einstein Activity Capture or similar integrations with Outlook or Gmail, subject to current documentation. Consider privacy settings and data storage behaviour. Align with what the data is later used for in reporting.",
+   "topic": "Sales Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are opportunity splits and when are they used?",
+   "a": "Splits let multiple team members share credit for revenue or overlay amounts. They require configuration of split types and may affect forecasts. Use them when compensation or reporting depends on shared credit.",
+   "topic": "Opportunities",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Omni-Channel do?",
+   "a": "It routes work items such as cases, chats and leads to available agents based on capacity and priority. Agents set presence statuses. It replaces manual picking from queues.",
+   "topic": "Omni-Channel",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a forecast for subscription revenue with ARR, new, expansion and churn?",
+   "a": "Use separate forecast types or custom fields for each movement, align to revenue metrics and reconcile with finance. Consider custom objects for subscription data. Agree definitions with finance before building.",
+   "topic": "Forecasting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you plan scheduling for technicians with skills, territories and travel time?",
+   "a": "Model service territories, work types, required skills and resource availability, then use scheduling policies to optimise. Review scheduling results with dispatchers. Check current documentation for optimisation capabilities and licences.",
+   "topic": "Field Service",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Enterprise Territory Management and when would you use it?",
+   "a": "It assigns accounts to territories by rules so sales coverage can differ from the reporting hierarchy, with users in many territories. Useful for geography, industry or named-account models. It adds complexity and recalculation work, so check limits.",
+   "topic": "Territories",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an entitlement model for a customer with multiple products, contract tiers and per-asset coverage.",
+   "a": "Model assets linked to entitlements, entitlement processes per product-tier and map cases to assets so the right entitlement applies. Maintain data through integration with contracts. Test edge cases of expired or overlapping coverage.",
+   "topic": "Entitlements",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are products, price books and price book entries?",
+   "a": "Products are items sold, price books hold lists of prices for them and entries set the price of a product in a book. The standard price book must contain a product before it is added to custom books. Opportunity line items select from an entry.",
+   "topic": "Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you tailor console layouts for different agent roles?",
+   "a": "Create separate console apps or Lightning pages per role with relevant components, utilities and quick actions. Use dynamic forms and visibility rules. Keep layouts simple to reduce load time.",
+   "topic": "Service Console",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how to model partner-sourced deals.",
+   "a": "Use a partner account relationship, partner roles on opportunities, and sharing through Experience Cloud if partners log in. Capture source and influence fields for reporting. Decide how partner deal registration is approved.",
+   "topic": "Opportunities",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you architect for 5 million cases per year with search and reporting needs?",
+   "a": "Plan archiving and retention, selective reporting filters, indexed fields, minimal automation per case and analytics in an external or analytics store. Watch for account skew. Test at volume.",
+   "topic": "Cases",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle cases that arrive from several channels with a single customer view?",
+   "a": "Link cases to contacts and accounts by matching email or phone, use the Service Console with a customer timeline and unify identity where needed. Avoid duplicate contacts. Consider Data Cloud for a broader view, checking current capabilities.",
+   "topic": "Cases",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a case in Service Cloud and what are typical fields?",
+   "a": "A case records a customer issue with fields such as status, priority, origin, account, contact and owner. It is the central object for support. Email-to-case and web-to-case are common creation methods.",
+   "topic": "Cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lead scoring and what are typical ways to implement it?",
+   "a": "It ranks leads by likelihood to convert using demographic and behavioural attributes. Implement with formula or Flow rules, a marketing automation tool or Einstein scoring if available. Check current documentation for Einstein availability and licensing.",
+   "topic": "Leads",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are case queues and assignment rules?",
+   "a": "Queues hold unassigned cases for agents to pick up and assignment rules route cases based on criteria. For more intelligent routing, Omni-Channel is used. Rules evaluate in order.",
+   "topic": "Cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a pipeline-generation and coverage model into Salesforce for a CRO?",
+   "a": "Capture quota, pipeline by stage, historical conversion rates and coverage ratio per team using reports or analytics datasets. Add targets and trends. Be clear about data quality limits and definitions.",
+   "topic": "Opportunities",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which service metrics do managers commonly track?",
+   "a": "First response time, resolution time, backlog, first contact resolution, CSAT and SLA compliance. Reports and dashboards surface them. Define each metric precisely to avoid disputes.",
+   "topic": "Analytics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you plan a territory realignment with minimal disruption?",
+   "a": "Model the new structure in a draft, communicate account and quota changes, run assignment rules in a sandbox first and schedule off-peak. Plan handover of open opportunities. Check for flow-on effects on forecasts and sharing.",
+   "topic": "Territories",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the implications of using multiple price books?",
+   "a": "Each opportunity uses one price book and changing it removes line items. Maintain entries per book and manage currencies. Use them for segments such as region or channel, but avoid proliferation.",
+   "topic": "Products",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you reduce case volume by 25% through deflection without hurting satisfaction?",
+   "a": "Analyse top contact reasons, improve knowledge and self-service, add guided flows and bots or agents for simple intents with human handoff. Measure containment and CSAT together. Iterate on content.",
+   "topic": "Cases",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you automate the creation of onboarding tasks and a project record when an opportunity is Closed Won?",
+   "a": "Use a record-triggered flow on stage change that creates related records and assigns tasks based on product or region. Add error handling and avoid duplicates on reopening. Notify the receiving team.",
+   "topic": "Sales Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use case teams or swarming?",
+   "a": "Case teams bring in specialists with defined roles for complex issues, and swarming collaboration features let experts join in a shared space such as Slack. Use them for multi-skill problems. Keep ownership clear.",
+   "topic": "Cases",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle discount approvals on quotes?",
+   "a": "Define discount thresholds with approval processes or Flow-based approvals routing to managers. Show approval status and keep an audit trail. Consider whether product-level rules justify a CPQ tool.",
+   "topic": "Quotes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Salesforce Field Service at a high level?",
+   "a": "It manages work orders, service appointments, technicians and scheduling for on-site jobs. It includes mobile app capabilities and optimisation. Check current documentation for licensing and features.",
+   "topic": "Field Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you explain the limits and risks of predictive scoring to a sales leader?",
+   "a": "Scores are probabilistic, depend on historical data quality and can reflect past bias. They should support rather than replace judgement. Monitor performance and confirm feature availability in current documentation.",
+   "topic": "Einstein",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage opportunity close date slippage and stale deals?",
+   "a": "Use reports on close date changes and age in stage, add field history tracking on close date and stage and set automated reminders for stale opportunities. Coach managers to inspect deals with a repeatable review. Consider rules that require a next step.",
+   "topic": "Opportunities",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a deal desk approval workflow handling parallel approvers, delegation and SLA reminders.",
+   "a": "Use approval capabilities or orchestration with dynamic assignment tables, delegate rules, reminders and escalation. Capture decisions on the record for audit. Check current feature support and admin maintainability.",
+   "topic": "Sales Automation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Present how you would justify moving from Sales Cloud alone to adding Service Cloud for a company that supports customers via email and spreadsheets.",
+   "a": "Quantify current handling effort and missed follow-ups, outline benefits such as case tracking, SLAs and shared account context, and propose a phased rollout starting with email-to-case and knowledge. Estimate costs and benefits and check licensing. Define success measures.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are utilities such as the utility bar?",
+   "a": "The utility bar gives quick access to tools like Omni-Channel, notes and softphone at the bottom of the console. Admins configure it per app. It lets agents work without leaving their current record.",
+   "topic": "Service Console",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design an architecture for an AI-assisted service desk with agent assist, summarisation and automated resolution.",
+   "a": "Ground assistance in Knowledge and case data with permissions respected, add human review for sensitive actions and monitor quality and containment. Use deterministic actions for changes. Check current Agentforce and Einstein feature availability and licensing.",
+   "topic": "Cases",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a console experience combining case, order, billing and device data from external systems?",
+   "a": "Use components showing external data through APIs or virtualised objects with caching, with fallbacks when the source is down. Avoid overloading pages. Consider ownership and latency of each data source.",
+   "topic": "Service Console",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a renewals process in Salesforce?",
+   "a": "Use contracts or subscriptions with end dates and Flow to create renewal opportunities ahead of expiry with copied products. Assign owners and add tasks and reminders. Reporting on renewal forecast and churn risk completes it.",
+   "topic": "Lead-to-Cash",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you generate customer-ready proposal documents?",
+   "a": "Use quote templates, document generation tools or an AppExchange product with merge fields. Consider branding, versioning and e-signature. Store the final document on the opportunity.",
+   "topic": "Quotes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Sales Path and Guidance for Success?",
+   "a": "Path shows stages visually and surfaces key fields and guidance for each stage. It helps reps follow the process consistently. It is configuration, not code.",
+   "topic": "Sales Automation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a field service solution including parts inventory, mobile offline and customer notification.",
+   "a": "Model products, inventory locations and consumption on work orders, configure offline mobile capabilities and notifications through flow or messaging. Consider sync conflicts and device management. Verify product capabilities and licences.",
+   "topic": "Field Service",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are some Einstein-branded features commonly associated with Sales Cloud?",
+   "a": "Examples include lead and opportunity scoring, activity capture and pipeline insight, depending on edition and licence. Feature names and packaging change often. Check current Salesforce documentation before promising any capability.",
+   "topic": "Einstein",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are lead assignment rules and queues?",
+   "a": "Assignment rules route new leads to users or queues based on criteria such as region or source. Queues let a group claim records from a shared pool. Flow can also handle more complex routing.",
+   "topic": "Leads",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a mobile experience for field sales reps?",
+   "a": "Use the Salesforce mobile app with a trimmed mobile layout, quick actions and offline needs identified up front. Prioritise actions such as logging visits and updating opportunities. Check current documentation for offline capability.",
+   "topic": "Sales Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Service Console and why use it?",
+   "a": "It is a tabbed workspace app designed for agents handling many records at once. It supports split views, utilities and subtabs. It improves productivity compared with the standard navigation app.",
+   "topic": "Service Console",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a case management model for a multinational with tiered support, regional teams and follow-the-sun handling.",
+   "a": "Use regional queues with entitlement-driven SLAs, skills or capacity-based routing and a handover process with time-zone aware business hours. Define escalation tiers and shared knowledge. Check sharing so cross-region agents can see needed cases.",
+   "topic": "Cases",
+   "level": "Advanced"
+  },
+  {
+   "q": "Name common Sales Cloud automation use cases for Flow.",
+   "a": "Examples are lead routing, opportunity stage change tasks, approval for discounts, auto-creating renewal opportunities and updating accounts on Closed Won. Keep one automation strategy per object. Record-triggered flows should be bulk-safe.",
+   "topic": "Sales Automation",
+   "level": "Beginner"
+  },
+  {
+   "q": "A client wants to add a new product line with a different sales process into an existing org. How do you approach it?",
+   "a": "Decide whether to use a record type, new sales process and path or a separate app, share the account model and avoid duplicating automation. Assess reporting impact and forecast categories. Pilot and train the team.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the considerations when choosing between Service Cloud Voice and a third-party CTI adapter?",
+   "a": "Consider telephony provider, existing contact centre contracts, features such as transcription, cost and migration effort. Voice integrates telephony into the platform, while adapters preserve existing providers. Check current product documentation.",
+   "topic": "CTI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quote in Salesforce and how does it relate to an opportunity?",
+   "a": "A quote is a priced proposal with line items that can be synced to an opportunity and output as a PDF. Multiple quotes may exist per opportunity with one synced. Advanced CPQ-style needs may require a separate product, so check current offerings.",
+   "topic": "Quotes",
+   "level": "Beginner"
+  },
+  {
+   "q": "Win rate dropped after a stage restructure. How do you investigate?",
+   "a": "Compare stage definitions, conversion rates before and after, data migration of historical stages and rep adoption. Check whether probability or forecast mapping changed reporting. Interview reps to find process friction.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "Design opportunity and account data models for a business with parent and child accounts, resellers and end customers.",
+   "a": "Use account hierarchy for corporate structure, a relationship or partner model for resellers and fields or related objects to record the end customer on opportunities. Define which account owns revenue for reporting and sharing. Consider account relationships and data quality governance.",
+   "topic": "Opportunities",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a case-merge and parent-child (related issue) approach for major incidents?",
+   "a": "Use parent cases for an incident with child cases linked, and automate status and communication updates from parent to children via Flow. Merge only true duplicates. Report on incident impact by counting children.",
+   "topic": "Cases",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a service analytics model that blends Salesforce cases with survey and telephony data?",
+   "a": "Bring the sources into a common model through an analytics platform or data lake, join on customer and case IDs and define shared metrics. Handle identity matching and latency. Governance of definitions is as important as tooling.",
+   "topic": "Analytics",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an article lifecycle and governance process?",
+   "a": "Define authoring roles, review and publish approvals, review dates and archiving. Use data categories for visibility and feedback ratings to improve quality. Assign ownership of content domains.",
+   "topic": "Knowledge",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle reporting requirements that exceed standard report limits on cases and opportunities?",
+   "a": "Simplify with report types and filters, use summary fields or scheduled aggregation, and move heavy analytics to an analytics tool or warehouse. Check current report limits in documentation. Confirm the real decision the report supports.",
+   "topic": "Analytics",
+   "level": "Mid"
+  },
+  {
+   "q": "Design routing for chat, phone, email and social with different priorities and specialised skills.",
+   "a": "Use a unified routing configuration with capacity, priority and skills per channel, fallback queues and overflow to other teams. Monitor SLAs by channel. Check current documentation on supported channels and routing features.",
+   "topic": "Omni-Channel",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design the handoff between Sales Cloud and an ERP for orders and invoices?",
+   "a": "Define the opportunity close as the trigger to create an order, send it through middleware with a stable external ID and map statuses back. Keep invoice and payment data read-only in Salesforce. Handle partial failures with reconciliation reports.",
+   "topic": "Lead-to-Cash",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle contract amendments and mid-term changes across opportunities, quotes and billing?",
+   "a": "Model contracts and subscription lines with amendment opportunities that carry delta lines and keep a consistent source of truth for billing. Align effective dates and proration rules with the billing system. Complex cases often justify a revenue-lifecycle product, so check current offerings.",
+   "topic": "Lead-to-Cash",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set up forecasting for a team that sells both new business and renewals?",
+   "a": "Use forecast types per product family or opportunity type if supported, or separate pipelines by record type with distinct forecast categories. Align quotas with the types. Verify the options in current documentation.",
+   "topic": "Forecasting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design complex pricing with volume tiers, customer-specific contracts and regional adjustments?",
+   "a": "Native price books handle simple cases, but this complexity suggests a CPQ or pricing engine with rules, contracted price lookups and approval governance. Weigh licence cost and build effort. Define pricing authority and audit.",
+   "topic": "Products",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a territory model for a company with named accounts, geographic coverage and product specialists.",
+   "a": "Use multiple territory model dimensions or types such as named accounts and geography with rules, allow overlay territories for specialists and define priority. Test assignment results and conflicts. Governance for exceptions and annual realignment is essential.",
+   "topic": "Territories",
+   "level": "Advanced"
+  }
+ ]
+}

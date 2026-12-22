@@ -1,0 +1,115 @@
+{
+ "title": "Qiskit Programming — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does the Hadamard gate do to a qubit in state |0>?",
+   "options": [
+    "Flips it to |1>",
+    "Creates an equal superposition of |0> and |1>",
+    "Leaves it unchanged",
+    "Entangles it with a second qubit automatically"
+   ],
+   "answer": 1,
+   "explain": "H maps |0> to (|0>+|1>)/sqrt(2), an equal superposition."
+  },
+  {
+   "q": "Which circuit creates a Bell state from two qubits starting in |00>?",
+   "options": [
+    "CNOT from qubit 0 to 1, then H on qubit 0",
+    "H on both qubits with no two-qubit gate",
+    "X on qubit 0, then CNOT with qubit 0 as control",
+    "H on qubit 0, then CNOT with qubit 0 as control"
+   ],
+   "answer": 3,
+   "explain": "H puts qubit 0 in superposition and the CNOT then entangles it with qubit 1, giving (|00>+|11>)/sqrt(2); applying CNOT first does nothing to |00>."
+  },
+  {
+   "q": "What does the 'shots' parameter specify?",
+   "options": [
+    "How many times the circuit is run and measured",
+    "How many qubits are allocated on the backend",
+    "How many gates the transpiler may add",
+    "How many optimizer iterations a variational loop will run"
+   ],
+   "answer": 0,
+   "explain": "Each shot is one run producing one measurement outcome; counts approximate probabilities."
+  },
+  {
+   "q": "What is the purpose of transpilation?",
+   "options": [
+    "Converting the circuit into an equivalent classical simulation",
+    "Translating Qiskit code into OpenQASM text for storage",
+    "Mapping a circuit to the device's native gates and coupling map",
+    "Adding error-correcting codes so the circuit is fault tolerant"
+   ],
+   "answer": 2,
+   "explain": "The transpiler maps circuits onto hardware constraints and optimizes them."
+  },
+  {
+   "q": "What is a parameterized circuit used for?",
+   "options": [
+    "Defining a circuit once with symbolic values bound later",
+    "Running the same circuit with a different shot count each time",
+    "Hiding parts of the circuit from transpiler optimisation",
+    "Choosing the backend automatically based on circuit size"
+   ],
+   "answer": 0,
+   "explain": "Parameters let you reuse one circuit structure with many numeric values, e.g. in VQE."
+  },
+  {
+   "q": "In Qiskit's V2 primitives, what does the Estimator return?",
+   "options": [
+    "Bitstring counts from measuring every qubit",
+    "Quasi-probability distributions over bitstrings",
+    "The transpiled circuit together with its estimated runtime on the device",
+    "Expectation values of observables for given circuits"
+   ],
+   "answer": 3,
+   "explain": "Estimator computes expectation values; Sampler returns measurement samples."
+  },
+  {
+   "q": "What is the main idea behind error mitigation, as distinct from error correction?",
+   "options": [
+    "Encode each logical qubit redundantly across many physical qubits",
+    "Calibrate the hardware until gate errors fall to zero",
+    "Reduce noise bias in results without fault-tolerant encoding",
+    "Run deeper circuits so that random errors average out"
+   ],
+   "answer": 2,
+   "explain": "Mitigation reduces effects of noise on results; correction requires redundant encoding."
+  },
+  {
+   "q": "What does Grover's algorithm provide for unstructured search over N items?",
+   "options": [
+    "An exponential speedup, about log(N) oracle queries",
+    "A quadratic speedup, about sqrt(N) oracle queries",
+    "No speedup, since it still checks all N items",
+    "A cubic speedup, about N^(1/3) oracle queries"
+   ],
+   "answer": 1,
+   "explain": "Grover needs about O(sqrt(N)) queries versus O(N) classically."
+  },
+  {
+   "q": "What is VQE designed to estimate?",
+   "options": [
+    "The prime factors of a large integer",
+    "The minimum depth of a given circuit",
+    "The fidelity of a device's two-qubit gates",
+    "The ground-state energy of a Hamiltonian"
+   ],
+   "answer": 3,
+   "explain": "VQE minimizes the expected energy over circuit parameters in a hybrid loop."
+  },
+  {
+   "q": "Why might a transpiled circuit have more two-qubit gates than the original?",
+   "options": [
+    "Limited connectivity forces SWAP insertion during routing",
+    "Measurements are decomposed into extra CNOT gates",
+    "Optimisation level 3 deliberately duplicates gates",
+    "Each parameterized rotation is expanded into extra entangling gates"
+   ],
+   "answer": 0,
+   "explain": "Routing inserts SWAPs so interacting qubits become adjacent, increasing two-qubit gate count."
+  }
+ ]
+}

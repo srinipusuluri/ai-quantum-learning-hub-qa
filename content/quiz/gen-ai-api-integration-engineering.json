@@ -1,0 +1,115 @@
+{
+ "title": "AI API & Integration Engineering — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does finish_reason in an LLM API response tell you?",
+   "options": [
+    "Whether the request succeeded or failed, in place of the HTTP status code",
+    "Why generation stopped, such as a natural end or hitting the token limit",
+    "How many tokens were used, so you can work out the cost of the call",
+    "Which model version served the request after any automatic routing"
+   ],
+   "answer": 1,
+   "explain": "A length-type reason signals truncation that the app may need to handle."
+  },
+  {
+   "q": "What is exponential backoff with jitter?",
+   "options": [
+    "Retrying at a fixed interval so that the server sees a steady request rate",
+    "Retrying immediately on another API key to spread load across keys",
+    "Retrying with the same delay each time but with a smaller request body",
+    "Retrying with growing, randomised delays so clients do not retry in sync"
+   ],
+   "answer": 3,
+   "explain": "Jitter spreads retries out so many clients do not hit the server at the same moment."
+  },
+  {
+   "q": "When is a webhook usually better than polling?",
+   "options": [
+    "When you want the server to push an event to you as soon as it happens",
+    "When your app sits behind a firewall that blocks all inbound connections",
+    "When you need results in strict order and cannot tolerate any duplicates",
+    "When the remote service has no way to call back to an external URL"
+   ],
+   "answer": 0,
+   "explain": "Webhooks cut latency and wasted requests; polling suits clients that cannot receive inbound calls."
+  },
+  {
+   "q": "What is a circuit breaker for an LLM provider?",
+   "options": [
+    "It caps the total tokens a single user may consume in a billing period",
+    "It cancels any single request that takes longer than a fixed timeout to answer",
+    "It stops calling a failing service for a while and fails fast or falls back",
+    "It moves traffic between regions on a fixed schedule to balance load"
+   ],
+   "answer": 2,
+   "explain": "Breakers prevent cascading failures and give the provider time to recover."
+  },
+  {
+   "q": "Why set a max_tokens limit on requests?",
+   "options": [
+    "To limit the size of the prompt so that it fits inside the context window",
+    "To make the model write more concise answers that keep the same content",
+    "To reserve capacity with the provider so requests are not rate-limited",
+    "To bound output length, cost and latency and avoid runaway generations"
+   ],
+   "answer": 3,
+   "explain": "max_tokens truncates output at the cap; it does not make the model summarise more tightly."
+  },
+  {
+   "q": "What is structured output or schema-constrained decoding?",
+   "options": [
+    "Constraining the model's response to match a schema such as JSON",
+    "Post-processing free text with regex to pull fields out into JSON",
+    "Returning token probabilities alongside the generated response text",
+    "Splitting the response into chunks that stream in a fixed order"
+   ],
+   "answer": 0,
+   "explain": "Constraining generation itself makes downstream parsing reliable, unlike after-the-fact extraction."
+  },
+  {
+   "q": "What is the SSRF risk when an agent can fetch URLs?",
+   "options": [
+    "It could download pages so large that they overflow its context window",
+    "It could leak its own API key in the User-Agent header of every outgoing request",
+    "It could be tricked into requesting internal services or cloud metadata",
+    "It could follow redirects that make the responses arrive out of order"
+   ],
+   "answer": 2,
+   "explain": "Allow-lists, blocking private address ranges and network isolation limit such access."
+  },
+  {
+   "q": "How can you cut LLM costs without harming quality?",
+   "options": [
+    "Send every request to the largest model so that fewer retries are needed",
+    "Cache repeated results, route simple tasks to smaller models and trim prompts",
+    "Raise the temperature so the model reaches an answer in fewer tokens",
+    "Remove output validation, since checking doubles the number of calls"
+   ],
+   "answer": 1,
+   "explain": "Routing and caching reduce spend while keeping strong models where they matter."
+  },
+  {
+   "q": "How should an app degrade gracefully when the AI provider is down?",
+   "options": [
+    "Fall back to a simpler path such as cached answers or a clear message",
+    "Retry the provider indefinitely so users eventually get a full answer",
+    "Return a generic placeholder that looks like a real model reply",
+    "Disable the whole application until the provider is reported healthy"
+   ],
+   "answer": 0,
+   "explain": "Core functions should keep working while AI features degrade honestly."
+  },
+  {
+   "q": "What is good practice for testing AI integrations?",
+   "options": [
+    "Call the live API in each unit test so results reflect real behaviour",
+    "Snapshot one real response and fail the test if any later output differs",
+    "Skip automated tests and rely on manual spot checks of model replies",
+    "Mock the provider in unit tests and run separate evals on real outputs"
+   ],
+   "answer": 3,
+   "explain": "Mocks keep unit tests fast and deterministic; evals measure output quality."
+  }
+ ]
+}

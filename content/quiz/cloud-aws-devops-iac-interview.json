@@ -1,0 +1,115 @@
+{
+ "title": "AWS DevOps & Infrastructure as Code Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does CloudFormation drift detection report?",
+   "options": [
+    "Resources whose actual configuration differs from the template",
+    "Template syntax and property errors found before a deployment starts",
+    "Unused resources that can be deleted to save cost",
+    "IAM users who edited the stack last"
+   ],
+   "answer": 0,
+   "explain": "Drift detection compares live resource properties to the expected stack definition."
+  },
+  {
+   "q": "Which DeletionPolicy keeps a resource when its stack is deleted?",
+   "options": [
+    "Preserve",
+    "Retain",
+    "Detach",
+    "Archive"
+   ],
+   "answer": 1,
+   "explain": "DeletionPolicy: Retain leaves the physical resource in place after stack deletion."
+  },
+  {
+   "q": "In Terraform, what does terraform plan do?",
+   "options": [
+    "Creates the resources and records them in the state file immediately",
+    "Refreshes the state file and deletes resources missing from the code",
+    "Shows the changes that would be made without applying them",
+    "Formats and validates the configuration files for syntax errors"
+   ],
+   "answer": 2,
+   "explain": "plan produces an execution preview; apply performs the changes."
+  },
+  {
+   "q": "Which CodeDeploy file defines deployment lifecycle hooks and file mappings?",
+   "options": [
+    "buildspec file",
+    "taskdef file",
+    "samconfig file",
+    "appspec file"
+   ],
+   "answer": 3,
+   "explain": "The AppSpec file tells CodeDeploy what to copy and which scripts to run at each hook; buildspec is for CodeBuild."
+  },
+  {
+   "q": "Why is Session Manager preferred over SSH for EC2 access?",
+   "options": [
+    "It boots instances faster because the SSH daemon is not started",
+    "No inbound ports or keys needed, and sessions are audited",
+    "It removes the need for an instance profile or any IAM permissions",
+    "It encrypts traffic, which SSH sessions to EC2 do not do by default"
+   ],
+   "answer": 1,
+   "explain": "Session Manager uses the SSM agent with IAM auth and logs sessions, avoiding open port 22."
+  },
+  {
+   "q": "What does a CloudWatch Logs metric filter do?",
+   "options": [
+    "Encrypts log groups that match a pattern with a KMS key",
+    "Deletes log events that match a pattern before retention ends",
+    "Turns matching log patterns into CloudWatch metrics",
+    "Forwards matching log events to CloudTrail for auditing"
+   ],
+   "answer": 2,
+   "explain": "Metric filters extract numeric metrics from log events so you can alarm on them."
+  },
+  {
+   "q": "A CloudFormation update changes an immutable property of a resource. What typically happens?",
+   "options": [
+    "The update is silently ignored",
+    "The stack is deleted automatically",
+    "The property is changed in place with no impact",
+    "The resource is replaced with a new one"
+   ],
+   "answer": 3,
+   "explain": "Updates requiring replacement create a new resource and delete the old one, which can cause data loss or downtime."
+  },
+  {
+   "q": "What is the safest way for GitHub Actions to deploy to AWS without long-lived keys?",
+   "options": [
+    "Assume an IAM role through OIDC federation",
+    "Store access keys as encrypted repository secrets",
+    "Bake temporary keys into the runner's Docker image",
+    "Use an IAM user with MFA enabled for the workflow"
+   ],
+   "answer": 0,
+   "explain": "OIDC lets the workflow obtain short-lived credentials by assuming a role."
+  },
+  {
+   "q": "Two engineers run terraform apply simultaneously against a shared backend. What prevents state corruption?",
+   "options": [
+    "Running terraform plan before each apply to preview changes",
+    "Using a separate workspace for each engineer's changes",
+    "State locking, for example with DynamoDB or an S3 lockfile",
+    "Enabling S3 versioning on the state bucket to keep old copies"
+   ],
+   "answer": 2,
+   "explain": "Locking blocks concurrent writes to the state; versioning only helps recovery."
+  },
+  {
+   "q": "In CDK, why can renaming a construct ID cause an outage for a stateful resource?",
+   "options": [
+    "The physical name changes, so the stack update fails",
+    "The logical ID changes, so the resource is replaced",
+    "CDK synthesizes invalid YAML for the renamed construct",
+    "IAM permissions on the resource are reset automatically"
+   ],
+   "answer": 1,
+   "explain": "Logical IDs derive from construct paths; a change makes CloudFormation create a new resource and delete the old one."
+  }
+ ]
+}

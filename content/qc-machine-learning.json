@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Machine Learning — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "What is a quantum neural network (QNN)?",
+   "a": "QNN usually means a parameterised quantum circuit used as a learnable model, with encoding, trainable layers and a measurement. It is only loosely analogous to a classical neural network, since the quantum circuit is linear in the state and nonlinearity comes mainly through the data encoding and measurement. The term is used inconsistently across the literature.",
+   "topic": "Variational Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does shot noise affect quantum kernel methods?",
+   "a": "Each kernel entry is estimated from a finite number of shots, so it carries statistical error of order 1/sqrt(shots). The noisy matrix may fail to be positive semidefinite and can degrade the SVM. Mitigations include more shots, projecting onto the nearest PSD matrix and regularisation.",
+   "topic": "Quantum Kernels",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good first QML project?",
+   "a": "Train a variational classifier on a small two-class dataset like a reduced Iris set or two-moons, using angle encoding in a differentiable framework on a simulator. Compare it with a logistic regression and an SVM baseline. This teaches encoding, training, and honest benchmarking.",
+   "topic": "Realistic Claims",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a block encoding?",
+   "a": "A block encoding embeds a matrix A, scaled to norm at most one, as a block of a larger unitary so that it can be applied probabilistically to a quantum state. It is the standard input model for QSVT. Constructing efficient block encodings for realistic data matrices is a key practical challenge.",
+   "topic": "Linear Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "What lesson does dequantisation give researchers?",
+   "a": "It warns that comparisons should be made against the best classical algorithms with equivalent data access, not naive baselines. It also shows that claimed exponential advantages can hinge on input and output assumptions. It encourages end-to-end analysis including state preparation and readout costs.",
+   "topic": "Dequantisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the readout problem in quantum linear algebra?",
+   "a": "The result of an algorithm like HHL is encoded in amplitudes of a state, and reading all n entries would require many repetitions, wiping out the speed-up. Useful only if the task needs a global property, such as an overlap or expectation value. This limits applications that need the full solution vector.",
+   "topic": "Linear Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum convolutional neural network (QCNN)?",
+   "a": "A QCNN is a circuit with a hierarchical structure alternating convolution-like local unitaries and pooling operations that reduce qubit count. It has only logarithmically many parameters in the number of qubits. It was proposed for tasks such as classifying quantum phases and has shown good trainability in theory.",
+   "topic": "Variational Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "When might quantum ML be most plausible to help?",
+   "a": "Candidate areas are those where the data is quantum, such as chemistry and materials, where the learning target has quantum structure, or where classical methods scale badly. Even there, advantage is not guaranteed. Classical machine learning on quantum simulation data is also a strong rival.",
+   "topic": "Realistic Claims",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum principal component analysis?",
+   "a": "Quantum PCA proposed using density matrix exponentiation and phase estimation to extract the dominant eigenvectors and eigenvalues of a covariance matrix. It assumes the data is available as a quantum state with efficient preparation. Its end-to-end advantage depends on the same input and output assumptions that affect other quantum linear algebra algorithms.",
+   "topic": "Linear Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do people hope quantum computers could help machine learning?",
+   "a": "The hopes rest on two ideas: quantum circuits can access feature spaces whose dimension grows exponentially with qubit count, and some linear algebra primitives have quantum algorithms with potential speed-ups. Quantum models may also represent distributions that are hard to sample classically. These are hopes, not established results for practical datasets, and any claimed benefit needs careful comparison with strong classical baselines.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quantum kernel?",
+   "a": "A quantum kernel is a similarity function k(x, x') = |<phi(x)|phi(x')>|^2 computed from the overlap of quantum feature states. It is estimated on a quantum device and then used in a classical kernel method such as an SVM. The idea is to exploit feature spaces that are hard to evaluate classically.",
+   "topic": "Quantum Kernels",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main categories of quantum machine learning?",
+   "a": "A common taxonomy uses two axes: whether the data is classical or quantum, and whether the processing is classical or quantum. The most studied case for near-term devices is classical data processed by a quantum model, such as a variational circuit or kernel. Other settings include quantum data learned by classical methods, and quantum data processed by quantum learners. Most practical research today is in the classical-data, hybrid setting.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between a simulator and hardware for QML experiments?",
+   "a": "Use noiseless simulators for prototyping and verifying gradients, noisy simulators to study robustness, and hardware for final validation. Simulators scale poorly beyond a few dozen qubits for generic circuits, and hardware gives realistic noise but limited throughput. Check current backend documentation for access options.",
+   "topic": "Hybrid Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a generative model's quality be evaluated?",
+   "a": "Metrics include Kullback-Leibler divergence or total variation distance on small discrete distributions, MMD, and application-specific tests like downstream task accuracy. Exact probabilities are only accessible for small qubit counts. Evaluate with enough samples and compare against classical generative baselines.",
+   "topic": "Generative Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum support vector machine (QSVM) in the kernel sense?",
+   "a": "It is a classical SVM that uses a quantum-computed kernel matrix. The quantum device only evaluates kernel entries, while the optimisation of the SVM dual runs classically. Training cost scales with the number of kernel entries, roughly quadratic in training set size.",
+   "topic": "Quantum Kernels",
+   "level": "Mid"
+  },
+  {
+   "q": "What strategies exist to mitigate barren plateaus?",
+   "a": "Options include smart initialisation, such as near-identity or pretrained parameters, local cost functions, shallow or structured ansatze, layer-by-layer training, and symmetry-based circuits. Some approaches correlate parameters to reduce effective dimension. None is a universal fix, and they can cost expressivity.",
+   "topic": "Barren Plateaus",
+   "level": "Mid"
+  },
+  {
+   "q": "What is exponential concentration of quantum kernels?",
+   "a": "For expressive feature maps on many qubits, kernel values between distinct points concentrate exponentially close to a constant, so resolving differences needs exponentially many shots. The kernel matrix then becomes nearly identity or constant and gives no useful information. This is a kernel analogue of barren plateaus and motivates problem-tailored, lower-expressivity feature maps.",
+   "topic": "Quantum Kernels",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are quantum ML experiments usually run on small datasets?",
+   "a": "Circuit execution is slow, shots are limited, qubit counts are small, and every training step needs many circuit runs. Encoding large inputs also demands many qubits or deep circuits. Researchers therefore use toy datasets or reduced-dimension versions such as downsampled images.",
+   "topic": "Variational Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is sample and query access and why does it matter?",
+   "a": "It is a classical data structure allowing to sample indices proportionally to squared entries of a vector and to query individual entries. It mirrors the assumptions that make quantum amplitude encoding efficient. When both quantum and classical algorithms are given the same structure, many exponential speed-ups disappear.",
+   "topic": "Dequantisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does dequantisation prove that quantum machine learning cannot help?",
+   "a": "No. It only removes advantage for specific problems under specific assumptions. Other tasks, especially those involving quantum data or problems not captured by low-rank structure, remain open, and dequantised algorithms may still have high polynomial overheads in practice.",
+   "topic": "Dequantisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a local versus global cost function influence barren plateaus?",
+   "a": "A global cost, such as the probability of measuring all zeros, can have gradients that vanish exponentially even for shallow circuits. Local costs built from observables acting on few qubits can retain gradients that decay only polynomially for shallow depth. Choosing a local cost is therefore a practical mitigation.",
+   "topic": "Barren Plateaus",
+   "level": "Mid"
+  },
+  {
+   "q": "Is there proven quantum advantage for machine learning on classical data?",
+   "a": "No broadly accepted, practically relevant advantage on real-world classical datasets has been established. There are provable separations for contrived learning problems, often built on cryptographic or number-theoretic structure, but these do not resemble typical ML tasks. Treat any claim of advantage cautiously and check current literature, since this is an active and contested area.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you empirically diagnose a barren plateau?",
+   "a": "Sample many random parameter initialisations and estimate the variance of a gradient component as a function of qubit count. An exponential decay in this variance with qubit number is the signature. Shot noise must be controlled, since small gradients can otherwise be masked by statistical error.",
+   "topic": "Barren Plateaus",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a hybrid quantum-classical neural network?",
+   "a": "It combines classical layers and quantum circuit layers in a single differentiable model, with gradients passing through both via backpropagation and the parameter-shift rule. Frameworks like PennyLane and TensorFlow Quantum or Qiskit's machine learning module support this. Quantum layers are usually small because of qubit and shot constraints.",
+   "topic": "Variational Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hardware-efficient ansatz and what are its trade-offs?",
+   "a": "It uses gates native to the device and its connectivity, keeping circuits shallow and reducing compilation overhead. The trade-off is that it ignores problem structure, so it can be highly expressive but prone to barren plateaus and poor trainability. Problem-inspired ansatze are often more targeted but may need deeper circuits.",
+   "topic": "Variational Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a noise-induced barren plateau?",
+   "a": "Hardware noise such as depolarising errors pushes states toward the maximally mixed state as circuit depth grows, which flattens the cost landscape. The gradient can then vanish exponentially in depth even when the ansatz would otherwise be trainable. It is a reason shallow circuits are favoured on noisy devices.",
+   "topic": "Barren Plateaus",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the encoding determine the frequency spectrum of a quantum model?",
+   "a": "For models that encode x via gates of the form exp(-i x G), the output is a truncated Fourier series in x whose available frequencies come from differences of eigenvalues of the generators G. Repeating the encoding L times expands the spectrum roughly linearly in L. This view shows that a quantum model is a trigonometric polynomial in the inputs and that training only adjusts the coefficients.",
+   "topic": "Data Encoding",
+   "level": "Advanced"
+  },
+  {
+   "q": "State the relationship between quantum models and kernel methods.",
+   "a": "For quantum models whose output is a linear function of the density matrix, the model is equivalent to a linear model in the feature space of the encoded states, so it is a kernel method with the quantum kernel. By the representer theorem the optimal trained model can be written as a kernel expansion over the training data. This suggests that training a variational circuit is one way, and often a costlier way, of reaching a kernel solution.",
+   "topic": "Quantum Kernels",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is expressibility of a parameterised circuit?",
+   "a": "Expressibility measures how uniformly the circuit's state distribution covers the Hilbert space as parameters vary, often compared with the Haar-random distribution. Highly expressive circuits can represent many states but are more likely to suffer barren plateaus. It is a diagnostic rather than a guarantee of good learning performance.",
+   "topic": "Variational Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you evaluate a paper that claims quantum advantage in ML?",
+   "a": "Check the baselines and their tuning, dataset size and relevance, whether noise and shot costs are included, and whether the data access assumptions are fair to classical methods. Look for a classical simulation or surrogate and the scaling of the claimed gap. Replication and peer review matter.",
+   "topic": "Realistic Claims",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does it mean to differentiate through a quantum node?",
+   "a": "In frameworks like PennyLane, a circuit wrapped as a quantum node behaves like a differentiable function in an autodiff graph. The framework picks a gradient method, such as parameter-shift or backprop on a simulator, and links it to classical autodiff. Hybrid models can then be trained end to end.",
+   "topic": "Hybrid Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is maximum mean discrepancy used for training Born machines?",
+   "a": "Born machine probabilities are not efficiently computable, so likelihood-based training is hard, but MMD can be estimated from samples alone. It measures distance between distributions using kernels on samples. It gives a differentiable-enough loss for gradient or gradient-free training.",
+   "topic": "Generative Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean to train a quantum model in a hybrid loop?",
+   "a": "The quantum device evaluates the circuit and returns expectation values, while a classical computer computes the loss and updates the parameters. The updated parameters are sent back to the quantum device and the loop repeats until convergence. This division uses the quantum device only for the part that benefits from it.",
+   "topic": "Variational Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between analytic and sampled gradients?",
+   "a": "An analytic gradient is the exact derivative of the expectation value, such as with a statevector simulator or infinite shots. A sampled gradient is estimated from a finite number of shots and carries statistical error. Training on hardware always uses sampled gradients.",
+   "topic": "Gradients",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are classical shadows?",
+   "a": "Classical shadows are a technique that uses randomised measurements to build a compact classical description of a quantum state, from which many observables can be estimated. The number of measurements scales with the logarithm of the number of observables for local ones. They help to extract data from quantum experiments for classical machine learning.",
+   "topic": "Quantum Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should a beginner learn first to study quantum machine learning?",
+   "a": "Learn linear algebra, probability, classical machine learning, and the basics of quantum circuits and measurement. Then build small variational classifiers on a simulator in a differentiable framework. After that, read about barren plateaus, kernels and dequantisation to form a realistic view.",
+   "topic": "Realistic Claims",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design an experiment to test whether a quantum model brings any benefit?",
+   "a": "Define the task and metric in advance, build tuned classical baselines of comparable cost, vary dataset size and noise, and run several random seeds. Test whether a classical surrogate of the quantum model, such as a Fourier model, matches it. Report resource costs like shots and circuit runs, and avoid conclusions from single runs.",
+   "topic": "Hybrid Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should quantum machine learning claims be treated cautiously?",
+   "a": "The field combines hype with real but narrow results, and many comparisons use weak baselines, toy datasets or simulated noise-free devices. Theoretical speed-ups often depend on assumptions like fast state preparation. Always check what was compared, at what scale and with which resources.",
+   "topic": "Realistic Claims",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the adjoint differentiation method?",
+   "a": "On a statevector simulator, the adjoint method computes all gradients in roughly the cost of a couple of circuit executions plus memory for the state, by stepping backward through the circuit applying inverse gates. It avoids storing every intermediate state. It is not applicable to hardware because it needs access to the full state.",
+   "topic": "Gradients",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is kernel-target alignment?",
+   "a": "It measures how well the kernel matrix agrees with the ideal label kernel y y^T, giving a way to score and optimise a kernel without fully training the model. It can be used to tune feature map parameters, a procedure sometimes called quantum kernel training. High alignment helps but does not guarantee good generalisation.",
+   "topic": "Quantum Kernels",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the idea of geometric quantum machine learning?",
+   "a": "It builds models that respect the symmetry group of the data, using equivariant circuits so that transforming the input by a group element transforms the output accordingly. This reduces the effective hypothesis space and can improve generalisation and trainability. It parallels convolutional networks exploiting translation symmetry.",
+   "topic": "Variational Circuits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What kinds of problems use quantum data in machine learning?",
+   "a": "Examples include classifying quantum phases of matter, learning properties of quantum states or channels, and quantum sensing outputs. Here the inputs are produced by physical quantum systems, so classical encoding is avoided. Theory suggests this is where quantum learners have the clearest potential.",
+   "topic": "Quantum Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Where does nonlinearity come from in a quantum neural network?",
+   "a": "Unitary evolution is linear, so nonlinearity arises from the encoding, which maps inputs into rotation angles, and from measurement, which is quadratic in amplitudes. Other sources include mid-circuit measurement, dissipative operations and repeating encodings. The model is nonlinear in x but linear in the density matrix.",
+   "topic": "Variational Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main practical bottlenecks in training hybrid quantum-classical models?",
+   "a": "Bottlenecks include queue and latency when accessing cloud hardware, the large number of circuit evaluations needed per step, shot noise, and device noise drift. Optimiser iterations that require thousands of job submissions can be very slow. Simulators avoid these costs but limit qubit counts.",
+   "topic": "Hybrid Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the kernel trick and why does it connect to QML?",
+   "a": "The kernel trick lets a linear classifier work in a high-dimensional feature space by only computing inner products between feature vectors. Quantum states live in exponentially large Hilbert spaces, so quantum circuits can supply inner products of feature vectors that may be hard to compute classically. This connection motivates quantum kernel methods.",
+   "topic": "Quantum Kernels",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does an ansatz mean in a QML context?",
+   "a": "An ansatz is the chosen structure of the parameterised circuit, specifying which gates appear and how they are arranged. It defines the hypothesis class of functions the model can represent. Examples include hardware-efficient ansatze built from single-qubit rotations and entangling layers.",
+   "topic": "Variational Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does device noise change what the optimiser sees?",
+   "a": "Noise biases expectation values and adds variance, so the optimiser minimises a noisy surrogate of the ideal loss. Drift in calibration between runs can shift the landscape during training. Techniques like error mitigation, shot-adaptive optimisers and training on hardware-aware noise models help.",
+   "topic": "Hybrid Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data encoding (feature map) in quantum machine learning?",
+   "a": "Data encoding is the step that loads classical data x into a quantum state, typically by applying a parameterised circuit U(x) to |0...0>. The resulting state |phi(x)> acts as the feature representation. The choice of encoding largely determines what functions the model can learn.",
+   "topic": "Data Encoding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is backpropagation's status in quantum circuits?",
+   "a": "On a classical simulator, automatic differentiation such as backpropagation works through the state vector and is efficient. On real hardware the state cannot be read out, so backpropagation is not available and one uses parameter-shift or related estimators. This gap is why simulation and hardware training costs differ.",
+   "topic": "Gradients",
+   "level": "Mid"
+  },
+  {
+   "q": "What is amplitude estimation and where does it appear in QML?",
+   "a": "Amplitude estimation estimates a probability amplitude with error epsilon using O(1/epsilon) applications of a circuit, a quadratic improvement over the O(1/epsilon^2) of sampling. It is used in quantum Monte Carlo and in fault-tolerant ML routines. It needs deep coherent circuits, so it is not directly suited to noisy devices.",
+   "topic": "Linear Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a barren plateau?",
+   "a": "A barren plateau is a region of the loss landscape where gradients vanish exponentially with the number of qubits. In it, training a randomly initialised parameterised circuit is practically impossible because gradients are smaller than shot noise. The phenomenon was identified for deep random circuits.",
+   "topic": "Barren Plateaus",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set a fair classical baseline for a quantum model?",
+   "a": "Compare against well-tuned classical models with a similar number of parameters, such as SVMs with RBF kernels, gradient boosting and small neural networks, using the same data splits and tuning effort. Report variance across seeds. Many reported quantum advantages vanish against properly tuned baselines.",
+   "topic": "Hybrid Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How is shot noise related to gradient estimation accuracy?",
+   "a": "The statistical error of an expectation estimate scales as 1/sqrt(N) with N shots, so gradient errors do as well. Small gradients require many shots to resolve. This links barren plateaus to resource cost since an exponentially small gradient needs exponentially many shots.",
+   "topic": "Gradients",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is a quantum kernel entry estimated on hardware?",
+   "a": "One common approach prepares U(x) followed by the inverse of U(x'), applied to |0...0>, and measures the probability of returning to all zeros. That probability equals the kernel value. Repeating over shots gives a statistical estimate, and this must be done for every pair of training points.",
+   "topic": "Quantum Kernels",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main obstacles to practical quantum machine learning?",
+   "a": "Obstacles include data loading cost, limited qubit counts and noise, barren plateaus, shot-noise-limited gradient estimation, readout overhead, and strong classical competitors. For fault-tolerant algorithms, the resource cost of error correction is a further obstacle. Progress depends on hardware and algorithms, so check current research.",
+   "topic": "Realistic Claims",
+   "level": "Mid"
+  },
+  {
+   "q": "What classical optimisers are used for variational quantum models?",
+   "a": "Gradient-based methods like Adam and SGD are common when gradients are available through parameter-shift. Gradient-free methods like COBYLA, Nelder-Mead and SPSA are used when shot noise makes gradients unreliable or measurements are costly. SPSA is popular because it needs only two evaluations per step regardless of parameter count.",
+   "topic": "Variational Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Variational Quantum Eigensolver's relationship to QML?",
+   "a": "VQE minimises the expectation value of a Hamiltonian over a parameterised state, using the same hybrid loop as variational classifiers. Its machinery of ansatz, gradient estimation and optimiser carries over directly to QML. The difference is the cost function, which here comes from a physical Hamiltonian instead of a dataset.",
+   "topic": "Variational Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum generative model?",
+   "a": "A quantum generative model uses a quantum circuit to represent a probability distribution that can be sampled by measuring. The aim is to learn the distribution of training data. Examples include quantum circuit Born machines, quantum GANs and quantum Boltzmann machines.",
+   "topic": "Generative Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quantum Boltzmann machine?",
+   "a": "It generalises the classical Boltzmann machine by using a quantum Hamiltonian, for example a transverse-field Ising model, whose thermal state defines the distribution. Training requires estimating gradients of thermal expectation values, which is hard because of non-commuting terms. Practical training schemes often use bounds or approximations.",
+   "topic": "Generative Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does HHL promise for machine learning and what are its caveats?",
+   "a": "HHL solves a linear system by preparing a state proportional to A^-1 b, with runtime polylogarithmic in dimension under assumptions of sparsity, low condition number and efficient state preparation. The caveats are that the output is a quantum state, not a classical vector, and extracting information needs repeated measurement. These caveats can remove the advantage for many ML uses.",
+   "topic": "Linear Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can overfitting still occur in quantum models?",
+   "a": "A quantum model with enough trainable parameters and expressive encoding can fit training noise just like classical models. Generalisation bounds in the literature depend on quantities like the number of trainable gates, the encoding and the training set size. Some work suggests small effective parameter counts can give good generalisation, but results depend on assumptions, so use validation sets as usual.",
+   "topic": "Variational Algorithms",
+   "level": "Advanced"
+  },
+  {
+   "q": "Are local minima the same as barren plateaus?",
+   "a": "No. A barren plateau is a flat landscape where gradients are exponentially small almost everywhere, while a local minimum is a specific point with zero gradient that is worse than the global optimum. Variational circuits can suffer from both, which makes training difficult in different ways.",
+   "topic": "Barren Plateaus",
+   "level": "Beginner"
+  },
+  {
+   "q": "What loss functions are used to train variational quantum classifiers?",
+   "a": "Typical choices are mean squared error between the measured expectation and target, or cross-entropy applied to probabilities derived from measurement. These are classical functions of circuit outputs. The loss is evaluated by running the circuit with shots and averaging.",
+   "topic": "Variational Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is quantum natural gradient?",
+   "a": "It preconditions the gradient with the inverse of the quantum geometric tensor (or Fubini-Study metric), accounting for the geometry of the parameterised state manifold. This can improve convergence compared with plain gradient descent. The cost is estimating the metric tensor, which needs additional circuits.",
+   "topic": "Variational Algorithms",
+   "level": "Advanced"
+  },
+  {
+   "q": "What was the key idea in Tang's dequantisation of the quantum recommendation system algorithm?",
+   "a": "Tang showed that if a classical algorithm is given sample and query access to the data, matching the data structure used for quantum state preparation, it can perform low-rank sampling in polylogarithmic time in dimension. This removed the exponential gap for that problem. The speed-up remained polynomially related to the quantum algorithm.",
+   "topic": "Dequantisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe the trade-off between expressibility and trainability.",
+   "a": "More expressive ansatze can fit more functions, but as they approach unitary 2-designs their cost gradients concentrate exponentially around zero, causing barren plateaus. Conversely, restricted ansatze with symmetry or locality can be trainable but may fail to contain the solution. Good design aims for just enough expressivity, often guided by problem structure.",
+   "topic": "Variational Circuits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the inductive bias argument for quantum models?",
+   "a": "The argument is that useful quantum models need an inductive bias matched to the data, since highly expressive random circuits are untrainable and generic. Classical deep learning succeeds partly because architectures encode structure such as locality. Quantum models likewise need structure, such as symmetries or physical problem knowledge, to be both trainable and useful.",
+   "topic": "Realistic Claims",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantum transfer learning?",
+   "a": "In the hybrid version, a pretrained classical network extracts features that are fed into a small quantum circuit acting as the final classifier or layer. This reduces the dimension that must be encoded into the quantum device. Reported results should be checked against equally sized classical heads, as the quantum part is frequently not the source of the performance.",
+   "topic": "Variational Algorithms",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is entangling capability and why does it matter in ansatz design?",
+   "a": "It measures how much entanglement a circuit typically generates, for example by average Meyer-Wallach measure. Some entanglement is needed to represent correlated functions, but too much can hinder training and increase noise sensitivity. Designers balance it against depth and hardware constraints.",
+   "topic": "Variational Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is angle encoding?",
+   "a": "Angle encoding places each feature as a rotation angle on a qubit, for example RY(x_i) applied to qubit i. It uses one qubit per feature (or reuses qubits with repeats) and needs only shallow circuits. Features are usually rescaled so that angles fall in a sensible range such as 0 to pi.",
+   "topic": "Data Encoding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is quantum reinforcement learning?",
+   "a": "It applies quantum circuits as policies or value functions, or uses quantum subroutines to speed up parts of the agent's interaction. Results are mostly small-scale and theoretical. Practical benefit versus classical RL has not been convincingly shown.",
+   "topic": "Quantum Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Can quantum machine learning today beat a classical laptop on real tasks?",
+   "a": "There is no widely accepted evidence that it does on practical tasks. Current results are mostly proofs of concept on small data. This status can change, so consult recent literature.",
+   "topic": "Realistic Claims",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools are used for hands-on quantum machine learning?",
+   "a": "Common choices include PennyLane for differentiable hybrid models, Qiskit's machine learning add-ons, TensorFlow Quantum (check its maintenance status) and Cirq-based workflows. They offer simulators and hardware backends and integrate with PyTorch or TensorFlow. API details change, so check current documentation.",
+   "topic": "Realistic Claims",
+   "level": "Mid"
+  },
+  {
+   "q": "Which quantum ML algorithms have been dequantised?",
+   "a": "Examples include algorithms for recommendation systems, some principal component analysis and low-rank linear system variants, and certain supervised clustering problems. The results depend on low-rank or well-conditioned assumptions. Not every quantum linear algebra algorithm is dequantised, so check the current literature.",
+   "topic": "Dequantisation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why was a quantum kernel advantage result built on the discrete logarithm problem considered artificial?",
+   "a": "Such results define a classification task whose labels come from a hard cryptographic problem so that classical learners cannot do it, but a quantum kernel can. This gives a provable separation under cryptographic assumptions. However the data is designed for the separation and does not resemble practical datasets, so it does not imply practical advantage.",
+   "topic": "Quantum Kernels",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is the output of a variational classifier obtained?",
+   "a": "The circuit is run many times and the expectation value of an observable, such as Pauli Z on one qubit, is estimated from measurement shots. That expectation is mapped to a class score or label, for example by its sign. The loss is then computed against the training labels.",
+   "topic": "Variational Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the evidence for quantum advantage in generative modelling?",
+   "a": "Some theory shows that certain distributions, such as those from IQP circuits, are hard to sample classically, so a quantum generator can express them. Whether these are useful or learnable from data in practice is unclear. Claims of practical benefit should be treated cautiously and checked against current research.",
+   "topic": "Generative Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantum state tomography and why is it costly?",
+   "a": "Tomography reconstructs the density matrix of a state from measurements. The number of required measurements grows exponentially with qubit count in general. This is why alternatives like shadows and learning specific properties are preferred.",
+   "topic": "Quantum Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is parameter-shift preferred over finite differences on hardware?",
+   "a": "Finite differences use tiny step sizes, so shot noise gets divided by a small number and swamps the gradient. Parameter-shift uses large macroscopic shifts and still yields an exact analytic derivative, giving a better signal to noise ratio. It needs two circuit evaluations per parameter occurrence.",
+   "topic": "Gradients",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum GAN?",
+   "a": "A quantum GAN pairs a generator and a discriminator, where at least one is a quantum circuit, trained adversarially. Variants may generate classical distributions via measurement or quantum states directly. They inherit GAN training instability and are limited to small systems today.",
+   "topic": "Generative Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the swap test?",
+   "a": "The swap test estimates the overlap |<a|b>|^2 between two states using an ancilla in superposition, a controlled swap and a Hadamard before measuring the ancilla. The probability of outcome 0 is (1 + |<a|b>|^2)/2. It is a building block for quantum distance and kernel estimation.",
+   "topic": "Linear Algebra",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can a quantum kernel be fully classically simulable even if the circuit looks complex?",
+   "a": "If the feature map circuit lies in a classically simulable family, such as Clifford circuits, low entanglement states or matchgates, the kernel entries can be computed efficiently classically. Similarly, if a kernel is equivalent to a low-degree Fourier model, classical surrogates may match it. Therefore one should check simulability before claiming a quantum benefit.",
+   "topic": "Quantum Kernels",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is QRAM and why is it controversial?",
+   "a": "QRAM is a proposed memory that lets a quantum computer query classical or quantum data in superposition over addresses. Its appeal is that it could make amplitude encoding cheap. Critics point out that the hardware cost, error correction overhead and energy of a large QRAM may be substantial, so whether it can be built efficiently is an open question.",
+   "topic": "Data Encoding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the parameter-shift rule?",
+   "a": "The parameter-shift rule computes exact gradients of expectation values by running the circuit at shifted parameter values. For a gate exp(-i theta P/2) with P a Pauli, the derivative of f is [f(theta + pi/2) - f(theta - pi/2)] / 2. It works on hardware, unlike finite differences which use small steps and amplify noise.",
+   "topic": "Gradients",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the cost of computing a full gradient with parameter-shift?",
+   "a": "For P parameters, each used in a standard rotation gate, you need about 2P circuit evaluations, each with many shots. Parameters that appear in several gates need extra terms. The linear scaling in P makes large variational models expensive, unlike classical backpropagation that costs a few times a forward pass.",
+   "topic": "Gradients",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is feature scaling important in quantum models?",
+   "a": "Because features are often turned into rotation angles, which are periodic, unscaled data can wrap around and make distinct inputs look identical. Scaling into a controlled range keeps the encoding injective and gives well-behaved gradients. The scale also acts as a hyperparameter that influences the kernel bandwidth.",
+   "topic": "Data Encoding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is basis encoding?",
+   "a": "Basis encoding maps a classical bit string directly to a computational basis state, so the string 101 becomes |101>. It is simple and exact but uses one qubit per bit and gives a very sparse representation. It is more common for discrete data or for loading datasets into superposition over many strings.",
+   "topic": "Data Encoding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the quantum kernel bandwidth do?",
+   "a": "Scaling the input features before encoding acts like a bandwidth parameter, controlling how quickly the kernel decays with distance. A poorly chosen bandwidth can cause underfitting (kernel too flat) or overfitting and concentration (kernel too sharp). Tuning it by cross-validation, sometimes with kernel-target alignment, often matters more than the circuit details.",
+   "topic": "Quantum Kernels",
+   "level": "Mid"
+  },
+  {
+   "q": "How can parameter initialisation affect training?",
+   "a": "Random initialisation across the full range often leads into barren plateaus for deep circuits. Initialising near identity, using small angles, or starting from classical or physically motivated solutions typically gives larger gradients. Layer-wise pretraining is another way to start in a trainable region.",
+   "topic": "Hybrid Training",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the data loading problem central to claims of quantum speed-up?",
+   "a": "Many quantum linear-algebra algorithms assume the input vector is already available as a quantum state, but preparing it from classical memory can cost time linear in the data size. If loading dominates, the overall runtime may be no better than classical. Fast loading generally requires structures like QRAM, whose practical realisation is unresolved.",
+   "topic": "Data Encoding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dequantisation in the context of quantum machine learning?",
+   "a": "Dequantisation refers to classical algorithms that match the performance of earlier quantum ML algorithms, up to polynomial factors, under comparable input assumptions. The best known example is Tang's classical algorithm for recommendation systems. These results show that some claimed exponential speed-ups came from the access model rather than quantum effects.",
+   "topic": "Dequantisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main causes of barren plateaus?",
+   "a": "Causes include highly expressive circuits that approximate a unitary 2-design, global cost functions that act on all qubits, excessive entanglement between visible and hidden subsystems, and hardware noise. Each leads to exponentially concentrated cost values over the parameter space. Different causes require different mitigations.",
+   "topic": "Barren Plateaus",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a variational quantum circuit?",
+   "a": "A variational quantum circuit is a parameterised circuit whose gate angles are tuned by a classical optimiser to minimise a cost function. It is the quantum analogue of a neural network layer stack. It is also called a parameterised quantum circuit (PQC) and is the workhorse of near-term quantum machine learning.",
+   "topic": "Variational Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quantum circuit Born machine (QCBM)?",
+   "a": "A QCBM is a parameterised circuit whose measurement outcomes follow the Born rule distribution p(x) = |<x|psi(theta)>|^2. Training adjusts theta so the sampled distribution matches the data, using losses such as maximum mean discrepancy. It is an implicit model because probabilities are not directly evaluable but samples are cheap.",
+   "topic": "Generative Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data re-uploading?",
+   "a": "Data re-uploading repeats the data encoding gates several times, interleaved with trainable layers. This makes the model's output a richer function of the inputs, because each re-encoding adds higher frequency components. It allows a single qubit to act as a fairly expressive classifier and is a way to increase capacity without more qubits.",
+   "topic": "Data Encoding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is amplitude encoding and what is its main drawback?",
+   "a": "Amplitude encoding stores a normalised vector of 2^n values in the amplitudes of an n-qubit state, giving an exponential compression in qubit count. The drawback is state preparation: in general it needs circuits with depth growing about linearly in the vector length, which can erase any speed-up. It also normalises the data, discarding the vector norm unless stored separately.",
+   "topic": "Data Encoding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum singular value transformation (QSVT)?",
+   "a": "QSVT is a framework that applies polynomial functions to the singular values of a block-encoded matrix using interleaved signal processing rotations. It unifies many quantum algorithms, including search, phase estimation variants and linear systems. It underlies many fault-tolerant machine learning and linear algebra proposals.",
+   "topic": "Linear Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does avoiding barren plateaus imply that a model is useful or non-simulable?",
+   "a": "Not necessarily. Some research suggests that many trainable settings with provably non-vanishing gradients exist in restricted structures that are also efficiently classically simulable or admit classical surrogates. This raises the question of whether trainability and quantum advantage can coexist, which remains debated.",
+   "topic": "Barren Plateaus",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose the number of layers in an ansatz?",
+   "a": "Start shallow and increase depth while validation performance improves, since deeper circuits add noise, longer training and a higher risk of barren plateaus. The best depth depends on the encoding, the problem and the hardware error rates. Treat depth as a hyperparameter and compare against a classical baseline of similar size.",
+   "topic": "Variational Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SPSA and why is it popular on noisy hardware?",
+   "a": "Simultaneous Perturbation Stochastic Approximation estimates a gradient from two cost evaluations along a random perturbation direction. Its cost per iteration is independent of the number of parameters, and it tolerates noisy evaluations. It gives a rougher gradient estimate than parameter-shift, so it may need more iterations.",
+   "topic": "Variational Algorithms",
+   "level": "Mid"
+  }
+ ]
+}

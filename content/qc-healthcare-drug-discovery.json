@@ -1,0 +1,606 @@
+{
+ "title": "Quantum in Healthcare & Drug Discovery — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Why is drug discovery a frequently cited quantum computing application?",
+   "a": "Drug discovery involves molecular interactions that are governed by quantum mechanics, and accurate energy calculations could guide candidate selection. It is also very expensive, so even modest accuracy gains could be valuable. However, many bottlenecks in drug discovery are biological and experimental, not computational, so quantum computing addresses only part of the pipeline.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which stages of the drug discovery pipeline might quantum computing affect?",
+   "a": "The most plausible stages are target-ligand binding energy estimation, conformer and reaction energetics for lead optimisation, and possibly some machine learning tasks. Later stages such as clinical trials depend on biology and statistics. No stage currently depends on quantum computers.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the honest state of quantum computing in drug discovery today?",
+   "a": "It is exploratory. Published studies use small molecules, simulators or few-qubit hardware runs and are matched or exceeded by classical computational chemistry and AI. Industry collaborations focus on skills building and early algorithm development rather than production use.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'in silico' drug design mean?",
+   "a": "It means using computer simulations and models to design and screen candidate molecules before lab testing. It includes docking, molecular dynamics, QSAR and AI models. Quantum computing would be one possible future tool among these.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kind of molecular property would a quantum computer compute for drug design?",
+   "a": "The main target is accurate electronic energy, such as binding energies, reaction energetics and excited states for relevant fragments. These feed into free-energy estimates. Whole proteins are far too large, so active-region and embedding approaches are needed.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "How are protein-ligand systems reduced to quantum-computable sizes?",
+   "a": "Use QM/MM or fragment and embedding approaches, treating the binding site region with a quantum method and the remainder classically. Even the binding site may involve hundreds of atoms, so active-space selection is needed. Errors from partitioning must be quantified.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between binding energy and binding free energy?",
+   "a": "Binding energy is an electronic energy difference at specific geometries, while binding free energy includes entropy, solvent and thermal effects and determines affinity. Free energy requires extensive sampling by molecular dynamics. Quantum computers could improve energy accuracy but not remove the sampling burden.",
+   "topic": "Molecular simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Where might DFT-level accuracy be insufficient in pharmaceutical problems?",
+   "a": "Metalloenzymes, covalent inhibitors with bond formation, and systems with strong dispersion or charge transfer can show larger errors. Examples include cytochrome P450 reactions involving iron. These are the cases quantum approaches target.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is cytochrome P450 mentioned in quantum computing papers?",
+   "a": "It is a family of iron-containing enzymes central to drug metabolism, and its active site involves strongly correlated electronic states. Resource estimates for simulating it with fault-tolerant algorithms have been published. It illustrates how pharma-relevant problems may need substantial hardware.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a resource estimate for drug-relevant molecules look like?",
+   "a": "Papers report the logical qubits, T or Toffoli gate counts and runtime for an algorithm such as qubitised phase estimation on an active space. Numbers are typically large and depend on error-correction assumptions. Check recent papers rather than relying on remembered values.",
+   "topic": "Molecular simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is molecular dynamics and could quantum computing change it?",
+   "a": "Molecular dynamics simulates atomic motion using force fields or ab initio forces. Quantum computers could provide more accurate forces in principle, but dynamics requires many time steps, making it prohibitively costly. Practical effects are likely limited to improving force-field parameters.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are force fields and how might quantum computing improve them?",
+   "a": "Force fields are classical approximations of interatomic interactions fitted to data. More accurate quantum energies for fragments could improve parameterisation or training data for machine learning potentials. This indirect route may be more practical than direct quantum dynamics.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are excited states and photochemistry mentioned as quantum targets?",
+   "a": "Photochemical reactions and photodynamic therapy involve excited states and conical intersections, where single-reference methods struggle. Quantum algorithms such as QPE variants and VQD can target excited states. Demonstrations remain on very small molecules.",
+   "topic": "Molecular simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is molecular docking?",
+   "a": "Docking predicts how a small molecule binds into a protein's pocket and scores the pose. It is fast and uses approximate scoring functions. Quantum proposals focus on the combinatorial search over poses or on better scoring.",
+   "topic": "Docking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How has docking been formulated as an optimisation problem for quantum devices?",
+   "a": "Pose search is encoded in a QUBO by discretising rotations and translations of the ligand or by representing pharmacophore and graph matching as maximum clique problems. This yields small instances for annealers or QAOA. Classical docking tools are far faster and more mature.",
+   "topic": "Docking",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is quantum docking claim hard to evaluate?",
+   "a": "Published demonstrations typically use tiny systems, simplified scoring functions and often no comparison with established docking software. The bottleneck in docking is often scoring accuracy, not search. Improvements in search alone may not improve prediction quality.",
+   "topic": "Docking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is virtual screening and what limits it?",
+   "a": "Virtual screening evaluates huge libraries of compounds computationally to prioritise candidates. It is limited by scoring function accuracy and throughput. Quantum methods cannot currently match the throughput of classical screening on billions of compounds.",
+   "topic": "Docking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a pharmacophore?",
+   "a": "A pharmacophore is the spatial arrangement of features such as hydrogen-bond donors, acceptors and hydrophobic groups needed for biological activity. It is used for matching ligands in screening. Graph-based pharmacophore matching has been mapped to optimisation problems.",
+   "topic": "Docking",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is protein folding often mentioned in quantum computing discussions?",
+   "a": "Folding is a conformational search problem in a huge space, which resembles combinatorial optimisation. Lattice models of folding have been encoded into QUBO or Hamiltonians for small peptides. These are toy models far from real folding physics.",
+   "topic": "Protein folding",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you treat claims of quantum protein folding?",
+   "a": "Treat them as proofs of concept on simplified lattice models with few residues. Real protein structure prediction is handled well by deep learning systems such as AlphaFold, which changed the baseline dramatically. Quantum claims need comparison with those classical AI tools.",
+   "topic": "Protein folding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the AlphaFold context for quantum claims?",
+   "a": "Deep learning methods now predict many protein structures with high accuracy, reducing the case for quantum computing for structure prediction. Open problems remain, such as dynamics, binding and disordered proteins. Quantum computing's role is better argued for accurate energetics than structure prediction.",
+   "topic": "Protein folding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a lattice protein model like HP?",
+   "a": "The hydrophobic-polar model places amino acids on a lattice and rewards hydrophobic contacts, making folding a combinatorial problem. It is NP-hard and used for algorithm testing. It captures little real chemistry, so success on it doesn't imply real folding capability.",
+   "topic": "Protein folding",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does quantum computing solve the protein folding problem?",
+   "a": "No. Current quantum demonstrations are for toy models with a handful of residues, and the practical structure-prediction problem is handled by classical AI. Claims otherwise should be treated sceptically.",
+   "topic": "Protein folding",
+   "level": "Beginner"
+  },
+  {
+   "q": "How might quantum machine learning be used in diagnostics?",
+   "a": "Proposals include quantum kernel or variational classifiers on medical images or tabular clinical data for tasks like cancer detection. Studies use small reduced datasets and simulation. Evidence of accuracy beyond classical models is lacking.",
+   "topic": "QML",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the data size limits of quantum classifiers for medical imaging?",
+   "a": "Images need heavy dimensionality reduction to fit on few qubits, which discards information. Encoding large datasets also costs time. Classical deep learning scales well on large medical datasets, which remains the standard.",
+   "topic": "QML",
+   "level": "Mid"
+  },
+  {
+   "q": "What would count as convincing evidence of QML benefit in healthcare?",
+   "a": "A prospective or well-controlled comparison with strong classical models on realistic datasets, showing statistically significant improvement in clinically relevant metrics. It must account for preprocessing and feature reduction. Reproducibility across datasets would be needed.",
+   "topic": "QML",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a hybrid quantum-classical neural network?",
+   "a": "It includes a parameterised quantum circuit as a layer within a classical neural network, trained end to end. Used in some medical image studies as a feature transformation. The quantum layer is small and its contribution is difficult to separate from the classical parts.",
+   "topic": "QML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum support vector machine?",
+   "a": "It computes the kernel matrix through quantum circuits that embed data in Hilbert space, and a classical SVM uses it. The potential advantage is for kernels hard to calculate classically. Whether such kernels are useful for biomedical data is open.",
+   "topic": "QML",
+   "level": "Mid"
+  },
+  {
+   "q": "What risks arise from small-sample overfitting in quantum diagnostic studies?",
+   "a": "Limited data and many circuit hyperparameters make it easy to overfit or tune on test data. Reported gains may then not generalise. Rigorous cross-validation and independent test sets are needed.",
+   "topic": "QML",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could quantum computing apply to genomics?",
+   "a": "Proposals include sequence alignment via Grover-like search, genome assembly formulated as optimisation, and variant analysis. Most use small examples and rely on theoretical speedups. Classical genomics tools are highly optimised and the main bottleneck is often data handling.",
+   "topic": "Genomics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the issue with Grover search for sequence alignment?",
+   "a": "Grover offers a quadratic speedup over unstructured search, but classical indexing methods such as suffix arrays and FM-indexes already give far better scaling for alignment. The data also must be loaded into quantum memory. Practical benefits are therefore doubtful.",
+   "topic": "Genomics",
+   "level": "Mid"
+  },
+  {
+   "q": "How can genome assembly be mapped to optimisation?",
+   "a": "Assembly can be viewed as a Hamiltonian path or travelling salesman-like problem over overlaps between reads. QUBO formulations of small examples have been solved on annealers. Real assemblies involve millions of reads and graph methods like de Bruijn graphs solve them efficiently.",
+   "topic": "Genomics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is gene expression analysis and quantum potential?",
+   "a": "It analyses patterns across thousands of genes, often via clustering and dimensionality reduction. Quantum algorithms for clustering and PCA have been proposed. They face data loading and dequantization limits.",
+   "topic": "Genomics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is feature selection in omics and is it quantum-friendly?",
+   "a": "Selecting a small informative set of genes or markers is a combinatorial problem that can be formulated as QUBO. Proof-of-concept studies exist on annealers. Classical feature selection methods are efficient and well validated.",
+   "topic": "Genomics",
+   "level": "Mid"
+  },
+  {
+   "q": "How might quantum computing assist clinical trial design?",
+   "a": "Possible uses include optimising patient site selection, cohort allocation and scheduling as combinatorial problems. These are standard optimisation tasks with strong classical solvers. Biological uncertainty, recruitment and regulation are bigger drivers than computation.",
+   "topic": "Trials",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is clinical trial optimisation unlikely to be limited by compute?",
+   "a": "Trials are limited by recruitment, biological variability, time and cost of follow-up, not by solving optimisation problems. The scheduling and allocation problems involved are modest in size for classical solvers. Quantum approaches therefore have limited leverage.",
+   "topic": "Trials",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is adaptive trial design and how might optimisation help?",
+   "a": "Adaptive designs modify trial parameters based on interim results, requiring simulation to evaluate operating characteristics. Monte Carlo simulation is heavy, so quantum amplitude estimation has been mentioned. Gains hinge on fault-tolerant hardware and regulators accepting methodology.",
+   "topic": "Trials",
+   "level": "Mid"
+  },
+  {
+   "q": "What is patient stratification and a quantum angle on it?",
+   "a": "Stratification groups patients by biomarkers to match treatments. Clustering and classification could in theory use quantum kernels. Evidence of benefit is not established, and explainability needs apply.",
+   "topic": "Trials",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is data privacy a concern in quantum healthcare applications?",
+   "a": "Health data is sensitive and regulated, and cloud quantum services mean data or encoded circuits go to third-party providers. Also, future quantum computers threaten encryption protecting stored health records. Organisations should plan for both issues.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the harvest now, decrypt later risk for medical data?",
+   "a": "Encrypted health records and genomic data remain sensitive for decades, so an attacker could store them now and decrypt after capable quantum computers exist. This motivates migration to post-quantum cryptography for long-lived data. Genomic data is especially sensitive since it cannot be changed.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "What data regulations apply when sending health data to a quantum cloud service?",
+   "a": "Frameworks such as HIPAA in the US and GDPR in the EU restrict processing and transfer of personal health data and require appropriate safeguards and agreements. Anonymised or synthetic data is often used in pilots. Seek legal advice for specific cases and check current regulations.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "Can quantum technology enhance privacy in healthcare?",
+   "a": "Techniques such as quantum key distribution or quantum random number generation might strengthen some security components, while post-quantum cryptography provides software-based protection. Blind quantum computing protocols could in theory hide data from servers but are not practical at scale. Claims should be judged on deployability.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is federated learning and is it relevant to quantum healthcare?",
+   "a": "Federated learning trains models across institutions without sharing raw data. Quantum federated learning has been proposed combining it with variational circuits. It is largely theoretical and small scale, and classical federated learning is more mature.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "How is medical software with AI or quantum components regulated?",
+   "a": "Software used for diagnosis or treatment decisions can be regulated as a medical device, needing validation, quality management and risk assessment, for example under FDA or EU MDR frameworks. The regulatory focus is on safety and clinical performance rather than the underlying computing technology. Check current regulator guidance.",
+   "topic": "Regulation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What validation evidence do regulators expect for algorithmic tools?",
+   "a": "They expect documentation of intended use, training and test data, performance metrics, bias analysis and change management. Reproducibility and traceability matter. Hardware noise in quantum components complicates reproducibility, requiring controls.",
+   "topic": "Regulation",
+   "level": "Mid"
+  },
+  {
+   "q": "How does regulation affect drug discovery uses of quantum computing?",
+   "a": "Computational predictions inform research but regulators evaluate experimental and clinical data, not the method used for candidate design. So regulation constrains quantum use little in early discovery. It matters more for software supporting clinical decisions.",
+   "topic": "Regulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What reproducibility and audit issues arise with noisy quantum results?",
+   "a": "Outputs vary by run and by device calibration, so exact reproducibility is limited. Good practice logs backend, calibration data, seeds for simulators and mitigation settings. Classical cross-checks help establish trust.",
+   "topic": "Regulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a hybrid quantum-classical workflow in drug discovery look like?",
+   "a": "Classical tools handle target preparation, docking and molecular dynamics, while a quantum module computes energies for a selected region. Results feed back to rank candidates. The quantum step is a small part of a mostly classical pipeline.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you integrate quantum energy calculations with QM/MM?",
+   "a": "Replace the quantum-mechanical region solver with a quantum algorithm, while the environment remains a classical force field with embedding of electrostatics. The quantum region must be small enough for available qubits. Interface and cost management are significant engineering tasks.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a realistic role for quantum computing in pharma R&D over the next decade?",
+   "a": "A hedged view is that near-term value comes from capability building, algorithm development and specific small benchmarks, with potential value for strongly correlated cases after fault tolerance arrives. Timelines are uncertain. Meanwhile classical AI and physics-based methods continue to improve, raising the bar.",
+   "topic": "Hybrid",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of generative AI in drug discovery relative to quantum?",
+   "a": "Generative models propose candidate molecules and are used today in practice, and rely on classical hardware. Quantum computing could potentially supply accurate training or evaluation data in the future. Right now AI is the dominant computational innovation.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What partnerships between pharma and quantum companies typically look like?",
+   "a": "They are research collaborations on benchmark problems, algorithm development and workforce training, often with cloud access. Outputs are papers and prototypes. Details of results and commercial impact are usually limited, so check specific announcements critically.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What skills does a quantum healthcare team need?",
+   "a": "Computational chemistry, bioinformatics and machine learning, quantum algorithms and software, and regulatory and data governance expertise. Domain scientists define meaningful problems. Cross-disciplinary communication is essential.",
+   "topic": "Hybrid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What limits quantum computing's impact on drug discovery?",
+   "a": "Hardware scale and noise, the cost of fault tolerance, the gap between energy accuracy and real biological outcomes, and strong classical alternatives. Most failures in drug development are due to biology and clinical factors. Computation addresses only part of the problem.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why doesn't accurate binding energy guarantee a good drug?",
+   "a": "A drug must also have suitable absorption, distribution, metabolism, excretion and toxicity, selectivity and manufacturability. Efficacy depends on complex biology. Accurate energetics improves one input, not the whole outcome.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the attrition rate problem in drug development?",
+   "a": "A large fraction of candidates fail in clinical trials, often for lack of efficacy or safety. Better in silico predictions might reduce some failures, but biological complexity dominates. Quantum computing is a modest contribution to this challenge.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What would be a fair benchmark for quantum in pharmaceutical chemistry?",
+   "a": "Choose a set of relevant molecules where high-accuracy classical references or experiments exist, define energy error targets, and compare quantum results to state-of-the-art classical methods at equal cost. Include resource scaling analysis. Avoid cherry-picked small molecules.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the data scarcity problem in training ML for chemistry and the quantum link?",
+   "a": "Accurate quantum chemistry labels are expensive to produce, limiting machine learning potential training. Cheaper or more accurate energy calculations could expand datasets. This is an indirect, long-term benefit.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is it risky to rely on vendor press releases about quantum drug discovery?",
+   "a": "Announcements often describe small demonstration systems or partnerships without peer-reviewed results or classical comparisons. Readers should look for published methods, baselines and reproducibility. Treat the headline claims cautiously.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is QSAR?",
+   "a": "Quantitative structure-activity relationship models predict biological activity from molecular descriptors. They are classical machine learning models widely used in drug discovery. Quantum ML proposals test whether quantum kernels can improve them.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lead optimisation?",
+   "a": "It is the stage where a promising compound is chemically modified to improve potency, selectivity and drug-like properties. It involves many iterations of design and testing. Accurate computational predictions of binding and reactivity could save cycles.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are tautomers and conformers and why do they matter computationally?",
+   "a": "Conformers are different 3D shapes of a molecule, and tautomers are structural isomers that interconvert. Accurate relative energies determine which forms dominate and bind. Searching them is a combinatorial task and energies need high accuracy.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a ligand?",
+   "a": "A ligand is a molecule that binds to a biological target such as a protein, often the drug candidate. Its binding affinity and selectivity determine efficacy. Computational models estimate these before synthesis.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a target in drug discovery?",
+   "a": "A target is a biological molecule, usually a protein, whose activity the drug modulates to treat disease. Selecting a validated target is a major early step. Computation helps evaluate how well compounds bind.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the fragment-based approach and its quantum relevance?",
+   "a": "Fragment-based discovery screens small molecular pieces and grows or links them. Small fragments suit small quantum computations. High-accuracy energies for fragment binding could help in principle.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the relevance of dispersion and non-covalent interactions?",
+   "a": "Drug binding relies heavily on non-covalent forces such as van der Waals and hydrogen bonds, which are handled with correction schemes in DFT. High-accuracy coupled cluster is the benchmark. Quantum algorithms aim to reach that accuracy at larger sizes, but basis set size needed is large.",
+   "topic": "Molecular simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a covalent inhibitor and why is it hard to model?",
+   "a": "It forms a chemical bond with the target, so the modelling must describe bond formation and breaking, involving strong correlation and transition states. QM-level methods are needed rather than force fields. It is a candidate for accurate quantum methods.",
+   "topic": "Molecular simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is solvent a major complication for quantum simulation of biomolecules?",
+   "a": "Water and ions strongly affect binding and reactivity, and explicit treatment increases system size enormously. Implicit solvent models approximate this. Quantum computations usually include solvent via continuum or embedding models.",
+   "topic": "Molecular simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantum-enhanced generative chemistry?",
+   "a": "Proposals use quantum circuits as generative models or priors for molecule design, such as quantum GANs or quantum Boltzmann machines. Studies are small, using simulators and toy datasets. Classical generative models are the practical state of the art.",
+   "topic": "QML",
+   "level": "Mid"
+  },
+  {
+   "q": "Are quantum computers used in hospitals today?",
+   "a": "No, not for routine clinical work. Research projects exist in simulation and algorithms. Any near-term healthcare involvement is research rather than clinical deployment.",
+   "topic": "QML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is quantum sensing and how does it differ from quantum computing in healthcare?",
+   "a": "Quantum sensing uses quantum effects to measure magnetic fields or other quantities precisely, with applications such as magnetoencephalography using optically pumped magnetometers. It is technologically more mature than quantum computing in some forms. It is a separate field with distinct hardware.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What role could quantum technologies play in medical imaging?",
+   "a": "Quantum sensors such as NV centres and atomic magnetometers may improve imaging sensitivity, and quantum algorithms could help reconstruction. Most work is research stage. Distinguish sensing advances from quantum computing.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a realistic workflow to evaluate a quantum drug discovery claim?",
+   "a": "Check whether the system is small enough for classical exact methods, which baselines were compared, whether results are peer reviewed and whether scaling analysis exists. Look for hardware versus simulation distinction. Ask what decision the result would change in a real pipeline.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is it important to separate algorithmic speedup from application impact in pharma?",
+   "a": "A faster calculation helps only if it removes a real bottleneck in the discovery process. Many bottlenecks are experimental or biological. An asymptotic speedup on a sub-task may produce little improvement in project timelines.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a biomarker?",
+   "a": "A biomarker is a measurable indicator of a biological state or response to treatment. Biomarker discovery and stratification are data analysis problems. Quantum machine learning for biomarkers is exploratory.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is personalised medicine and what quantum role has been suggested?",
+   "a": "It tailors treatment to individual patient characteristics such as genomics. Quantum computing has been proposed for analysing large multi-omic data and optimising therapies. Practical use is unproven, and classical analytics are strong.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the ethical considerations of quantum computing in healthcare?",
+   "a": "Equity of access, algorithmic bias in diagnostic models, consent for data use and security of sensitive data are key concerns. If advantage emerges, it may concentrate benefits among well-resourced organisations. Governance and transparency should be planned early.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is radiotherapy planning and why is it linked to optimisation?",
+   "a": "Treatment planning chooses beam angles and intensities to deliver dose to tumours while sparing healthy tissue. It is a large optimisation problem. Quantum annealing studies have explored simplified versions, but classical solvers perform well.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is bioinformatics database search and quantum search claims?",
+   "a": "Searching sequence or molecular databases could in principle use Grover-type speedups. Real systems use indexing that provides far better classical performance, and loading data into a quantum memory is costly. Practical value is doubtful.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between simulation and hardware results in published studies?",
+   "a": "Simulations model an ideal or noisy device on classical computers and cannot exceed tens of qubits in general. Hardware results show real noise but are small scale. Papers should state clearly which were used.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the variational quantum eigensolver's relevance to drug-like molecules?",
+   "a": "VQE has been run on very small molecules and fragments. Drug-like molecules need far more qubits and deeper circuits than current devices can handle with accuracy. VQE is therefore a testbed rather than a practical tool for pharma.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How could quantum computing be combined with machine learning force fields?",
+   "a": "Quantum-computed reference energies on fragments could train ML potentials used in large-scale dynamics, merging accuracy and scale. This requires fault-tolerant machines for meaningful reference quality. Meanwhile, classical high-level calculations supply training data.",
+   "topic": "Hybrid",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a drug-like molecule?",
+   "a": "It is a compound with properties such as size, lipophilicity and hydrogen-bonding counts that make oral drug candidacy plausible, often summarised by rules of thumb like Lipinski's rules. Such molecules typically have dozens of heavy atoms. This size is far beyond what current quantum hardware can treat at full accuracy.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ADMET?",
+   "a": "ADMET stands for absorption, distribution, metabolism, excretion and toxicity, the properties that determine how a drug behaves in the body. Predicting them is mostly done with machine learning and empirical models. Quantum energy calculations touch only the metabolism part, such as enzyme reactions.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Schrodinger equation's role in drug design?",
+   "a": "It governs the electronic structure of molecules and thus bond energies and reactivity. Exact solutions are impossible for large molecules, so approximations are used. Quantum computers aim to solve it more accurately for the hard cases.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a qubit's role when representing a molecule?",
+   "a": "Qubits store the occupation of spin orbitals or the state of an encoded register. The number needed depends on the active space. Drug-relevant systems need many more than current reliable devices offer.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is high-throughput screening?",
+   "a": "It is the automated experimental testing of large compound libraries against a target. It is complemented by virtual screening that prioritises compounds computationally. Quantum computing is not currently part of either.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a protein active site?",
+   "a": "It is the region of an enzyme or receptor where substrate or drug binds and chemistry occurs. It is the natural focus for high-accuracy quantum calculations. Even this region may involve many atoms.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is post-quantum cryptography and why should hospitals care?",
+   "a": "It refers to encryption algorithms designed to resist quantum attacks. Health records have long confidentiality lifetimes, so records encrypted with vulnerable schemes may be exposed later. Hospitals should plan inventory and migration with their vendors.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is QM/MM?",
+   "a": "It combines a quantum mechanical treatment of a small reactive region with molecular mechanics for the surroundings. It is a standard classical technique for enzyme reactions. Quantum computers could replace the QM solver in the future.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the CASSCF method and its relation to quantum active spaces?",
+   "a": "Complete active space self-consistent field optimises orbitals and a full CI in a chosen active space. Quantum algorithms aim to handle larger active spaces than classical CASSCF can. Classical CAS limits are typically in the range of a few tens of orbitals.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a qubit-efficient encoding and why does it matter for biomolecules?",
+   "a": "Compact encodings reduce qubit count at the cost of more complex measurements or gates. For large biological problems, qubits are scarce, so encodings matter. Trade-offs should be analysed per problem.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum phase estimation's role in metabolic enzyme studies?",
+   "a": "QPE could in principle provide precise ground-state energies of enzyme active sites such as those in cytochrome P450. It needs large fault-tolerant machines. Today it is a roadmap goal rather than a deliverable.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Hamiltonian formulation of RNA folding?",
+   "a": "RNA secondary structure prediction can be written as a combinatorial problem of pairing bases, and QUBO encodings exist for small sequences. Classical dynamic programming solves the standard version in polynomial time. Quantum approaches matter only for harder variants such as pseudoknots.",
+   "topic": "Genomics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of simulations of quantum biology effects like photosynthesis?",
+   "a": "Quantum effects in biological energy transfer are studied with open quantum system models. Quantum simulators could model these dynamics. The relevance to drug discovery is indirect.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might classical improvements outpace quantum progress in biochemistry?",
+   "a": "GPU hardware, machine learning and better algorithms are advancing quickly and are already widely deployed. Each advance raises the bar for quantum. A fair assessment should consider moving classical baselines.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What would be early signs that quantum computing is becoming useful for pharma?",
+   "a": "Peer-reviewed results where a quantum method matches high-level classical accuracy on a system hard for classical approaches, and decreasing resource estimates. Another sign would be pharma teams adopting it in project workflows. None are established yet.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a quantum advantage on energy calculation and impact on drug candidates?",
+   "a": "Even if a quantum computer improves energy accuracy for a binding site, the translation into candidate selection depends on how much error in affinity prediction arises from other factors such as sampling and solvent. Real impact requires validation against experiments. It is a long chain of dependencies.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an honest evaluation of a quantum workflow against a classical one for binding affinity?",
+   "a": "Pick a benchmark set with experimental affinities, run the quantum-assisted method and strong classical methods such as free-energy perturbation with the same compute budget. Measure correlation and error with confidence intervals. Include cost and runtime end to end.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do some researchers argue the first useful quantum chemistry will target materials or catalysts before drugs?",
+   "a": "Catalyst and materials problems often involve small active sites with strong correlation and fewer sampling needs. Drug problems add large flexible systems, solvent and dynamics. So the quantum-friendly part is smaller in pharma.",
+   "topic": "Overview",
+   "level": "Advanced"
+  }
+ ]
+}

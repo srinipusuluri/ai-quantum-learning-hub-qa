@@ -1,0 +1,606 @@
+{
+ "title": "Azure Networking — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What address ranges should you use for a virtual network?",
+   "a": "Use private RFC 1918 ranges such as 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, and avoid overlap with on-premises or peered networks. Overlapping ranges prevent peering and VPN routing.",
+   "topic": "VNets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which IP addresses does Azure reserve in each subnet?",
+   "a": "Azure reserves five addresses per subnet: the network address, the broadcast address, the default gateway (.1) and two for Azure DNS (.2 and .3). A /29 subnet therefore has three usable addresses.",
+   "topic": "VNets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can a virtual network span regions?",
+   "a": "No, a VNet is scoped to one region and one subscription, although it can span all availability zones in that region. Connect regions with global VNet peering or gateways.",
+   "topic": "VNets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the minimum subnet size and special subnet names to know?",
+   "a": "Subnets can be as small as /29, but some services need larger ones, for example GatewaySubnet, AzureFirewallSubnet and AzureBastionSubnet. Check current documentation for per-service minimums.",
+   "topic": "VNets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a subnet delegation?",
+   "a": "Delegation gives a specific PaaS service permission to create service-specific resources and network intent policies in a subnet. Examples include App Service VNet integration and SQL Managed Instance.",
+   "topic": "VNets",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Azure's default system routing work in a VNet?",
+   "a": "Azure automatically routes between subnets in the VNet, to the internet via the default route, and to peered networks. System routes are overridden by custom routes with the same or longer prefix.",
+   "topic": "VNets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a NAT Gateway and why use it?",
+   "a": "NAT Gateway provides managed, scalable outbound SNAT for a subnet using static public IPs. It avoids SNAT port exhaustion seen with default outbound access.",
+   "topic": "VNets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is default outbound access and why is it being retired?",
+   "a": "VMs without an explicit outbound method get an implicit public IP for internet egress that you cannot control. Microsoft is moving to private subnets by default, so use NAT Gateway or a firewall, and check current documentation.",
+   "topic": "VNets",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you plan IP addressing for a large multi-region landing zone?",
+   "a": "Allocate non-overlapping CIDR blocks per region and spoke from a central IPAM plan, leaving room for growth and gateway subnets. Consider Azure Virtual Network Manager IPAM for tracking.",
+   "topic": "VNets",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the properties of VNet peering traffic?",
+   "a": "Peering traffic flows over the Microsoft backbone with low latency and no gateway or encryption overhead. Peering is nontransitive by default.",
+   "topic": "Peering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is global VNet peering?",
+   "a": "It peers VNets in different regions over the Microsoft backbone. Some services behind basic load balancers have limitations, so check current documentation.",
+   "topic": "Peering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Allow forwarded traffic setting do in peering?",
+   "a": "It permits traffic not originating in the peered VNet, such as traffic forwarded by an NVA or firewall, to enter. It is needed for hub firewall routing.",
+   "topic": "Peering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is gateway transit in VNet peering?",
+   "a": "The hub enables Allow gateway transit and spokes enable Use remote gateways so spokes share the hub VPN or ExpressRoute gateway. A spoke cannot also have its own gateway when using remote gateways.",
+   "topic": "Peering",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is peering not transitive and how do you work around it?",
+   "a": "A peers with B and B peers with C does not let A reach C. Use a hub firewall or NVA with UDRs, Virtual WAN, or Azure Virtual Network Manager connected groups.",
+   "topic": "Peering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Virtual Network Manager and how does it help at scale?",
+   "a": "AVNM centrally defines network groups, connectivity configurations such as mesh or hub-and-spoke, and security admin rules across subscriptions. Security admin rules are evaluated before NSG rules.",
+   "topic": "Peering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the default NSG rules?",
+   "a": "Defaults allow VNet to VNet traffic, Azure Load Balancer probes and outbound internet, and deny all other inbound. They have priority 65000 and above and cannot be removed, only overridden.",
+   "topic": "NSG/ASG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an application security group?",
+   "a": "An ASG groups NICs logically so NSG rules can reference the group instead of IP addresses. For example allow web ASG to app ASG on port 8080.",
+   "topic": "NSG/ASG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are service tags?",
+   "a": "Service tags represent groups of IP prefixes for Azure services, such as `Storage`, `Sql` and `AzureLoadBalancer`. Microsoft maintains the addresses automatically.",
+   "topic": "NSG/ASG",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are NSG rules evaluated?",
+   "a": "Rules are processed in ascending priority order and evaluation stops at the first match. Inbound and outbound rules are evaluated separately.",
+   "topic": "NSG/ASG",
+   "level": "Beginner"
+  },
+  {
+   "q": "When both a subnet NSG and a NIC NSG exist, how is traffic evaluated?",
+   "a": "Inbound traffic is checked by the subnet NSG first and then the NIC NSG, and outbound is the reverse. Both must allow the traffic.",
+   "topic": "NSG/ASG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are NSG flow logs and VNet flow logs?",
+   "a": "They record allowed and denied flows with 5-tuple data to storage, with Traffic Analytics for visualization. VNet flow logs are replacing NSG flow logs, so check current documentation for retirement dates.",
+   "topic": "NSG/ASG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are security admin rules in Virtual Network Manager compared to NSG rules?",
+   "a": "Admin rules are applied centrally and take precedence over NSGs, and can be Always Allow, Allow or Deny. They let a central team enforce guardrails that app teams cannot override.",
+   "topic": "NSG/ASG",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might an ASG-based NSG rule not work across peered VNets?",
+   "a": "ASGs are scoped to a VNet and all NICs in an ASG must be in the same VNet, so cross-VNet rules need IP prefixes or service tags. Peered networks therefore use address ranges.",
+   "topic": "NSG/ASG",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a user-defined route and a route table?",
+   "a": "A route table holds custom routes that override Azure system routes when associated to a subnet. Each route has an address prefix and next hop type.",
+   "topic": "UDR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What next hop types are available in UDRs?",
+   "a": "Options include Virtual appliance, Virtual network gateway, Virtual network, Internet and None. A None next hop drops traffic.",
+   "topic": "UDR",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you force all outbound internet traffic through Azure Firewall?",
+   "a": "Create a route `0.0.0.0/0` with next hop Virtual appliance pointing to the firewall private IP and associate it with the workload subnets. The firewall needs a path to the internet.",
+   "topic": "UDR",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does route selection work when multiple routes match?",
+   "a": "Azure picks the longest prefix match first. For equal prefixes, user-defined routes win over BGP routes, which win over system routes.",
+   "topic": "UDR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the effect of BGP route propagation on a route table?",
+   "a": "When enabled, routes learned from VPN or ExpressRoute gateways are added to the subnet. Disabling it prevents on-premises routes from bypassing your forced-tunnel routes.",
+   "topic": "UDR",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does asymmetric routing break NVA or firewall scenarios?",
+   "a": "If request and response take different paths, a stateful firewall sees only half the flow and drops it. Ensure UDRs on both spoke ends and consistent SNAT or symmetric routing.",
+   "topic": "UDR",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you inspect the effective routes on a VM NIC?",
+   "a": "Use the portal Effective routes view or `az network nic show-effective-route-table`. It shows merged system, BGP and user routes and the winning source.",
+   "topic": "UDR",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Azure Firewall rule types?",
+   "a": "DNAT rules translate inbound traffic, network rules filter by IP, port and protocol, and application rules filter by FQDN and web categories. Processing order is DNAT, then network, then application.",
+   "topic": "Azure Firewall",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Azure Firewall SKUs?",
+   "a": "Basic, Standard and Premium target different needs, with Premium adding TLS inspection and IDPS. Check current documentation for features and pricing.",
+   "topic": "Azure Firewall",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Azure Firewall and NSG?",
+   "a": "NSGs are simple L3/L4 filters on subnets or NICs, while Azure Firewall is a stateful, centrally managed service with FQDN filtering, threat intelligence and logging. Most designs use both.",
+   "topic": "Azure Firewall",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Azure Firewall scale and provide high availability?",
+   "a": "It scales out automatically based on load and can be deployed across availability zones. There is no manual instance management.",
+   "topic": "Azure Firewall",
+   "level": "Mid"
+  },
+  {
+   "q": "How do FQDN filtering and DNS proxy work together?",
+   "a": "Network rules with FQDNs need the firewall DNS proxy so clients and firewall resolve the same IPs. Configure VNets to use the firewall as DNS server.",
+   "topic": "Azure Firewall",
+   "level": "Mid"
+  },
+  {
+   "q": "How does forced tunneling with Azure Firewall work?",
+   "a": "A management NIC and AzureFirewallManagementSubnet let the firewall keep Microsoft management connectivity while data traffic goes to on-premises through 0.0.0.0/0 routes. This is used for strict egress control.",
+   "topic": "Azure Firewall",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose a blocked flow in Azure Firewall?",
+   "a": "Enable resource-specific logs to Log Analytics and query AZFWNetworkRule, AZFWApplicationRule and AZFWDnsQuery tables. Check rule collection priority and whether the action was Deny or no match.",
+   "topic": "Azure Firewall",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure Application Gateway?",
+   "a": "It is a regional layer 7 load balancer with URL path routing, multi-site hosting, SSL termination and optional WAF. Backends can be VMs, scale sets, App Service or IP addresses.",
+   "topic": "App Gateway/WAF",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are listeners, rules and backend pools in Application Gateway?",
+   "a": "A listener accepts traffic on a port and host, a routing rule maps it to a backend pool and HTTP settings. Health probes decide which backend instances receive traffic.",
+   "topic": "App Gateway/WAF",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are WAF modes on Application Gateway?",
+   "a": "Detection mode logs matches only, while Prevention mode blocks them. Start in Detection to tune false positives.",
+   "topic": "App Gateway/WAF",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is end-to-end TLS in Application Gateway?",
+   "a": "The gateway terminates client TLS then re-encrypts to the backend using trusted certificates. This keeps traffic encrypted inside the network.",
+   "topic": "App Gateway/WAF",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between v1 and v2 SKUs of Application Gateway?",
+   "a": "v2 adds autoscaling, zone redundancy, static VIP, header rewrite and better performance. v1 is being retired, so check current documentation.",
+   "topic": "App Gateway/WAF",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune WAF false positives?",
+   "a": "Use custom rules, exclusions for specific request attributes and disable individual managed rules after reviewing logs. Document each change.",
+   "topic": "App Gateway/WAF",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot a 502 error from Application Gateway?",
+   "a": "Check backend health probes, NSG and UDR on the gateway subnet, backend certificate trust, hostname override and response timeout. Backend health blade and diagnostic logs identify the cause.",
+   "topic": "App Gateway/WAF",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure Front Door and how does it differ from Application Gateway?",
+   "a": "Front Door is a global layer 7 entry point using Microsoft edge locations with CDN, WAF and routing, while Application Gateway is regional. Front Door often fronts regional gateways.",
+   "topic": "Front Door",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Front Door origin groups and health probes?",
+   "a": "An origin group holds backends and uses probes and latency measurement to route to healthy, fastest origins. Priority and weight enable failover and distribution.",
+   "topic": "Front Door",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Private Link origin support in Front Door Premium?",
+   "a": "Front Door Premium can connect to origins such as storage or App Service over private endpoints so origins have no public exposure. The private endpoint connection needs approval.",
+   "topic": "Front Door",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Front Door rule sets and caching work?",
+   "a": "Rule sets modify requests and responses, redirect or rewrite URLs, and set cache behavior per route. Caching reduces origin load and latency.",
+   "topic": "Front Door",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure origins only accept traffic from Front Door?",
+   "a": "Restrict origins by the `AzureFrontDoor.Backend` service tag and validate the `X-Azure-FDID` header. Private Link origins are stronger.",
+   "topic": "Front Door",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design active-active multi-region delivery with Front Door?",
+   "a": "Define origins in each region in one origin group with equal priority, health probes and session affinity if needed. Pair with regional data replication and test failover.",
+   "topic": "Front Door",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure Load Balancer?",
+   "a": "It is a layer 4 TCP and UDP load balancer in public or internal configurations using a 5-tuple hash. It is zone redundant in Standard SKU.",
+   "topic": "Load Balancer",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Basic and Standard Load Balancer?",
+   "a": "Standard supports availability zones, larger backend pools, and secure by default requiring NSGs, while Basic is being retired. Check current documentation for retirement dates.",
+   "topic": "Load Balancer",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are health probes in Load Balancer?",
+   "a": "Probes using TCP, HTTP or HTTPS decide which backend instances receive new flows. Allow the AzureLoadBalancer tag through NSGs.",
+   "topic": "Load Balancer",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are inbound NAT rules and outbound rules?",
+   "a": "Inbound NAT rules map a frontend port to a specific backend VM port, for example RDP. Outbound rules control SNAT for backend pool members.",
+   "topic": "Load Balancer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cross-region (global) Load Balancer?",
+   "a": "A global tier gives a single anycast public IP that distributes traffic to regional Standard load balancers. It provides regional failover for layer 4 workloads.",
+   "topic": "Load Balancer",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes SNAT port exhaustion and how do you fix it?",
+   "a": "Many outbound connections to the same destination consume the limited ports allocated per backend instance. Use NAT Gateway, more frontend IPs, or connection pooling.",
+   "topic": "Load Balancer",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the HA ports rule in Standard Load Balancer?",
+   "a": "An HA ports rule balances all ports and protocols on an internal load balancer with one rule. It is used for NVA high availability.",
+   "topic": "Load Balancer",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure Traffic Manager?",
+   "a": "It is a DNS-based global traffic load balancer that returns the endpoint IP chosen by a routing method. It does not proxy traffic.",
+   "topic": "Traffic Manager",
+   "level": "Beginner"
+  },
+  {
+   "q": "What routing methods does Traffic Manager support?",
+   "a": "Methods include Priority, Weighted, Performance, Geographic, MultiValue and Subnet. Nested profiles combine methods.",
+   "topic": "Traffic Manager",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the effect of DNS TTL on Traffic Manager failover?",
+   "a": "Clients cache the DNS answer for the TTL, so failover takes at least the TTL plus probe detection time. Lower TTL speeds failover but increases queries.",
+   "topic": "Traffic Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Traffic Manager over Front Door?",
+   "a": "Choose Traffic Manager for non-HTTP protocols or when only DNS-level routing is needed. Front Door provides proxying, WAF and faster failover for HTTP.",
+   "topic": "Traffic Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Private Link?",
+   "a": "Private Link exposes Azure PaaS services or your own services through a private endpoint with a private IP in your VNet. Traffic stays on the Microsoft network.",
+   "topic": "Private Link",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a private DNS zone and why is it needed for private endpoints?",
+   "a": "A zone such as `privatelink.blob.core.windows.net` resolves the service name to the private IP. Without it, clients resolve the public address.",
+   "topic": "Private Link",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Private Link service?",
+   "a": "It lets you expose your own service behind a Standard Load Balancer to consumers in other VNets or tenants through their private endpoints. Consumers connect with approval.",
+   "topic": "Private Link",
+   "level": "Mid"
+  },
+  {
+   "q": "How do NSGs and UDRs apply to private endpoints?",
+   "a": "Network policies for private endpoints must be enabled on the subnet for NSG and UDR to apply. Check current documentation for the current default.",
+   "topic": "Private Link",
+   "level": "Mid"
+  },
+  {
+   "q": "How do private endpoint connections get approved?",
+   "a": "Connections can be auto-approved within the same subscription with permission or require manual approval by the resource owner. Pending connections do not pass traffic.",
+   "topic": "Private Link",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you resolve private endpoint names from on-premises?",
+   "a": "Forward queries to Azure DNS Private Resolver or a DNS server in the VNet linked to the private zones, using conditional forwarders. Do not forward to the public `blob.core.windows.net` zone directly.",
+   "topic": "Private Link",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a private endpoint and a service endpoint in routing terms?",
+   "a": "A service endpoint keeps the public IP of the service but routes your subnet over the backbone and lets the service allow your subnet. A private endpoint gives a private IP in your VNet and works from on-premises.",
+   "topic": "Private Link",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Azure-provided DNS address in a VNet?",
+   "a": "`168.63.129.16` is the virtual public IP providing name resolution and other platform services. VMs use it by default.",
+   "topic": "DNS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an Azure Private DNS zone?",
+   "a": "It provides name resolution inside VNets linked to the zone, with optional autoregistration of VM records. It is not resolvable from the internet.",
+   "topic": "DNS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure DNS Private Resolver?",
+   "a": "It is a managed service with inbound and outbound endpoints for DNS between Azure and on-premises, without deploying DNS VMs. Forwarding rulesets define conditional forwarding.",
+   "topic": "DNS",
+   "level": "Mid"
+  },
+  {
+   "q": "What are alias records in Azure DNS?",
+   "a": "Alias records point a record set to an Azure resource such as a public IP, Front Door or Traffic Manager profile. They update automatically and allow apex domain use.",
+   "topic": "DNS",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a custom DNS server on a VNet affect resolution?",
+   "a": "VMs use the configured servers instead of Azure DNS, so those servers must forward Azure names to `168.63.129.16`. Misconfiguration breaks private zones.",
+   "topic": "DNS",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design DNS for hub-and-spoke with private endpoints?",
+   "a": "Link all private DNS zones to the hub VNet, run Private Resolver or a firewall DNS proxy there, and point spokes to it. Centralize zones and use policy to register endpoint records.",
+   "topic": "DNS",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure VPN Gateway?",
+   "a": "It is a virtual network gateway that sends encrypted traffic between a VNet and on-premises or other VNets over the public internet using IPsec/IKE. It supports site-to-site, point-to-site and VNet-to-VNet.",
+   "topic": "VPN Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between policy-based and route-based VPNs?",
+   "a": "Route-based uses routing tables and supports multiple tunnels, BGP and dynamic routing. Policy-based uses static traffic selectors and is limited.",
+   "topic": "VPN Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is point-to-site VPN?",
+   "a": "P2S lets individual clients connect to a VNet with protocols such as OpenVPN, IKEv2 or SSTP, authenticated with certificates or Entra ID. It suits remote workers.",
+   "topic": "VPN Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make a VPN gateway highly available?",
+   "a": "Use active-active mode with two public IPs and two on-premises tunnels, or zone-redundant gateway SKUs. BGP enables fast failover.",
+   "topic": "VPN Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do VPN gateway SKUs differ?",
+   "a": "Higher SKUs give more throughput, tunnels and zone redundancy. Check current documentation for SKU names, limits and the retirement of older ones.",
+   "topic": "VPN Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot a site-to-site tunnel that will not connect?",
+   "a": "Compare IKE and IPsec parameters, pre-shared key, and local network gateway addresses, then check connection resource status and VPN diagnostics logs. Verify the on-premises device allows UDP 500 and 4500.",
+   "topic": "VPN Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure ExpressRoute?",
+   "a": "ExpressRoute is a private dedicated connection from on-premises to Microsoft through a provider, not over the public internet. It offers predictable latency and bandwidth.",
+   "topic": "ExpressRoute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are ExpressRoute peering types?",
+   "a": "Private peering reaches VNets and Microsoft peering reaches public services like Microsoft 365 and Azure public endpoints. Check current documentation for supported services.",
+   "topic": "ExpressRoute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are ExpressRoute SKUs Local, Standard and Premium?",
+   "a": "Local reaches only nearby regions, Standard reaches the geopolitical region, and Premium provides global reach and more routes. Egress billing differs by SKU.",
+   "topic": "ExpressRoute",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ExpressRoute Global Reach?",
+   "a": "It links two ExpressRoute circuits so on-premises sites can communicate over the Microsoft backbone. It is useful for connecting datacenters in different countries.",
+   "topic": "ExpressRoute",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design resilient ExpressRoute connectivity?",
+   "a": "Use two circuits at different peering locations plus a VPN backup, and a zone-redundant gateway. Each circuit has two connections to Microsoft.",
+   "topic": "ExpressRoute",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ExpressRoute FastPath?",
+   "a": "FastPath sends traffic directly to VMs bypassing the gateway, improving data path performance. Some features such as certain UDR scenarios have limits, so check current documentation.",
+   "topic": "ExpressRoute",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you encrypt traffic over ExpressRoute?",
+   "a": "Use MACsec on ExpressRoute Direct ports or run IPsec VPN over private peering. Provider circuits are not encrypted by default.",
+   "topic": "ExpressRoute",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the purpose of the hub in hub-and-spoke?",
+   "a": "The hub hosts shared services such as firewall, gateways, DNS and Bastion that spokes consume. Spokes hold workloads and peer to the hub.",
+   "topic": "Hub-and-spoke",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do spokes communicate with each other in a hub-and-spoke?",
+   "a": "Spoke traffic is routed through the hub firewall or NVA using UDRs because peering is not transitive. This allows central inspection.",
+   "topic": "Hub-and-spoke",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Virtual WAN?",
+   "a": "Virtual WAN is a managed networking service that provides transit connectivity between branches, VPN, ExpressRoute and VNets through Microsoft-managed hubs. It automates routing at scale.",
+   "topic": "Virtual WAN",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a secured virtual hub?",
+   "a": "A virtual hub with Azure Firewall or a supported NVA integrated, so routing intent can send traffic through security. Firewall Manager configures it.",
+   "topic": "Virtual WAN",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Virtual WAN routing intent?",
+   "a": "Routing intent simplifies sending private and internet traffic through a firewall or NVA in the hub with automatic route setup. It replaces many manual route tables.",
+   "topic": "Virtual WAN",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Virtual WAN over a self-managed hub-and-spoke?",
+   "a": "Choose Virtual WAN for many branches, global transit and managed routing, and self-managed hubs when you need custom NVAs or fine control. Check current documentation for feature gaps.",
+   "topic": "Virtual WAN",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Azure Network Watcher provide?",
+   "a": "Network Watcher offers diagnostic tools such as IP flow verify, next hop, connection troubleshoot, packet capture and topology. It must be enabled per region.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does IP flow verify do?",
+   "a": "It tests whether a packet to or from a VM is allowed or denied by NSG rules and names the rule responsible. It is a quick check for blocked ports.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Connection Monitor?",
+   "a": "It continuously tests connectivity and latency between sources and destinations across Azure and on-premises, with alerts on failures. It replaces the older Network Performance Monitor.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you diagnose a VM that cannot reach a PaaS service via private endpoint?",
+   "a": "Check DNS resolution to the private IP, the private DNS zone link, NSG and UDR rules, and the endpoint connection state. Test with `nslookup` and Network Watcher connection troubleshoot.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot intermittent latency between spokes through a firewall?",
+   "a": "Use Connection Monitor and flow logs, check firewall metrics for SNAT or throughput limits, and verify NVA CPU and asymmetry. Compare against direct peering baseline.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "A VM can ping a peer but TCP to a port fails. What do you check?",
+   "a": "Check NSG on both subnets, the guest OS firewall, listener status, UDR to a firewall and Azure Firewall rules. IP flow verify and effective security rules reveal the block.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you place Application Gateway and Azure Firewall together without asymmetric routing?",
+   "a": "For inbound web traffic, either put the gateway before the firewall and send backend-bound traffic through the firewall with UDRs, or the reverse, and SNAT consistently. Ensure return traffic follows the same path with matching UDRs.",
+   "topic": "Hub-and-spoke",
+   "level": "Advanced"
+  }
+ ]
+}

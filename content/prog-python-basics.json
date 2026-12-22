@@ -1,0 +1,606 @@
+{
+ "title": "Python Basics: Zero to Hero — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What is Python and why is it popular?",
+   "a": "Python is a high-level, interpreted, dynamically typed language with readable syntax. It is popular for its simplicity, huge library ecosystem and use in web, data science, AI and automation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a list and a tuple?",
+   "a": "Lists are mutable and use square brackets; tuples are immutable and use parentheses. Tuples are slightly faster, hashable when their items are hashable, and suit fixed collections.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Python's main built-in data types?",
+   "a": "int, float, complex, bool, str, list, tuple, set, frozenset, dict, bytes and NoneType. Everything in Python is an object.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a set and a dict?",
+   "a": "A set stores unique unordered items; a dict stores key-value pairs with unique keys. Both use hashing, so lookups are on average O(1).",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'mutable' mean?",
+   "a": "A mutable object can be changed in place after creation, such as lists, dicts and sets. Immutable objects like int, str and tuple create a new object when modified.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Python import system find modules?",
+   "a": "When you import a module, Python checks sys.modules for a cached copy, then searches the locations in sys.path, including the script directory, installed packages and PYTHONPATH. The module code runs once and is cached. Circular imports and shadowing standard library names are common causes of confusing errors.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "What are weak references and when are they useful?",
+   "a": "A weak reference points to an object without increasing its reference count, so the object can still be garbage collected. The weakref module provides weakref.ref and WeakValueDictionary. They suit caches and observer registries that should not keep objects alive.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between == and is?",
+   "a": "== compares values for equality, while is checks whether two names refer to the same object. Use is only for singletons such as None.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are *args and **kwargs?",
+   "a": "*args collects extra positional arguments into a tuple and **kwargs collects extra keyword arguments into a dict. They let a function accept a variable number of arguments.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a default argument pitfall?",
+   "a": "Default values are evaluated once at definition time, so a mutable default such as [] is shared between calls. Use None and create the list inside the function.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a lambda function?",
+   "a": "An anonymous single-expression function written as lambda x: x * 2. It is handy for short callbacks such as the key argument of sorted.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a decorator?",
+   "a": "A function that takes a function and returns a wrapped version, applied with @name syntax. Decorators add behaviour such as logging, caching or access checks without changing the original code.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a closure?",
+   "a": "A function that remembers variables from its enclosing scope after that scope has finished. Closures power decorators and factory functions.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a generator?",
+   "a": "A function using yield that produces values lazily one at a time. Generators save memory because they do not build the whole sequence in memory.",
+   "topic": "Iterators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an iterator and an iterable?",
+   "a": "An iterable can return an iterator through iter(); an iterator implements __next__ and raises StopIteration when done. Lists are iterables; the object returned by iter(list) is an iterator.",
+   "topic": "Iterators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a list comprehension?",
+   "a": "A compact expression that builds a list, such as [x*x for x in range(5) if x % 2 == 0]. Dict, set and generator comprehensions follow the same pattern.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between shallow and deep copy?",
+   "a": "A shallow copy copies the outer container but shares inner objects, while a deep copy recursively copies everything. Use copy.copy and copy.deepcopy.",
+   "topic": "Data types",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Python's scope rules (LEGB)?",
+   "a": "Names are looked up in Local, Enclosing, Global and Built-in scopes in that order. Use global or nonlocal to assign to names in outer scopes.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a module and a package?",
+   "a": "A module is a single .py file; a package is a directory of modules, traditionally with an __init__.py file. Both are loaded with import.",
+   "topic": "Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does if __name__ == '__main__' do?",
+   "a": "It runs code only when the file is executed directly and not when it is imported. It is the standard entry point guard.",
+   "topic": "Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a virtual environment?",
+   "a": "An isolated Python environment with its own packages, created with venv or virtualenv. It prevents dependency conflicts between projects.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pip?",
+   "a": "Python's package installer, used to install and manage packages from PyPI, for example pip install requests. Pin versions in requirements.txt or a lock file.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are classes and objects?",
+   "a": "A class is a blueprint defining attributes and methods; an object is an instance of it. Python supports inheritance, polymorphism and encapsulation by convention.",
+   "topic": "OOP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is __init__ and self?",
+   "a": "__init__ initialises a new instance, and self is the conventional name for the instance passed as the first parameter to methods.",
+   "topic": "OOP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between @staticmethod, @classmethod and instance methods?",
+   "a": "Instance methods receive self, class methods receive cls and work on the class, and static methods receive neither and behave like plain functions inside a class namespace.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is inheritance and multiple inheritance?",
+   "a": "A class can inherit attributes and methods from parent classes. Python allows several parents, resolved with the MRO using C3 linearisation, viewable with Class.__mro__.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What are dunder (magic) methods?",
+   "a": "Special methods surrounded by double underscores such as __str__, __len__ and __eq__ that let objects work with built-in operations and syntax.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between __str__ and __repr__?",
+   "a": "__str__ gives a readable string for users, while __repr__ gives an unambiguous developer representation, ideally one that could recreate the object.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a property?",
+   "a": "A decorator that exposes a method as an attribute with getter, setter and deleter logic. It lets you add validation without changing the public interface.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a dataclass?",
+   "a": "A decorator from the dataclasses module that auto-generates __init__, __repr__ and comparison methods from annotated fields, reducing boilerplate for data holders.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "How does exception handling work?",
+   "a": "Code in try runs first; except handles specific errors, else runs if no error occurred and finally always runs. Raise your own errors with raise.",
+   "topic": "Errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an error and an exception?",
+   "a": "Syntax errors stop the code from being parsed, while exceptions occur at run time and can be caught. Catch specific exception types, not a bare except.",
+   "topic": "Errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a context manager?",
+   "a": "An object used with the with statement that sets up and cleans up resources through __enter__ and __exit__, such as files and locks. contextlib.contextmanager makes one from a generator.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read and write files?",
+   "a": "Use open() with a mode in a with block, for example with open('a.txt') as f: f.read(). Modes include r, w, a and b for binary.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between append and extend?",
+   "a": "append adds one item, even if it is a list, while extend adds each element of an iterable to the end.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you sort a list of dictionaries?",
+   "a": "Use sorted(items, key=lambda d: d['age']) or operator.itemgetter. sorted returns a new list; list.sort sorts in place and both are stable.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is slicing?",
+   "a": "Extracting a part of a sequence with seq[start:stop:step], where stop is excluded and negative indices count from the end. Slicing creates a new sequence.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are f-strings?",
+   "a": "Formatted string literals written f'Hello {name}' that evaluate expressions inside braces at run time. They are the fastest and most readable formatting option.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the walrus operator?",
+   "a": "The := assignment expression that assigns and returns a value in one expression, for example while (line := f.readline()):.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What are type hints?",
+   "a": "Optional annotations such as def f(x: int) -> str that document types and let tools like mypy check them. They are not enforced at run time.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between threading, multiprocessing and asyncio?",
+   "a": "Threads share memory but are limited by the GIL for CPU work; multiprocessing uses separate processes for true parallelism; asyncio runs many I/O tasks cooperatively on one thread with async/await.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is async/await?",
+   "a": "Keywords for writing asynchronous code: an async function returns a coroutine and await pauses it until an awaitable completes, letting the event loop run other tasks.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between range and xrange?",
+   "a": "xrange existed in Python 2 as a lazy sequence. In Python 3, range is already lazy and memory efficient, and xrange no longer exists.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Python 2 and 3?",
+   "a": "Python 3 uses print() as a function, Unicode strings by default, true division and is the only supported version. Python 2 reached end of life in 2020.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle JSON in Python?",
+   "a": "Use the json module: json.loads parses a string to Python objects and json.dumps serialises objects to a string; json.load and json.dump work with files.",
+   "topic": "Libraries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are some commonly used standard library modules?",
+   "a": "os, sys, re, json, datetime, collections, itertools, functools, pathlib, logging and argparse. Knowing them avoids reinventing common tools.",
+   "topic": "Libraries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the collections module useful for?",
+   "a": "It provides Counter for counting, defaultdict for default values, deque for fast queues, OrderedDict and namedtuple, which cover many common patterns.",
+   "topic": "Libraries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a regular expression and how is it used?",
+   "a": "A pattern that matches text, used through the re module with re.search, re.findall and re.sub. Compile frequently used patterns with re.compile.",
+   "topic": "Libraries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write unit tests in Python?",
+   "a": "Use unittest or pytest. Write functions that assert expected behaviour, isolate dependencies with mocks, and run tests automatically in CI.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are best practices for writing clean Python?",
+   "a": "Follow PEP 8, use clear names, keep functions small, add docstrings and type hints, use virtual environments, handle errors specifically and write tests.",
+   "topic": "Best practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is is None preferred over == None?",
+   "a": "None is a singleton, so identity checking with is is faster and cannot be fooled by a custom __eq__. It is the idiomatic way to test for None.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you remove duplicates from a list while keeping order?",
+   "a": "Use list(dict.fromkeys(items)), since dicts preserve insertion order. set(items) removes duplicates but loses order.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you merge two dictionaries?",
+   "a": "Use d1 | d2 (Python 3.9+), {**d1, **d2}, or d1.update(d2) to modify in place. On duplicate keys the right-hand value wins.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does dict.get() do differently from square-bracket access?",
+   "a": "d.get(key, default) returns the default (None if omitted) when the key is missing, whereas d[key] raises KeyError.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must dictionary keys be hashable?",
+   "a": "A dict locates entries through the key's hash, so the hash must not change during its lifetime. Immutable types like str, int and tuple (of hashables) qualify; lists do not.",
+   "topic": "Data types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between sort() and sorted()?",
+   "a": "list.sort() sorts in place and returns None, while sorted() returns a new list from any iterable. Both are stable and accept key and reverse.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a frozenset and when would you use it?",
+   "a": "A frozenset is an immutable, hashable set. It can be used as a dict key or as an element of another set.",
+   "topic": "Data types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check whether a value is in a collection efficiently?",
+   "a": "Use the in operator; it is O(1) on average for sets and dicts but O(n) for lists and tuples. Convert to a set when doing many lookups.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does enumerate() do?",
+   "a": "It wraps an iterable and yields (index, item) pairs, avoiding manual counters. A start argument sets the first index.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does zip() do?",
+   "a": "It pairs elements from several iterables and stops at the shortest one. Use itertools.zip_longest or strict=True (3.10+) to handle unequal lengths explicitly.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is unpacking and extended unpacking?",
+   "a": "Unpacking assigns sequence items to names, like a, b = pair. A starred target such as first, *rest = items collects the remaining items into a list.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between break, continue and pass?",
+   "a": "break exits the loop, continue skips to the next iteration, and pass is a no-op placeholder where a statement is required.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the for-else construct?",
+   "a": "The else block runs only if the loop finished without hitting break. It is handy for search loops where not finding something needs handling.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What values are falsy in Python?",
+   "a": "None, False, zero numbers, and empty containers or strings (such as '', [], {}, set()) are falsy. Most other objects are truthy unless they define __bool__ or __len__ returning zero.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is short-circuit evaluation?",
+   "a": "and and or stop evaluating as soon as the result is known and return one of the operands, not necessarily a bool. This enables patterns like name = value or 'default'.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a dictionary or set comprehension?",
+   "a": "They build dicts or sets in one expression, e.g. {k: v for k, v in pairs} or {x % 3 for x in nums}. They follow the same syntax as list comprehensions.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a generator expression and a list comprehension?",
+   "a": "A generator expression (x for x in data) produces items lazily and uses little memory, while a list comprehension builds the entire list immediately.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the match statement?",
+   "a": "Introduced in Python 3.10, match/case does structural pattern matching on values, sequences, mappings and class instances. It goes beyond a simple switch because patterns can destructure data.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you split and join strings?",
+   "a": "'a,b,c'.split(',') returns a list, and ','.join(items) builds a string from an iterable of strings. join is much faster than repeated concatenation in a loop.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "Are strings mutable in Python?",
+   "a": "No, strings are immutable, so methods like replace() and upper() return new strings. Use a list of characters or io.StringIO when building large text.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between str and bytes?",
+   "a": "str holds Unicode text while bytes holds raw 8-bit data. You convert with .encode('utf-8') and .decode('utf-8'), and should specify the encoding explicitly.",
+   "topic": "Strings",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you format numbers with f-strings?",
+   "a": "Use format specs such as f'{x:.2f}' for two decimals, f'{n:,}' for thousands separators, or f'{n:>8}' for alignment.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between positional-only and keyword-only parameters?",
+   "a": "Parameters before / are positional-only and those after a bare * are keyword-only. This lets APIs prevent misuse and evolve parameter names safely.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is functools.lru_cache?",
+   "a": "It is a decorator that memoizes a function's results keyed by its arguments, with a bounded least-recently-used cache. Arguments must be hashable.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What does functools.wraps do?",
+   "a": "It copies the name, docstring and other metadata of the wrapped function onto the decorator's wrapper. Without it, debugging and introspection show the wrapper instead.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is recursion and what is Python's limit?",
+   "a": "Recursion is a function calling itself. CPython caps depth at about 1000 by default (sys.getrecursionlimit()), so deep problems are better solved iteratively.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are first-class functions?",
+   "a": "Functions are objects that can be assigned to variables, passed as arguments, and returned from other functions. This underpins decorators, callbacks and map/filter.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What do map(), filter() and reduce() do?",
+   "a": "map applies a function to each item, filter keeps items where the function is truthy, and functools.reduce folds items into one value. Comprehensions are often more readable than map and filter.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the yield from expression do?",
+   "a": "It delegates iteration to a sub-generator or iterable, yielding its values and returning its result. It simplifies nested generators.",
+   "topic": "Iterators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is itertools useful for?",
+   "a": "It provides efficient lazy iterator building blocks such as chain, islice, groupby, product, permutations and accumulate. These avoid building large intermediate lists.",
+   "topic": "Iterators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between composition and inheritance?",
+   "a": "Inheritance models an is-a relationship while composition models has-a by holding other objects as attributes. Composition is usually more flexible and less tightly coupled.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the MRO?",
+   "a": "The method resolution order is the sequence of classes Python searches for an attribute, computed with C3 linearization. You can inspect it via ClassName.__mro__ and super() follows it.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an abstract base class?",
+   "a": "An ABC from the abc module declares abstract methods that subclasses must implement, and it cannot be instantiated until they do. It enforces an interface contract.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is __slots__ and what is the trade-off?",
+   "a": "__slots__ declares fixed attributes so instances skip the per-instance __dict__, saving memory and speeding attribute access. The trade-off is no dynamic attributes and some inheritance complications.",
+   "topic": "OOP",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a metaclass?",
+   "a": "A metaclass is the class of a class and controls how classes are created; type is the default one. It is rarely needed and often replaceable by class decorators or __init_subclass__.",
+   "topic": "OOP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does __eq__ interact with __hash__?",
+   "a": "Defining __eq__ without __hash__ sets __hash__ to None, making instances unhashable. Objects that compare equal must have equal hashes if used in sets or dict keys.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between raise and raise from?",
+   "a": "raise from explicitly chains exceptions, setting __cause__ so the traceback shows the original error as the direct cause. It preserves context when translating exceptions.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the finally block do?",
+   "a": "It runs whether or not an exception occurred, even on return, making it suited to cleanup. Context managers are usually cleaner for resource handling.",
+   "topic": "Errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a custom exception?",
+   "a": "Subclass Exception (or a more specific built-in), optionally adding attributes or a message. Custom exceptions give callers precise types to catch.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use pathlib instead of os.path?",
+   "a": "pathlib.Path offers an object-oriented API with operators like / for joining and methods such as read_text, exists and glob. It is more readable and cross-platform.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read a large file without loading it all into memory?",
+   "a": "Iterate over the file object line by line (for line in f) or read fixed-size chunks with f.read(size). Both keep memory use low.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you work with dates and times?",
+   "a": "Use the datetime module for date, datetime and timedelta objects, with strftime and strptime for formatting and parsing. Prefer timezone-aware datetimes (zoneinfo) for anything cross-region.",
+   "topic": "Libraries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the requests library do and how do you handle failures?",
+   "a": "requests makes HTTP calls with a simple API. Set a timeout, call raise_for_status() to turn HTTP errors into exceptions, and catch requests.RequestException.",
+   "topic": "Libraries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you parse command-line arguments?",
+   "a": "Use argparse from the standard library to define arguments and get automatic help and validation. Third-party options like click or typer offer friendlier APIs.",
+   "topic": "Libraries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between pip, venv and pipx?",
+   "a": "venv creates isolated environments, pip installs packages into the active one, and pipx installs command-line applications into their own isolated environments.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a requirements file versus pyproject.toml?",
+   "a": "requirements.txt lists pinned dependencies for installation, whereas pyproject.toml is the standard place for project metadata, build backend and tool configuration. Check current packaging documentation for recommended workflows.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are pytest fixtures?",
+   "a": "Fixtures are reusable setup and teardown functions injected into tests by argument name. They can have scopes such as function, module or session.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is mocking and when is it useful?",
+   "a": "Mocking replaces real dependencies like network calls with controllable fakes using unittest.mock or pytest-mock. It isolates the unit under test, but over-mocking can hide integration bugs.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is PEP 8 and why does it matter?",
+   "a": "PEP 8 is the Python style guide covering naming, indentation and line length. Following it, often via a formatter like black or ruff, keeps code consistent and readable.",
+   "topic": "Best practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you profile slow Python code?",
+   "a": "Use cProfile or timeit to find hot spots before optimising, and consider better algorithms or data structures first. Tools like py-spy can sample running processes.",
+   "topic": "Best practice",
+   "level": "Mid"
+  }
+ ]
+}

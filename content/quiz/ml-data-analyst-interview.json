@@ -1,0 +1,115 @@
+{
+ "title": "Data Analyst Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the difference between WHERE and HAVING in SQL?",
+   "options": [
+    "WHERE filters rows before grouping; HAVING filters groups",
+    "WHERE filters groups after aggregation; HAVING filters rows",
+    "HAVING is just an alias of WHERE in most SQL dialects",
+    "WHERE can use aggregates directly; HAVING cannot use them"
+   ],
+   "answer": 0,
+   "explain": "Aggregate conditions such as COUNT(*) > 5 belong in HAVING."
+  },
+  {
+   "q": "What does a p-value represent?",
+   "options": [
+    "The probability that the null hypothesis is true",
+    "The chance of data this extreme if the null is true",
+    "The probability the alternative hypothesis is true",
+    "The chance the result will replicate in a new sample"
+   ],
+   "answer": 1,
+   "explain": "A small p-value suggests the data is unlikely under the null hypothesis."
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL?",
+   "options": [
+    "UNION ALL removes duplicates, UNION keeps them",
+    "UNION combines columns side by side, like a join",
+    "UNION removes duplicates, UNION ALL keeps them",
+    "UNION ALL also sorts the combined result set"
+   ],
+   "answer": 2,
+   "explain": "UNION ALL is usually faster because it skips deduplication."
+  },
+  {
+   "q": "What is the difference between COUNT(*) and COUNT(DISTINCT col)?",
+   "options": [
+    "COUNT(*) skips NULL rows; COUNT(DISTINCT col) includes NULL as a value",
+    "Both count unique values, but COUNT(*) looks at every column",
+    "COUNT(*) counts non-null values; COUNT(DISTINCT) counts all rows",
+    "COUNT(*) counts all rows; COUNT(DISTINCT col) unique non-nulls"
+   ],
+   "answer": 3,
+   "explain": "DISTINCT collapses repeated values and ignores NULLs."
+  },
+  {
+   "q": "Which chart is best for showing the distribution of a continuous variable?",
+   "options": [
+    "Pie chart",
+    "Histogram",
+    "Line chart of categories",
+    "Stacked bar of names"
+   ],
+   "answer": 1,
+   "explain": "Histograms bin continuous values to show distribution shape."
+  },
+  {
+   "q": "How does RANK differ from DENSE_RANK?",
+   "options": [
+    "RANK breaks ties arbitrarily, DENSE_RANK keeps them",
+    "DENSE_RANK leaves gaps after ties, RANK does not",
+    "RANK leaves gaps after ties, DENSE_RANK does not",
+    "They differ only when the ORDER BY has NULLs"
+   ],
+   "answer": 2,
+   "explain": "After two tied rank-1 rows, RANK gives 3 next while DENSE_RANK gives 2."
+  },
+  {
+   "q": "What is ELT compared with ETL?",
+   "options": [
+    "Data is transformed in a staging server before loading",
+    "Data is extracted and loaded but never transformed at all",
+    "Transformation happens in the BI tool at query time only",
+    "Raw data is loaded, then transformed in the warehouse"
+   ],
+   "answer": 3,
+   "explain": "ELT leverages warehouse compute to transform after loading raw data."
+  },
+  {
+   "q": "How can you keep only the latest record per customer when duplicates exist?",
+   "options": [
+    "ROW_NUMBER() over customer, newest date first; keep 1",
+    "SELECT DISTINCT customer_id with all the other columns",
+    "GROUP BY customer and take MAX() of every column",
+    "ORDER BY date DESC with LIMIT 1 on the whole table"
+   ],
+   "answer": 0,
+   "explain": "ROW_NUMBER() partitioned by customer and ordered by date descending ranks each customer's rows, so filtering to 1 keeps the newest; MAX() per column can mix values from different rows."
+  },
+  {
+   "q": "Why does statistical power matter in an A/B test?",
+   "options": [
+    "It is the chance that a significant result is false",
+    "It is the significance level chosen before the test",
+    "It is the chance of detecting a real effect",
+    "It is the size of the effect the change will produce"
+   ],
+   "answer": 2,
+   "explain": "Underpowered tests often miss real effects."
+  },
+  {
+   "q": "Why can a simple churn rate be misleading compared with survival analysis?",
+   "options": [
+    "It double-counts customers who upgrade their plan",
+    "It ignores timing and censored customers still active",
+    "It can only be computed for annual subscriptions",
+    "It counts reactivated customers as both churned and new"
+   ],
+   "answer": 1,
+   "explain": "Survival analysis handles censored customers and time-to-event."
+  }
+ ]
+}

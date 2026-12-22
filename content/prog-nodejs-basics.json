@@ -1,0 +1,606 @@
+{
+ "title": "Node.js Basics: Zero to Hero — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What is Node.js?",
+   "a": "Node.js is a JavaScript runtime built on Chrome's V8 engine that lets you run JavaScript outside the browser, mainly for servers, tools and APIs. It uses an event-driven, non-blocking I/O model.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Node.js good for I/O-heavy applications?",
+   "a": "Its non-blocking event loop handles many concurrent connections on one thread by delegating I/O to the system and continuing, so it scales well for APIs, chat and streaming.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is Node.js single-threaded?",
+   "a": "JavaScript code runs on one main thread, but Node uses a libuv thread pool and the OS for I/O, and offers worker threads and clusters for parallel work.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the event loop in Node?",
+   "a": "A loop that processes callbacks in phases (timers, pending, poll, check, close), picking up completed I/O and scheduled tasks. process.nextTick and promises run between phases.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between process.nextTick and setImmediate?",
+   "a": "nextTick callbacks run immediately after the current operation, before other async work; setImmediate runs in the check phase after the poll phase. Overusing nextTick can starve I/O.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is libuv?",
+   "a": "A C library that provides the event loop, thread pool and asynchronous I/O for files, networking and timers across operating systems.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is npm?",
+   "a": "Node's package manager and registry for installing and publishing packages, driven by package.json. Alternatives include yarn and pnpm.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is package.json?",
+   "a": "The project manifest listing name, version, scripts, dependencies, devDependencies and entry points. package-lock.json pins exact versions for reproducible installs.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between dependencies and devDependencies?",
+   "a": "dependencies are needed at run time; devDependencies are only for development, such as test and build tools, and are skipped in production installs.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is semantic versioning?",
+   "a": "Versions are MAJOR.MINOR.PATCH: major for breaking changes, minor for backward-compatible features and patch for fixes. Ranges like ^1.2.3 allow compatible updates.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are CommonJS and ES modules in Node?",
+   "a": "CommonJS uses require and module.exports; ES modules use import and export, enabled with .mjs or type: module. New code increasingly uses ES modules.",
+   "topic": "Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does require work?",
+   "a": "It resolves the path, loads and executes the module once, caches the result and returns module.exports. Later require calls return the cached object.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What are built-in modules?",
+   "a": "Core modules such as fs, path, http, os, events, stream, crypto, url and util that ship with Node and need no installation.",
+   "topic": "Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read and write files?",
+   "a": "Use the fs module: fs.promises.readFile and writeFile with async/await are preferred over sync versions, which block the event loop.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why avoid synchronous fs methods in servers?",
+   "a": "Sync methods block the event loop, stalling all requests during the operation. Use them only at startup or in scripts.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are streams?",
+   "a": "Objects for processing data in chunks instead of loading everything into memory: readable, writable, duplex and transform. They suit large files and network data.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is backpressure?",
+   "a": "When a writable stream cannot keep up with a readable one, so data must be paused. pipe and pipeline handle it automatically.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is EventEmitter?",
+   "a": "The core class for publish-subscribe events: objects call emit to fire events and on to register listeners. Many Node APIs, such as streams and servers, are built on it.",
+   "topic": "Events",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create an HTTP server?",
+   "a": "With the http module: http.createServer((req, res) => { res.end('hi') }).listen(3000). Frameworks such as Express wrap this with routing and middleware.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Express?",
+   "a": "A minimal, popular web framework for Node providing routing, middleware and helpers for building APIs and web apps.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is middleware?",
+   "a": "A function with access to the request, response and next callback that runs in order in the request pipeline, used for logging, auth, parsing and error handling.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle errors in Express?",
+   "a": "Define an error-handling middleware with four arguments (err, req, res, next) after the routes, and pass errors to next(err). Express 5 also catches rejected promises from async handlers.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is REST and how do you design routes?",
+   "a": "An architectural style using HTTP methods on resources: GET /users, POST /users, PUT or PATCH /users/:id and DELETE /users/:id, with proper status codes and JSON bodies.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle environment variables?",
+   "a": "Read process.env, load a .env file with dotenv or the --env-file flag in development and set real variables on the host in production. Never commit secrets.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle async code in Node?",
+   "a": "Callbacks, promises and async/await. Prefer async/await with try/catch, and use util.promisify to convert callback APIs.",
+   "topic": "Async",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is callback hell and how do you avoid it?",
+   "a": "Deeply nested callbacks that are hard to read. Use promises, async/await, named functions and modular code.",
+   "topic": "Async",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens with unhandled promise rejections?",
+   "a": "Modern Node terminates the process on unhandled rejections by default. Always handle errors and consider a process-level handler only for logging before exit.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "What are worker threads?",
+   "a": "A module for running JavaScript in parallel threads within one process, suited to CPU-heavy tasks while the main thread stays responsive.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cluster module?",
+   "a": "It starts multiple Node processes, one per CPU core, sharing a server port to use all cores. Process managers such as PM2 or containers can do similar scaling.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between spawn, exec and fork?",
+   "a": "spawn streams output from a command; exec buffers output and returns it in a callback; fork launches a new Node process with an IPC channel.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you connect to a database?",
+   "a": "Use a driver or ORM such as pg, mysql2, mongodb, Prisma or Sequelize, with connection pooling, parameterised queries and environment-based configuration.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent SQL injection?",
+   "a": "Use parameterised queries or an ORM and never concatenate user input into SQL strings.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you hash passwords?",
+   "a": "Use a slow salted algorithm such as bcrypt, scrypt or argon2, never plain hashes like SHA-256 or reversible encryption.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is JWT authentication?",
+   "a": "JSON Web Tokens are signed tokens carrying claims that clients send in requests, usually in the Authorization header. Verify the signature and expiry, keep secrets safe and prefer short lifetimes.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CORS?",
+   "a": "Cross-Origin Resource Sharing, a browser mechanism where servers declare which origins may call them using headers. In Express, use the cors middleware with a restricted origin list.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common Node.js security practices?",
+   "a": "Validate input, use helmet for headers, rate limit, keep dependencies updated and audited, avoid eval, use HTTPS and handle secrets properly.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is helmet?",
+   "a": "An Express middleware that sets protective HTTP headers such as Content-Security-Policy and X-Content-Type-Options.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test Node.js code?",
+   "a": "Use test runners such as the built-in node:test, Jest or Vitest, plus supertest for HTTP endpoints, with mocks for external services and coverage in CI.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug Node applications?",
+   "a": "Use console and structured logging, node --inspect with Chrome DevTools or VS Code, and tools for profiling CPU and memory.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is logging best practice?",
+   "a": "Use a structured logger such as pino or winston with levels and request IDs, write to stdout in containers and never log secrets or personal data.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes memory leaks in Node?",
+   "a": "Global caches that grow, unremoved event listeners, closures holding large objects and unclosed resources. Find them with heap snapshots and monitoring.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you deploy a Node app?",
+   "a": "Run it in a container or on a platform such as Render, Fly.io or AWS, with environment config, health checks, a process manager and a reverse proxy, and automate it with CI/CD.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is PM2?",
+   "a": "A process manager that keeps Node apps alive, restarts them on failure, supports clustering and log management.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Node.js and a browser's JavaScript?",
+   "a": "Node has no DOM or window but provides file system, networking and process APIs; browsers have DOM and web APIs but restricted system access.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a REPL?",
+   "a": "Read-Eval-Print Loop, an interactive shell started with the node command for trying out code quickly.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is TypeScript's role in Node projects?",
+   "a": "It adds static types for safer, more maintainable code. Compile with tsc or run via tools like tsx, ts-node or Node's built-in type stripping in recent versions.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GraphQL versus REST in Node?",
+   "a": "GraphQL lets clients request exactly the fields they need from a single endpoint; REST exposes multiple resource endpoints. Libraries such as Apollo Server implement GraphQL.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is WebSocket and how is it used with Node?",
+   "a": "A protocol for persistent two-way connections, used for chat and live updates. Libraries such as ws and Socket.IO make it easy on Node servers.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure a Node project?",
+   "a": "Separate routes, controllers, services and data access, keep configuration in one place, use environment-specific settings and write tests alongside code.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is graceful shutdown?",
+   "a": "On SIGTERM, stop accepting new requests, finish in-flight work, close database connections and then exit, preventing dropped requests during deployments.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Node.js LTS release and why use it?",
+   "a": "LTS releases are even-numbered versions that receive long-term bug and security fixes. Use an active LTS for production and check the official release schedule for support end dates.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the V8 engine?",
+   "a": "V8 is Google's JavaScript engine that compiles JavaScript to machine code, and Node.js embeds it. Node adds APIs for files, networking and processes on top.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are global objects in Node?",
+   "a": "Examples are process, Buffer, console, setTimeout and globalThis. In CommonJS, __dirname and __filename are module-scoped rather than true globals.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the process object?",
+   "a": "process exposes information and control over the current Node process, such as argv, env, cwd(), exit() and event hooks like uncaughtException. It is how scripts read arguments and configuration.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read command-line arguments?",
+   "a": "Use process.argv, where indexes 0 and 1 are node and the script path, or use util.parseArgs or libraries such as commander or yargs for flags and help text.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between npm install and npm ci?",
+   "a": "npm install resolves versions and may update the lockfile, while npm ci installs exactly what package-lock.json specifies and fails if it is out of sync. Use npm ci in CI and deployments for reproducible builds.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is package-lock.json?",
+   "a": "It records the exact resolved version tree of dependencies, including integrity hashes. Commit it so every environment installs the same versions.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are npm scripts?",
+   "a": "Scripts in package.json such as start, test and build run via npm run. They give a consistent entry point for common tasks, and local binaries are on the path automatically.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does npx do?",
+   "a": "npx runs a package binary from local node_modules or downloads it temporarily. It is handy for one-off tools like create-react-app style generators without a global install.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you audit dependencies for vulnerabilities?",
+   "a": "Run npm audit, enable Dependabot or similar, and prune unused packages. Pin versions with a lockfile and review high-severity advisories before upgrading.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is nvm and why use it?",
+   "a": "Node Version Manager lets you install and switch Node versions per project, often with an .nvmrc file. It avoids version mismatches between machines.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between module.exports and exports?",
+   "a": "exports is a shorthand reference to module.exports, so adding properties works but reassigning exports does not change what require returns. Assign to module.exports to export a single function or class.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the child_process module used for?",
+   "a": "It lets Node start other programs or scripts as separate processes using spawn, exec, execFile or fork and communicate through streams or messages. Use it to run CLI tools or offload work, and avoid passing untrusted input to a shell.",
+   "topic": "Processes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the module cache?",
+   "a": "Node caches a module after the first require, so later requires return the same exported object. This makes modules effectively singletons but can surprise tests that expect fresh state.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Promise.all, allSettled, race and any?",
+   "a": "all rejects on the first failure, allSettled waits for all and reports each result, race settles with the first to settle, and any resolves with the first fulfilled. Choose based on whether partial failure is acceptable.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use util.promisify?",
+   "a": "It converts an error-first callback function into a promise-returning one. Many core modules now have native promise APIs, such as fs/promises.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you limit concurrency of async tasks?",
+   "a": "Use a pool or queue such as p-limit, or process in batches, rather than firing thousands of requests with Promise.all. It protects databases, APIs and file descriptors from overload.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AbortController used for in Node?",
+   "a": "It signals cancellation to APIs like fetch, timers and streams that accept a signal. Use it to enforce timeouts and cancel in-flight work when a client disconnects.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "How do microtasks and macrotasks order work in Node?",
+   "a": "After each phase, Node drains process.nextTick callbacks first, then promise microtasks, before moving on. Starving the loop with endless microtasks blocks I/O.",
+   "topic": "Async",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is AsyncLocalStorage?",
+   "a": "It provides context that follows an async call chain, like a thread-local, useful for request ids in logs and tracing. It has some overhead and should be used deliberately.",
+   "topic": "Async",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is AsyncLocalStorage used for?",
+   "a": "It stores data that follows an asynchronous execution flow, such as a request ID, without passing it through every function. It is commonly used for logging and tracing context in servers.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "How does pipeline differ from pipe?",
+   "a": "stream.pipeline connects streams, forwards errors from any stage, and cleans up on failure, while pipe does not propagate errors reliably. Prefer pipeline, or its promise version.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you process a multi-gigabyte file without running out of memory?",
+   "a": "Read it as a stream, process chunks or lines through a Transform, and write results to a stream with pipeline so backpressure applies. Avoid readFile, which loads everything into memory.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Buffer?",
+   "a": "A Buffer is a fixed-size chunk of raw binary memory, a subclass of Uint8Array. It is used for file, network and crypto data and converts to strings with an encoding.",
+   "topic": "Buffers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are HTTP status codes you should know when building APIs?",
+   "a": "Use 200 OK, 201 Created, 204 No Content, 400 bad request, 401 unauthenticated, 403 forbidden, 404 not found, 409 conflict, 429 too many requests and 500 server error. Correct codes let clients handle responses properly.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you parse JSON request bodies in Express?",
+   "a": "Use the built-in express.json() middleware, which populates req.body for JSON content types. Set a size limit to reduce abuse.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you implement request validation?",
+   "a": "Validate body, params and query with a schema library such as zod, joi or ajv at the route boundary and return 400 with clear errors. Never trust client input.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement rate limiting?",
+   "a": "Use middleware such as express-rate-limit with a shared store like Redis when running multiple instances. Limit per IP or API key and return 429 with Retry-After.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle file uploads?",
+   "a": "Use multipart parsers such as multer or busboy, enforce size and type limits, and stream large files to object storage instead of keeping them in memory. Scan and rename files before use.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between PUT, PATCH and POST?",
+   "a": "POST creates or triggers an action, PUT replaces a resource fully and is idempotent, and PATCH applies a partial update. Idempotency matters for safe retries.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement pagination?",
+   "a": "Use offset and limit for simple cases or cursor-based pagination for large or changing datasets. Cursors give stable results and better database performance.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make outbound HTTP requests in Node?",
+   "a": "Use the built-in fetch (Node 18 and later), or libraries such as axios or undici. Always set timeouts, handle non-2xx responses and retry idempotent calls with backoff.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an HTTP keep-alive and why does it matter?",
+   "a": "Keep-alive reuses TCP connections across requests, avoiding repeated handshakes. Configure agents with sensible limits for high-throughput clients.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent XSS and CSRF in a Node web app?",
+   "a": "Escape output, use a content security policy and httpOnly, secure and sameSite cookies. For cookie sessions add CSRF tokens or rely on sameSite and custom headers.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prototype pollution?",
+   "a": "It is an attack where input modifies Object.prototype through keys like __proto__, affecting all objects. Validate input, avoid unsafe deep merges and use Object.create(null) for maps.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you store secrets safely?",
+   "a": "Keep them out of source control, load them from environment variables or a secret manager, and rotate them. Never log secrets.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ReDoS and how do you avoid it?",
+   "a": "Regular expression denial of service happens when a pattern with catastrophic backtracking is fed crafted input, blocking the event loop. Use safe patterns, input length limits or a linear-time engine.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between unit, integration and end-to-end tests in Node?",
+   "a": "Unit tests check functions in isolation, integration tests check modules with real dependencies such as a database, and end-to-end tests exercise the full running system. Use supertest for HTTP-level tests.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock dependencies in tests?",
+   "a": "Use Jest, Vitest or the built-in node:test mock utilities to replace modules, timers and network calls. Prefer injecting dependencies so mocking is minimal.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you profile a slow Node application?",
+   "a": "Use node --inspect with Chrome DevTools, the --prof flag, or clinic.js to capture CPU profiles and flame graphs. Look for synchronous hot spots blocking the event loop.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor event loop lag?",
+   "a": "Use perf_hooks monitorEventLoopDelay or a metrics library. High lag means synchronous work is blocking requests.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are health check endpoints?",
+   "a": "Endpoints such as /healthz and /readyz report liveness and readiness to load balancers and orchestrators. Readiness should check dependencies like the database.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you containerise a Node app with Docker?",
+   "a": "Use a small base image, copy package files first to cache npm ci, run as a non-root user, and use multi-stage builds. Handle SIGTERM for graceful shutdown.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of uncaughtException and why is continuing after it risky?",
+   "a": "It fires when an error escapes all handlers. The process state may be corrupt, so log the error and exit, letting a supervisor restart it.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you scale a Node service horizontally?",
+   "a": "Keep the service stateless, run multiple instances behind a load balancer, move sessions and caches to Redis, and use queues for background work. Autoscale based on CPU and latency.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle CPU-intensive tasks in a Node API?",
+   "a": "Offload to worker threads, a separate worker service or a queue so the event loop stays responsive. Alternatively use native addons or another language for the hot path.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Node.js and Deno or Bun?",
+   "a": "They are alternative JavaScript runtimes; Deno emphasises security permissions and built-in TypeScript, and Bun emphasises speed and an all-in-one toolkit. Node has the largest ecosystem and production track record.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a linter and why use ESLint?",
+   "a": "A linter statically checks code for errors and style issues. ESLint catches bugs early and enforces consistent conventions across a team.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you serve static files in Express?",
+   "a": "Use express.static on a directory, ideally behind a CDN or reverse proxy in production with caching headers. Do not serve user-uploaded files from the same trusted path without validation.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a reverse proxy and why put Nginx in front of Node?",
+   "a": "A reverse proxy handles TLS, compression, static files and load balancing, forwarding dynamic requests to Node. It offloads work and adds a protective layer.",
+   "topic": "Operations",
+   "level": "Mid"
+  }
+ ]
+}

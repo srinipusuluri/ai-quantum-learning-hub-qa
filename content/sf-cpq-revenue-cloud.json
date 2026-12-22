@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce CPQ & Revenue Cloud Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is Salesforce CPQ and what problem does it solve?",
+   "a": "CPQ stands for Configure, Price, Quote. It helps sales teams build valid product configurations, apply pricing and discount rules and generate quotes and documents inside Salesforce. It reduces manual errors and speeds up quoting for complex catalogues. Check current Salesforce documentation, since the CPQ and Revenue Cloud product line has evolved.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle discontinued products while existing contracts still reference them?",
+   "a": "Mark them inactive for new quotes but keep price book entries or product records available for renewals and amendments as needed. Provide a replacement mapping if customers should migrate. Check that renewal quotes do not fail on inactive items. Communicate to sales.",
+   "topic": "Products",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design idempotent order integration with an ERP to avoid duplicate orders?",
+   "a": "Use a unique external order ID generated in Salesforce, check for it at the receiving system and make retries safe. Store integration status and correlation IDs. Use queues for retries. Reconcile with daily comparison reports.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common CPQ implementation pitfalls you have seen or would watch for?",
+   "a": "Overbuilt catalogue and rules, too many price rules with hidden dependencies, treating configuration as an afterthought for deployment, poor data migration of contracts and no testing matrix. Also underestimating user training and change management. Start with a simplified model and grow.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the typical object flow from opportunity to quote to order in CPQ?",
+   "a": "A sales rep creates a quote (primary) from an opportunity, adds quote lines from the product catalogue, applies pricing and gets approval if needed. Once the quote is won, it is ordered, creating an order and order products, and a contract can be generated for subscription items. The primary quote syncs key values back to the opportunity. Details differ by configuration.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "When might you advise against using CPQ for a customer?",
+   "a": "When the catalogue is simple and a standard opportunity product list with approvals is enough, the team lacks capacity to maintain complex rules, or the pricing logic lives in another system that should stay master. CPQ adds licence and admin overhead. Recommend it where complexity justifies it. Check current licensing in documentation.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main product types in CPQ, such as one-time, subscription and bundles?",
+   "a": "One-time products are sold once, subscription products recur over a term and are priced per period, and bundles group products together. Pricing method and subscription type are set on the product. Choosing the right type matters for renewals and billing. Check current documentation for the available field options.",
+   "topic": "Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a discount schedule?",
+   "a": "A discount schedule defines tiers that give a discount or price based on quantity or term, such as 10 percent off at 100 units. It can be linked to products, and tiers can be range-based or slab-based. It automates volume pricing so reps do not type discounts manually. Understanding whether tiers are cumulative is important.",
+   "topic": "Discounting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between quoting and billing?",
+   "a": "Quoting establishes what is being sold and at what price, while billing generates invoices, tracks payments and handles revenue schedules. CPQ handles the first, and billing or finance systems the second. A tight handoff via orders is needed. Billing may be in Salesforce billing products or an external ERP.",
+   "topic": "Billing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a primary quote and why does it matter?",
+   "a": "A primary quote is the one quote on an opportunity that syncs its products and amount to the opportunity. Only one can be primary at a time. Reports and forecasts rely on this sync. Reps should be trained to mark the right one.",
+   "topic": "Opportunity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a product rule and what types exist?",
+   "a": "Product rules enforce configuration logic. Types include validation (show an error), alert (warn), selection (auto add or remove products) and filter (limit options). They keep invalid combinations from being quoted. Check current documentation for how they behave in your version.",
+   "topic": "Product Rules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a quote line and an order product?",
+   "a": "A quote line is part of a proposal that may change, while an order product is the committed item once the quote is ordered. Orders can drive fulfilment and billing. Changes after ordering usually go through amendments or order changes. Keep the mapping clear between them.",
+   "topic": "Orders",
+   "level": "Beginner"
+  },
+  {
+   "q": "What issues happen if multiple quotes are created and the wrong one is primary?",
+   "a": "Opportunity amount and products sync from the wrong quote, which breaks forecasts and orders. Mitigate with validation, training and automation that sets primary on creation of a revision. Report on opportunities with several quotes. Review during pipeline hygiene.",
+   "topic": "Opportunity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a price rule in CPQ?",
+   "a": "A price rule automates calculations or field updates on quotes and lines using conditions and actions. For example, set a discount if the customer is a partner. Rules run at defined calculator events such as before or after calculation. Poorly ordered rules can cause surprising results.",
+   "topic": "Price Rules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problems occur when approvers are unavailable, and how do you design for it?",
+   "a": "Quotes stall and cycle times increase. Add delegated approvers, escalation after a timeout and backup approvers by role. Monitor pending approvals with reports and notifications. Keep the chain as short as policy allows.",
+   "topic": "Approvals",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a contracted opportunity is closed won in CPQ?",
+   "a": "If the opportunity is marked contracted, a contract record is created with subscription records derived from the quote lines. The contract captures start date, term and subscriptions. It then serves as the basis for renewals and amendments. Settings vary, so confirm the configuration.",
+   "topic": "Contracts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent a contract being created twice for the same opportunity?",
+   "a": "Use the contracted flag with automation guardrails, validation that blocks setting contracted without a primary quote and checks for an existing contract. Review any custom flows that also create contracts. Test by toggling the flag repeatedly. Add reporting on duplicates.",
+   "topic": "Contracts",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure integrations and quote documents shared with customers?",
+   "a": "Use expiring links or authenticated portals, avoid embedding sensitive internal fields, restrict document access by sharing, and secure APIs with OAuth and least privilege. Log document access. Review compliance requirements.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What kinds of discounts can be applied in CPQ?",
+   "a": "Common ones are manual line discounts, quote-level additional discount, discount schedules (volume or term tiers), contracted prices and promotions or coupons implemented via price rules. Each has a different intent and audit trail. Mixing too many mechanisms makes pricing hard to debug. Check current documentation for exact field names and behaviour.",
+   "topic": "Discounting",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use Quote Calculator Plugin or custom code in CPQ?",
+   "a": "Use a calculator plugin when declarative rules cannot express the logic, such as complex tiered calculations or calls to precomputed data. It is JavaScript run in the calculator, so test performance and maintainability. Prefer declarative where possible. Check current documentation for plugin support.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a customer asking to swap a product mid-negotiation without losing approvals?",
+   "a": "Revise the quote by cloning and replacing the line, and let approval rules re-evaluate only on changed values where the configuration allows. If the discount and margin remain within the previously approved bounds, a rule can skip re-approval. Otherwise require re-approval to keep the audit trail clean. Communicate the expected turnaround to the customer.",
+   "topic": "Quote Lines",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a billing process typically handle invoices, credit notes and payments conceptually?",
+   "a": "Orders generate billing schedules and then invoices, credit notes adjust amounts, and payments are applied to invoices. Proration and amendments need to flow into billing correctly. Revenue schedules may follow separately. The exact objects depend on the product used, so check current documentation.",
+   "topic": "Billing",
+   "level": "Mid"
+  },
+  {
+   "q": "What data quality checks would you set up for the product catalogue?",
+   "a": "Check products without price book entries, options with no parent, inactive products in active bundles, duplicate SKUs and missing required fields. Schedule reports or validation jobs and assign owners. Run them before each release. Fix issues at source.",
+   "topic": "Data Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a quote line group and a quote line?",
+   "a": "Groups organise lines into sections such as phases or locations with subtotals, and lines are the individual products. Groups can have their own term and optional flags. They help with presentation and with multi-site quotes. Use sparingly to avoid complexity.",
+   "topic": "Quote Lines",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle quote and pricing data for users in different business units with different visibility needs?",
+   "a": "Use sharing rules and role hierarchy for quotes, separate price books by unit with permission sets, and field-level security for sensitive pricing. Test as users in each unit. Check that related records such as quote lines inherit visibility as expected. Document the model.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the quote calculator and when does it run?",
+   "a": "The quote calculator is the engine that recalculates prices, discounts and rules on a quote, running on save or when you click calculate. Events such as before pricing and after pricing trigger price rules. It is the heart of CPQ behaviour. Calculation time grows with quote size.",
+   "topic": "Quote Lines",
+   "level": "Beginner"
+  },
+  {
+   "q": "A quote with 500 lines takes minutes to calculate. How do you diagnose?",
+   "a": "Check number of price rules and lookups, quote line triggers, flows on quote lines, calculator plugin code and bundle structure. Use debug logs to find heavy operations. Reduce automation on quote lines, batch quotes or split into multiple quotes if the business agrees. Check current documentation for guidance on large quotes.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you report on ARR or MRR from CPQ data?",
+   "a": "Aggregate active subscription values normalised to annual or monthly amounts using term and billing period, handle amendments by effective date and exclude one-time items. Use a defined business definition of ARR agreed with finance. Build reports on subscription or a data warehouse. Reconcile with finance systems.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a subscription term and the billing frequency?",
+   "a": "The subscription term is how long the customer commits, such as 12 months. Billing frequency is how often they are charged, such as monthly or annually. A product can have a 36 month term billed annually. Mismatch can create proration confusion.",
+   "topic": "Subscription",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test pricing logic comprehensively?",
+   "a": "Create a matrix of test quotes covering product types, discounts, currencies, terms and edge cases, with expected totals computed independently. Automate where possible, for example with Apex tests or UI test tools, and run after each release or rule change. Keep test data in sandbox. Record results for audit.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you give a time-limited promotion that affects only new subscriptions and not renewals?",
+   "a": "Use a price rule or promotion keyed on quote type and an effective date range, with a condition that excludes renewal and amendment quotes. Make sure the discount does not carry into renewals through the pricing method. Test the renewal path. Document the promotion end date.",
+   "topic": "Pricing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might document generation be slow or fail, and what do you check?",
+   "a": "Large line item tables, heavy images, complex template conditions and platform limits can cause timeouts. Simplify the template, compress images and test with large quotes. Check platform limits in current documentation. Consider generating asynchronously.",
+   "topic": "Quote Documents",
+   "level": "Mid"
+  },
+  {
+   "q": "How are subscription asset and subscription records used in CPQ?",
+   "a": "Subscriptions track what a customer is entitled to under a contract, with start, end and quantity, and assets can track what the customer owns. They drive renewals and amendments, as the new quote starts from current quantities. Keep them synchronised with orders. Check current documentation for how the objects relate.",
+   "topic": "Subscriptions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle partial order fulfilment and cancellations?",
+   "a": "Use order status and line-level status, create change orders or reduction orders for cancellations, and keep billing aligned with fulfilled quantities. Define who can cancel and when. Make sure amendments reflect the final state. Align with ERP behaviour.",
+   "topic": "Orders",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you integrate CPQ with an ERP for orders and billing?",
+   "a": "Use an order as the integration event, passing order, products, accounts and pricing to the ERP through middleware or APIs with idempotency keys. Return the ERP order and invoice references to Salesforce. Handle errors with retries and a visible failure queue. Define the data owner for price and product master.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the configurator and what is a configuration attribute?",
+   "a": "The configurator is the UI where reps choose bundle options. Configuration attributes are fields on the bundle that capture selections, such as color or size, and can drive rules. They let one parent product cover many variations. Overuse can overcomplicate the model.",
+   "topic": "Configuration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is co-terming and how would you configure it?",
+   "a": "Co-terming aligns new subscriptions to the end date of an existing contract so the customer has one renewal date. It uses amendment logic with proration for the shortened term. Settings determine whether to co-term and which contract. Confirm the finance team agrees with the proration method.",
+   "topic": "Contracts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is usage-based pricing at a general level?",
+   "a": "Usage-based pricing charges customers based on consumption such as API calls or minutes, instead of or in addition to a fixed fee. It needs a way to capture usage, rate it against a price and bill it. CPQ and billing products support models like this to varying extents. Check current documentation for supported usage features.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you regression-test CPQ after each Salesforce seasonal release?",
+   "a": "Run a suite of representative quotes, amendments and renewals in a preview sandbox before the release, compare totals and behaviour with baselines, and review release notes for CPQ-related changes. Fix and raise cases for defects. Automate where feasible. Check current documentation for release notes.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you expose CPQ pricing to an external storefront or partner portal?",
+   "a": "Use APIs that run the pricing calculation and return the result, or sync catalogue and rules to the external system. Maintaining two pricing engines risks drift. Test parity regularly. Check current documentation for supported pricing APIs.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Salesforce Revenue Cloud refer to in general terms?",
+   "a": "Revenue Cloud is Salesforce's offering for the quote-to-cash process, including product catalogue, pricing, quoting, contracts, billing and revenue recognition. The exact packaging and architecture have changed over time, with newer capabilities built on the core platform. Check current Salesforce documentation for what is included and how it relates to CPQ and Billing.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage technical debt in a mature CPQ org with hundreds of price rules?",
+   "a": "Inventory rules, analyse usage and last triggered, group by purpose and retire or consolidate redundant ones in stages. Document dependencies and add tests before refactoring. Establish naming and ownership. Plan the clean-up inside regular releases.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle visibility of cost and margin fields to reps?",
+   "a": "Use field-level security and permission sets to hide cost and margin from most users while allowing approvers to see them. Be careful about fields exposed in templates and reports. Test with profile specific logins. Review regularly.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quote line editor and what can reps do there?",
+   "a": "The line editor is the screen to edit quantities, discounts, terms and see totals for quote lines. Admins configure which fields are visible and editable. It is the main working area for reps. Keeping the field set lean improves usability.",
+   "topic": "Quote Lines",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a global rollout with local tax, currency and legal differences in quoting?",
+   "a": "Use regional price books, templates and terms, integrate with a tax engine for calculation rather than hard coding, and enable multi-currency. Keep a global core product model with local extensions. Engage local legal and finance. Pilot in a region first.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you migrate existing contracts and subscriptions into CPQ?",
+   "a": "Map legacy contracts to Salesforce contract and subscription records with correct dates, quantities and prices, and align with the product catalogue. Decide whether to load as a historical snapshot or a fully amendable record. Validate renewals and amendment behaviour on migrated samples. Plan cutover so in-flight quotes are not lost.",
+   "topic": "Data Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage version control and approval of quote template changes?",
+   "a": "Treat templates as controlled assets with a change request, review by legal, testing in sandbox and a scheduled deployment. Keep history of the version used on each sent quote. Avoid editing in production. Archive PDFs for audit.",
+   "topic": "Quote Templates",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems come from amending a contract with overlapping amendments in flight?",
+   "a": "Concurrent amendments can create conflicting quantities and double counting. Process controls such as one open amendment per contract help. Training and validation rules reduce errors. Test the scenarios before go-live.",
+   "topic": "Amendments",
+   "level": "Mid"
+  },
+  {
+   "q": "A user sees a different total in the quote than in the PDF. How do you investigate?",
+   "a": "Check whether the quote was recalculated after the last edit, whether the PDF was generated from a stale version, template field mappings and rounding settings. Compare line values and any conditional template logic. Regenerate after calculation and add a check preventing documents on uncalculated quotes.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a product catalogue and a product selling model in the newer Revenue Cloud approach?",
+   "a": "The catalogue organises products, categories and attributes, and a product selling model describes how a product is sold, such as one-time, evergreen or term-defined. This separates how something is sold from the product itself. Check current documentation for terminology and availability, since this is an evolving area.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a product family and how is it used in CPQ?",
+   "a": "Product family is a picklist field on the product used to group products for reporting, rules and conditions. Price rules and product rules often reference it, such as a discount only on a family. Keep values consistent and governed. It also supports forecasting by product group.",
+   "topic": "Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you implement a rule that gives partners an extra 5 percent discount only on a specific product family?",
+   "a": "Create a price rule with a condition on the account type and the product family, and an action that sets the additional discount field on the line. Run it in the after-pricing event so it applies to current values. Test with partner and non-partner accounts and mixed families. Validate that it does not stack unintentionally with other discounts.",
+   "topic": "Price Rules",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle quote calculation limits at scale?",
+   "a": "Reduce rule and lookup volume, cap line counts per quote, offload heavy calculations to precomputed fields or async processes, and keep Apex triggers on quote lines lean. Evaluate platform limits in current documentation. Where the business needs very large quotes, redesign the process. Monitor calculation time as a KPI.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an approval process for discount, margin and non-standard terms?",
+   "a": "Define approval rules by criteria, such as discount over a threshold, margin under a floor and edited terms. Chain approvers by role such as manager then finance then legal in parallel or serial. Add reassignment and delegation. Include SLA reminders, and check current documentation for which approval engine fits your edition.",
+   "topic": "Approvals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage product and price changes across sandboxes and production?",
+   "a": "CPQ configuration is data as well as metadata, so records such as products, price rules and options need data deployment tools or scripted loads. Use external IDs to keep records matched across orgs. Use a release process with validation in a full sandbox. Check current documentation and tooling for moving CPQ data.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer sells configurable machinery with thousands of valid combinations. How do you model it?",
+   "a": "Use features and options with constraint rules rather than enumerating SKUs, or an external configurator for very large combinatorial spaces integrated with CPQ. Keep rules maintainable and test with a rules matrix. Consider performance. Evaluate whether CPQ or a specialist engine fits.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is proration and why does it matter?",
+   "a": "Proration adjusts price for partial periods, such as adding licences mid-term. CPQ uses subscription term and the pricing settings to calculate the portion of the term. It affects amendments and co-terming. Check how your configuration treats months, for example by 30 day or actual days.",
+   "topic": "Subscriptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you implement a complex tiered usage plus commitment pricing model?",
+   "a": "Define commit amount as a recurring subscription, and overage usage rated at tiered rates beyond the commit. Billing aggregates usage per period and credits commit consumption. Edge cases include rollover, true-ups and mid-term changes. Confirm product support in current documentation or use external rating.",
+   "topic": "Pricing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle mid-term price increases required by a contract uplift clause?",
+   "a": "Record the uplift terms on the contract, and generate an amendment or renewal with the uplift applied at the anniversary using a rule or automation. Notify finance and the customer in advance. Test calculation across multiple years. Document the clause logic.",
+   "topic": "Contracts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quote template and what can it contain?",
+   "a": "A quote template defines the PDF or document layout generated from a quote, with sections for header, line items, terms and footers. Template content can be static or dynamic, such as line item tables with conditional columns. It lets different regions or products use different formats. Quotes can be emailed to the customer from within Salesforce.",
+   "topic": "Quote Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do contracts, amendments and revenue recognition interplay in a subscription business?",
+   "a": "Amendments change quantities and price over time, and revenue schedules must reflect those changes with proper allocation and effective dates. Finance rules like ASC 606 or IFRS 15 determine recognition, and systems need to produce supporting schedules. Involve accounting early. Check current documentation for product capabilities and consult finance advisers.",
+   "topic": "Revenue",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage dependencies where option A requires option B within a bundle?",
+   "a": "Use product options with dependent or required relationships and product rules for selection and validation. Test combos for conflicts such as circular dependencies. Keep the rules documented. Prefer fewer, clearer rules.",
+   "topic": "Bundles",
+   "level": "Mid"
+  },
+  {
+   "q": "After a deployment, quotes show wrong discounts but nothing changed in code. What could explain it?",
+   "a": "CPQ configuration data may differ between orgs, such as rule evaluation order, active flags, price book entries or discount schedule tiers. Compare records between environments and check recently modified data. Also review settings in the package configuration and any new automation. Restore the correct data and add data comparisons to the release checklist.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a percent-of-total pricing method and a typical use?",
+   "a": "Percent of total prices a product as a percentage of other lines, such as support at 20 percent of licence value. It recalculates when the base lines change. Be clear which products form the base and how discounts affect it. Test amendments and renewals.",
+   "topic": "Pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop reps from discounting beyond their authority?",
+   "a": "Use approval rules on discount thresholds by role, validation rules on maximum discount and approver chains. Combine with visible guidance in the UI. Log changes for audit. Review discount patterns on reports to find overrides.",
+   "topic": "Discounting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the performance considerations for large bundles?",
+   "a": "Large bundles with many options and rules slow the configurator and calculator. Reduce nesting, avoid unnecessary rules, and limit the options shown through filters. Test with realistic quote sizes. Check current documentation for quote line and calculation guidance.",
+   "topic": "Bundles",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a block price?",
+   "a": "A block price sets a fixed price for a quantity range rather than a per-unit price, such as a flat fee for 1 to 10 units. It's used for tiered packaging. It differs from a discount schedule, which adjusts per unit or percentage. Choose by pricing strategy.",
+   "topic": "Pricing",
+   "level": "Beginner"
+  },
+  {
+   "q": "A client wants fully custom pricing logic for every deal. What is your advice?",
+   "a": "Separate genuinely repeatable pricing patterns from one-off negotiation. Standardise the common cases in rules and allow controlled overrides with approval for the rest. Highly bespoke logic is costly to maintain and hard to test. Introduce governance to reduce exceptions over time.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep CPQ product data in sync from a master product system?",
+   "a": "Use integration or ETL to upsert products, price book entries and options keyed by external ID, with a staging area and validation. Do not allow manual edits that the sync overwrites without governance. Schedule loads in off-hours and monitor failures. Version changes with effective dates.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you reduce quote-to-cash cycle time in an implementation?",
+   "a": "Standardise the catalogue, automate approvals, generate contracts and orders automatically, integrate the ERP and give visibility in reports. Remove manual re-keying. Measure the cycle stages to find bottlenecks. Pilot with one team before rolling out.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you model optional services such as support packages that depend on the main product?",
+   "a": "Use product options with dependency or product rules that auto-select or require the service when the main product is chosen. Set quantities to follow the parent. Use price rules for percentage-of-product pricing. Validate renewals so the service is not orphaned.",
+   "topic": "Configuration",
+   "level": "Mid"
+  },
+  {
+   "q": "What are contracted prices and how do they interact with list pricing?",
+   "a": "Contracted prices are customer-specific prices for products stored on the account or contract that override or replace list price. They support negotiated deals. They apply based on the account and date range. Make sure expiry dates are managed.",
+   "topic": "Pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a CPQ release process where configuration is data?",
+   "a": "Use a data deployment tool with external IDs, keep configuration in source control as exports, validate in a full sandbox against regression quotes and deploy in a defined order such as products, price book entries, options, then rules. Freeze quoting during deployment windows. Automate comparisons between orgs. Check tooling in current documentation.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you validate that migrated quotes and contracts calculate the same as legacy?",
+   "a": "Select a sample set across product types and run them through the new calculator, comparing totals, taxes and dates to legacy. Document and resolve variances, whether by data fix or accepted rule differences. Automate comparisons. Sign off with finance.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a price book and how does CPQ use it?",
+   "a": "A price book contains the list prices for products, and each product needs an entry in a price book to be quoted. CPQ quotes reference a price book, and standard and custom price books can serve different segments or regions. Pricing rules and discounts are then applied on top of list price. Keeping price books clean avoids missing price errors.",
+   "topic": "Pricing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you audit approval history for compliance?",
+   "a": "Keep approval records with approver, timestamp, comments and the quote version approved, and retain related field history. Report on approvals and overrides. Prevent edits after approval or force re-approval on change. Check retention needs with compliance.",
+   "topic": "Approvals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a template that shows different content by region or product?",
+   "a": "Use template content with conditions, different templates per record type or quote field values, and reusable template sections. Use quote terms for regional legal text. Test with each variation. Consider maintainability over a large number of near-duplicate templates.",
+   "topic": "Quote Templates",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you support a partner channel where partners create quotes but cannot see list margin?",
+   "a": "Expose a restricted quoting experience via Experience Cloud or constrained permissions, hide cost and margin with field-level security, and use partner price books. Control approvals and who can edit discounts. Check current documentation for supported partner quoting scenarios and licences.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you plan a migration from legacy CPQ to a newer platform approach without disrupting renewals?",
+   "a": "Inventory product, price and contract data, map to the new model, migrate in waves starting with new business or a segment, and run both in parallel for a period. Protect renewal and amendment flows by testing migrated contracts thoroughly. Keep a rollback plan. Verify tooling and migration guidance in current documentation.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you automate contract and renewal generation at scale and handle exceptions?",
+   "a": "Use settings to auto create renewal opportunities and quotes, plus batch jobs where needed, then exception queues for contracts with data problems. Notify owners ahead of renewal date. Monitor volume and failure rates. Check current documentation for the available renewal automation settings.",
+   "topic": "Automation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle quotes for products requiring technical validation or non-standard terms?",
+   "a": "Add a status such as pending review with approval to a solutions engineer, allow editable but controlled text fields, and flag non-standard terms for legal approval. Keep the standard path fast. Track exceptions in reports. Update the standard catalogue if the same request repeats.",
+   "topic": "Sales Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build reporting on discount leakage and quote win rates?",
+   "a": "Capture list price, discount and approval data on quote lines and opportunities, and report discount versus win rate by rep, product and region. Compare to historical norms. Use dashboards for managers. Feed insights back into discount policy.",
+   "topic": "Analytics",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle list price changes mid-term on existing contracts?",
+   "a": "Existing subscriptions keep contracted prices until renewal unless an uplift clause says otherwise. Updates to price book entries apply to new quotes. For renewals, the pricing method decides which price is used. Communicate changes to sales and finance.",
+   "topic": "Pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up quote revision and cloning to preserve history?",
+   "a": "Clone quote to create a new version, keep the original as superseded and link them with a revision field, and ensure only the latest is primary. Preserve approvals relevant to the new version. Training reduces mistakes. Reports can show revision counts.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you decide between CPQ and a newer Revenue Cloud architecture for a new implementation?",
+   "a": "Consider the customer's product complexity, existing CPQ investments, required features such as dynamic pricing or billing and Salesforce's current roadmap and licensing. Evaluate whether the newer platform supports the specific needs today, since the capabilities and migration paths change. Run a fit assessment against requirements and talk to Salesforce about support. Check current documentation, as I would not assume feature parity.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a product option and how does it relate to a bundle?",
+   "a": "A product option is the record linking a component product to a parent bundle, with properties like quantity, required, selected and discount. It defines how each component behaves in the bundle. Options can also be bundled themselves for nested bundles. Keep the structure simple for performance.",
+   "topic": "Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between evergreen and fixed term subscriptions at a general level?",
+   "a": "Fixed term has a defined end date and usually renews or expires, whereas evergreen continues until cancelled. Billing and renewal logic differ. Product configuration and contract handling must reflect the choice. Check current documentation for how each is modelled.",
+   "topic": "Subscription",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a product bundle and what is the difference between required and optional components?",
+   "a": "A bundle is a parent product with component options. Required components are always included, while optional ones the user may choose. Features group options and set min and max selection counts. This lets reps configure valid combinations without remembering the rules.",
+   "topic": "Bundles",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you train sales users to avoid common quoting errors?",
+   "a": "Provide role-based training with real scenarios, quick reference guides, in-app guidance and a sandbox for practice. Use validation messages that explain fixes. Collect common errors from support and update training. Appoint champions in each team.",
+   "topic": "Users",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the evaluation order problem with price rules and how you manage it.",
+   "a": "Price rules run in the order set by an evaluation order field within a calculator event, so one rule may depend on the results of another. Without careful ordering, a discount rule may run before the field it needs is populated. Document rule dependencies, use clear numbering and test with representative quotes. Where logic is complex, consider simplifying or moving to code.",
+   "topic": "Price Rules",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle rounding differences between quote, order and invoice totals?",
+   "a": "Define a single rounding rule for line and total calculations, use consistent decimal precision in currency and keep calculations in one system of record. Test across currencies and proration. Reconcile differences through reports. Document the approach for finance.",
+   "topic": "Pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do renewal pricing methods differ, and which would you choose?",
+   "a": "Methods typically include same price as before, current list price or uplift on the prior price. Same price suits stable multi-year deals, current price suits catalogue changes, and uplift supports inflation clauses. The choice is a commercial policy decision, so align with sales and finance. Check current documentation for the exact options.",
+   "topic": "Renewals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you support multiple currencies and price books?",
+   "a": "Enable multi-currency, create price book entries per currency and ensure the quote uses the account's currency. Conversion rates can add rounding differences. Decide which prices are fixed versus converted. Test with a quote in each currency.",
+   "topic": "Pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you let reps add custom or one-off items not in the catalogue?",
+   "a": "Provide a controlled placeholder product with editable description and price, subject to approval, rather than allowing arbitrary catalogue changes. Review frequently repeated custom items and add them to the catalogue. Restrict who can use it. Report on usage.",
+   "topic": "Quote Lines",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a pricing system where list prices are managed in an external master and CPQ is a consumer?",
+   "a": "Sync price books via integration with external IDs, lock editing in Salesforce for those fields and expose effective dated updates. Handle failures with alerts and keep the last known good price. Provide a reconciliation report. Decide how emergency overrides are controlled.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are quote terms and how are they used?",
+   "a": "Quote terms are reusable text clauses, such as payment terms, that can be added to the quote template. They support legal consistency and allow variations by region. They can be conditionally included. Legal should own the wording.",
+   "topic": "Quote Terms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design rating of usage events against a subscription price?",
+   "a": "Capture usage records with the subscription reference, quantity and time, aggregate by billing period, then apply the tier or rate from the price. Handle late-arriving usage and corrections. Generate invoice lines from rated usage. Check current documentation for supported usage features.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a renewal quote and how is it created?",
+   "a": "A renewal quote is generated from an existing contract to continue subscription products for another term. CPQ creates a renewal opportunity and quote, with prices based on rules such as list price or current price. Renewal pricing method is an important setting. Automating renewal creation reduces missed renewals.",
+   "topic": "Renewals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an amendment and when is it used?",
+   "a": "An amendment changes an existing contract mid-term, such as adding seats or products. CPQ creates an amendment quote with lines representing the change and prorates prices for the remaining term. It keeps a clear audit of changes. Co-terming aligns the added items to the existing end date.",
+   "topic": "Amendments",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are advanced approvals and why would a company use them?",
+   "a": "Advanced approvals extend CPQ with approval rules, chains and conditions so quotes route to the right approvers based on discount, margin or product. They support parallel and serial steps and delegated approvers. Companies use them to control discount authority. Check current documentation, since approval options in the product line evolve.",
+   "topic": "Approvals",
+   "level": "Beginner"
+  }
+ ]
+}

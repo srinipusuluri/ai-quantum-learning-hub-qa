@@ -1,0 +1,606 @@
+{
+ "title": "TypeScript Basics: Zero to Hero — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What is TypeScript?",
+   "a": "TypeScript is a typed superset of JavaScript developed by Microsoft that compiles to plain JavaScript. It adds static types, interfaces and tooling to catch errors before run time.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use TypeScript instead of JavaScript?",
+   "a": "Static typing catches bugs early, improves editor autocomplete and refactoring, documents code through types and scales better in large teams, with no run-time cost after compilation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does TypeScript run in a browser or Node?",
+   "a": "The tsc compiler (or tools like esbuild, swc or ts-node) turns .ts files into JavaScript, which is what actually executes. Types are erased at compile time.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the basic types?",
+   "a": "string, number, boolean, null, undefined, bigint, symbol, plus array, tuple, enum, any, unknown, never and void.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between any and unknown?",
+   "a": "any turns off type checking, while unknown is the type-safe counterpart: you must narrow it before using it. Prefer unknown for values of uncertain type.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What are never and void?",
+   "a": "void is the return type of functions that return nothing; never is the type of values that never occur, such as a function that always throws or an exhaustive check fallthrough.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is type inference?",
+   "a": "TypeScript deduces types from values and context, so let x = 5 is a number without an annotation. Annotate function parameters and public APIs, and let inference do the rest.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between interface and type?",
+   "a": "Both describe object shapes. Interfaces can be merged by declaration and extended with extends; type aliases can name unions, intersections, primitives and tuples. For objects either works.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a union type?",
+   "a": "A value that can be one of several types, written string | number. You narrow it with checks before using type-specific features.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an intersection type?",
+   "a": "A type that combines several types with &, requiring all their members. It is commonly used to merge object types.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What are literal types?",
+   "a": "Types representing exact values such as 'GET' | 'POST' or 42. They are useful for options and discriminated unions.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is type narrowing?",
+   "a": "Refining a broad type to a narrower one using typeof, instanceof, in, equality checks or custom guards, so the compiler knows the specific type in each branch.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a type guard?",
+   "a": "A function with a return type like x is string that tells the compiler how to narrow a value when it returns true.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a discriminated union?",
+   "a": "A union of object types sharing a literal property such as kind, which lets switch statements narrow to the exact member and enables exhaustive checking.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What are generics?",
+   "a": "Generics make types reusable by parameterising them, as in function identity<T>(x: T): T. They keep type safety across different input types.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are generic constraints?",
+   "a": "Restrictions on a type parameter using extends, for example <T extends { id: number }>, so the function can safely use certain properties.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are utility types?",
+   "a": "Built-in helpers such as Partial, Required, Readonly, Pick, Omit, Record, Exclude and ReturnType that transform existing types.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What does keyof do?",
+   "a": "keyof T produces a union of the property names of T. Combined with generics it enables type-safe property access, such as K extends keyof T.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a mapped type?",
+   "a": "A type that builds a new type by iterating over keys of another, like { [K in keyof T]: T[K] }. Many utility types are mapped types.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a conditional type?",
+   "a": "A type that chooses between two types using T extends U ? X : Y. Together with infer, it can extract types such as a function's return type.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are enums?",
+   "a": "Named sets of constants, numeric or string. const enums are inlined, and many teams prefer string-literal unions as a lighter alternative.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a tuple?",
+   "a": "A fixed-length array whose elements have specific types, such as [string, number]. Optional and rest elements are possible.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are optional and readonly properties?",
+   "a": "A ? marks a property optional and readonly prevents reassignment after initialisation. Both are compile-time checks only.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is optional chaining and nullish coalescing?",
+   "a": "?. safely accesses nested properties that may be null or undefined, and ?? supplies a default only for null or undefined, unlike || which also treats 0 and '' as missing.",
+   "topic": "Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the non-null assertion operator?",
+   "a": "A postfix ! tells the compiler a value is not null or undefined. It bypasses checks, so use it sparingly because wrong assumptions fail at run time.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a type assertion?",
+   "a": "Using as to tell the compiler to treat a value as a given type, for example value as string. It does not convert the value, so use it only when you know better than the compiler.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between as and a type annotation?",
+   "a": "An annotation declares what type a variable should have and is checked; an assertion overrides the inferred type without checking safety and can hide bugs.",
+   "topic": "Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "How are classes different in TypeScript?",
+   "a": "TypeScript adds access modifiers (public, private, protected), readonly, parameter properties, abstract classes and interface implementation to JavaScript classes.",
+   "topic": "Classes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are abstract classes?",
+   "a": "Classes that cannot be instantiated directly and may declare abstract methods that subclasses must implement.",
+   "topic": "Classes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do interfaces relate to classes?",
+   "a": "A class can implement one or more interfaces, and the compiler checks that it provides every required member.",
+   "topic": "Classes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are decorators?",
+   "a": "Annotations like @Component that attach behaviour to classes, methods or properties. They are widely used in Angular and NestJS; support has standardised in recent versions.",
+   "topic": "Classes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is tsconfig.json?",
+   "a": "The configuration file for the compiler with options such as target, module, strict, include and paths. It marks the root of a TypeScript project.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the strict flag enable?",
+   "a": "A group of checks including noImplicitAny, strictNullChecks, strictFunctionTypes and others. Enabling strict mode is recommended for new projects.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is strictNullChecks?",
+   "a": "It makes null and undefined distinct types so you must handle them explicitly, preventing a large class of run-time errors.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are declaration files (.d.ts)?",
+   "a": "Files that describe the types of JavaScript code without implementations. DefinitelyTyped packages such as @types/node provide them for libraries without built-in types.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are modules in TypeScript?",
+   "a": "Any file with a top-level import or export is a module, using ES module syntax. Configure module resolution in tsconfig for your runtime or bundler.",
+   "topic": "Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are namespaces?",
+   "a": "An older way to group code using the namespace keyword. Modern projects use ES modules instead.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you type a function?",
+   "a": "Annotate parameters and return types, for example function add(a: number, b: number): number. Function types are written (a: number) => number.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are function overloads?",
+   "a": "Multiple signatures for one function name that describe different argument and return type combinations, followed by a single implementation.",
+   "topic": "Functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you type async code?",
+   "a": "Async functions return Promise<T>; annotate as async function f(): Promise<string>. await unwraps the promise to T.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Awaited type?",
+   "a": "A utility type that unwraps the resolved value of a Promise, such as Awaited<Promise<number>> being number, recursively.",
+   "topic": "Functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Record and an index signature?",
+   "a": "Record<K, V> is a mapped type for objects with keys K; an index signature like { [key: string]: V } allows any string key. Record can restrict keys to a union of literals.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the satisfies operator?",
+   "a": "It checks that a value matches a type without widening the inferred type, so you keep precise literal types while still validating shape.",
+   "topic": "Syntax",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is structural typing?",
+   "a": "TypeScript compares types by their shape, not their names, so any object with the required properties is compatible with an interface. This is also called duck typing.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is excess property checking?",
+   "a": "When assigning an object literal to a typed target, the compiler rejects properties not in the target type, catching typos.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle third-party JavaScript libraries?",
+   "a": "Install their @types package if available, write a custom declaration file otherwise, and consider runtime validation (such as zod) at boundaries where data is not trusted.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "Why isn't TypeScript's type checking enough at API boundaries?",
+   "a": "Types are erased at run time, so data from APIs or users can violate them. Validate with schemas (zod, io-ts) and infer types from those schemas.",
+   "topic": "Best practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does TypeScript work with React?",
+   "a": "Use .tsx files, type props with interfaces or types, use generic hooks like useState<string>, and typed events such as React.ChangeEvent<HTMLInputElement>.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common best practices?",
+   "a": "Enable strict mode, avoid any, prefer unknown and narrowing, use readonly where possible, model state with discriminated unions, keep types close to code and run tsc in CI.",
+   "topic": "Best practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between null and undefined in TypeScript?",
+   "a": "undefined means a value was never assigned, while null is an explicit empty value. With strictNullChecks both must be handled explicitly, and ?. and ?? make that easy.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the readonly array type look like and why use it?",
+   "a": "Use readonly string[] or ReadonlyArray<string> to forbid mutating methods like push and pop at compile time. It documents intent and lets you accept both mutable and readonly arrays in function parameters.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between let, const and var in TypeScript typing?",
+   "a": "const infers literal types for primitives (const x = 5 has type 5), while let widens to number. var is function-scoped and hoisted, so modern code avoids it.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the as const assertion do?",
+   "a": "It makes a literal deeply readonly and infers the narrowest literal types, e.g. ['a','b'] as const becomes readonly ['a','b']. It is handy for deriving union types from constant arrays or objects.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you get a union type from the values of an array?",
+   "a": "Declare the array with as const and use (typeof arr)[number]. This keeps one source of truth for both runtime values and the type.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the typeof type operator?",
+   "a": "In a type position, typeof x gives the compile-time type of a value, such as typeof config. It avoids duplicating an object's shape in a separate interface.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are indexed access types?",
+   "a": "T[K] looks up the type of a property, for example User['email'] or Items[number] for array elements. They let derived types stay in sync with their source.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do ReturnType and Parameters work?",
+   "a": "ReturnType<typeof fn> extracts a function's return type and Parameters<typeof fn> a tuple of its argument types. They are implemented with conditional types and infer.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the infer keyword do?",
+   "a": "Inside a conditional type, infer declares a type variable to be captured from the matched position, e.g. T extends Promise<infer U> ? U : T. It enables extracting parts of complex types.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a distributive conditional type?",
+   "a": "When the checked type is a naked type parameter, a conditional type is applied to each member of a union separately. Wrapping in a tuple ([T] extends [U]) disables this behaviour.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are template literal types?",
+   "a": "They build string types from other types, such as `${Resource}:${Action}`, producing every combination as a union. Combined with mapped types they can generate event names or typed route strings.",
+   "topic": "Types",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is key remapping in mapped types?",
+   "a": "The as clause in a mapped type, such as { [K in keyof T as `get${Capitalize<K & string>}`]: () => T[K] }, renames or filters keys. Mapping a key to never removes it.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Partial, Required and Pick?",
+   "a": "Partial makes all properties optional, Required makes them all mandatory, and Pick selects a subset of keys. Omit is the complement of Pick.",
+   "topic": "Generics",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use Omit versus Exclude?",
+   "a": "Omit removes keys from an object type, while Exclude removes members from a union type. Mixing them up is a common mistake.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Extract and NonNullable?",
+   "a": "Extract<T,U> keeps union members assignable to U, while NonNullable<T> removes null and undefined. Both are distributive conditional types.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are generic defaults?",
+   "a": "A type parameter can have a default, e.g. interface Box<T = string>. Callers can then omit the argument and still get a sensible type.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between unknown and never in narrowing?",
+   "a": "unknown is the top type that must be narrowed before use, while never is the bottom type with no values. Assigning a value to never in a switch default gives an exhaustiveness check.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write an exhaustiveness check?",
+   "a": "In the default branch of a switch over a discriminated union, assign the value to a variable of type never. If a new variant is added, the compiler flags the unhandled case.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What are user-defined type predicates and assertion functions?",
+   "a": "A predicate function returns 'x is Foo' so callers get narrowing on true, while an assertion function returns 'asserts x is Foo' and throws on failure. Both let you encode runtime validation into the type system.",
+   "topic": "Functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the in operator do for narrowing?",
+   "a": "'prop' in obj narrows a union to the members that have that property. It is a lightweight way to distinguish object shapes without a discriminant.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between instanceof and typeof narrowing?",
+   "a": "typeof narrows primitives like string and number, while instanceof narrows to class instances via the prototype chain. Neither works for interfaces because they do not exist at runtime.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are optional function parameters and default values?",
+   "a": "A parameter marked with ? may be omitted and has type T | undefined, while a default value makes it optional and removes undefined inside the function. Required parameters cannot follow optional ones.",
+   "topic": "Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are rest parameters and how are they typed?",
+   "a": "...args: number[] gathers extra arguments into an array, and tuples such as ...args: [string, number] type them precisely. This is also how Parameters<T> works.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the this parameter in functions?",
+   "a": "A fake first parameter named this declares the expected receiver type, such as function f(this: HTMLElement). It is erased at compile time and prevents calling the function with the wrong context.",
+   "topic": "Functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is contextual typing?",
+   "a": "The compiler infers the types of parameters from where a function is used, e.g. the callback in arr.map(x => x.length). Explicit annotations are unnecessary there.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a type-only import and a regular import?",
+   "a": "import type is erased entirely at compile time and cannot be used as a value. It avoids accidental runtime imports and helps with isolatedModules and bundlers.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What does isolatedModules do?",
+   "a": "It makes the compiler flag constructs that cannot be transpiled file by file, like re-exporting types without export type. Tools such as Babel and esbuild need this guarantee.",
+   "topic": "Tooling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do module and moduleResolution control?",
+   "a": "module sets the emitted module format such as ESNext or CommonJS, and moduleResolution controls how import specifiers are found, e.g. node16, bundler. Mismatch with your runtime causes confusing import errors.",
+   "topic": "Tooling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the target option in tsconfig?",
+   "a": "It sets the ECMAScript version of emitted JavaScript, such as ES2022, which decides which syntax is downleveled. The lib option separately decides which built-in type declarations are available.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are paths and baseUrl in tsconfig?",
+   "a": "They let you define import aliases like @/utils. Because the compiler does not rewrite them in output, your bundler or runtime must also resolve the aliases.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is noImplicitAny?",
+   "a": "It makes the compiler error when a type would silently fall back to any. It is part of strict and is the single most valuable safety flag.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does noUncheckedIndexedAccess do?",
+   "a": "It adds undefined to the result of index signature and array element access. This catches out-of-range reads at the cost of a few extra checks.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What does exactOptionalPropertyTypes change?",
+   "a": "It distinguishes a missing property from a property explicitly set to undefined, so { a?: string } no longer accepts { a: undefined }. It is stricter and not part of strict.",
+   "topic": "Tooling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are project references?",
+   "a": "tsc --build with references in tsconfig lets a monorepo compile in dependency order with incremental output. It speeds up large codebases and enforces boundaries.",
+   "topic": "Tooling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between tsc and a transpiler like esbuild or swc?",
+   "a": "tsc type checks and emits, while esbuild and swc only strip types quickly without checking. Teams often run tsc --noEmit in CI alongside a fast transpiler.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is declaration merging?",
+   "a": "Multiple declarations with the same name, such as two interfaces, are combined into one. It is how you augment library types and why interfaces can be extended after the fact.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you augment a global or third-party module type?",
+   "a": "Use declare global or declare module 'pkg' in a module file to add members. This is the typical way to add a property to Express's Request.",
+   "topic": "Types",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the unique symbol type?",
+   "a": "A unique symbol is a subtype of symbol tied to a single declaration, usable as a nominal-like key. It is rarely needed outside library code.",
+   "topic": "Types",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you create a branded or opaque type?",
+   "a": "Intersect a primitive with a phantom tag, like type UserId = string & { __brand: 'UserId' }. It stops you from passing arbitrary strings where a specific ID is required.",
+   "topic": "Types",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a class's private keyword and #private fields?",
+   "a": "private is only enforced by the compiler and disappears at runtime, whereas #field is true JavaScript private state. Choose # when you need runtime encapsulation.",
+   "topic": "Classes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are parameter properties?",
+   "a": "Constructor parameters prefixed with public, private or readonly automatically become fields, e.g. constructor(private readonly id: string) {}. They cut boilerplate.",
+   "topic": "Classes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the override keyword?",
+   "a": "override marks a method as intentionally replacing a base class member, and with noImplicitOverride the compiler errors if the base method is renamed or missing.",
+   "topic": "Classes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are const enums and why are they discouraged?",
+   "a": "const enums are inlined at compile time and leave no runtime object, which breaks with isolatedModules in many toolchains. String-literal unions or as const objects are usually safer.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a numeric and string enum?",
+   "a": "Numeric enums auto-increment and create reverse mappings, so values can be loosely assigned, while string enums have no reverse mapping and are safer in logs and APIs.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you type an object whose keys are unknown but values are known?",
+   "a": "Use an index signature { [key: string]: number } or Record<string, number>. Add noUncheckedIndexedAccess if you want reads to include undefined.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you type promises and the result of Promise.all?",
+   "a": "Promise<T> wraps the resolved type and Promise.all on a tuple of promises returns a tuple of their results. Prefer async/await with explicit return types on exported functions.",
+   "topic": "Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a type-safe way to handle errors in catch blocks?",
+   "a": "With useUnknownInCatchVariables (part of strict) the caught value is unknown, so narrow with instanceof Error before using .message. Result types are an alternative that makes failure explicit.",
+   "topic": "Best practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is zod or runtime schema validation used for with TypeScript?",
+   "a": "Libraries like Zod define a schema once, validate data at runtime and infer the static type from it. This closes the gap between compile-time types and untrusted input.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you type a React component's props and children?",
+   "a": "Define an interface for props and use React.ReactNode for children, or PropsWithChildren. Generic components can take type parameters on the function.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the common causes of 'Type instantiation is excessively deep'?",
+   "a": "Highly recursive or heavily distributive conditional and template types can hit the compiler's depth limit. Simplify the type, add tail-recursive forms or cap recursion depth.",
+   "topic": "Types",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you improve slow TypeScript type checking?",
+   "a": "Use --extendedDiagnostics or --generateTrace to find hot spots, enable incremental and skipLibCheck, split with project references and simplify heavy conditional types. Named interfaces are generally cheaper than large inline intersections.",
+   "topic": "Tooling",
+   "level": "Advanced"
+  }
+ ]
+}

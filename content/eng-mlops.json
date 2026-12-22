@@ -1,0 +1,606 @@
+{
+ "title": "MLOps — 100 Questions",
+ "category": "AI Engineering, Ops & Governance",
+ "questions": [
+  {
+   "q": "What is MLOps?",
+   "a": "MLOps applies DevOps practices to machine learning: automating and governing the lifecycle of data, training, deployment, monitoring and retraining so models run reliably in production.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does MLOps differ from DevOps?",
+   "a": "DevOps manages code; MLOps also manages data, models and experiments. ML systems can degrade without any code change because data changes, so they need data validation, model versioning and continuous monitoring.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the stages of the ML lifecycle?",
+   "a": "Problem framing, data collection and preparation, feature engineering, training and experiments, evaluation, deployment, monitoring and retraining, forming a continuous loop.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CI/CD pipeline for ML?",
+   "a": "Continuous integration tests code, data and models on every change; continuous delivery packages and deploys approved models. Often a third stage, continuous training, retrains models automatically.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous training?",
+   "a": "Automatically retraining and validating models when triggered by new data, a schedule or detected drift, then promoting them if they beat the current model.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an ML pipeline?",
+   "a": "An automated, repeatable sequence of steps such as ingest, validate, transform, train, evaluate and register, defined in code and run by an orchestrator.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name common orchestration tools.",
+   "a": "Apache Airflow, Kubeflow Pipelines, Prefect, Dagster, Argo Workflows, AWS Step Functions, Azure ML pipelines and Vertex AI Pipelines.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is experiment tracking?",
+   "a": "Recording parameters, code version, data version, metrics and artifacts for each training run so results are comparable and reproducible. MLflow and Weights & Biases are common tools.",
+   "topic": "Tracking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MLflow?",
+   "a": "An open-source platform with components for experiment tracking, a model registry, model packaging and deployment.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model registry?",
+   "a": "A central store of model versions with metadata, lineage and stage labels such as staging and production, enabling approval workflows and rollbacks.",
+   "topic": "Tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "Why version data as well as code?",
+   "a": "A model is a product of code plus data. Without data versions you cannot reproduce results or debug regressions. Tools include DVC, lakeFS and Delta Lake time travel.",
+   "topic": "Tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DVC?",
+   "a": "Data Version Control extends Git to large files and datasets, storing them in remote storage while tracking small pointer files in the repository.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reproducibility in ML and how do you achieve it?",
+   "a": "Being able to recreate the same model from the same inputs. Pin dependencies, fix random seeds, version code, data and config, containerise environments and log everything.",
+   "topic": "Tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store?",
+   "a": "A system that stores, serves and documents features consistently for both training (offline) and inference (online), preventing training-serving skew and enabling reuse. Feast and Tecton are examples.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is training-serving skew?",
+   "a": "A difference between how features are computed in training and in production, causing worse live performance. Share feature code, use a feature store and test for parity.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data validation in pipelines?",
+   "a": "Automated checks on schema, ranges, missing values and distributions before training or serving, using tools such as Great Expectations or TensorFlow Data Validation.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data drift?",
+   "a": "A change in the distribution of input data compared with training, such as new customer behaviour, which can degrade model accuracy.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is concept drift?",
+   "a": "A change in the relationship between inputs and the target, so the same inputs now imply different outcomes. It needs retraining or model updates.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect drift?",
+   "a": "Compare production feature distributions with a reference using statistics such as PSI, KS test or Jensen-Shannon divergence, and watch performance metrics when labels arrive.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you monitor for a deployed model?",
+   "a": "Prediction quality, input data quality and drift, latency, throughput, error rates, resource use, cost and business metrics, with alerts on thresholds.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What if labels arrive late?",
+   "a": "Use proxy metrics, data drift and prediction distribution monitoring in the meantime, and compute accuracy once ground truth becomes available. Sample and label a portion manually if needed.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What are deployment patterns for ML models?",
+   "a": "Batch scoring, real-time APIs, streaming inference, edge deployment and embedded models. Choose by latency needs, volume and connectivity.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is batch versus online inference?",
+   "a": "Batch inference scores many records on a schedule and stores results; online inference answers individual requests in milliseconds through an API. Online is costlier and needs low-latency infrastructure.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you package a model for deployment?",
+   "a": "Serialise the model and wrap it with its preprocessing in a container image behind a serving framework, with pinned dependencies and a health endpoint.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use Docker for ML?",
+   "a": "Containers capture the exact runtime, libraries and system dependencies, giving identical behaviour across development, testing and production.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are model serving frameworks?",
+   "a": "TensorFlow Serving, TorchServe, NVIDIA Triton, BentoML, Seldon, KServe and cloud endpoints from SageMaker, Vertex AI and Azure ML. They provide scaling, batching and versioning.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is canary deployment?",
+   "a": "Routing a small share of traffic to a new model, watching its metrics and gradually increasing the share if it performs well, with quick rollback otherwise.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is blue-green deployment?",
+   "a": "Running the old (blue) and new (green) environments side by side and switching traffic at once, which allows instant rollback by switching back.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shadow deployment?",
+   "a": "The new model receives a copy of live traffic and its predictions are logged but not returned to users, letting you compare against the current model with zero risk.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is A/B testing for models?",
+   "a": "Splitting users between model versions and comparing business metrics with statistical tests, so decisions reflect real impact rather than offline scores alone.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you roll back a bad model?",
+   "a": "Keep previous versions in the registry, deploy by version tag, use traffic switching and automated alerts so reverting is a quick configuration change.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale model serving?",
+   "a": "Use autoscaling replicas on Kubernetes, request batching, GPU sharing, caching, model optimisation and separate pools for different models.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model optimisation for inference?",
+   "a": "Reducing latency and cost with quantisation, pruning, distillation, compilation (ONNX, TensorRT) and efficient batching.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is ONNX?",
+   "a": "An open model format that lets models trained in one framework run on many runtimes and hardware, improving portability and speed.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Kubeflow?",
+   "a": "A Kubernetes-native toolkit for running ML workflows, including pipelines, notebooks, hyperparameter tuning and serving.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Kubernetes's role in MLOps?",
+   "a": "It schedules and scales containerised training and serving jobs, manages GPUs and provides declarative, repeatable infrastructure.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is infrastructure as code for ML?",
+   "a": "Defining compute, networks and services with Terraform or similar tools in version control so environments are reproducible and reviewable.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hyperparameter tuning at scale?",
+   "a": "Running many training trials in parallel with search strategies such as random, Bayesian or Hyperband, using tools like Optuna, Ray Tune or cloud tuning services.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is distributed training?",
+   "a": "Splitting training across multiple GPUs or machines using data or model parallelism, to handle large datasets or models.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control cost in ML systems?",
+   "a": "Use spot instances, right-size resources, schedule jobs, cache features, optimise models, turn off idle endpoints and track cost per model and per prediction.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model governance?",
+   "a": "Policies and records covering who built, approved and can use a model, including documentation, lineage, approvals and audit trails for compliance.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model card?",
+   "a": "A document summarising a model's purpose, training data, performance, limitations and ethical considerations, supporting transparency and appropriate use.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle security in MLOps?",
+   "a": "Secure secrets and access, scan dependencies and images, control who can promote models, protect data and endpoints, and guard against attacks such as data poisoning and model theft.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data lineage?",
+   "a": "Tracking where data came from and how it was transformed into each dataset and model, which helps debugging, audits and impact analysis.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the MLOps maturity levels?",
+   "a": "Level 0 is manual, notebook-driven work; level 1 automates training pipelines; level 2 adds full CI/CD with automated testing, deployment and monitoring.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What tests belong in an ML pipeline?",
+   "a": "Unit tests for code, data validation tests, model quality tests against thresholds and baselines, integration tests for serving and fairness or robustness checks.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a champion-challenger setup?",
+   "a": "The current production model (champion) is compared continuously with candidate models (challengers) on live or replayed data, and a challenger replaces it only if it wins.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design an MLOps platform for a small team?",
+   "a": "Start simple: Git, a container registry, MLflow for tracking and registry, an orchestrator such as Airflow or Prefect, a managed serving endpoint and basic monitoring. Add components only as pain points appear.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common MLOps failure causes?",
+   "a": "Unversioned data, training-serving skew, no monitoring, manual steps, unclear ownership, unreproducible notebooks and models without rollback paths.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe an end-to-end MLOps workflow.",
+   "a": "Code and data are versioned; a pipeline validates data, trains and evaluates the model and logs it to a registry; approval triggers a container build and canary deploy; monitoring watches drift and quality and triggers retraining.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a DAG-based ML workflow and why is it useful?",
+   "a": "It models steps such as ingest, validate, train and evaluate as nodes with dependencies, so the system can run them in order, in parallel and re-run only failed parts. It makes pipelines explicit and repeatable.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pipeline caching and when can it hurt?",
+   "a": "Caching reuses outputs of steps whose inputs and code have not changed, saving time and cost. It hurts when hidden inputs such as external data or time are not part of the cache key, producing stale results.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What triggers a retraining pipeline?",
+   "a": "Common triggers are a schedule, new data volume, drift or performance alerts, and code changes. Choose triggers based on how fast data changes and the cost of retraining.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model promotion workflow?",
+   "a": "A model moves through stages such as staging and production in the registry after passing automated checks and sometimes human approval. This gives an auditable path and an easy rollback target.",
+   "topic": "Tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is artifact lineage in ML?",
+   "a": "It links each model to the exact code, data, parameters and environment that produced it. With lineage you can reproduce a model, audit it and trace a bug back to a data or code change.",
+   "topic": "Tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between metrics, parameters and artifacts in tracking tools?",
+   "a": "Parameters are inputs such as hyperparameters, metrics are measured results over time or at the end, and artifacts are files such as models, plots and datasets. Tracking all three enables comparison and reproduction.",
+   "topic": "Tracking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data versioning at scale?",
+   "a": "Use content-addressed storage or table formats with snapshots so each training run references an immutable dataset version without copying everything. Tools like DVC, lakeFS or Delta time travel serve this.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data contract in ML pipelines?",
+   "a": "It is an agreed schema and quality expectations between data producers and ML consumers, checked automatically. Contracts catch breaking upstream changes before they silently degrade models.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is point-in-time correct feature retrieval?",
+   "a": "It joins features as they were known at each training example's timestamp, avoiding leakage of future information. Feature stores provide this to keep training data consistent with what serving would have seen.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is label noise and how does it affect pipelines?",
+   "a": "Incorrect or inconsistent labels cap achievable accuracy and mislead evaluation. Add label audits, agreement checks and tools that flag suspect examples in the pipeline.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor feature distributions in production?",
+   "a": "Compute summary statistics and distance measures such as PSI or KS over windows and compare to a training baseline. Alert on sustained shifts, missing values and out-of-range inputs.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Population Stability Index?",
+   "a": "PSI measures how much a variable's binned distribution has shifted between a reference and current sample. Common rules of thumb flag values above about 0.1 as moderate and 0.25 as large shift, though thresholds are context dependent.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What are proxy metrics when ground truth is delayed?",
+   "a": "They are signals available immediately, such as prediction distribution, confidence, user engagement or input drift, that correlate with true quality. They give early warning until real labels arrive.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set alerts to avoid alert fatigue?",
+   "a": "Alert on user-impacting or sustained deviations, use sensible thresholds and windows, route by severity, and review noisy alerts regularly. Each alert should have a documented action.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an SLO for an ML service?",
+   "a": "A service level objective sets target values for latency, availability and sometimes quality, such as p95 under 200 ms and 99.9 percent availability. It guides capacity planning and alert thresholds.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is model decay and how do you plan for it?",
+   "a": "Model performance declines as the world changes away from training data. Plan with monitoring, scheduled evaluation, retraining automation and a budget for ongoing maintenance.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you serve models on GPUs efficiently?",
+   "a": "Batch requests dynamically, keep models warm, use optimised runtimes and quantisation, and share GPUs across models where safe. Measure utilisation and tail latency, not just average throughput.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamic batching?",
+   "a": "The server groups requests arriving within a short window into one batch for the model. It raises throughput on accelerators at the cost of a small added latency.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cold start problem in model serving?",
+   "a": "The first request after scale-from-zero must load the model and runtime, causing high latency. Mitigate with minimum replicas, warm-up requests, smaller images and faster model loading.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model server versus a model endpoint?",
+   "a": "A model server is the software that loads models and handles inference requests, while an endpoint is the addressable service exposing it, often with autoscaling and auth. Managed platforms bundle both.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is gradual rollout for LLM or model changes?",
+   "a": "Release to a small share of traffic, compare quality, cost and latency against the baseline, then ramp up if healthy. Pair it with automatic rollback on guardrail metrics.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle model dependencies and environments?",
+   "a": "Pin library versions, build immutable container images, and test the same image in CI and production. Record the environment alongside the model so it can be rebuilt later.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an inference graph or ensemble pipeline?",
+   "a": "It chains preprocessing, one or more models and postprocessing into a single serving flow. Servers like Triton or Seldon let you define and scale such graphs.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is edge deployment of ML models?",
+   "a": "Running models on devices such as phones or gateways for low latency, offline use and privacy. It requires compression, hardware-specific runtimes and a strategy for remote updates and monitoring.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do model compression for deployment?",
+   "a": "Combine quantisation, pruning and distillation, then benchmark accuracy, latency and size on target hardware. Always validate on your own data, as accuracy loss varies by task.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GitOps for ML?",
+   "a": "Desired state of pipelines and deployments lives in Git, and an operator reconciles clusters to match it. Changes are reviewed, auditable and reversible through commits.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CI check for model quality gating?",
+   "a": "The pipeline evaluates a candidate model on a fixed test set and compares to thresholds or the current champion, failing the build if it regresses. Include slice-level and fairness checks.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is unit testing for data transformations?",
+   "a": "Test feature code with small fixtures that cover nulls, edge values and expected outputs. It catches bugs in preprocessing that models cannot reveal.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is behavioural or invariance testing for models?",
+   "a": "You test that predictions change or stay the same under defined input perturbations, such as renaming an entity or paraphrasing text. It reveals brittleness that aggregate metrics hide.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is slice-based evaluation?",
+   "a": "You compute metrics on subgroups such as region, device or segment instead of only overall. It exposes weak spots and fairness issues masked by an average.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test an ML pipeline end to end?",
+   "a": "Run it on a small, representative sample dataset in CI, asserting on schema, row counts, metric ranges and artifact creation. Add integration tests against a staging environment.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is workflow orchestration versus CI/CD?",
+   "a": "CI/CD builds, tests and ships code, while orchestration schedules and runs data and training workflows over time. In MLOps they interlock, with CI deploying the pipeline definitions orchestrators run.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a platform team's role in MLOps?",
+   "a": "It provides shared, self-service infrastructure, templates and guardrails so data scientists can ship models without managing clusters. Good platforms balance flexibility with standardisation.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is build versus buy for MLOps tooling?",
+   "a": "Managed platforms speed up delivery and reduce operations but may cost more and constrain choices, while open-source assembly offers control at the price of integration and upkeep. Decide by team size and skills.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is spot or preemptible instance usage for training?",
+   "a": "These instances are heavily discounted but can be reclaimed, so training must checkpoint frequently and resume. They suit fault-tolerant batch jobs.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you right-size resources for ML jobs?",
+   "a": "Profile CPU, GPU and memory use, start from measured needs, set requests and limits, and review utilisation regularly. Overprovisioned GPUs are a major source of waste.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FinOps for ML?",
+   "a": "It applies cost visibility and accountability to ML workloads through tagging, budgets, showback and optimisation. It ties spend to models and business value.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage secrets in ML pipelines?",
+   "a": "Store credentials in a secrets manager, inject them at runtime with short-lived identities and never commit them to code or notebooks. Rotate and audit access.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a software bill of materials for ML?",
+   "a": "An SBOM lists the libraries, base images and sometimes model and dataset components in a deployment. It helps assess vulnerabilities and supply-chain risk.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model supply-chain security?",
+   "a": "It covers verifying the provenance and integrity of third-party models, weights and packages, for example by hashing and signing, and avoiding unsafe serialisation such as untrusted pickle files. Scan and sandbox before use.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an audit trail for models?",
+   "a": "A tamper-evident record of who trained, approved and deployed each model and which data and code were used. It supports compliance, incident review and rollback.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of human approval in ML deployment?",
+   "a": "For high-risk models a reviewer signs off after seeing evaluation, fairness and risk reports before promotion. Automate routine checks and reserve human judgement for risk decisions.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LLMOps and how does it differ from MLOps?",
+   "a": "LLMOps adapts MLOps to prompts, retrieval, evaluation of free-text output, token cost and guardrails, often with hosted models rather than self-trained ones. The same principles of versioning, testing and monitoring apply.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you track for an LLM application in production?",
+   "a": "Prompts and versions, latency, token cost, retrieval quality, user feedback, safety flags and evaluation scores on sampled traffic. Log with privacy controls.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an incident response process for a bad model?",
+   "a": "Detect, mitigate by rollback or fallback, communicate, then run a blameless post-mortem and add tests or monitors to prevent recurrence. Pre-agree on roles and runbooks.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a fallback strategy for model failures?",
+   "a": "Use a simpler model, cached result or rules-based default when the model is down or low-confidence. Test fallbacks regularly so they work when needed.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-tenant model serving?",
+   "a": "One serving platform hosts many models or customers with isolation, quotas and per-tenant metrics. It improves utilisation but needs noisy-neighbour controls and strict data separation.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate notebook experiments into production pipelines?",
+   "a": "Refactor notebook code into tested modules, parameterise it, containerise and wrap it in an orchestrated pipeline with tracking and registry steps. Keep notebooks for exploration only.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature pipeline versus a training pipeline versus an inference pipeline?",
+   "a": "The feature pipeline computes and stores features, the training pipeline builds models from them and the inference pipeline serves predictions using the same features. Separating them allows independent scaling and reuse.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of a staging environment for ML?",
+   "a": "It mirrors production so models, pipelines and infrastructure are validated with realistic data and load before release. It reduces surprises at deployment.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  }
+ ]
+}

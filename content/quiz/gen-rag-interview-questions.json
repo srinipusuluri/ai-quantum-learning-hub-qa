@@ -1,0 +1,115 @@
+{
+ "title": "RAG Interview Questions — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Retrieval-Augmented Generation (RAG)?",
+   "options": [
+    "Retrieving relevant documents and adding them to the prompt to ground the answer",
+    "Fine-tuning the model on company documents so it memorises their contents",
+    "Letting the model search its own training data before generating an answer",
+    "Generating several answers and returning the one that has the most citations"
+   ],
+   "answer": 0,
+   "explain": "RAG injects fresh, external knowledge at inference time without retraining the model."
+  },
+  {
+   "q": "Why is chunking important in a RAG pipeline?",
+   "options": [
+    "It mainly cuts storage cost, since vectors are smaller for short text",
+    "Chunk size sets the retrievable unit, trading precision against context",
+    "It lets the model read documents in order, as chunks arrive sequentially",
+    "It removes the need for metadata because each chunk is self-describing"
+   ],
+   "answer": 1,
+   "explain": "Large chunks dilute relevance and small ones lose context; vector size is fixed by the embedding model, not chunk length."
+  },
+  {
+   "q": "What does faithfulness (groundedness) measure?",
+   "options": [
+    "Whether the retrieved context holds all the information needed to answer",
+    "Whether the answer actually addresses the question the user asked",
+    "Whether the answer's claims are supported by the retrieved context",
+    "Whether the answer matches the reference answer word for word"
+   ],
+   "answer": 2,
+   "explain": "Faithfulness checks claims against sources to detect hallucination; the other options describe context recall, answer relevance and exact match."
+  },
+  {
+   "q": "When does BM25 often beat pure embedding search?",
+   "options": [
+    "On paraphrased questions that share few words with the documents",
+    "On multilingual corpora where queries and documents differ in language",
+    "On conceptual questions that depend on understanding synonyms",
+    "On exact terms such as IDs, error codes and product numbers"
+   ],
+   "answer": 3,
+   "explain": "Lexical matching handles exact tokens that embeddings may blur; hybrid search combines both."
+  },
+  {
+   "q": "What is metadata filtering in RAG used for?",
+   "options": [
+    "Adding document titles to chunk text so embeddings capture more context",
+    "Restricting retrieval by attributes such as date, tenant or document type",
+    "Dropping low-similarity chunks below a score threshold after retrieval",
+    "Sorting retrieved chunks by date so the newest appear first in the prompt"
+   ],
+   "answer": 1,
+   "explain": "Filters improve relevance and enforce access boundaries such as per-tenant isolation."
+  },
+  {
+   "q": "What is hybrid search?",
+   "options": [
+    "Retrieving with vectors, then rewriting the query for a second pass",
+    "Searching both a cache of past answers and the live document index",
+    "Combining keyword and vector retrieval and merging the ranked results",
+    "Using a small model to retrieve and a large model to write the answer"
+   ],
+   "answer": 2,
+   "explain": "Hybrid retrieval often improves recall over either keyword or vector search alone."
+  },
+  {
+   "q": "What is the benefit of a reranker after initial retrieval?",
+   "options": [
+    "It expands the query with synonyms so the first retrieval finds more matches",
+    "It reorders chunks so the most recent documents appear first in the context",
+    "It merges duplicate chunks so that fewer tokens are sent to the language model",
+    "It re-scores the top candidates with a more accurate model to improve ordering"
+   ],
+   "answer": 3,
+   "explain": "Cross-encoder rerankers refine a larger candidate set into a better top-k."
+  },
+  {
+   "q": "Why is prompt injection a risk in RAG?",
+   "options": [
+    "Retrieved documents may contain instructions that the model then follows",
+    "Showing sources next to the answer reveals the system prompt to users",
+    "Long retrieved contexts can push the user's question out of the window",
+    "Attackers can invert stored embeddings to recover the user's query text"
+   ],
+   "answer": 0,
+   "explain": "Untrusted retrieved text should be treated as data, not instructions."
+  },
+  {
+   "q": "What does contextual retrieval add to each chunk before embedding?",
+   "options": [
+    "The full text of neighbouring chunks so each embedding covers more ground",
+    "A list of questions the chunk answers, embedded separately from the chunk",
+    "A short description situating the chunk within its source document",
+    "The user's recent chat history so retrieval reflects the conversation"
+   ],
+   "answer": 2,
+   "explain": "Prepending document-level context helps ambiguous chunks be retrieved correctly."
+  },
+  {
+   "q": "Why should a RAG answer display its sources?",
+   "options": [
+    "It stops the model from hallucinating, because every claim must be cited",
+    "It lets users verify claims against the original documents and builds trust",
+    "It improves retrieval because cited chunks are ranked higher on later queries",
+    "It is required for the model to be able to read the retrieved chunks at all"
+   ],
+   "answer": 1,
+   "explain": "Citations support verification, but they do not by themselves guarantee that the answer is correct."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Computing Math Foundations — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "State the spectral theorem for Hermitian operators.",
+   "a": "Every Hermitian operator A can be written A = sum_i lambda_i |v_i><v_i| with real eigenvalues lambda_i and an orthonormal set of eigenvectors |v_i>. This decomposition gives measurement outcomes and probabilities. It also lets one define functions of operators such as exp(-iA).",
+   "topic": "Matrices",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a matrix multiplication rule in terms of gates?",
+   "a": "Applying gate A and then B to a state is written B A |psi>, so the later gate is on the left. The product of gate matrices represents the whole circuit. Matrix multiplication is generally not commutative.",
+   "topic": "Matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the memory needed to store a 30-qubit state vector with 16 bytes per amplitude?",
+   "a": "There are 2^30 amplitudes, about 1.07 billion, so storage is 2^30 * 16 bytes = 16 GiB. Each extra qubit doubles it. This is why full state simulation is limited to a few tens of qubits.",
+   "topic": "Worked Calculations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Pauli string and how many of them exist on n qubits?",
+   "a": "A Pauli string is a tensor product of I, X, Y or Z on each of n qubits, possibly with a phase. There are 4^n of them up to phase, and they form an orthogonal basis for operators on n qubits. Hamiltonians are often expressed as weighted sums of Pauli strings.",
+   "topic": "Pauli Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Trotter formula?",
+   "a": "For Hamiltonian H = A + B, exp(-i(A + B)t) is approximated by (exp(-iAt/n) exp(-iBt/n))^n, with error shrinking as n grows, of order t^2/n for the first-order formula. It reduces simulation to products of simple gates. Higher-order versions reduce the error.",
+   "topic": "Commutators",
+   "level": "Advanced"
+  },
+  {
+   "q": "Show that XYZ equals iI.",
+   "a": "XY = iZ, so XYZ = iZ Z = iI since Z^2 = I. This product identity is a compact summary of the Pauli algebra. It also implies that Y = iXZ.",
+   "topic": "Pauli Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the expectation value <psi|A|psi>?",
+   "a": "It is the average outcome of measuring observable A on state |psi>, over many repeated preparations. It is computed by sandwiching A between the bra and ket. For Hermitian A the result is real.",
+   "topic": "Dirac Notation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where does the Bell state (|00> + |11>)/sqrt2 come from step by step?",
+   "a": "Start with |00>. Apply H to the first qubit to get (|00> + |10>)/sqrt2. Then CNOT with the first qubit as control gives (|00> + |11>)/sqrt2.",
+   "topic": "Worked Calculations",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do the Pauli matrices and identity form a basis for 2x2 matrices?",
+   "a": "There are four of them and they are linearly independent, matching the four-dimensional space of 2x2 matrices. They are orthogonal under the Hilbert-Schmidt inner product tr(A^dagger B), each with norm squared 2. So any matrix M = sum c_k P_k with c_k = tr(P_k M)/2.",
+   "topic": "Pauli Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the complex conjugate and what is z times its conjugate?",
+   "a": "The conjugate of z = a + bi is z* = a - bi. Multiplying gives z z* = a^2 + b^2 = |z|^2, a non-negative real number. This is how probabilities are obtained from amplitudes in quantum mechanics.",
+   "topic": "Complex Numbers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compute <+|Z|+>.",
+   "a": "Z|+> = (|0> - |1>)/sqrt2 = |->. Then <+|-> = 0. So the expectation of Z in state |+> is 0, consistent with equal chances of +1 and -1 outcomes.",
+   "topic": "Dirac Notation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a complex number in Cartesian and polar form?",
+   "a": "Cartesian form is z = a + bi with real part a and imaginary part b. Polar form is z = r e^(i theta), where r = |z| = sqrt(a^2 + b^2) and theta = arg(z). Polar form makes multiplication easy since magnitudes multiply and phases add.",
+   "topic": "Complex Numbers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the expectation of Z for a state with P(0) = p?",
+   "a": "Z has eigenvalues +1 for |0> and -1 for |1>, so <Z> = p - (1 - p) = 2p - 1. For p = 1/2 it is 0. On the Bloch sphere, this equals the z-coordinate.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a commutator?",
+   "a": "The commutator of two operators is [A,B] = AB - BA. It is zero if they commute. Non-zero commutators mean the order of operations matters.",
+   "topic": "Commutators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the trace and what is its relation to outer products?",
+   "a": "The trace of a matrix is the sum of its diagonal entries and is invariant under cyclic permutations, tr(ABC) = tr(BCA). The trace of |a><b| equals <b|a>. The identity tr(A|psi><psi|) = <psi|A|psi> connects traces and expectation values.",
+   "topic": "Dirac Notation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are the eigenvalues of every Pauli matrix +1 and -1?",
+   "a": "Each Pauli matrix squares to the identity, so its eigenvalues satisfy lambda^2 = 1. They are also traceless, so the eigenvalues sum to zero, forcing one +1 and one -1. This holds for X, Y and Z.",
+   "topic": "Eigenvalues",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the transpose, conjugate and conjugate transpose of a matrix?",
+   "a": "The transpose swaps rows and columns, the conjugate takes the complex conjugate of every entry, and the conjugate transpose (dagger) does both. The dagger is central for defining Hermitian and unitary matrices. Write A^dagger for the conjugate transpose.",
+   "topic": "Matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the matrix of CNOT in the computational basis?",
+   "a": "With the first qubit as control, CNOT = [[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]]. It swaps the amplitudes of |10> and |11> and leaves |00> and |01> unchanged. It is a permutation matrix, hence unitary.",
+   "topic": "Tensor Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does commuting observables matter for measurement?",
+   "a": "Commuting Hermitian operators share a common eigenbasis, so they can be measured simultaneously with definite values. Non-commuting ones cannot be sharply defined together, leading to uncertainty relations. In Pauli measurement grouping, commuting terms of a Hamiltonian are measured in a single circuit setting.",
+   "topic": "Commutators",
+   "level": "Mid"
+  },
+  {
+   "q": "How does commutation of Pauli strings determine whether they can be measured together?",
+   "a": "Two Pauli strings commute if they anticommute on an even number of qubit positions, otherwise they anticommute. Commuting strings can be diagonalised by a common Clifford circuit and measured simultaneously. This is used to reduce measurement count in chemistry Hamiltonians.",
+   "topic": "Commutators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the eigenvalues and eigenvectors of Pauli Z?",
+   "a": "Z = diag(1, -1), so |0> is an eigenvector with eigenvalue +1 and |1> is an eigenvector with eigenvalue -1. Measuring Z gives +1 or -1 according to those states. Superpositions give probabilistic outcomes.",
+   "topic": "Eigenvalues",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compute (1 + i)(1 - i) and |1 + i|.",
+   "a": "(1 + i)(1 - i) = 1 - i^2 = 1 + 1 = 2. The modulus |1 + i| = sqrt(1^2 + 1^2) = sqrt2. Notice that (1 + i)(1 - i) equals |1 + i|^2, as expected.",
+   "topic": "Complex Numbers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does phase estimation relate to eigenvalues?",
+   "a": "For a unitary U with eigenvector |u> and eigenvalue e^(2 pi i phi), phase estimation outputs an n-bit estimate of phi using controlled powers of U and an inverse QFT. It converts eigenvalue information into computational-basis bits. It underlies algorithms such as Shor's and quantum chemistry methods.",
+   "topic": "Eigenvalues",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the mixed-product property?",
+   "a": "(A tensor B)(C tensor D) = (AC) tensor (BD). It shows that gates on separate qubits compose independently and that applying A on one qubit and B on another is A tensor B. It is used to simplify multi-qubit calculations.",
+   "topic": "Tensor Products",
+   "level": "Mid"
+  },
+  {
+   "q": "Compute <+|-> where |+> = (|0> + |1>)/sqrt2 and |-> = (|0> - |1>)/sqrt2.",
+   "a": "<+|-> = (1/2)(1*1 + 1*(-1)) = 0. So |+> and |-> are orthogonal. They form the X-measurement basis.",
+   "topic": "Vectors and Inner Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "Find the eigenvalues of Pauli X.",
+   "a": "Solve det(X - lambda I) = lambda^2 - 1 = 0, so lambda = +1 or -1. The eigenvectors are |+> for +1 and |-> for -1. This is why |+> and |-> are the X-measurement outcomes.",
+   "topic": "Eigenvalues",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the normalisation condition for a qubit state?",
+   "a": "For alpha|0> + beta|1>, we need |alpha|^2 + |beta|^2 = 1. This ensures the probabilities of all outcomes sum to one. Any non-zero vector can be normalised by dividing by its norm.",
+   "topic": "Vectors and Inner Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the determinant and what is its role for unitary matrices?",
+   "a": "The determinant is a scalar that is the product of the eigenvalues. For a unitary, |det U| = 1, so det U is a pure phase. Matrices with det equal to 1 form the special unitary group SU(n).",
+   "topic": "Matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the fidelity between two pure states?",
+   "a": "For pure states, fidelity is F = |<a|b>|^2, a value between 0 and 1. It equals 1 only if the states are the same up to a global phase. Some texts define fidelity without squaring, so check the convention.",
+   "topic": "Vectors and Inner Products",
+   "level": "Mid"
+  },
+  {
+   "q": "Find the state Z|+>.",
+   "a": "Z|+> = (Z|0> + Z|1>)/sqrt2 = (|0> - |1>)/sqrt2 = |->. So Z swaps |+> and |-> in the X basis, just as X swaps |0> and |1> in the Z basis. This duality is generated by Hadamard.",
+   "topic": "Worked Calculations",
+   "level": "Mid"
+  },
+  {
+   "q": "If an outcome has probability 0.3, roughly how often will it appear in 1000 shots?",
+   "a": "About 300 times on average. The standard deviation is sqrt(1000 * 0.3 * 0.7), about 14.5, so results of roughly 285 to 315 are typical. Statistical spread shrinks relative to the count as shots increase.",
+   "topic": "Probability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the maximally mixed state of one qubit and what are its measurement statistics?",
+   "a": "It is rho = I/2, which assigns probability 1/2 to every outcome in every basis. It has purity 1/2 and is the state of one half of a Bell pair. It contains no information about a preparation.",
+   "topic": "Probability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test whether a two-qubit pure state is entangled?",
+   "a": "Arrange the four amplitudes into a 2x2 matrix C. The state is a product state exactly when the determinant of C is zero, equivalently its Schmidt rank is 1. A non-zero determinant implies entanglement, with its magnitude related to the concurrence.",
+   "topic": "Tensor Products",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a POVM?",
+   "a": "A positive operator-valued measurement is a set of positive semidefinite operators E_m summing to the identity, with probabilities tr(E_m rho). It generalises projective measurement and allows more outcomes than the dimension. It can be implemented by a projective measurement on a larger space.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the rotation gate Rz(theta) in matrix form?",
+   "a": "Rz(theta) = exp(-i theta Z/2) = diag(e^(-i theta/2), e^(i theta/2)). It rotates the Bloch sphere by angle theta about the z axis. Up to global phase it equals diag(1, e^(i theta)).",
+   "topic": "Pauli Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "Compute the reduced density matrix of the first qubit of (|00> + |11>)/sqrt2.",
+   "a": "The state's density matrix is (1/2)(|00><00| + |00><11| + |11><00| + |11><11|). Tracing out the second qubit kills the cross terms, leaving (1/2)(|0><0| + |1><1|) = I/2. The first qubit is maximally mixed, a signature of maximal entanglement.",
+   "topic": "Worked Calculations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How many shots do you need to estimate a probability to precision epsilon?",
+   "a": "The standard error of an estimate p-hat is sqrt(p(1-p)/N), at most 1/(2 sqrt(N)). To reach error epsilon you need about 1/(4 epsilon^2) shots in the worst case. Halving the error therefore quadruples the cost.",
+   "topic": "Probability",
+   "level": "Mid"
+  },
+  {
+   "q": "Compute H|1> and then the probabilities of measuring 0 and 1.",
+   "a": "H|1> = (|0> - |1>)/sqrt2 = |->. The probabilities are |1/sqrt2|^2 = 1/2 for each. The minus sign is a relative phase that does not show in Z measurement but would show after another H.",
+   "topic": "Worked Calculations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the post-measurement states of |psi> = a|0> + b|1> after measuring Z?",
+   "a": "With probability |a|^2 the state collapses to |0>, and with probability |b|^2 to |1>. A repeated measurement immediately afterwards gives the same result. Information about relative phase between a and b is lost.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "Check that the Hadamard matrix is unitary and Hermitian.",
+   "a": "H = (1/sqrt2)[[1,1],[1,-1]] is real and symmetric, so H^dagger = H, which makes it Hermitian. H^2 = (1/2)[[2,0],[0,2]] = I, so H^dagger H = I and it is unitary. This also shows H is its own inverse.",
+   "topic": "Matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "Write the completeness relation for a qubit basis.",
+   "a": "The identity can be written I = |0><0| + |1><1|, and more generally the sum of |i><i| over an orthonormal basis. Inserting it between operators lets you expand expressions in a basis. It is used constantly in derivations.",
+   "topic": "Dirac Notation",
+   "level": "Mid"
+  },
+  {
+   "q": "Compute H X H.",
+   "a": "HXH = Z. Conjugating by H swaps X and Z, and it maps Y to -Y. This is why a Hadamard converts an X measurement into a Z measurement.",
+   "topic": "Pauli Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the matrix exponential and how does it make unitaries?",
+   "a": "For a matrix A, exp(A) is defined by the power series, or via diagonalisation. If H is Hermitian, then exp(-i H t) is unitary. This is the link between Hamiltonians and time evolution gates.",
+   "topic": "Matrices",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you compute the expectation of an observable from measurement statistics?",
+   "a": "Write the observable's eigen-decomposition A = sum a_i |i><i|. The expectation is sum a_i P(i), where the P(i) come from the Born rule. For Pauli observables, measure in the rotated basis and average the +1 and -1 results.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the possible eigenvalues of a unitary matrix?",
+   "a": "They have modulus 1, so they are of the form e^(i theta). This follows from preserving the norm of eigenvectors. Hence unitary evolution acts as phase rotations in the eigenbasis.",
+   "topic": "Matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean for two states to be orthogonal?",
+   "a": "Their inner product is zero, <a|b> = 0. Orthogonal states can be perfectly distinguished by some measurement. |0> and |1> are orthogonal, as are |+> and |->.",
+   "topic": "Vectors and Inner Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does measuring in the X basis require a Hadamard before a Z measurement?",
+   "a": "Hardware typically only measures in the computational basis. Applying H rotates the X eigenstates |+> and |-> to |0> and |1>, so a Z measurement after H is equivalent to an X measurement. For Y, apply S dagger and then H.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "State Euler's formula and evaluate e^(i pi).",
+   "a": "Euler's formula is e^(i theta) = cos(theta) + i sin(theta). At theta = pi, e^(i pi) = -1 + 0i = -1. This is why a phase of pi flips the sign of an amplitude.",
+   "topic": "Complex Numbers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is projective measurement in terms of projectors?",
+   "a": "A projective measurement is defined by orthogonal projectors P_m summing to identity. The probability of outcome m is <psi|P_m|psi> and the post-measurement state is P_m|psi> divided by the square root of that probability. It generalises the basis measurement picture.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Clifford group and how does it relate to Paulis?",
+   "a": "Clifford operations are unitaries that map Pauli operators to Pauli operators under conjugation, U P U^dagger being a Pauli. H, S and CNOT generate them. By the Gottesman-Knill theorem, circuits of Clifford gates with Pauli measurements can be simulated efficiently classically.",
+   "topic": "Pauli Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the partial trace?",
+   "a": "The partial trace over subsystem B maps a joint density matrix to the reduced density matrix of A, by summing over a basis of B. It describes the state of a subsystem when ignoring the rest. For a Bell state it gives the maximally mixed state I/2 on each qubit.",
+   "topic": "Tensor Products",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the variance of an observable and how is it related to uncertainty?",
+   "a": "The variance is <A^2> - <A>^2. For Pauli observables, A^2 = I, so the variance is 1 - <A>^2. The Robertson uncertainty relation bounds the product of standard deviations of two observables by half the magnitude of the expectation of their commutator.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does measuring one qubit of a Bell state do to the other?",
+   "a": "In (|00> + |11>)/sqrt2, getting 0 on the first qubit leaves the second in |0>, and getting 1 leaves it in |1>. Outcomes are perfectly correlated, each with probability 1/2. This does not allow signalling, because the individual results are random.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a projector and what are its properties?",
+   "a": "A projector P satisfies P^2 = P and P^dagger = P. For a normalised state |a>, P = |a><a| projects any vector onto the direction of |a>. Its eigenvalues are 0 and 1.",
+   "topic": "Dirac Notation",
+   "level": "Mid"
+  },
+  {
+   "q": "Compute (H tensor I) applied to |01> then CNOT, and identify the state.",
+   "a": "(H tensor I)|01> = (|0> + |1>)|1>/sqrt2 = (|01> + |11>)/sqrt2. CNOT with the first qubit as control flips the second qubit when the first is 1, giving (|01> + |10>)/sqrt2. This is the Bell state Psi+.",
+   "topic": "Worked Calculations",
+   "level": "Mid"
+  },
+  {
+   "q": "How is the dimension of a multi-qubit space determined?",
+   "a": "For n qubits, the state space is the n-fold tensor product with dimension 2^n. Therefore a state vector needs 2^n complex amplitudes. This exponential growth is why classical simulation is costly.",
+   "topic": "Tensor Products",
+   "level": "Mid"
+  },
+  {
+   "q": "Compute |0> tensor |1> as a vector.",
+   "a": "|0> = (1,0) and |1> = (0,1), so the Kronecker product is (1*0, 1*1, 0*0, 0*1) = (0,1,0,0). That is the basis state |01>. The position of the 1 is index 1, the binary value 01.",
+   "topic": "Tensor Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a pure state and a mixed state in probability terms?",
+   "a": "A pure state has definite amplitudes and can show interference. A mixed state is a classical probability mixture of pure states, written as a density matrix rho = sum p_i |psi_i><psi_i|. Mixing reflects ignorance or noise and does not produce interference between components.",
+   "topic": "Probability",
+   "level": "Mid"
+  },
+  {
+   "q": "Show interference with H applied twice to |0>.",
+   "a": "H|0> = (|0> + |1>)/sqrt2, and applying H again gives (1/2)[(|0> + |1>) + (|0> - |1>)] = |0>. The amplitudes for |1> cancel, so the outcome is 0 with certainty. A classical random bit flip twice would not return to 0 with certainty.",
+   "topic": "Probability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Pauli matrices?",
+   "a": "X = [[0,1],[1,0]], Y = [[0,-i],[i,0]], Z = [[1,0],[0,-1]]. Together with identity they form a basis of 2x2 matrices. All are Hermitian, unitary and traceless.",
+   "topic": "Pauli Algebra",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Schmidt decomposition?",
+   "a": "Any bipartite pure state can be written as the sum over i of lambda_i |a_i>|b_i> with orthonormal sets |a_i>, |b_i> and non-negative Schmidt coefficients lambda_i. The number of non-zero coefficients, the Schmidt rank, is 1 for product states. It is obtained from the SVD of the amplitude matrix.",
+   "topic": "Tensor Products",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the relationship between eigenvalues of H and of exp(-iHt)?",
+   "a": "If H|v> = E|v>, then exp(-iHt)|v> = exp(-iEt)|v>. Eigenvectors are unchanged, and each eigenvalue becomes a phase proportional to energy. This is the basis for time evolution and Hamiltonian simulation.",
+   "topic": "Eigenvalues",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the tensor product of two qubit states?",
+   "a": "The tensor product |a> tensor |b> combines two single-qubit states into a two-qubit state, written |ab>. Amplitudes multiply: for a = (a0,a1) and b = (b0,b1), the result is (a0b0, a0b1, a1b0, a1b1). The dimension multiplies, 2 times 2 giving 4.",
+   "topic": "Tensor Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "Apply H tensor H to |00>.",
+   "a": "By the mixed-product property, (H tensor H)|00> = (H|0>) tensor (H|0>) = |+>|+> = (|00> + |01> + |10> + |11>)/2. This is the standard way to create a uniform superposition over two qubits. For n qubits, it generalises to 2^n terms.",
+   "topic": "Tensor Products",
+   "level": "Mid"
+  },
+  {
+   "q": "State the Pauli commutation and anticommutation relations.",
+   "a": "[X,Y] = 2iZ, [Y,Z] = 2iX and [Z,X] = 2iY, cyclically. Distinct Paulis anticommute, for example XY = -YX, and each squares to I. Together they give XY = iZ.",
+   "topic": "Commutators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an outer product |a><b| and what does it look like as a matrix?",
+   "a": "An outer product is a column vector times a row vector, producing a matrix. For example |0><0| equals [[1,0],[0,0]], which projects onto |0>. Operators can be built as sums of outer products.",
+   "topic": "Dirac Notation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compute the probability of measuring 0 after applying Ry(theta) to |0>.",
+   "a": "Ry(theta)|0> = cos(theta/2)|0> + sin(theta/2)|1>. So P(0) = cos^2(theta/2). For theta = pi/2 this gives 1/2, and for theta = pi it gives 0.",
+   "topic": "Worked Calculations",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compute |+> tensor |+> and write it in the computational basis.",
+   "a": "|+>|+> = (1/2)(|00> + |01> + |10> + |11>). It is a uniform superposition of all four basis states. Each outcome has probability 1/4 and the state is a product state.",
+   "topic": "Tensor Products",
+   "level": "Mid"
+  },
+  {
+   "q": "What are kets and bras?",
+   "a": "A ket |psi> is a column vector representing a state. A bra <psi| is its conjugate transpose, a row vector. Together they let you write inner products <a|b> and outer products |a><b| compactly.",
+   "topic": "Dirac Notation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a global and a relative phase for the state (|0> + e^(i phi)|1>)/sqrt2?",
+   "a": "The relative phase phi between |0> and |1> changes how the state interferes under later gates, for example a Hadamard turns it into different outcome probabilities. A global factor in front of the whole expression would have no effect. Changing phi moves the state around the equator of the Bloch sphere.",
+   "topic": "Complex Numbers",
+   "level": "Mid"
+  },
+  {
+   "q": "What state results from applying X to (a|0> + b|1>)?",
+   "a": "X swaps the amplitudes: X(a|0> + b|1>) = a|1> + b|0> = b|0> + a|1>. Probabilities of 0 and 1 swap too. So X is the quantum NOT.",
+   "topic": "Worked Calculations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Bloch vector of the state (|0> + i|1>)/sqrt2?",
+   "a": "It is the +Y eigenstate, with Bloch vector (0, 1, 0). Check <Y> = 1 and <X> = <Z> = 0. Bloch coordinates come from the expectation values of X, Y and Z.",
+   "topic": "Worked Calculations",
+   "level": "Mid"
+  },
+  {
+   "q": "Use parameter dependence to show that <Z> after Ry(theta) on |0> equals cos(theta).",
+   "a": "P(0) = cos^2(theta/2) and P(1) = sin^2(theta/2). Then <Z> = cos^2(theta/2) - sin^2(theta/2) = cos(theta). This sinusoidal dependence is why quantum model outputs are trigonometric in rotation angles.",
+   "topic": "Worked Calculations",
+   "level": "Advanced"
+  },
+  {
+   "q": "State the Robertson uncertainty relation.",
+   "a": "For observables A and B, the product of standard deviations satisfies sigma_A sigma_B >= (1/2)|<[A,B]>|. For position and momentum, [x,p] = i hbar gives the Heisenberg bound hbar/2. It reflects incompatibility of the observables, not measurement disturbance alone.",
+   "topic": "Commutators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a unitary matrix?",
+   "a": "A matrix U is unitary if U^dagger U = I, meaning its inverse is its conjugate transpose. Unitaries preserve inner products and norms, so they map valid quantum states to valid states. All quantum gates are unitary.",
+   "topic": "Matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compute the inner product of |psi> = (1, i)/sqrt2 and |0>.",
+   "a": "<0|psi> equals the first component conj(1) times 1/sqrt2, giving 1/sqrt2. The probability of measuring 0 is |1/sqrt2|^2 = 1/2. The state (|0> + i|1>)/sqrt2 is the |+i> state, an equal superposition with a quarter-turn phase.",
+   "topic": "Vectors and Inner Products",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the total variation distance between two distributions?",
+   "a": "It is half the sum of absolute differences, (1/2) sum |p_i - q_i|, ranging from 0 to 1. It measures the maximum difference in the probability of any event. It is used to compare measured and ideal output distributions.",
+   "topic": "Probability",
+   "level": "Mid"
+  },
+  {
+   "q": "Show that exp(-i theta P/2) = cos(theta/2) I - i sin(theta/2) P for a Pauli P.",
+   "a": "Since P^2 = I, the power series separates into even terms giving cos(theta/2) I and odd terms giving -i sin(theta/2) P. This closed form is used to derive parameter-shift and decompose gates. It holds for any operator squaring to identity.",
+   "topic": "Pauli Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "For state (3|0> + 4|1>)/5, what are the measurement probabilities?",
+   "a": "P(0) = |3/5|^2 = 9/25 and P(1) = |4/5|^2 = 16/25. They sum to 1, so the state is normalised. Repeated runs would give 0 about 36 percent of the time.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do probabilities, not amplitudes, add for distinguishable alternatives but amplitudes add for indistinguishable ones?",
+   "a": "If paths lead to the same final outcome and cannot be distinguished, their amplitudes add before squaring, leading to interference. If which-path information exists, the paths are distinguishable and probabilities add instead. This is the core of the double-slit logic and of quantum algorithm design.",
+   "topic": "Probability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Pauli group?",
+   "a": "The single-qubit Pauli group consists of the matrices +-I, +-iI, +-X, +-iX, +-Y, +-iY, +-Z and +-iZ, sixteen elements, closed under multiplication. The n-qubit Pauli group is the tensor products with phases. It is the basis of stabiliser codes.",
+   "topic": "Pauli Algebra",
+   "level": "Advanced"
+  },
+  {
+   "q": "Is every Hermitian matrix unitary? Give an example.",
+   "a": "No. A Hermitian matrix like [[2,0],[0,1]] satisfies A^dagger = A but A^dagger A = diag(4,1), not the identity. The Pauli matrices are both Hermitian and unitary because their eigenvalues are +1 and -1. A Hermitian matrix is unitary only if all eigenvalues have modulus 1.",
+   "topic": "Matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "Evaluate e^(i pi/2) and e^(i pi/4).",
+   "a": "e^(i pi/2) = cos(pi/2) + i sin(pi/2) = i. e^(i pi/4) = (1 + i)/sqrt2. These are the phases applied by the S gate and T gate on |1>.",
+   "topic": "Complex Numbers",
+   "level": "Mid"
+  },
+  {
+   "q": "State the Born rule.",
+   "a": "If a state is measured in an orthonormal basis {|i>}, the probability of outcome i is |<i|psi>|^2. After the measurement the state collapses to |i>. The probabilities sum to one because of normalisation.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the probability of measuring |+> if the state is |0>?",
+   "a": "P = |<+|0>|^2 = |1/sqrt2|^2 = 1/2. So |0> gives 50 percent each for + and - in the X basis. This shows that a state definite in one basis is random in a mutually unbiased basis.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "Normalise the vector (1, 1) into a valid state.",
+   "a": "Its norm is sqrt(1^2 + 1^2) = sqrt2. Dividing gives (1/sqrt2, 1/sqrt2), which is the state |+> = (|0> + |1>)/sqrt2. Squared amplitudes are 1/2 each.",
+   "topic": "Vectors and Inner Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a global phase and why does it not matter?",
+   "a": "A global phase multiplies an entire state by e^(i phi), giving e^(i phi)|psi>. Every measurement probability |<m|e^(i phi) psi>|^2 equals |<m|psi>|^2, so the phase is unobservable. Only relative phases between components are physically meaningful.",
+   "topic": "Complex Numbers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Hermitian matrix?",
+   "a": "A matrix is Hermitian if A^dagger = A. Its eigenvalues are real and eigenvectors for distinct eigenvalues are orthogonal. Observables in quantum mechanics are Hermitian operators.",
+   "topic": "Matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a probability distribution over measurement outcomes?",
+   "a": "It assigns each possible outcome a non-negative number with all numbers summing to one. For a state vector, it is given by the squared moduli of amplitudes. With a finite number of shots one only sees an empirical estimate.",
+   "topic": "Probability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are amplitudes complex numbers rather than real?",
+   "a": "Complex amplitudes allow phase, which is essential for interference and for describing continuous rotations. Real amplitudes alone can run some quantum computation, but complex numbers give the natural general description. Measurement probabilities remain real because they use squared moduli.",
+   "topic": "Complex Numbers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compute [X,Z].",
+   "a": "XZ = [[0,1],[1,0]][[1,0],[0,-1]] = [[0,-1],[1,0]], and ZX = [[0,1],[-1,0]]. So [X,Z] = XZ - ZX = [[0,-2],[2,0]] = -2iY. The gates anticommute, XZ = -ZX.",
+   "topic": "Commutators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an eigenvector and eigenvalue?",
+   "a": "An eigenvector v of a matrix A satisfies A v = lambda v for a scalar lambda, the eigenvalue. The matrix only rescales that vector. In quantum mechanics, eigenvalues of an observable are the possible measurement results.",
+   "topic": "Eigenvalues",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is the inner product of two complex vectors defined?",
+   "a": "The inner product <a|b> equals the sum over i of conj(a_i) b_i, so the first vector is conjugated. It is linear in the second argument and conjugate-linear in the first. Its value is conj(<b|a>).",
+   "topic": "Vectors and Inner Products",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the density matrix of a state and which properties does it have?",
+   "a": "For a pure state, rho = |psi><psi|. In general rho is Hermitian, positive semidefinite and has trace 1. The purity tr(rho^2) equals 1 for pure states and is below 1 for mixed states.",
+   "topic": "Probability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a state vector in quantum computing?",
+   "a": "A state vector is a column vector of complex amplitudes with unit norm, describing a quantum system. For one qubit it has two entries, (alpha, beta), representing alpha|0> + beta|1>. The squared moduli of the entries give measurement probabilities.",
+   "topic": "Vectors and Inner Products",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the roots of unity and where do they appear in quantum computing?",
+   "a": "The N-th roots of unity are e^(2 pi i k / N) for k = 0 to N-1, equally spaced on the unit circle. They form the entries of the discrete Fourier transform matrix. The quantum Fourier transform and phase estimation use them extensively.",
+   "topic": "Complex Numbers",
+   "level": "Mid"
+  },
+  {
+   "q": "Express the density matrix of a qubit using the Bloch vector.",
+   "a": "rho = (I + r_x X + r_y Y + r_z Z)/2, where r_k = tr(rho P_k) are expectation values. Pure states have |r| = 1, mixed states have |r| < 1. The Bloch vector is the vector of Pauli expectations.",
+   "topic": "Pauli Algebra",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the eigenvalues of a 2x2 matrix?",
+   "a": "Solve the characteristic equation det(A - lambda I) = 0, which for 2x2 is lambda^2 - tr(A) lambda + det(A) = 0. The roots are the eigenvalues. Then solve (A - lambda I)v = 0 for each eigenvector.",
+   "topic": "Eigenvalues",
+   "level": "Mid"
+  },
+  {
+   "q": "Write the Pauli X operator in Dirac notation.",
+   "a": "X = |0><1| + |1><0|. Acting on |0>, the term |1><0| gives |1>, and acting on |1>, the term |0><1| gives |0>. So X flips the computational basis states.",
+   "topic": "Dirac Notation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the Bell state (|00> + |11>)/sqrt2 not a tensor product?",
+   "a": "A product state (a0|0> + a1|1>) tensor (b0|0> + b1|1>) has coefficients a0b0, a0b1, a1b0, a1b1 with a0b0*a1b1 = a0b1*a1b0. The Bell state would need a0b0 = a1b1 = 1/sqrt2 and a0b1 = a1b0 = 0, giving 1/2 = 0, a contradiction. So the state is entangled.",
+   "topic": "Tensor Products",
+   "level": "Mid"
+  }
+ ]
+}

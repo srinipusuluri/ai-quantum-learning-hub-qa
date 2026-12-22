@@ -1,0 +1,606 @@
+{
+ "title": "Test Automation Frameworks & CI/CD for Testers — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What should a failed test report include to help debugging?",
+   "a": "It should include the failure message, stack trace, steps run, environment and build, screenshots or video for UI tests, and relevant logs or API responses. Timestamps and test data help reproduce the issue. This speeds up triage.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is test data management?",
+   "a": "Test data management is the practice of creating, storing, refreshing and protecting the data tests need. It covers synthetic data generation, masking of production data, and resetting state between runs. Good practices make tests repeatable and compliant.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle test results and pipeline behaviour for non-blocking versus blocking suites?",
+   "a": "Mark stable, critical suites as blocking merges, and run newer or unstable suites as non-blocking with visible reporting. Promote tests to blocking when their reliability is proven. This protects delivery speed while improving coverage.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage dependencies and reproducible builds for test code?",
+   "a": "Pin dependency versions with lock files, use fixed base images and cache layers, and update through automated pull requests with the suite acting as a check. Build in clean environments to avoid hidden local state. Track vulnerabilities with dependency scanning.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you reduce the flaky test rate across a large suite of thousands of tests?",
+   "a": "Collect historical data to rank the flakiest tests and common causes, then fix systematically by theme such as waits, data isolation or environment issues. Add guardrails like linting for sleeps, mandatory isolation and reviews. Use quarantine and dashboards to keep pressure on the trend.",
+   "topic": "Flaky",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a pipeline with progressive delivery and automated rollback driven by tests?",
+   "a": "Deploy to a canary or a small percentage of traffic, run smoke and synthetic checks, and compare error and latency metrics with the baseline. Promote automatically when thresholds hold, and roll back when they are breached. Use feature flags to decouple deployment from release.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a Docker image and a container?",
+   "a": "An image is a read-only template containing the application, runtime and dependencies. A container is a running instance of an image with its own writable layer. Many containers can be started from one image.",
+   "topic": "Docker",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the value of attaching screenshots, videos and traces to failed tests?",
+   "a": "Artifacts show exactly what the application looked like and did at the moment of failure, which saves time reproducing issues. Tools such as Playwright can record traces, and others support video capture, so check current documentation. Keep retention limits to control storage costs.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement test impact analysis to run only relevant tests?",
+   "a": "Map tests to the code they touch using coverage data or dependency graphs, then select tests affected by the changed files in each commit. Run the full suite periodically as a safety net. Tools exist for some stacks, so check current documentation, and account for risk of missed dependencies.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do we build a framework instead of writing standalone scripts?",
+   "a": "Standalone scripts duplicate code, hard-code data and break in many places when the application changes. A framework centralises common logic, such as setup and element handling, and enforces standards across the team. This reduces maintenance and speeds up new test creation.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Dockerfile?",
+   "a": "A Dockerfile is a text file with instructions such as FROM, COPY, RUN and CMD that define how to build an image. For test projects it might install Python, test dependencies and a browser. Building it gives a reproducible test runner image.",
+   "topic": "Docker",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a test automation framework?",
+   "a": "A framework is a set of guidelines, libraries, conventions and tools that give automated tests a consistent structure. It typically covers test organisation, reusable utilities, configuration, reporting and data handling. A good one makes tests easier to write, read, maintain and run.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep Docker images for test runners small and fast to build?",
+   "a": "Use slim base images, order Dockerfile layers so dependency installation is cached, and use multi-stage builds. Avoid installing unnecessary tools. Pin versions for reproducibility.",
+   "topic": "Docker",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle waits in a framework to reduce flakiness?",
+   "a": "Prefer explicit waits for conditions such as element visibility or API readiness over fixed sleeps, and centralise wait helpers. Many modern tools auto-wait, so check current documentation. Set sensible timeouts and fail with clear messages.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should the base URL and credentials not be hard-coded in tests?",
+   "a": "Hard-coded values make it impossible to run the same tests against different environments and expose secrets in source control. Instead, read them from configuration files, environment variables or a secrets manager. This also makes CI runs flexible.",
+   "topic": "Environments",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you diagnose a flaky test?",
+   "a": "Rerun it many times to measure the failure rate, compare passing and failing logs, and check timing, data and order dependence. Run it in isolation and in the CI environment, and add diagnostics such as screenshots and network traces. Then fix the root cause, for example replace sleeps with explicit waits.",
+   "topic": "Flaky",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should automated tests be independent of each other?",
+   "a": "Independent tests can run in any order and in parallel, and a failure in one does not cascade to others. Dependent tests are hard to debug and rerun individually. Each test should create and clean up its own data.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you tag or categorise tests to run subsets such as smoke and regression?",
+   "a": "Use markers in pytest, groups in TestNG or tags in JUnit 5 or Cucumber, and select them on the command line or in CI. Register markers to avoid typos. This enables different pipelines to run different suites.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you share a test framework across multiple teams as an internal library?",
+   "a": "Package it as a versioned library with clear APIs, documentation and examples, and publish to an internal registry. Maintain backward compatibility, a changelog and a deprecation policy. Provide an inner-source contribution model so teams can extend it.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug a test that fails only in CI?",
+   "a": "Compare environment differences such as resources, timing, screen size, locale and data, and reproduce locally using the same container image. Capture traces, videos, logs and network data in CI, and run with the same parallelism. Narrow down by bisecting the test and configuration changes.",
+   "topic": "Flaky",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you integrate Allure reports with pytest and CI?",
+   "a": "Install the allure-pytest plugin, run tests with the alluredir option to produce raw results, and generate or publish the HTML report with the Allure tool or a CI plugin. Attach screenshots and logs through the API. Check current documentation for exact commands.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main components of a typical automation framework?",
+   "a": "Common components are the test runner, driver or client wrapper, page or service abstractions, test data layer, configuration management, utilities, logging, reporting and CI integration. Some also include assertions libraries and mocking tools. Layering keeps each concern separate.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage a quarantine of flaky tests?",
+   "a": "Move flaky tests to a separate non-blocking suite, assign an owner and a deadline, and track the quarantine size. They keep running so you see whether they stabilise. Tests that are not fixed in time are repaired or deleted.",
+   "topic": "Flaky",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Page Object Model and Page Factory?",
+   "a": "POM is the general design pattern of modelling pages as classes. Page Factory is a Selenium (Java) helper that initialises elements annotated with @FindBy lazily. Its availability and style differ by language and version, so check current documentation.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of flaky UI tests?",
+   "a": "Typical causes are fixed sleeps instead of proper waits, dynamic elements, shared or leftover test data, network or environment variability and animation or rendering timing. Order dependence between tests is another. Fixing root causes is better than adding retries.",
+   "topic": "Flaky",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you publish JUnit XML results in a CI system?",
+   "a": "Run the test command with a JUnit XML output option, such as pytest --junitxml=report.xml, then configure the CI to collect that file. Jenkins, GitHub Actions and others can show pass or fail counts and trends from it. This standard format works across many runners.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the test pyramid?",
+   "a": "The test pyramid suggests many fast unit tests at the base, fewer integration or API tests in the middle and a small number of UI end-to-end tests at the top. Lower layers are cheaper, faster and more stable. It guides where to invest automation effort.",
+   "topic": "Pyramid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of assertions in tests?",
+   "a": "Assertions compare actual results with expected ones and fail the test when they differ. Without them a script only performs actions and verifies nothing. Clear assertion messages help diagnose failures quickly.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Jenkins?",
+   "a": "Jenkins is an open-source automation server used to build, test and deploy software through jobs and pipelines. It has a large plugin ecosystem, and pipelines can be defined as code in a Jenkinsfile. Check current documentation for installation and plugin details.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a build agent and a runner and why do they matter for tests?",
+   "a": "Both are machines or containers that execute pipeline jobs, with agent used by Jenkins and Azure DevOps and runner used by GitHub Actions and GitLab. Their OS, resources and installed tools affect test behaviour and speed. Self-hosted ones give control but need maintenance.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mask production data for testing?",
+   "a": "Replace sensitive fields such as names, emails and card numbers with realistic but fake values while keeping formats and relationships intact, using masking tools or scripts. This preserves useful data characteristics and meets privacy rules such as GDPR. Verify that masking is irreversible.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calculate and use the flaky test rate?",
+   "a": "Flaky rate is the number of tests with inconsistent outcomes on the same code divided by total tests over a period. Track it per suite and per test with CI history. Use it to prioritise stabilisation and to decide on quarantine.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement data-driven tests in pytest?",
+   "a": "Use @pytest.mark.parametrize with inline data or load rows from CSV or JSON into the parameters. For example, @pytest.mark.parametrize(\"user,pwd,ok\", rows). Give each case an id so reports show meaningful names.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run UI tests inside Docker containers?",
+   "a": "Use an image containing the browser and driver, or Selenium Grid or Playwright images, and run headless. Configure shared memory and resources appropriately, and mount volumes to retrieve reports. Check current image documentation for options.",
+   "topic": "Docker",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test code that depends on time, randomness or external services?",
+   "a": "Inject clocks and random seeds so they can be controlled, and use fakes, stubs or service virtualisation for external systems. Combine with a few contract or sandbox tests that touch real services. This makes tests deterministic and fast.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose a monorepo versus separate repos for test code?",
+   "a": "Keeping tests in the same repository as the application makes changes atomic and tests easy to keep in sync, and suits close developer ownership. A separate repo suits shared cross-system suites or different release cycles. Consider access control, CI complexity and ownership when deciding.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make tests repeatable when they change shared data?",
+   "a": "Use unique data per run, such as timestamps or UUIDs, create and delete data within the test, or restore a known baseline before each run. Avoid depending on data left by others. Use transactions or isolated tenants where supported.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a central test results dashboard?",
+   "a": "Collect standard result formats such as JUnit XML or JSON from all pipelines into a database or tool such as ReportPortal, then build views for trends, flaky tests, durations and failure categories. Add links to builds and artifacts. Make it self-service and keep data retention reasonable.",
+   "topic": "Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you store and use secrets in CI test pipelines?",
+   "a": "Keep secrets in the CI system's encrypted secrets store or a vault, inject them as environment variables at runtime, and mask them in logs. Never commit them to the repository. Use least-privilege test accounts and rotate credentials.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "What are some basic metrics for an automation suite?",
+   "a": "Common ones are pass rate, execution time, flaky test rate, number of automated tests, coverage of requirements and defects found by automation. They show health and value of the suite. Use them to improve, not to compare people.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Docker and why do testers use it?",
+   "a": "Docker packages an application and its dependencies into containers that run consistently anywhere. Testers use it to spin up test environments, databases, browsers and mock services quickly and reproducibly. It removes it works on my machine problems.",
+   "topic": "Docker",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which engineering metrics would you track for test automation health, and what pitfalls exist?",
+   "a": "Track flaky rate, mean time to detect failure causes, suite duration, defect escape rate and maintenance effort, perhaps alongside DORA metrics such as lead time and change failure rate. Pitfalls include optimising for test count or coverage and using metrics to judge individuals. Use trends and context in discussions.",
+   "topic": "Metrics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a library and a framework?",
+   "a": "A library is a collection of functions you call when you need them. A framework defines the overall structure and calls your code through hooks, often called inversion of control. Test frameworks like pytest call your test functions, while a library like requests is called by you.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is docker-compose and how can it help in testing?",
+   "a": "Docker Compose defines multi-container setups in a YAML file, so one command starts an application, database and test runner together. It gives repeatable integration environments. Teams use it locally and in CI.",
+   "topic": "Docker",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between setup/teardown and fixtures?",
+   "a": "Setup and teardown are methods run before and after tests to prepare and clean state. Fixtures, as in pytest, are more flexible provider functions with scope and dependency injection that can yield resources and clean up afterwards. Both aim to keep tests isolated and tidy.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a flaky test?",
+   "a": "A flaky test passes and fails intermittently without any change to the code or test. Causes include timing issues, shared data, environment instability and test order dependence. Flaky tests erode trust in the suite.",
+   "topic": "Flaky",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are ephemeral or on-demand test environments?",
+   "a": "They are environments created automatically for a branch or pull request and destroyed afterwards, often using containers or infrastructure as code. They avoid contention for shared environments and give clean state. They require automation and sometimes cost control.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a linear (record and playback) framework?",
+   "a": "A linear framework records user actions and replays them as a script with little structure. It is quick to create but brittle, with duplicated steps and hard-coded data. It suits quick demos or throw-away checks, not long-lived suites.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you trigger tests on a schedule as well as on commits?",
+   "a": "Use cron triggers, such as the schedule event in GitHub Actions or the cron trigger in Jenkins. Run quick suites on every commit and heavier regression or cross-browser suites nightly. This balances feedback speed and coverage.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid quality gates becoming a bottleneck or being gamed?",
+   "a": "Keep gates few, fast and meaningful, and base them on outcomes such as escaped defects, not only coverage numbers. Review them with data, allow justified overrides with audit trails, and pair them with team ownership. Revisit thresholds periodically.",
+   "topic": "Quality gates",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle logging in a framework?",
+   "a": "Use a standard logging library with levels, write to console and files, and include context such as test name and step. Avoid noisy debug output in normal runs. Attach logs to the report for failed tests.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle test environment instability that causes false failures?",
+   "a": "Add health checks before tests begin, retry only environment-level connection errors, and separate infrastructure failures from test failures in reports. Use ephemeral environments where possible and work with DevOps to fix root causes. Track environment-related failure rates.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you speed up a slow test pipeline?",
+   "a": "Run tests in parallel and shard them across agents, run only affected tests where possible, cache dependencies and Docker layers, and move checks to lower layers of the pyramid. Remove redundant tests and use faster environments. Measure stage durations to find the real bottleneck.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "What test environments are commonly used and how do they differ?",
+   "a": "Typical environments are development, QA or test, staging (pre-production) and production. QA is for functional testing, staging mirrors production for final validation, and production is live. Names and number vary between organisations.",
+   "topic": "Environments",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a test double and what types exist?",
+   "a": "A test double replaces a real dependency in tests. Common types are dummies, stubs that return canned answers, spies that record calls, mocks that verify interactions and fakes with simple working implementations. Using them makes tests faster and more deterministic.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure a test automation project folder layout?",
+   "a": "Common layout separates tests, page or service objects, utilities, configuration, test data, and reports into distinct folders. Keep environment config outside code and name files consistently. A clear structure helps onboarding and scaling.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Builder pattern help with test data?",
+   "a": "A builder lets you create objects step by step with sensible defaults and override only the fields relevant to a test, for example UserBuilder().withRole(admin).build(). This keeps tests short and intention-revealing. It avoids long constructors and duplicate setup.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run tests in parallel safely?",
+   "a": "Make tests independent, avoid shared mutable state, give each worker its own browser session and data, and use thread-safe constructs. Use tools like pytest-xdist or TestNG parallel settings and check current documentation. Debug failures by running tests serially to confirm they are not parallelism issues.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define quality gates for a release pipeline?",
+   "a": "Agree measurable criteria such as all critical tests passing, flaky rate under a threshold, no open blocker defects, coverage on changed code, and security scan results. Automate enforcement in the pipeline and make failures visible. Review gates regularly so they stay realistic.",
+   "topic": "Quality gates",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you shift tests down the pyramid on an existing UI-heavy suite?",
+   "a": "Analyse each UI test to see what it really verifies, and replace business logic checks with API or unit tests. Keep a small set of critical end-to-end journeys in the UI. Work with developers to add testability hooks and track the proportion of tests per layer.",
+   "topic": "Pyramid",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do pytest fixtures work and what scopes exist?",
+   "a": "A fixture is a function marked with @pytest.fixture that provides setup data or resources to tests via arguments, and can yield to run teardown. Scopes are function, class, module, package and session. Use the narrowest scope that is reasonably cheap to avoid shared state.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the ice-cream cone an anti-pattern?",
+   "a": "An ice-cream cone has many slow UI tests, few integration tests and very few unit tests, the inverse of the pyramid. It leads to slow, flaky pipelines and late feedback. The fix is to push checks down to lower layers where possible.",
+   "topic": "Pyramid",
+   "level": "Mid"
+  },
+  {
+   "q": "What design patterns are commonly used in test automation?",
+   "a": "Page Object, Factory for creating drivers or data, Singleton for shared config (used carefully), Strategy for varying behaviour such as different browsers, Builder for test data, and Facade for simplifying workflows. Patterns should serve clarity and not be applied for their own sake. Overuse adds unnecessary complexity.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid a bloated base test class?",
+   "a": "Prefer composition and fixtures over deep inheritance, and keep utilities in focused helper classes. Limit the base class to genuine shared setup. This keeps tests easier to understand and change.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make the automation framework itself testable and reliable?",
+   "a": "Write unit tests for helpers and utilities, version and review framework changes, and validate against a stable sample application. Use semantic versioning for shared libraries and run framework health checks in CI. Treat the framework as a product with documentation and support.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a pipeline stage and what stages would a test pipeline have?",
+   "a": "A stage is a logical step in a pipeline. A typical test pipeline has checkout, install dependencies, lint, unit tests, build, deploy to test environment, integration or API tests, UI tests, and publish reports. Failing early stops later, more expensive stages.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle test data cleanup after automated runs?",
+   "a": "Delete created records via API or database in teardown, or use unique prefixes and a scheduled cleanup job. For databases, rollback transactions or reset snapshots. Make cleanup idempotent and resilient so a failed test does not leave state.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Screenplay pattern?",
+   "a": "Screenplay models tests around actors who have abilities, perform tasks and ask questions, which gives a readable, user-centred style. It improves composability and separation compared to page objects in large suites. Serenity BDD is a known implementation, so check current documentation.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GitHub Actions?",
+   "a": "GitHub Actions is a CI/CD service built into GitHub that runs workflows defined in YAML files under .github/workflows. Workflows are triggered by events such as push or pull request and run jobs on hosted or self-hosted runners. It has a marketplace of reusable actions.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data-driven framework?",
+   "a": "In data-driven testing the same test logic runs repeatedly with different input data taken from external sources such as CSV, Excel, JSON or databases. This separates test data from test code and increases coverage with little extra code. Frameworks like pytest parametrize or TestNG data providers support it.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you orchestrate Selenium Grid or Playwright at scale with containers?",
+   "a": "Run grid nodes or browser containers on an orchestrator that autoscale on queue length, with sessions isolated and recycled. Capture video and logs per session and handle timeouts and cleanup. Check current documentation for supported images and deployment models, or consider managed cloud grids.",
+   "topic": "Docker",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep staging close to production for reliable testing?",
+   "a": "Use the same infrastructure as code, versions and configuration, with similar data volume and shape through masked copies. Document and monitor the differences that remain, such as scale. Parity reduces surprises after release.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep page objects free of assertions, and is that always right?",
+   "a": "The common guidance is that page objects expose actions and state, while tests hold assertions, which keeps pages reusable and tests expressive. Some teams allow simple verification helpers inside page objects for readability. The key is consistency within the team.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design infrastructure for fast parallel execution at scale?",
+   "a": "Use containers on an orchestrated cluster, such as Kubernetes or a cloud grid, that scale runners with demand, with test sharding based on historical timings. Centralise artifacts and results, and keep tests stateless. Monitor cost and utilisation, and check current documentation for the chosen platform.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should test code be kept in version control such as Git?",
+   "a": "Version control tracks changes, allows collaboration, code review and rollback, and links tests to application versions. It also triggers CI builds on every commit. Test code deserves the same discipline as production code.",
+   "topic": "Version control",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CI/CD?",
+   "a": "Continuous Integration merges and builds code frequently with automated tests on each change. Continuous Delivery keeps software always releasable, and Continuous Deployment releases automatically after passing checks. For testers it means tests run automatically and give quick feedback.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between building a custom framework and using an existing one?",
+   "a": "Consider team skills, project needs, maintenance cost, community support and time to value. Existing tools such as Playwright or pytest cover most needs, so a thin layer on top is often enough. Build custom only for requirements not met by off-the-shelf tools.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure test automation, including accounts, tokens and artifacts?",
+   "a": "Use dedicated least-privilege test accounts, store secrets in a vault and mask them in logs, and scrub screenshots and traces of sensitive data. Restrict who can modify pipelines and runners, and rotate credentials. Include dependency and image scanning.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you write a simple GitHub Actions workflow to run pytest on each pull request?",
+   "a": "Create a YAML file with on: pull_request, a job on ubuntu-latest, steps to checkout, set up Python, install requirements, and run pytest. Add a step to upload reports as artifacts. Check current documentation for action versions.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "What is code coverage and what are its limits?",
+   "a": "Code coverage measures the portion of code executed by tests, such as lines or branches. High coverage does not prove tests assert anything meaningful, and low coverage reveals untested areas. Use it as a guide, not a goal in itself.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a test data service for a large organisation?",
+   "a": "Provide APIs and self-service tooling that create, reserve and release data on demand, with synthetic generation and masked production subsets. Include data versioning, privacy controls and cleanup policies. Integrate with pipelines so tests request data rather than hard-code it.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a test runner and give examples?",
+   "a": "A test runner discovers, executes and reports on tests. Examples are pytest, unittest, JUnit, TestNG, Mocha and NUnit. It also manages setup and teardown, parameters and markers or tags.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Robot Framework?",
+   "a": "Robot Framework is an open-source, keyword-driven automation framework with a tabular syntax and many libraries, such as SeleniumLibrary and RequestsLibrary. Tests are readable by non-programmers, and custom keywords can be written in Python. Check current documentation for library versions and features.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where do contract tests and API tests fit in the test pyramid?",
+   "a": "They sit in the middle layer, testing service behaviour and agreements without the cost and fragility of the UI. Consumer-driven contract tests catch breaking changes between services early. They are particularly valuable in microservices.",
+   "topic": "Pyramid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Jenkinsfile and what is the difference between declarative and scripted pipelines?",
+   "a": "A Jenkinsfile defines a pipeline as code stored with the project. Declarative syntax has a structured, opinionated format with pipeline, stages and steps blocks, while scripted uses Groovy more freely. Declarative is recommended for most cases, but check current Jenkins documentation.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is test reporting important in an automation framework?",
+   "a": "Reports show which tests passed or failed, why they failed, and how results trend over time. Good reports include logs, screenshots, durations and links to the build. They help teams triage quickly and decide on release readiness.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a modular automation framework?",
+   "a": "A modular framework splits the application into independent modules or functions, each with its own reusable script. Test cases call these modules, so a change in one area affects only one module. It is the basis for patterns like page objects.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is parallel test execution and why use it?",
+   "a": "Parallel execution runs multiple tests at the same time across threads, processes or machines to shorten total run time. It is essential for large suites in CI. It requires isolated test data and thread-safe drivers or sessions.",
+   "topic": "Parallel",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the options for creating test data in automation?",
+   "a": "Options include creating data through API calls, direct database inserts or scripts, using factory libraries, restoring database snapshots and generating synthetic data with libraries like Faker. APIs are usually the best balance of speed and realism. Always clean up or use unique data.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hybrid framework?",
+   "a": "A hybrid framework combines approaches, for instance modular design with data-driven and keyword-driven features, to use the strengths of each. It is the most common real-world style. The key is keeping it simple enough for the team to maintain.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a scalable framework supporting web, API and mobile tests?",
+   "a": "Create a layered design with shared core services for config, logging, reporting and data, and separate adapters for web, API and mobile drivers. Keep tests free of tool-specific code behind interfaces so tools can change. Use a common runner and reporting so results appear together in CI.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep a framework maintainable as it grows?",
+   "a": "Enforce coding standards and code review, remove duplication, write helper libraries with their own tests, and delete obsolete tests. Document conventions and keep dependencies updated. Track maintenance cost as a metric.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "Name some common test reporting tools.",
+   "a": "Examples are Allure Report, ExtentReports, pytest-html, ReportPortal and built-in runner reports such as TestNG or JUnit XML. CI servers can also display JUnit XML results. Choose based on features and ease of integration, and check current documentation for setup.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is test sharding in CI?",
+   "a": "Sharding splits a suite into subsets that run on separate machines or jobs at the same time. Splits may be by file count or by historical duration for balance. Results are merged into one report afterwards.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Page Object Model?",
+   "a": "POM represents each page or component of the UI as a class that holds locators and actions. Tests call these methods rather than raw locators, so a UI change is fixed in one place. It improves readability and reduces duplication.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a keyword-driven framework?",
+   "a": "Keyword-driven testing describes tests as sequences of keywords such as Login or ClickButton plus parameters, usually in tables. The framework maps each keyword to code. Non-programmers can compose tests, and Robot Framework is a well-known example.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design pipeline-as-code to be reusable across many repositories?",
+   "a": "Create shared templates or libraries, such as Jenkins shared libraries, GitHub reusable workflows or composite actions, with parameters for project differences. Version them and test changes in a sandbox. This keeps standards consistent while allowing customisation.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "Should you use automatic retries for failing tests?",
+   "a": "Retries can keep a pipeline moving but they hide real flakiness and genuine intermittent bugs. If used, limit to one or two, report retried tests clearly and track them. Use retries as a temporary measure while fixing the underlying cause.",
+   "topic": "Flaky",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quality gate?",
+   "a": "A quality gate is an automated check that must pass before code moves forward, such as all critical tests passing, coverage above a threshold or no high-severity vulnerabilities. It enforces standards consistently. Tools like SonarQube provide gates.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage configuration across multiple environments?",
+   "a": "Use config files or environment variables per environment, selected by a flag such as ENV=staging. Keep secrets outside the repo, using CI secrets or a vault. Provide sensible defaults for local runs.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  }
+ ]
+}

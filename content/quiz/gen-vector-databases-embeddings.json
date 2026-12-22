@@ -1,0 +1,115 @@
+{
+ "title": "Vector Databases & Embeddings — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is an embedding?",
+   "options": [
+    "A compressed copy of the original text that can be decoded back into it exactly",
+    "A dense numeric vector that represents meaning, so similar items lie close together",
+    "A keyword index mapping each word to the list of documents that contain it, as in BM25",
+    "A hash of the content that is used to detect exact duplicate documents"
+   ],
+   "answer": 1,
+   "explain": "Embedding models map text, images or other data to vectors whose distances reflect semantic similarity."
+  },
+  {
+   "q": "What does cosine similarity measure?",
+   "options": [
+    "The straight-line distance between the tips of two vectors",
+    "How many dimensions two vectors share with the same sign",
+    "The sum of element-wise products, including vector length",
+    "The angle between two vectors, ignoring their magnitude"
+   ],
+   "answer": 3,
+   "explain": "Cosine looks only at direction; the dot product also depends on length, and Euclidean distance on position."
+  },
+  {
+   "q": "Why must queries and documents be embedded with the same model?",
+   "options": [
+    "Each model has its own vector space, so cross-model distances are meaningless",
+    "Vector databases reject query vectors that come from another provider",
+    "Mixing models only slows search down; the similarity scores remain comparable",
+    "Different models use different tokenizers, which breaks metadata filters"
+   ],
+   "answer": 0,
+   "explain": "Changing the embedding model means re-embedding the corpus and rebuilding the index."
+  },
+  {
+   "q": "Why do vector databases use approximate nearest neighbour (ANN) search?",
+   "options": [
+    "Because exact nearest neighbour search is mathematically impossible in high dimensions",
+    "To return more diverse results than exact search would give for the same query",
+    "To find close matches far faster than scanning every vector, at a small cost in recall",
+    "Because approximate search saves storage by discarding the original vectors"
+   ],
+   "answer": 2,
+   "explain": "ANN indexes such as HNSW or IVF trade a little accuracy for large speed-ups; exact search is possible but slow at scale."
+  },
+  {
+   "q": "What is hybrid search?",
+   "options": [
+    "Searching an in-memory index first and falling back to an on-disk index",
+    "Querying two different embedding models and averaging their vectors into one query",
+    "Applying metadata filters before vector search instead of after it runs",
+    "Combining keyword (e.g. BM25) and vector retrieval and fusing the ranked results"
+   ],
+   "answer": 3,
+   "explain": "Keyword search catches exact terms and IDs while vectors catch meaning; fusion such as RRF combines them."
+  },
+  {
+   "q": "What does reciprocal rank fusion (RRF) do?",
+   "options": [
+    "Merges ranked lists by summing 1/(k + rank) for each document",
+    "Normalises each list's raw scores and keeps the highest one per document",
+    "Re-scores the top results with a cross-encoder reading query and text",
+    "Drops documents that appear in only one of the ranked result lists"
+   ],
+   "answer": 0,
+   "explain": "RRF uses ranks rather than raw scores, so it needs no score normalisation across retrievers."
+  },
+  {
+   "q": "What is the key difference between a bi-encoder and a cross-encoder?",
+   "options": [
+    "A cross-encoder embeds query and document separately; a bi-encoder scores them together",
+    "A bi-encoder handles two languages; a cross-encoder works across many languages at once",
+    "A bi-encoder embeds query and document separately; a cross-encoder scores them together",
+    "A bi-encoder produces sparse keyword vectors; a cross-encoder produces dense vectors"
+   ],
+   "answer": 2,
+   "explain": "Bi-encoders allow precomputed document vectors for fast retrieval; cross-encoders are slower but more accurate rerankers."
+  },
+  {
+   "q": "What does recall@k measure in retrieval evaluation?",
+   "options": [
+    "The share of the top k returned results that are relevant to the query",
+    "The share of relevant documents that appear in the top k results",
+    "The rank position of the first relevant document in the results",
+    "How often the top result exactly matches the labelled answer"
+   ],
+   "answer": 1,
+   "explain": "Recall@k asks how much of what is relevant was found; the share of the top k that is relevant is precision@k."
+  },
+  {
+   "q": "In an HNSW index, what does raising efSearch typically do?",
+   "options": [
+    "Raises recall at the cost of higher query latency",
+    "Lowers memory use by storing fewer links per node in the graph",
+    "Speeds up index building but leaves query recall unchanged",
+    "Reduces latency by visiting fewer candidate nodes per query"
+   ],
+   "answer": 0,
+   "explain": "efSearch sets the candidate list size at query time; larger values explore more of the graph."
+  },
+  {
+   "q": "What is product quantization (PQ)?",
+   "options": [
+    "Converting each float dimension into a single bit based on whether it is positive",
+    "Multiplying vectors by a random matrix to project them into far fewer dimensions",
+    "Rounding each 32-bit float dimension to an 8-bit integer using a per-dimension min-max range",
+    "Splitting vectors into sub-vectors and encoding each with a small learned codebook"
+   ],
+   "answer": 3,
+   "explain": "PQ gives high compression with some accuracy loss; per-dimension int8 is scalar quantization and sign bits are binary quantization."
+  }
+ ]
+}

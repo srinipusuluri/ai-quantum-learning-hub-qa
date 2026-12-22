@@ -1,0 +1,115 @@
+{
+ "title": "Salesforce Flow & Automation Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which flow type runs when a record is created or updated, without user interaction?",
+   "options": [
+    "Screen flow",
+    "Record-triggered flow",
+    "Autolaunched flow with no trigger",
+    "Schedule-triggered flow only"
+   ],
+   "answer": 1,
+   "explain": "Record-triggered flows fire automatically on DML events for an object."
+  },
+  {
+   "q": "When is a before-save record-triggered flow preferred over after-save?",
+   "options": [
+    "When creating related child records for the triggering record",
+    "When sending an email alert",
+    "When calling an external service",
+    "When only updating fields on the triggering record"
+   ],
+   "answer": 3,
+   "explain": "Before-save flows update the same record without extra DML and are much faster."
+  },
+  {
+   "q": "What does a Get Records element do inside a flow?",
+   "options": [
+    "Queries Salesforce records and stores them in variables",
+    "Deletes all of the records that match the given criteria",
+    "Displays a screen to the user",
+    "Publishes a platform event"
+   ],
+   "answer": 0,
+   "explain": "Get Records is the flow equivalent of a SOQL query."
+  },
+  {
+   "q": "Why should you avoid putting Get Records or DML elements inside a flow loop?",
+   "options": [
+    "Loop elements cannot contain any other elements inside them",
+    "They force the whole flow to run in the user's browser session",
+    "They can exceed governor limits when many records are processed",
+    "They need a Screen element placed before every single iteration"
+   ],
+   "answer": 2,
+   "explain": "Per-iteration queries or DML count against limits; collect records and act once after the loop."
+  },
+  {
+   "q": "What is the role of a fault path in a flow?",
+   "options": [
+    "It speeds up the flow's execution",
+    "It deactivates the flow permanently",
+    "It retries the failed element automatically until the transaction succeeds",
+    "It handles an element's errors, such as by logging or showing a message"
+   ],
+   "answer": 3,
+   "explain": "Fault connectors let you handle failures gracefully instead of the user seeing an unhandled error."
+  },
+  {
+   "q": "Which feature allows a flow to wait until a time before continuing, for example three days after a record changes?",
+   "options": [
+    "Decision element with a date formula",
+    "Assignment element",
+    "Scheduled path or Wait element",
+    "Subflow variable"
+   ],
+   "answer": 2,
+   "explain": "Scheduled paths and Wait elements pause the interview until a set time or event."
+  },
+  {
+   "q": "How can you prevent a record-triggered flow from re-running endlessly on its own updates?",
+   "options": [
+    "Turn off all validation rules",
+    "Add entry conditions that check the field actually changed",
+    "Switch to an after-save flow, since those cannot re-trigger themselves",
+    "Increase the batch size"
+   ],
+   "answer": 1,
+   "explain": "Entry conditions such as comparing with the prior value stop recursive triggering."
+  },
+  {
+   "q": "What is a subflow useful for?",
+   "options": [
+    "Reusing common logic by calling one flow from another",
+    "Replacing page layouts",
+    "Scheduling reports to run",
+    "Converting a flow into equivalent Apex code automatically"
+   ],
+   "answer": 0,
+   "explain": "Subflows centralise shared logic so it can be maintained in one place."
+  },
+  {
+   "q": "Which tool lets you troubleshoot a flow by stepping through it with sample data?",
+   "options": [
+    "Developer Console execution log only",
+    "Data Loader preview",
+    "Debug in Flow Builder",
+    "Setup Audit Trail"
+   ],
+   "answer": 2,
+   "explain": "Debug lets you run a flow with chosen inputs and inspect each element's result."
+  },
+  {
+   "q": "What happens to the order of execution when a flow, validation rules and Apex triggers all exist on one object?",
+   "options": [
+    "All automation runs in parallel and the last one to finish wins the update",
+    "A fixed, documented order: before-save flows run ahead of before triggers",
+    "Flows run after everything else, including after triggers and the commit",
+    "The order is random per save"
+   ],
+   "answer": 1,
+   "explain": "Salesforce follows a documented order, where before-save flows run ahead of before triggers."
+  }
+ ]
+}

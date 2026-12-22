@@ -1,0 +1,606 @@
+{
+ "title": "React Basics: Zero to Hero — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What is React and what problem does it solve?",
+   "a": "React is a JavaScript library for building user interfaces from reusable components. You describe what the UI should look like for a given state, and React updates the DOM efficiently when state changes. It focuses on the view layer and leaves routing and data fetching to other tools.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is JSX?",
+   "a": "JSX is a syntax extension that looks like HTML inside JavaScript: `<h1 className=\"t\">Hi {name}</h1>`. A build tool compiles it to function calls (jsx/createElement). It is an expression, so you can embed JavaScript in curly braces.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the JSX rules to remember?",
+   "a": "Return a single root element or a fragment `<>...</>`, close all tags, use className and htmlFor, and write attributes in camelCase like onClick. Style takes an object: `style={{color:'red'}}`. Curly braces embed expressions, not statements.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a component?",
+   "a": "A component is a function that returns UI, with a name starting with an uppercase letter: `function Greeting({name}) { return <p>Hello {name}</p>; }`. Components compose into trees. Modern React uses function components with hooks; class components are legacy.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are props?",
+   "a": "Props are read-only inputs passed from parent to child, like `<Greeting name=\"Ann\" />`. Child components must not modify them. Data flows one way, downward.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is state and how is it different from props?",
+   "a": "State is data a component owns and can change over time, managed with useState. Props come from the parent and are read-only to the child. Changing state triggers a re-render.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does useState work?",
+   "a": "`const [count, setCount] = useState(0);` returns the current value and a setter. Calling the setter schedules a re-render with the new value. Never mutate state directly; set a new value.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use the functional update form of setState?",
+   "a": "`setCount(c => c + 1)` uses the latest pending state, whereas `setCount(count + 1)` reads the value from the current render. Calling the latter twice in one handler only increments once. Use the functional form when the next state depends on the previous.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you render lists and conditionals?",
+   "a": "Use `items.map(i => <li key={i.id}>{i.name}</li>)` for lists, and `&&`, ternaries, or early returns for conditionals. Beware `count && <X/>` rendering 0 when count is 0; use `count > 0 &&`.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do list items need a key?",
+   "a": "Keys let React match items between renders so it can reorder, add, and remove DOM nodes correctly and preserve component state. Use stable unique ids, not array indexes for dynamic lists. Keys only need to be unique among siblings.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle events?",
+   "a": "Pass a function to camelCase props: `<button onClick={handleClick}>`. Do not call it inline like onClick={handleClick()}. Handlers receive a synthetic event with preventDefault and stopPropagation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between controlled and uncontrolled inputs?",
+   "a": "A controlled input's value is held in state via value and onChange, making React the source of truth. An uncontrolled input keeps its own DOM state and is read with a ref or on submit. Controlled is typical for validation and dependent UI.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you share state between sibling components?",
+   "a": "Lift state up to their nearest common parent and pass the value and setter down as props. For deeply nested sharing, use context or a state library. Keep state as close as possible to where it is used.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `children` prop do?",
+   "a": "It contains whatever is nested between a component's tags: `<Card><p>x</p></Card>` gives Card props.children. It enables wrapper and layout components and composition.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you style React components?",
+   "a": "Options include plain CSS or CSS modules, inline style objects, CSS-in-JS libraries, and utility frameworks like Tailwind. Choose by team convention. Class names are set with className.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a new React project?",
+   "a": "Use a framework or build tool such as Vite or Next.js; check current documentation for the recommended starting point. For example, `npm create vite@latest` scaffolds a React app. Create React App is no longer recommended.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the virtual DOM and reconciliation?",
+   "a": "React keeps a lightweight description of the UI, and on each render it compares the new element tree with the previous one and applies only the minimal real DOM changes. The diffing assumes different element types produce different trees and uses keys for lists.",
+   "topic": "Rendering",
+   "level": "Mid"
+  },
+  {
+   "q": "When does a component re-render?",
+   "a": "When its state changes, when its parent re-renders (even with unchanged props, by default), or when a context it reads changes. Re-render means calling the function again, not necessarily touching the DOM. React.memo can skip re-renders if props are shallow equal.",
+   "topic": "Rendering",
+   "level": "Mid"
+  },
+  {
+   "q": "What does React.StrictMode do?",
+   "a": "In development it double-invokes renders and effects to surface impure code and missing cleanup. It does not affect production builds. If an effect running twice breaks, it likely lacks proper cleanup.",
+   "topic": "Rendering",
+   "level": "Mid"
+  },
+  {
+   "q": "How does React batch state updates?",
+   "a": "Updates in the same event or tick are grouped into a single re-render, and since React 18 this applies everywhere, including timeouts and promises. State changes are applied on the next render, so reading state right after calling a setter gives the old value. Use flushSync only in rare cases.",
+   "topic": "Rendering",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why must rendering be pure?",
+   "a": "React may call components multiple times, pause, or discard renders (strict mode, concurrent rendering), so render should only compute JSX from props, state, and context. Side effects like mutating external variables, network calls, or subscriptions belong in event handlers or effects.",
+   "topic": "Rendering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is concurrent rendering?",
+   "a": "React 18 can interrupt and prioritize rendering work, keeping urgent updates like typing responsive. Features include useTransition, useDeferredValue, and Suspense. Check current documentation for current APIs.",
+   "topic": "Rendering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does changing a key reset component state?",
+   "a": "A different key makes React treat it as a new component, unmounting the old one and mounting a fresh instance with initial state. This is a clean way to reset a form when an id changes, instead of syncing state in effects.",
+   "topic": "Rendering",
+   "level": "Mid"
+  },
+  {
+   "q": "What are fragments and portals?",
+   "a": "Fragments `<>...</>` group children without extra DOM nodes. Portals via createPortal render children into a different DOM node, like document.body, for modals and tooltips, while keeping React tree behavior such as event bubbling.",
+   "topic": "Rendering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is useEffect for?",
+   "a": "It runs side effects after render, such as fetching, subscriptions, timers, or DOM manipulation. Syntax: `useEffect(() => { ...; return cleanup }, [deps])`. The effect re-runs when dependencies change.",
+   "topic": "useEffect",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do the different dependency arrays mean?",
+   "a": "No array runs after every render, an empty array `[]` runs on mount only (and cleanup on unmount), and an array with values re-runs when any value changes. Include every reactive value used inside the effect; the lint rule react-hooks/exhaustive-deps helps.",
+   "topic": "useEffect",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is cleanup needed in an effect?",
+   "a": "Cleanup removes subscriptions, listeners, timers, or cancels requests when dependencies change or the component unmounts. Without it you leak resources or update state after unmount. Example: return () => clearInterval(id).",
+   "topic": "useEffect",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common useEffect pitfalls?",
+   "a": "Missing or wrong dependencies cause stale closures, object or function dependencies recreated every render cause loops, and updating state unconditionally inside an effect causes infinite renders. Many effects are unnecessary; compute derived values during render instead.",
+   "topic": "useEffect",
+   "level": "Advanced"
+  },
+  {
+   "q": "When you might not need an effect?",
+   "a": "Deriving data from props or state should happen during render, user-triggered logic belongs in event handlers, and resetting state can use keys. Effects are for synchronizing with external systems. The docs section 'You Might Not Need an Effect' covers this.",
+   "topic": "useEffect",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid race conditions when fetching in an effect?",
+   "a": "Track whether the effect is still current and ignore stale responses with a flag, or abort with AbortController in cleanup. For example `let ignore=false; fetch(...).then(d=>{ if(!ignore) setData(d) }); return ()=>{ignore=true}`. Libraries like TanStack Query handle this.",
+   "topic": "useEffect",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between useEffect and useLayoutEffect?",
+   "a": "useEffect runs after the browser paints, while useLayoutEffect runs synchronously after DOM mutations but before paint, useful for measuring layout. Prefer useEffect, as layout effects block painting.",
+   "topic": "useEffect",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Rules of Hooks?",
+   "a": "Call hooks only at the top level of function components or custom hooks, never in loops, conditions, or nested functions. React relies on call order to associate state with hooks. The ESLint plugin enforces this.",
+   "topic": "Hooks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is useRef used for?",
+   "a": "It holds a mutable value that persists across renders without causing re-renders, via `ref.current`. Common uses are accessing DOM nodes (`<input ref={ref}/>`) and storing timer ids or previous values. Do not read or write refs during render for logic.",
+   "topic": "Hooks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does useMemo do?",
+   "a": "It caches a computed value between renders until its dependencies change: `const sorted = useMemo(() => sort(items), [items])`. Use it for expensive calculations or to keep referential equality. It is a performance hint, not a semantic guarantee.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What does useCallback do?",
+   "a": "It returns a memoized function that stays the same across renders until dependencies change. Useful when passing callbacks to memoized children or as effect dependencies. It does nothing helpful if the child isn't memoized.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "useMemo versus useCallback versus React.memo?",
+   "a": "useMemo caches a value, useCallback caches a function (equivalent to useMemo(() => fn)), and React.memo memoizes a whole component based on props. They work together: memo only helps if props stay referentially stable. Measure before adding them.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is useReducer and when to prefer it?",
+   "a": "`const [state, dispatch] = useReducer(reducer, init)` manages complex state transitions through actions and a pure reducer. It is useful when state has many related fields or next state depends on logic. It also makes testing the reducer easy.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a stale closure in hooks?",
+   "a": "A function captures the state or props from the render it was created in, so a delayed callback or effect with missing dependencies sees old values. Fix by listing dependencies, using functional updates, or storing the latest value in a ref.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does useId, useTransition, and useDeferredValue do?",
+   "a": "useId generates stable unique ids for accessibility attributes. useTransition marks state updates as non-urgent, and useDeferredValue defers re-rendering with a value. Check current documentation for details and recent hooks.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "How does useImperativeHandle and forwardRef work?",
+   "a": "forwardRef lets a component receive a ref from its parent and attach it to an inner node; useImperativeHandle customizes what the parent sees on the ref. Newer React versions may allow ref as a regular prop; check current documentation.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom hook?",
+   "a": "A function whose name starts with `use` that calls other hooks to reuse stateful logic, e.g. `function useToggle(init=false){ const [on,setOn]=useState(init); return [on, ()=>setOn(o=>!o)]; }`. Each call gets its own independent state.",
+   "topic": "Custom Hooks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you write a useFetch or useDebounce hook?",
+   "a": "useDebounce keeps a debounced value: state plus an effect with setTimeout and clearTimeout cleanup on [value, delay]. useFetch holds data, loading, and error states and handles aborting stale requests. For production fetching, prefer a library.",
+   "topic": "Custom Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "Do custom hooks share state between components?",
+   "a": "No. Each component calling the hook gets its own state, because state belongs to the component calling useState inside. To share state, use context, a store, or lift state up.",
+   "topic": "Custom Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Context API?",
+   "a": "Context lets you pass data deeply without prop drilling: create with createContext, provide with `<Ctx.Provider value={v}>`, and consume with useContext(Ctx). Typical uses are theme, auth user, and locale.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the performance caveat of context?",
+   "a": "All consumers re-render whenever the provider's value changes, and passing a new object literal each render triggers that every time. Memoize the value, split contexts by concern, or keep state local. Context is not a full state management replacement for rapidly changing data.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "Context versus Redux or other state libraries?",
+   "a": "Context is a transport mechanism for values, while Redux, Zustand, and similar tools add structured updates, selectors, and devtools. Choose by complexity: local state first, context for simple global values, a library for large shared state.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a form submit?",
+   "a": "Use `<form onSubmit={e => { e.preventDefault(); ... }}>` and read values from controlled state or FormData. preventDefault stops the browser's full page reload. Validate before sending.",
+   "topic": "Forms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage many form fields?",
+   "a": "Keep an object in state and update with `setForm(f => ({...f, [e.target.name]: e.target.value}))`, or use a library like React Hook Form that reduces re-renders. Validation can be on change, blur, or submit.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Actions and useActionState in newer React?",
+   "a": "React 19 introduced form actions and hooks like useActionState and useFormStatus for async submissions with pending states. Check current documentation for the exact APIs and status in your version.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find and fix performance issues in React?",
+   "a": "Profile with React DevTools Profiler to find unnecessary re-renders and slow components. Fixes include moving state down, memoization, virtualizing long lists, code splitting, and avoiding expensive work in render. Measure before optimizing.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is code splitting and lazy loading?",
+   "a": "Split the bundle so code loads on demand: `const Page = React.lazy(() => import('./Page'))` wrapped in `<Suspense fallback={...}>`. Routes are the usual split points. This cuts initial load time.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is list virtualization?",
+   "a": "Rendering only the visible rows of a long list using libraries like react-window or TanStack Virtual, instead of thousands of DOM nodes. It greatly improves scroll performance and memory use.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Does React.memo always help?",
+   "a": "No. It does a shallow props comparison on every render, which costs time, and fails when props like inline objects or functions are new each render. It helps for expensive components with stable props. The React Compiler can automate memoization; check current documentation.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the cost of inline functions and objects in props?",
+   "a": "They create new references each render, defeating memo and triggering dependency-based effects. Often it doesn't matter, but for memoized children or effect dependencies use useCallback/useMemo or hoist constants outside the component.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does routing work in a React single-page app?",
+   "a": "A router like React Router maps URL paths to components without full page reloads using the History API. Define routes, use Link for navigation, and hooks like useParams and useNavigate. Check current documentation for the API of your router version.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you protect a route?",
+   "a": "Wrap protected routes in a component that checks auth state and renders `<Navigate to=\"/login\" />` when unauthenticated. Client checks are only UX; the server must enforce authorization.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are nested routes and URL params?",
+   "a": "Nested routes render child routes inside a parent layout via an Outlet. Dynamic segments like /users/:id are read with useParams. Query strings use useSearchParams.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you fetch data in a component?",
+   "a": "Typically in useEffect with fetch or axios, storing data, loading, and error in state. Handle all three states in the UI. A data library or framework loader is often better than hand-rolled effects.",
+   "topic": "Data Fetching",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use TanStack Query or SWR?",
+   "a": "They manage caching, deduplication, background refetching, retries, and loading/error state, solving much of what hand-written fetch effects get wrong. Server state differs from client state, and these libraries treat it that way.",
+   "topic": "Data Fetching",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Suspense for data fetching?",
+   "a": "Suspense lets a component declaratively show a fallback while something it needs is loading. It works with frameworks and libraries that support it, and with the use hook in newer React; check current documentation for supported patterns.",
+   "topic": "Data Fetching",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle optimistic updates?",
+   "a": "Update the UI immediately assuming success, then roll back if the request fails. Libraries like TanStack Query provide patterns, and React offers useOptimistic in recent versions; check current documentation.",
+   "topic": "Data Fetching",
+   "level": "Mid"
+  },
+  {
+   "q": "How do error boundaries work?",
+   "a": "An error boundary catches errors during rendering, lifecycle methods, and constructors of its children and shows a fallback UI. It must be a class component (or use a library like react-error-boundary). It does not catch event handler, async, or server errors.",
+   "topic": "Error Handling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test React components?",
+   "a": "Use Jest or Vitest with React Testing Library: render the component, query like a user (getByRole, getByText), simulate events with userEvent, and assert on the output. Prefer testing behavior over implementation details.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test async behavior and mock APIs?",
+   "a": "Use findBy queries or waitFor to wait for UI changes, and mock the network with a tool like MSW instead of mocking fetch internals. Wrap effects in act where required, which Testing Library handles in most cases.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between unit, integration, and end-to-end tests here?",
+   "a": "Unit tests check hooks and components in isolation, integration tests render several components together with mocked network, and end-to-end tests with Playwright or Cypress drive a real browser. A balanced suite leans on integration tests.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prop drilling and how do you avoid it?",
+   "a": "Passing props through many intermediate components that do not use them. Avoid with composition (pass children or elements), context, or state libraries. Sometimes a bit of drilling is simpler than extra machinery.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are higher-order components and render props, and are they still used?",
+   "a": "A HOC is a function that takes a component and returns an enhanced one, and a render prop is a function prop that returns UI. Hooks replaced most use cases, but you will still see them in older codebases and libraries.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure a React project?",
+   "a": "Common approaches organize by feature, with components, hooks, and tests colocated, plus shared UI and utilities. Keep components small and focused, extract hooks for logic, and avoid deep folder hierarchies. Consistency matters more than the specific pattern.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you type props with TypeScript?",
+   "a": "Define an interface or type: `type Props = { name: string; onSave?: () => void }` and `function Card({name, onSave}: Props)`. Use React.ReactNode for children and generics for reusable components.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle accessibility in React?",
+   "a": "Use semantic HTML, label inputs with htmlFor, manage focus for modals and route changes, and use ARIA only when native elements are insufficient. Lint with eslint-plugin-jsx-a11y and test with Testing Library role queries.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between client state and server state?",
+   "a": "Client state is UI-owned data like open modals or form drafts. Server state lives on a backend, can become stale, and needs caching and synchronization. Separating them, such as useState for UI and TanStack Query for server data, simplifies code.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are React Server Components?",
+   "a": "Server Components render on the server and send their output to the client without shipping their JavaScript, and can access data sources directly. Client Components, marked with 'use client', handle interactivity and state. Check current documentation, since the model evolves with framework support.",
+   "topic": "Server Components",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Next.js add to React?",
+   "a": "Next.js is a framework adding file-based routing, server rendering, static generation, API routes or route handlers, image optimization, and bundling. The App Router builds on Server Components. Check current documentation for current conventions.",
+   "topic": "Server Components",
+   "level": "Mid"
+  },
+  {
+   "q": "SSR versus SSG versus CSR?",
+   "a": "Client-side rendering builds the UI in the browser, server-side rendering produces HTML per request, and static generation builds HTML at build time. SSR/SSG improve first paint and SEO. Frameworks can mix them per route.",
+   "topic": "Server Components",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hydration and what causes hydration mismatches?",
+   "a": "Hydration attaches event handlers to server-rendered HTML so it becomes interactive. Mismatches occur when server and client render different output, such as using Date.now(), Math.random(), or window checks during render. Fix by making initial render deterministic and moving client-only values to effects.",
+   "topic": "Server Components",
+   "level": "Advanced"
+  },
+  {
+   "q": "What can you not do in a Server Component?",
+   "a": "You cannot use state, effects, or browser-only APIs, nor event handlers. Props passed from server to client components must be serializable. Check current documentation for specific restrictions and the 'use server' directive for Server Actions.",
+   "topic": "Server Components",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between an element and a component?",
+   "a": "An element is a plain object describing what to render, like `<div/>`. A component is a function that returns elements and can be reused with props and state. React.createElement and JSX produce elements.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can't you modify state directly like `state.items.push(x)`?",
+   "a": "React compares references to detect changes, so mutating in place may not trigger a re-render and breaks memoization. Create new objects or arrays: `setItems([...items, x])` or use immutable helpers like Immer.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the lifecycle phases and their hook equivalents?",
+   "a": "Components mount, update, and unmount. In function components, useEffect with [] approximates mount and unmount cleanup, and effects with dependencies approximate updates. Class lifecycle methods like componentDidMount are the legacy equivalent.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a pure function and why does React care?",
+   "a": "A pure function returns the same output for the same input and has no side effects. React expects components to be pure in render, enabling predictable behavior, memoization, and concurrent features.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between React and ReactDOM?",
+   "a": "React contains the core component and hook logic that is renderer independent. ReactDOM renders to the browser DOM, using createRoot: `createRoot(el).render(<App/>)`. React Native is another renderer.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are default props and how do you set defaults today?",
+   "a": "Use default parameter values when destructuring: `function Btn({size='md'})`. defaultProps on function components is deprecated in favor of this. Check current documentation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pass data from child to parent?",
+   "a": "Pass a callback function as a prop that the child calls with the data, such as onChange(value). The parent updates its own state. Data flows down, events flow up.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between useState and useRef?",
+   "a": "Changing state triggers a re-render, while changing ref.current does not. Use state for values shown in the UI and refs for values like timers or DOM handles that don't affect rendering.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you conditionally add a CSS class?",
+   "a": "Use a template string or ternary: `className={active ? 'tab active' : 'tab'}`, or helper libraries like clsx. Avoid building class strings by hand with many conditions.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can't hooks be called conditionally?",
+   "a": "React stores hook state in a list ordered by call sequence, so if a hook is skipped on some renders, the indices shift and values map to the wrong hooks. Move the condition inside the hook or split into separate components.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does useSyncExternalStore work?",
+   "a": "It subscribes a component to an external store in a way compatible with concurrent rendering, taking subscribe and getSnapshot functions. State libraries use it internally. getSnapshot must return a stable value or it loops.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how React uses keys and element type in the diff algorithm.",
+   "a": "React compares trees level by level: elements of different types are torn down and rebuilt, same-type elements update props. For child lists, keys identify moved items, and without stable keys React falls back to positional matching, causing state bugs. Defining a component inside another component creates a new type every render and remounts it.",
+   "topic": "Rendering",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is defining a component inside another component an anti-pattern?",
+   "a": "The inner function is a new type on each parent render, so React unmounts and remounts it, losing state and focus and hurting performance. Define components at module level and pass data via props.",
+   "topic": "Rendering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are refs for DOM measurement and focus?",
+   "a": "Attach a ref to an element and call methods in an effect or event handler, such as `inputRef.current.focus()`. Use callback refs for dynamic needs. Avoid manipulating the DOM that React also manages.",
+   "topic": "Rendering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the React Compiler?",
+   "a": "A build-time tool that automatically memoizes components and hooks so developers need fewer manual useMemo and useCallback calls. It relies on following the Rules of React. Check current documentation for its status and setup.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common ways to manage global state?",
+   "a": "Context with useReducer for light needs, Redux Toolkit for structured large apps, and smaller stores like Zustand or Jotai. Pick the simplest that fits, and keep server data in a query library.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a reusable component library API?",
+   "a": "Favor composition with children and compound components, keep props minimal and consistent, support controlled and uncontrolled modes, forward refs, and ship accessible defaults and types. Document with Storybook and test behavior.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What security issues exist in React apps?",
+   "a": "JSX escapes text by default, but dangerouslySetInnerHTML and unsanitized URLs in href can lead to XSS. Do not store secrets in client code or trust client-side checks. Sanitize HTML with a vetted library and keep dependencies updated.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What states should a data-fetching UI handle?",
+   "a": "Loading, error, empty, and success states. Showing only the success path leaves users with blank or broken screens. Skeletons or spinners and retry buttons improve experience.",
+   "topic": "Data Fetching",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug a React app?",
+   "a": "Use React DevTools to inspect component tree, props, and state, the browser debugger and console, and the Profiler for performance. Strict mode warnings and the ESLint hooks plugin catch many bugs early.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between onChange in React and the DOM change event?",
+   "a": "React's onChange fires on every input change (like the native input event), not only on blur. This is why controlled inputs update as you type.",
+   "topic": "Forms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Link and a plain anchor tag?",
+   "a": "Link navigates client-side through the router without a full page reload, preserving app state. A plain `<a href>` triggers a full browser navigation. Use anchors for external URLs.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does useTransition differ from debouncing?",
+   "a": "Debouncing delays running work by a fixed time, while useTransition marks a state update as low priority so React can interrupt it to handle urgent input first. The transition renders as soon as possible without a fixed delay and can be abandoned if newer input arrives. Debouncing still helps for limiting network requests.",
+   "topic": "Rendering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Server Actions?",
+   "a": "Server Actions are functions marked with 'use server' that run on the server and can be called from forms or client code, handling mutations without hand-written API endpoints. Treat them as public endpoints: validate input and check authorization. Check current documentation for framework support and details.",
+   "topic": "Server Components",
+   "level": "Advanced"
+  }
+ ]
+}

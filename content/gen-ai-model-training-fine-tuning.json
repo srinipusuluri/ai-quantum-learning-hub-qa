@@ -1,0 +1,606 @@
+{
+ "title": "AI Model Training & Fine-Tuning — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "What is the difference between pre-training and fine-tuning?",
+   "a": "Pre-training learns general patterns from huge unlabelled data; fine-tuning continues training on a smaller task- or domain-specific dataset to specialise behaviour.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you fine-tune instead of prompting or RAG?",
+   "a": "Fine-tune for consistent style, format, tone or specialised skills, or to cut prompt length and latency. Use RAG for fresh or private knowledge. Try prompting first and fine-tune once evaluation shows a gap.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is supervised fine-tuning (SFT)?",
+   "a": "Training on input-output pairs, such as instructions and ideal responses, with a cross-entropy loss so the model imitates the demonstrations.",
+   "topic": "Methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is instruction tuning?",
+   "a": "SFT on diverse instruction-response examples so a base model follows natural-language instructions across many tasks.",
+   "topic": "Methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is RLHF?",
+   "a": "Reinforcement learning from human feedback: train a reward model from human preference comparisons, then optimise the policy against it, usually with PPO and a KL penalty.",
+   "topic": "Alignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DPO?",
+   "a": "Direct Preference Optimization trains directly on preferred versus rejected response pairs with a simple classification-style loss, without a separate reward model or RL loop.",
+   "topic": "Alignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of the KL penalty in RLHF?",
+   "a": "It keeps the tuned policy close to the reference model, preventing reward hacking and loss of general ability.",
+   "topic": "Alignment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is LoRA?",
+   "a": "Low-Rank Adaptation freezes the base weights and trains small low-rank matrices added to selected layers, cutting trainable parameters and memory dramatically.",
+   "topic": "PEFT",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is QLoRA?",
+   "a": "LoRA on top of a 4-bit quantised base model with paged optimisers, allowing large models to be fine-tuned on a single GPU.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the key LoRA hyperparameters?",
+   "a": "Rank r, scaling alpha, dropout and target modules such as attention projections. Higher rank adds capacity and memory.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parameter-efficient fine-tuning (PEFT)?",
+   "a": "Techniques such as LoRA, adapters, prefix tuning and prompt tuning that update a small number of parameters while keeping the base model frozen.",
+   "topic": "PEFT",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is full fine-tuning and its drawbacks?",
+   "a": "Updating all weights. It gives maximum flexibility but needs lots of memory and compute, risks catastrophic forgetting and creates a full model copy per task.",
+   "topic": "Methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is catastrophic forgetting?",
+   "a": "Losing previously learned abilities when training on new data. Mitigate with lower learning rates, PEFT, data mixing and regularisation.",
+   "topic": "Risks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prepare a fine-tuning dataset?",
+   "a": "Collect representative examples, clean and deduplicate, enforce a consistent format and template, balance topics, remove sensitive data and hold out validation and test sets.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How much data do you need?",
+   "a": "Often hundreds to a few thousand high-quality examples for style or format tasks; more for new skills. Quality and diversity matter more than raw quantity.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data leakage in fine-tuning?",
+   "a": "Test or evaluation examples appearing in training data, which inflates metrics. Deduplicate across splits and check for near-duplicates.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a chat template and why does it matter?",
+   "a": "The format of roles and special tokens used in conversations. Training and inference must use the same template or quality drops.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the learning rate's role in fine-tuning?",
+   "a": "Fine-tuning typically uses small rates (e.g., 1e-5 to 2e-4 for LoRA) with warmup and decay, because large rates destroy pre-trained knowledge.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is batch size and gradient accumulation?",
+   "a": "Batch size is examples per update. Gradient accumulation sums gradients over several small batches to simulate a larger one under memory limits.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is mixed precision training?",
+   "a": "Using FP16 or BF16 for most computation with FP32 master weights to reduce memory and speed up training. BF16 is more stable thanks to a wider range.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient checkpointing?",
+   "a": "Recomputing some activations during the backward pass instead of storing them, trading extra compute for much lower memory.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is overfitting and how do you detect it?",
+   "a": "The model memorises training data; training loss falls while validation loss rises. Use early stopping, more data, regularisation and fewer epochs.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "How many epochs should you train?",
+   "a": "Usually 1–3 for LLM fine-tuning. More epochs risk overfitting; pick by validation loss and task evaluation.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is early stopping?",
+   "a": "Stopping training when validation performance stops improving, and keeping the best checkpoint.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Adam optimiser and AdamW?",
+   "a": "Adam uses adaptive per-parameter learning rates with momentum; AdamW decouples weight decay from gradient updates, the standard for transformers.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What are DDP and FSDP?",
+   "a": "Distributed Data Parallel replicates the model on each GPU and averages gradients; Fully Sharded Data Parallel shards parameters, gradients and optimiser state across GPUs to fit larger models.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DeepSpeed ZeRO?",
+   "a": "A set of memory optimisations that partition optimiser states (stage 1), gradients (stage 2) and parameters (stage 3) across devices.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is tensor and pipeline parallelism?",
+   "a": "Tensor parallelism splits individual layers across GPUs; pipeline parallelism assigns groups of layers to different GPUs and streams micro-batches through them.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you estimate GPU memory for training?",
+   "a": "Add weights, gradients, optimiser states (Adam about 2x weights in FP32) and activations. Full fine-tuning is several times model size; LoRA and quantisation cut this sharply.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantisation?",
+   "a": "Representing weights with fewer bits (8-bit, 4-bit) to cut memory and speed up inference, with small accuracy loss.",
+   "topic": "Optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is knowledge distillation?",
+   "a": "Training a smaller student model to mimic a larger teacher's outputs, producing faster, cheaper models.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model merging?",
+   "a": "Combining weights of several fine-tuned models, for example by averaging or task arithmetic, to blend abilities without retraining.",
+   "topic": "Optimisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is synthetic data and its risks?",
+   "a": "Training data generated by models. It scales cheaply but can add errors, bias and homogeneity, so filter, diversify and verify it.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a fine-tuned model?",
+   "a": "Compare with the base model on a held-out task set using automated metrics, LLM or human judging, regression checks on general ability and safety tests.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics are used for text generation?",
+   "a": "Perplexity, BLEU, ROUGE and BERTScore for overlap; task accuracy or pass rate where answers are checkable; and rubric-based judging for quality.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is perplexity?",
+   "a": "The exponential of average negative log-likelihood per token; lower means the model predicts text better. It does not directly measure helpfulness.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LLM-as-judge and its pitfalls?",
+   "a": "Using a strong model to grade outputs. Watch for position, length and self-preference bias, and calibrate against human labels.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you track experiments?",
+   "a": "Log configs, data versions, code commit, metrics and artefacts with tools such as MLflow or Weights & Biases for reproducibility.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a checkpoint?",
+   "a": "A saved snapshot of weights and training state, enabling resume after failure and selection of the best epoch.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you ensure reproducibility?",
+   "a": "Set seeds, pin library versions, version data and configs and record hardware, knowing GPU nondeterminism may still cause small differences.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy LoRA adapters?",
+   "a": "Merge adapters into base weights for simple serving, or load multiple adapters dynamically over one base model to serve many tenants cheaply.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reward hacking?",
+   "a": "The policy exploits flaws in the reward model to get high scores without real quality. Mitigate with KL limits, better reward data and evaluation by humans.",
+   "topic": "Alignment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between SFT and continued pre-training?",
+   "a": "Continued pre-training uses raw domain text with next-token loss to add knowledge; SFT uses curated instruction pairs to shape behaviour.",
+   "topic": "Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common fine-tuning failures?",
+   "a": "Poor data quality, inconsistent templates, too high a learning rate, overfitting, evaluation leakage and loss of safety behaviour.",
+   "topic": "Risks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can fine-tuning affect safety?",
+   "a": "It can erode safety training, even with benign data. Re-run safety evaluations, include refusal examples and apply guardrails.",
+   "topic": "Risks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sequence packing?",
+   "a": "Concatenating several short examples into one sequence with attention masking to reduce padding waste and speed up training.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a loss mask?",
+   "a": "Computing loss only on assistant response tokens, not the prompt, so the model learns to answer rather than repeat inputs.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you train on a limited budget?",
+   "a": "Use PEFT with quantisation, smaller base models, short sequences, spot instances, good data selection and early evaluation to avoid wasteful runs.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which open-source tools are common?",
+   "a": "Hugging Face Transformers, PEFT, TRL and Datasets, plus Axolotl, Unsloth, DeepSpeed and PyTorch FSDP.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide that fine-tuning succeeded?",
+   "a": "It beats the baseline on your task evaluation, does not regress on general or safety tests, meets cost and latency goals and holds up in a pilot with real users.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between full-precision and bf16 training?",
+   "a": "bf16 keeps the same exponent range as fp32 with fewer mantissa bits, so it trains stably without loss scaling and halves memory versus fp32. fp16 has less range and usually needs loss scaling.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient clipping and why use it?",
+   "a": "It rescales gradients whose norm exceeds a threshold, such as 1.0, to prevent exploding updates. It stabilises training, especially at higher learning rates or with long sequences.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a learning rate scheduler with warmup?",
+   "a": "The learning rate ramps up over initial steps and then decays, for example with cosine decay. Warmup avoids early instability when optimiser statistics are unreliable.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is weight decay?",
+   "a": "It penalises large weights, in AdamW by decoupling the decay from the gradient update. It acts as regularisation and is commonly set small, such as 0.0 to 0.1.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between training loss and validation loss curves?",
+   "a": "Both should fall together, and a growing gap with rising validation loss signals overfitting. Noisy or flat curves point to learning-rate or data problems.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a token budget and how does it determine training cost?",
+   "a": "Cost scales with total tokens processed, which is dataset tokens times epochs, plus the compute per token for the model size. Estimate it before launching to plan GPU hours.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is rank selection in LoRA and how do you choose it?",
+   "a": "Rank sets the size of the low-rank update matrices, so higher rank adds capacity and parameters. Start small such as 8 to 16, and increase only if the task is underfitting.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "Which layers should LoRA target?",
+   "a": "Attention projections are the common minimum, and including MLP projections often improves quality at higher memory cost. Choose by experiment on your task.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DoRA or other LoRA variants?",
+   "a": "Variants such as DoRA decompose weights into magnitude and direction to improve LoRA's learning behaviour, and others adjust rank or initialisation. Benefits are task-dependent, so test against standard LoRA.",
+   "topic": "PEFT",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are prefix tuning and prompt tuning?",
+   "a": "They learn small trainable vectors prepended to inputs or hidden states while the base model stays frozen. They use very few parameters but are often less effective than LoRA on harder tasks.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What are adapters in PEFT?",
+   "a": "Adapters are small bottleneck modules inserted into transformer layers and trained while the base is frozen. They add a little inference latency unless merged, unlike LoRA which can be merged.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What does merging a LoRA adapter into the base model do?",
+   "a": "It adds the low-rank update to the base weights so inference needs no extra computation. The merged model is standalone but you lose the ability to swap adapters cheaply.",
+   "topic": "PEFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What is NF4 quantisation in QLoRA?",
+   "a": "NormalFloat 4-bit is a data type designed for normally distributed weights, giving better accuracy than uniform 4-bit. QLoRA pairs it with double quantisation and paged optimisers to cut memory.",
+   "topic": "PEFT",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between PPO and GRPO for alignment?",
+   "a": "PPO uses a learned value function and clipped policy updates, while GRPO estimates advantages from groups of sampled outputs and avoids a separate critic. GRPO lowers memory and is popular for reasoning training.",
+   "topic": "Alignment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is RLVR or reinforcement learning with verifiable rewards?",
+   "a": "The reward comes from automatically checkable outcomes such as correct maths answers or passing unit tests rather than a learned reward model. It reduces reward hacking on learned proxies for suitable tasks.",
+   "topic": "Alignment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a reward model and how is it trained?",
+   "a": "It is a model that scores responses, trained on human preference pairs to predict which output is preferred. It then guides policy optimisation in RLHF.",
+   "topic": "Alignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What are preference datasets and how are they built?",
+   "a": "They contain a prompt with a chosen and a rejected response, collected from human raters or AI feedback. Quality, diversity and consistent guidelines matter more than raw volume.",
+   "topic": "Alignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RLAIF or Constitutional AI?",
+   "a": "The feedback comes from an AI model following written principles rather than humans, scaling preference data creation. It still needs validation against human judgement for quality and bias.",
+   "topic": "Alignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What are ORPO, KTO and IPO?",
+   "a": "They are preference-optimisation methods related to DPO that change the loss or data needs, for example KTO uses only good or bad labels instead of pairs. Their relative merit is task-dependent, so evaluate empirically.",
+   "topic": "Alignment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is rejection sampling fine-tuning?",
+   "a": "You sample several outputs per prompt, keep those a verifier or reward model rates best, and fine-tune on them. It is a simple way to improve quality without full reinforcement learning.",
+   "topic": "Alignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between on-policy and off-policy data in preference training?",
+   "a": "On-policy data is generated by the current model, matching its distribution, while off-policy data comes from other models or humans. Off-policy pairs are easier to get but can be less informative as the policy changes.",
+   "topic": "Alignment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are scaling laws?",
+   "a": "They are empirical relationships showing loss falls predictably with more parameters, data and compute. They guide how to split a compute budget between model size and tokens.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a base model and an instruct model?",
+   "a": "A base model is pre-trained to predict next tokens, while an instruct model is further tuned to follow instructions and chat. Start fine-tuning from instruct for chat tasks and from base for deep domain adaptation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose a base model to fine-tune?",
+   "a": "Consider licence, size versus your hardware, benchmark performance on your task, context length, language coverage and ecosystem support. Run a quick baseline on candidates before committing.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is domain adaptation and when is continued pre-training worth it?",
+   "a": "Continued pre-training on raw domain text injects vocabulary and knowledge, useful for specialised fields with large unlabelled corpora. It is costly and can cause forgetting, so mix in general data.",
+   "topic": "Methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-task fine-tuning?",
+   "a": "The model trains on a mixture of tasks, which can improve generalisation and reduce forgetting. Balance dataset proportions so one task does not dominate.",
+   "topic": "Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is curriculum learning in fine-tuning?",
+   "a": "Training examples are ordered from easier to harder or by quality. It can speed convergence, though gains are task-dependent and need testing.",
+   "topic": "Methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data deduplication and why does it matter?",
+   "a": "Removing exact and near-duplicate examples avoids memorisation, wasted compute and leakage between train and test. MinHash or embedding similarity are common techniques.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you filter low-quality training data?",
+   "a": "Apply heuristics, classifiers, perplexity filters and human review samples, and remove toxic, truncated or contradictory examples. A smaller clean set often beats a larger noisy one.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of diversity in instruction datasets?",
+   "a": "Diverse tasks, formats, lengths and difficulty improve generalisation and avoid narrow behaviour. Cluster prompts to check coverage and rebalance underrepresented areas.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is distribution shift between training and deployment data?",
+   "a": "Production inputs differ from training examples in topic, style or format, which reduces quality. Include realistic samples and evaluate on traffic-like data.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle long-context fine-tuning?",
+   "a": "Use position scaling techniques, long examples, memory-efficient attention such as FlashAttention, and gradient checkpointing, then evaluate on long-range tasks. Memory grows quickly with sequence length.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is FlashAttention and why does it help?",
+   "a": "It computes attention in tiled blocks that avoid materialising the full attention matrix in GPU memory. This reduces memory use and speeds up training and inference exactly, without approximation.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between data parallel and model parallel training?",
+   "a": "Data parallelism replicates the model and splits batches across devices, while model parallelism splits the model itself across devices. Large models often combine both.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the optimiser state cost in memory?",
+   "a": "Adam keeps two extra values per parameter, typically in fp32, so optimiser state can exceed the weights' size. Techniques like 8-bit optimisers and ZeRO reduce this.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CPU or NVMe offloading in training?",
+   "a": "Optimiser state or parameters are moved to CPU memory or disk to fit larger models on limited GPUs. It trades speed for capacity because of transfer overhead.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is gradient accumulation versus data parallel batch size?",
+   "a": "Effective batch size equals per-device batch times accumulation steps times the number of devices. Keep it constant when comparing runs and adjust learning rate if it changes.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a training run's failure recovery strategy?",
+   "a": "Save checkpoints regularly with optimiser and scheduler state, log the data position, and resume automatically on failure. Test resume paths before long runs.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect training instability such as loss spikes?",
+   "a": "Monitor loss, gradient norm and learning rate, and investigate bad batches or numerics. Remedies include lowering the learning rate, clipping gradients and skipping offending data.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a benchmark contamination problem?",
+   "a": "Test data appearing in training data inflates scores because the model memorised answers. Decontaminate training data and use private or fresh evaluation sets.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between automated metrics and human evaluation?",
+   "a": "Automated metrics are cheap and repeatable but correlate imperfectly with quality, while human evaluation is slower but captures usefulness and nuance. Combine both, calibrating judges against humans.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pairwise comparison evaluation?",
+   "a": "Raters or judges choose the better of two outputs, and win rates summarise results. It is easier and more reliable than absolute scoring, but watch for position and length bias.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate regressions in general capability after fine-tuning?",
+   "a": "Run a fixed suite of general benchmarks and your own held-out prompts before and after training and compare. A drop signals forgetting and may need data mixing or lower learning rate.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a safety evaluation for a fine-tuned model?",
+   "a": "Test with harmful-request and jailbreak sets plus refusal and over-refusal checks, comparing to the base model. Fine-tuning on benign data can still weaken safeguards.",
+   "topic": "Risks",
+   "level": "Mid"
+  },
+  {
+   "q": "What licence and compliance issues apply to fine-tuning?",
+   "a": "Check the base model licence for use and redistribution limits, the licences and consent for training data, and privacy regulations. Keep records of data provenance.",
+   "topic": "Risks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is memorisation and privacy risk in fine-tuned models?",
+   "a": "Models can reproduce training examples, exposing personal or confidential data. Deduplicate, remove sensitive data, limit epochs and test for extraction.",
+   "topic": "Risks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model serving after fine-tuning with multiple adapters?",
+   "a": "Servers can hold one base model and load many LoRA adapters per request, enabling per-tenant models cheaply. Check support in your inference engine, for example vLLM.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you convert and quantise a model for deployment?",
+   "a": "Export to a serving format, apply quantisation such as GPTQ, AWQ or GGUF, and re-run your evals to confirm quality holds. Pick the format your inference engine supports.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good experimentation process for fine-tuning?",
+   "a": "Establish a baseline, change one variable at a time, keep a fixed eval set, log everything and iterate on data before hyperparameters. Small pilot runs save budget.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the effect of prompt-loss weighting in SFT?",
+   "a": "Computing loss on prompt tokens as well as responses changes what the model learns, and many setups mask prompts so only responses train the model. Test both on small experiments.",
+   "topic": "Training",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "dbt Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is dbt?",
+   "a": "dbt (data build tool) lets analysts and engineers transform data in a warehouse using SQL SELECT statements plus software engineering practices. It handles the T in ELT, compiling models and running them in dependency order.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ELT and where does dbt fit?",
+   "a": "In ELT, data is loaded raw into the warehouse and then transformed in place. dbt runs only the transformation step, not extraction or loading.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does dbt not do?",
+   "a": "dbt does not extract or load data, and it does not process data itself since the warehouse runs the SQL. It orchestrates SQL compilation, testing and documentation.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between dbt Core and dbt Cloud?",
+   "a": "dbt Core is the open-source CLI you run yourself, while dbt Cloud is the hosted platform with IDE, scheduler, CI and a UI. Product naming and features change, so check current documentation.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which warehouses does dbt support?",
+   "a": "It supports many through adapters, such as Snowflake, BigQuery, Redshift, Databricks and Postgres. Each adapter is installed separately and configured in profiles.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dbt model?",
+   "a": "A model is a SQL file containing a SELECT statement that dbt materialises as a table or view in the warehouse. The file name becomes the model name.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does dbt know the order to run models?",
+   "a": "dbt builds a DAG from `ref()` and `source()` calls and runs models in dependency order. Independent models can run in parallel.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the essential dbt commands?",
+   "a": "`dbt run` builds models, `dbt test` runs tests, `dbt build` runs models, tests, seeds and snapshots together, and `dbt docs generate` creates documentation. `dbt compile` renders SQL without executing it.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `dbt build` do compared with `dbt run`?",
+   "a": "`dbt build` runs models, seeds, snapshots and tests in DAG order and skips downstream nodes when upstream tests fail. `dbt run` only builds models.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the ref() function do?",
+   "a": "`{{ ref('model') }}` references another model, resolves the correct schema and name per environment and registers a DAG dependency. It should be used instead of hard-coded table names.",
+   "topic": "ref/source",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a source in dbt?",
+   "a": "A source declares a raw table loaded by an external process in YAML, referenced with `{{ source('schema','table') }}`. It enables lineage, documentation and freshness checks on raw data.",
+   "topic": "ref/source",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is source freshness?",
+   "a": "Freshness checks compare a timestamp column against thresholds, using `loaded_at_field` and warn/error limits, then run with `dbt source freshness`. They detect stale ingestion.",
+   "topic": "ref/source",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the built-in materialisations?",
+   "a": "View, table, incremental and ephemeral, plus materialised views in some adapters. Check current documentation for adapter support.",
+   "topic": "Materialisations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a view and a table materialisation?",
+   "a": "A view stores only the query and recomputes at read time, while a table stores results physically and is rebuilt on each run. Views save build time, tables speed queries.",
+   "topic": "Materialisations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an ephemeral model?",
+   "a": "An ephemeral model is not built in the warehouse but inlined as a CTE into models that reference it. It suits lightweight reusable logic but is hard to debug and cannot be queried directly.",
+   "topic": "Materialisations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set a model's materialisation?",
+   "a": "Use `{{ config(materialized='table') }}` in the model file, or set it per folder in `dbt_project.yml`. Folder-level config reduces repetition.",
+   "topic": "Materialisations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the four generic tests built into dbt?",
+   "a": "`unique`, `not_null`, `accepted_values` and `relationships`. They are declared in YAML under a column.",
+   "topic": "Tests",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a singular test?",
+   "a": "A singular test is a SQL file in the tests directory that returns failing rows, and the test passes if zero rows return. It is used for custom, one-off business logic.",
+   "topic": "Tests",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the relationships test check?",
+   "a": "It verifies every value in a column exists in a column of another model, enforcing referential integrity. For example, orders.customer_id must exist in customers.id.",
+   "topic": "Tests",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a warn and error test severity?",
+   "a": "Severity error fails the run for failing tests, while warn reports but does not fail. Thresholds such as `warn_if` and `error_if` refine this.",
+   "topic": "Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a seed?",
+   "a": "A seed is a CSV file in the seeds directory loaded into the warehouse with `dbt seed`. It suits small, static lookup data such as country codes.",
+   "topic": "Seeds",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you not use seeds?",
+   "a": "Not for large or frequently changing data, or sensitive data in version control. Seeds are meant for small reference tables.",
+   "topic": "Seeds",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a snapshot in dbt?",
+   "a": "A snapshot records changes to mutable source rows over time, producing Type 2 slowly changing dimension history with valid-from and valid-to columns. It is run with `dbt snapshot`.",
+   "topic": "Snapshots",
+   "level": "Beginner"
+  },
+  {
+   "q": "What snapshot strategies exist?",
+   "a": "The timestamp strategy uses an `updated_at` column to detect changes, and the check strategy compares chosen columns. Timestamp is preferred when a reliable column exists.",
+   "topic": "Snapshots",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Jinja in dbt?",
+   "a": "Jinja is a templating language that dbt uses to add logic, variables, loops and macros to SQL. Code in `{{ }}` outputs values and `{% %}` runs statements.",
+   "topic": "Macros/Jinja",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a macro?",
+   "a": "A macro is a reusable Jinja function defined in the macros directory, similar to a function in code. It reduces repeated SQL patterns.",
+   "topic": "Macros/Jinja",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you call a macro in a model?",
+   "a": "Use `{{ my_macro(arg) }}` in the SQL file after defining it with `{% macro my_macro(arg) %} ... {% endmacro %}`. dbt renders it before sending SQL to the warehouse.",
+   "topic": "Macros/Jinja",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `{{ config() }}` do?",
+   "a": "It sets model-level configuration such as materialisation, tags, schema or unique key in the model file. Config can also come from YAML or `dbt_project.yml`.",
+   "topic": "Macros/Jinja",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an incremental model?",
+   "a": "An incremental model builds the full table once and later runs process only new or changed rows. It reduces cost and time for large tables.",
+   "topic": "Incremental",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `is_incremental()` do?",
+   "a": "It returns true when the model exists, is incremental and not run with full refresh. It is used to wrap a filter such as `where updated_at > (select max(updated_at) from {{ this }})`.",
+   "topic": "Incremental",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you rebuild an incremental model from scratch?",
+   "a": "Run it with `--full-refresh`, which drops and rebuilds the table. This is needed after logic or schema changes.",
+   "topic": "Incremental",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you document models and columns?",
+   "a": "Add `description` fields in YAML properties files, or use doc blocks in markdown. `dbt docs generate` and `dbt docs serve` produce a browsable site.",
+   "topic": "Documentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the lineage graph show?",
+   "a": "It shows the DAG of sources, models, seeds and exposures with their dependencies. It helps with impact analysis.",
+   "topic": "Documentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are dbt packages?",
+   "a": "Packages are reusable dbt projects of macros and models, installed via `packages.yml` and `dbt deps`. Examples include dbt_utils and audit helpers.",
+   "topic": "Packages",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dbt_utils?",
+   "a": "It is a popular package of utility macros and tests, such as `generate_surrogate_key`, `date_spine` and `unique_combination_of_columns`. Check current documentation for macro names.",
+   "topic": "Packages",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of `dbt_project.yml`?",
+   "a": "It is the main project configuration file defining project name, paths, model configs, vars and versions. dbt requires it at the project root.",
+   "topic": "Project structure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is `profiles.yml`?",
+   "a": "It stores warehouse connection details and target environments, such as dev and prod, usually outside the repo. Credentials should come from environment variables.",
+   "topic": "Project structure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the staging, intermediate and marts layers?",
+   "a": "Staging models clean and rename raw sources one-to-one, intermediate models combine and apply logic, and marts present business-ready tables. This convention keeps projects organised.",
+   "topic": "Project structure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dbt's role in CI/CD?",
+   "a": "Teams run `dbt build` on pull requests to validate changes before merging, and deploy on merge. This catches broken models and tests early.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a target in dbt?",
+   "a": "A target is a named connection configuration in profiles, such as dev or prod, selected with `--target`. It controls schema, credentials and threads.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does node selection work with `--select`?",
+   "a": "`--select` picks models by name, path, tag or graph operators, such as `+model` for ancestors and `model+` for descendants. It also supports intersections, unions and `state:` selectors.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `--exclude` do?",
+   "a": "It removes nodes from the selected set, such as `--select staging --exclude stg_legacy`. It combines with selectors for fine control.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are threads in dbt?",
+   "a": "Threads set how many models dbt runs in parallel, limited by dependencies and the warehouse. Too many can overload the warehouse.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What are model contracts and versions?",
+   "a": "Contracts enforce a model's column names and data types at build time, and versions let you evolve public models with deprecation windows. Feature availability depends on dbt version, so check current documentation.",
+   "topic": "Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you override where models are built (schema/database)?",
+   "a": "Set `schema` or `database` config, and customise the `generate_schema_name` macro to control naming per environment. The default concatenates the target schema with the custom schema.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use ref() and source() instead of hard-coded names?",
+   "a": "They keep code environment-independent, build the DAG for ordering and lineage, and enable state-based selection. Hard-coded names break dev/prod separation.",
+   "topic": "ref/source",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `{{ this }}` refer to?",
+   "a": "`this` is a relation object for the current model's table in the warehouse. It is commonly used in incremental filters and hooks.",
+   "topic": "ref/source",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose table over view?",
+   "a": "Choose tables for expensive transformations or heavily queried marts, and views for lightweight logic on small data. Consider build cost versus query latency.",
+   "topic": "Materialisations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are pre-hooks and post-hooks?",
+   "a": "Hooks are SQL statements run before or after a model builds, such as grants or analyses. On-run-start and on-run-end hooks work at invocation level.",
+   "topic": "Materialisations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are materialised views in dbt?",
+   "a": "On supported adapters dbt can create warehouse-native materialised views that the platform refreshes. Support and config options vary, so check current documentation.",
+   "topic": "Materialisations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add a custom generic test?",
+   "a": "Write a test macro in the tests/generic directory (or macros) that returns failing rows, then reference it in YAML. It is reusable across models and columns.",
+   "topic": "Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `--store-failures` do?",
+   "a": "It saves failing test rows to tables in the warehouse for investigation. This helps debugging data quality issues.",
+   "topic": "Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "What is unit testing in dbt?",
+   "a": "Unit tests validate model logic against mocked input rows and expected output before building on real data. They were added in recent dbt versions; check current documentation.",
+   "topic": "Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "Where do you place test config like severity and where clause?",
+   "a": "In the test's `config` block in YAML, for example `severity: warn` or `where: \"created_at > current_date - 7\"`. This limits and tunes checks.",
+   "topic": "Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "What does dbt_expectations or similar test packages provide?",
+   "a": "They offer additional prebuilt data quality tests, like range, regex and row count checks. They extend the four built-in generic tests.",
+   "topic": "Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How are snapshot tables structured?",
+   "a": "They include source columns plus metadata like `dbt_valid_from`, `dbt_valid_to`, `dbt_scd_id` and `dbt_updated_at`. Current rows have a null valid-to.",
+   "topic": "Snapshots",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens if rows are hard-deleted in the source?",
+   "a": "By default a snapshot does not close deleted rows, but an option such as `invalidate_hard_deletes` can mark them ended. Check current documentation for configuration syntax.",
+   "topic": "Snapshots",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set column types for seeds?",
+   "a": "Use `column_types` in seed properties or `dbt_project.yml` to override inferred types. This prevents issues such as leading zeros being lost.",
+   "topic": "Seeds",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you loop in Jinja to generate SQL?",
+   "a": "Use `{% for x in list %} ... {% endfor %}` to produce repeated columns or unions. For instance, pivoting payment methods into sum columns.",
+   "topic": "Macros/Jinja",
+   "level": "Mid"
+  },
+  {
+   "q": "What are `var()` and `env_var()`?",
+   "a": "`var('name', default)` reads project variables set in YAML or via `--vars`, while `env_var('NAME')` reads environment variables. Use env vars for secrets and environment-specific settings.",
+   "topic": "Macros/Jinja",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the `adapter.dispatch` pattern?",
+   "a": "It lets a macro pick a warehouse-specific implementation at run time, supporting cross-database packages. It powers packages like dbt_utils.",
+   "topic": "Macros/Jinja",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you inspect the compiled SQL?",
+   "a": "Run `dbt compile` or view files under the `target/compiled` folder, or use the IDE compile button. Run SQL is in `target/run`.",
+   "topic": "Macros/Jinja",
+   "level": "Mid"
+  },
+  {
+   "q": "What are incremental strategies?",
+   "a": "Common ones are append, merge, delete+insert and insert_overwrite, with availability depending on the adapter. The strategy controls how new data is combined with existing rows.",
+   "topic": "Incremental",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is `unique_key` important in incremental models?",
+   "a": "It tells dbt which rows to update rather than duplicate when using merge-like strategies. Without it, changed rows may be appended as duplicates.",
+   "topic": "Incremental",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle late-arriving data in incremental models?",
+   "a": "Use a lookback window in the filter, for instance reprocessing the last few days, and a unique key to deduplicate. This trades cost for correctness.",
+   "topic": "Incremental",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does `on_schema_change` do?",
+   "a": "It controls behaviour when model columns change, with options such as ignore, fail, append_new_columns and sync_all_columns. It prevents silent schema drift.",
+   "topic": "Incremental",
+   "level": "Mid"
+  },
+  {
+   "q": "What are exposures?",
+   "a": "Exposures declare downstream uses of dbt models such as dashboards, with owner and URL. They show up in lineage for impact analysis.",
+   "topic": "Documentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are doc blocks?",
+   "a": "Doc blocks are reusable markdown snippets defined with `{% docs name %}` and referenced with `{{ doc('name') }}`. They keep long descriptions consistent.",
+   "topic": "Documentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is persist_docs?",
+   "a": "`persist_docs` writes model and column descriptions into the warehouse as comments. It makes documentation visible in the database catalogue.",
+   "topic": "Documentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you install and pin packages?",
+   "a": "List them in `packages.yml` with versions or git revisions and run `dbt deps`. Pinning ensures reproducible builds.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you override a package macro or model?",
+   "a": "Define a macro with the same name in your project or use dispatch search order configuration. Local code takes precedence.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you name and organise models?",
+   "a": "Use prefixes such as `stg_`, `int_`, `fct_` and `dim_`, with folders by layer and domain. Consistent naming helps navigation and selection.",
+   "topic": "Project structure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a YAML properties file?",
+   "a": "It is a YAML file alongside models that declares descriptions, tests, sources and configs. Files like `_models.yml` or `_sources.yml` are conventional.",
+   "topic": "Project structure",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tags and how are they used?",
+   "a": "Tags label nodes in config so you can select them, such as `dbt run --select tag:nightly`. They help schedule subsets.",
+   "topic": "Project structure",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you separate dev and prod environments?",
+   "a": "Use different targets with separate schemas or databases and run dev with a personal schema. Production runs use a service account and a deployment job.",
+   "topic": "Project structure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is slim CI?",
+   "a": "Slim CI builds only modified models and their downstream dependants using `state:modified+` with a production manifest and optionally `--defer`. It speeds pull request checks.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the manifest.json artifact?",
+   "a": "It is a JSON file in target describing every node, config and dependency in the project. State comparison and docs rely on it.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What other artifacts does dbt produce?",
+   "a": "`run_results.json` with execution status and timings, `catalog.json` with warehouse metadata, and `sources.json` for freshness. Tools use them for monitoring.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What does dbt Cloud add over dbt Core?",
+   "a": "Cloud typically adds a web IDE, job scheduling, CI integration, hosted docs, observability and role management. Exact features depend on plan, so check current documentation.",
+   "topic": "dbt Core vs Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you schedule dbt Core runs?",
+   "a": "Use an external orchestrator such as Airflow, Dagster, Prefect, GitHub Actions or cron to invoke dbt commands. Core has no built-in scheduler.",
+   "topic": "dbt Core vs Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What are analyses in a dbt project?",
+   "a": "Analyses are SQL files compiled but not materialised, for ad hoc queries that use ref and macros. They are stored in the analyses folder.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between `dbt run` full-refresh and normal run for non-incremental models?",
+   "a": "For views and tables the flag has no effect because they are rebuilt anyway. It matters only for incremental models.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose between merge and insert_overwrite for large tables?",
+   "a": "Merge scans and updates by key and can be expensive on huge tables, while insert_overwrite replaces whole partitions cheaply but needs partitioned data and correct partition sets. Support is adapter-specific, so check current documentation.",
+   "topic": "Incremental",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design an incremental model that is idempotent?",
+   "a": "Make the filter and unique key deterministic so rerunning the same window produces the same result without duplicates. Avoid logic depending on current time without anchoring.",
+   "topic": "Incremental",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a custom materialisation?",
+   "a": "Define a `{% materialization name, adapter='...' %}` block that implements building the relation, running hooks and returning it. It is advanced and adapter-specific.",
+   "topic": "Macros/Jinja",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you use the `run_query` macro and the `execute` flag?",
+   "a": "`run_query` executes SQL at compile time and returns results for use in Jinja, such as listing distinct values. Guard with `{% if execute %}` because during parsing no results exist.",
+   "topic": "Macros/Jinja",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the risks of heavy Jinja logic in models?",
+   "a": "Over-templating makes SQL hard to read, debug and review, and may hurt maintainability. Prefer plain SQL and use macros only where they remove real duplication.",
+   "topic": "Macros/Jinja",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale a dbt project across many teams?",
+   "a": "Use dbt Mesh patterns such as multiple projects, public models with contracts and access controls, and cross-project refs. Details depend on dbt platform features, so check current documentation.",
+   "topic": "Project structure",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage performance and cost of a large DAG?",
+   "a": "Use incremental models, appropriate materialisations, selective builds, warehouse sizing and pruning of unused models. Review run_results timings to find slow nodes.",
+   "topic": "Project structure",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set up CI that tests only changed code using state and defer?",
+   "a": "Save the production manifest, then run `dbt build --select state:modified+ --defer --state path` so unchanged upstream models resolve to production. Use an isolated schema for PR builds and clean it up afterwards.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you automate deployment with blue/green or swap patterns?",
+   "a": "Build into a staging schema, run tests, then swap or clone to production only on success, where the warehouse supports it. This avoids exposing partially built or failing data.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you monitor data quality trends beyond pass/fail?",
+   "a": "Store test results and run artifacts, then track failure rates, row counts and freshness over time with an observability tool or packages. Alert on anomalies, not only thresholds.",
+   "topic": "Tests",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the pitfalls of snapshots in production?",
+   "a": "They must run regularly since missed runs lose intermediate changes, and they are not easily rebuilt. Snapshot in a protected schema and keep sources deterministic.",
+   "topic": "Snapshots",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does dbt compile and execute a project internally?",
+   "a": "dbt parses project files into a manifest, resolves refs into a DAG, renders Jinja into compiled SQL and executes it through the adapter in threads. Artifacts record the results.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce governance with access modifiers and groups?",
+   "a": "Groups assign model ownership and access levels such as public, protected and private control who may ref a model. This helps prevent unintended coupling; check current documentation for versions.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle dependency on late or missing upstream data?",
+   "a": "Use source freshness checks, run order with `dbt build` and failure skipping, and alert on stale sources. Avoid building marts from incomplete data.",
+   "topic": "Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep documentation coverage enforceable?",
+   "a": "Use CI checks, such as a package that reports undocumented or untested models, and fail pull requests under thresholds. Combine with persist_docs for catalogue visibility.",
+   "topic": "Documentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate and govern third-party dbt packages?",
+   "a": "Review maintainers, compatibility, tests and macros, pin versions and test upgrades in CI. Prefer vendoring or forking for critical packages.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you decide between running dbt Core and using dbt Cloud?",
+   "a": "Weigh team size, need for managed scheduling, IDE, CI and governance features against engineering time and cost of self-hosting. Many teams use Core with an orchestrator, while others prefer the managed platform; check current documentation for pricing.",
+   "topic": "dbt Core vs Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with sources in multiple databases or environments?",
+   "a": "Parameterise database and schema with vars or env_var in sources YAML, so dev and prod resolve to proper locations. Keep the logic in config, not in models.",
+   "topic": "ref/source",
+   "level": "Mid"
+  }
+ ]
+}

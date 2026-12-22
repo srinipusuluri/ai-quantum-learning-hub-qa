@@ -1,0 +1,606 @@
+{
+ "title": "AI API & Integration Engineering — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What does an AI integration engineer do?",
+   "a": "They connect AI models to real products and systems: designing prompts and API calls, wiring in data, tools and authentication, handling errors, cost and latency, and making the whole thing reliable, secure and observable in production.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the basic shape of an LLM API call?",
+   "a": "You send an HTTPS request with a model name, a list of messages (system, user, assistant) and parameters such as temperature and max tokens, using an API key. The response contains the generated message, token usage and a finish reason.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the stateless nature of LLM APIs and its consequence?",
+   "a": "The API remembers nothing between calls, so you must resend the relevant conversation each time. You manage history, truncation and summarisation, and you pay for resent tokens.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the message roles?",
+   "a": "System sets rules and persona, user carries the human input, assistant holds earlier model replies and tool messages carry tool results. Providers differ slightly in naming and placement of the system prompt.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does finish_reason tell you?",
+   "a": "It explains why generation stopped: normal completion, hitting max tokens, a stop sequence, a tool call or a content filter. Check it to detect truncated or blocked responses.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep API keys safe?",
+   "a": "Keep them in server-side environment variables or a secrets manager, never in frontend code or git, rotate them, scope them per environment and monitor usage. Browsers should call your backend, not the provider directly.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you stream responses?",
+   "a": "Set stream to true and read server-sent events or chunks as tokens arrive, forwarding them to the client over SSE or WebSockets. Streaming improves perceived latency but needs care for errors mid-stream and for post-processing.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are rate limits and how do you handle them?",
+   "a": "Providers cap requests and tokens per minute. Handle HTTP 429 with exponential backoff and jitter, respect retry-after headers, queue work, spread load and request higher limits when needed.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is exponential backoff with jitter?",
+   "a": "After each failure the client waits longer, doubling the delay, plus a random amount so many clients do not retry at the same moment. It prevents retry storms.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "Which errors should be retried?",
+   "a": "Retry timeouts, 429 and 5xx server errors. Do not retry 400 or 401 errors or content policy rejections without changing the request. Cap total attempts and keep operations idempotent.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is idempotency and why does it matter for AI calls?",
+   "a": "An idempotent operation gives the same effect if repeated. Retries after a timeout may run a step twice, so side effects such as sending emails or charging cards need idempotency keys or deduplication.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set timeouts?",
+   "a": "Set a connection timeout and an overall request timeout based on the expected generation length, and use streaming idle timeouts. Fail fast with a fallback rather than leaving users waiting.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a fallback strategy for model outages?",
+   "a": "Switch to a secondary model or provider, return a cached or simpler answer, or degrade gracefully with a clear message. Abstract the model behind your own interface so switching is easy.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is function (tool) calling?",
+   "a": "You describe functions with JSON Schemas; the model may respond with a structured call instead of text. Your code runs the function and sends the result back, and the model then produces the final answer.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the tool-calling loop?",
+   "a": "Send messages and tool definitions, check for tool calls in the reply, execute each, append the results as tool messages and call the model again, repeating until it returns a normal answer or a step limit is reached.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate tool arguments?",
+   "a": "Parse the model's JSON and validate against the schema in code, check authorisation and business rules and return a clear error message to the model when invalid. Never execute arguments blindly.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parallel tool calling?",
+   "a": "The model can return several independent tool calls in one turn. Run them concurrently, return all results together and watch for dependencies between calls.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you get reliable JSON from an API?",
+   "a": "Use structured outputs or JSON mode with a schema, keep the schema simple, validate and retry on failure and handle refusals. Prompting alone is the weakest option.",
+   "topic": "Output",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you count and control tokens?",
+   "a": "Use the provider's tokenizer or usage fields to measure input and output, trim history, set max output tokens and compress context. Track tokens per feature to understand cost.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are LLM API costs calculated?",
+   "a": "Providers bill per million input tokens and per million output tokens, usually with cheaper cached input. Output tokens cost more, so long generations and large resent histories are the main cost drivers.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce cost without hurting quality?",
+   "a": "Route easy requests to small models, cache prompts and responses, shorten prompts, cap outputs, batch offline jobs and evaluate cheaper models on your own test set before switching.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt caching?",
+   "a": "The provider reuses the computed state of a repeated prompt prefix at a lower price and faster speed. Put static instructions and documents first and variable content last to benefit.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the batch API?",
+   "a": "A batch interface accepts many requests to be processed asynchronously, typically within about a day, at a discount. It suits evaluation runs, classification and bulk enrichment but not interactive use.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model routing?",
+   "a": "A router chooses a model per request by task type, difficulty, cost or latency, for example a small model for classification and a larger one for complex reasoning. It can be rule-based or learned.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce latency?",
+   "a": "Stream output, use smaller or faster models, shorten prompts, cache, parallelise independent calls, keep connections warm and place servers near the provider region. Measure time to first token and total time separately.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time to first token?",
+   "a": "The delay before the first output token arrives. It dominates perceived responsiveness in chat, while total generation time depends on output length.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a synchronous versus asynchronous AI workflow?",
+   "a": "Use synchronous calls for short interactive tasks. For long or heavy jobs, accept the request, queue it, process in workers and notify via polling, webhooks or websockets.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle webhooks from AI or payment providers safely?",
+   "a": "Verify the signature, check the timestamp, process idempotently using event IDs, respond quickly with 200 and do heavy work asynchronously. Never trust the payload without verification.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is OAuth and when is it used in integrations?",
+   "a": "OAuth lets a user grant your app limited access to their data in another service without sharing a password. Use it for connecting calendars, mailboxes or CRMs, storing refresh tokens securely and requesting minimal scopes.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you connect an LLM to enterprise data safely?",
+   "a": "Use service accounts with least privilege, filter data by the end user's permissions, retrieve through controlled APIs instead of raw database access, redact sensitive fields and log every access.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data residency and why does it matter?",
+   "a": "Some regulations require data to stay in a region. Choose provider regions and contracts accordingly, and check whether prompts, logs and embeddings leave the allowed area.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Should customer data be used for provider training?",
+   "a": "Review the provider's data terms. Business APIs generally do not train on your data by default, but confirm retention, zero-data-retention options and your own obligations before sending personal data.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect against prompt injection in integrations?",
+   "a": "Treat external text as untrusted, separate instructions from data, restrict tools to least privilege, require approval for risky actions, validate outputs and monitor. The model cannot be the only line of defence.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is PII redaction before sending to a model?",
+   "a": "Detecting and masking personal data such as names, emails and card numbers before the prompt leaves your system, then restoring placeholders in the response if needed. It reduces exposure and compliance risk.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you log LLM calls responsibly?",
+   "a": "Log request metadata, model, tokens, latency and outcome with trace IDs, and store prompts and outputs only when needed with redaction, retention limits and access controls.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you monitor in a production AI service?",
+   "a": "Latency, error and rate-limit rates, token usage and cost, output quality signals such as user feedback or automated evals, safety violations and drift after model updates.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test AI integrations?",
+   "a": "Unit-test your code with mocked model responses, run contract tests on schemas, evaluate prompts on a fixed dataset and run end-to-end tests against a staging model with tolerance for wording differences.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle model version changes?",
+   "a": "Pin explicit model versions, run your evaluation set before upgrading, roll out gradually with feature flags and keep the ability to roll back. Providers deprecate models, so track announced retirement dates.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an abstraction layer over multiple providers?",
+   "a": "A thin internal interface for chat, embeddings and tools that hides provider differences. It makes switching or adding providers easier, though it should not hide features you actually need.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are embeddings APIs used for?",
+   "a": "Converting text into vectors for semantic search, clustering, deduplication, recommendations and classification. Batch inputs, cache results and keep the model version with the stored vectors.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you process large documents through an API?",
+   "a": "Split into chunks that fit the context window, process in parallel with concurrency limits, merge results with a map-reduce or hierarchical summary and handle failures per chunk.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a content moderation step?",
+   "a": "Checking inputs and outputs for unsafe content with a moderation model or rules before and after the main call. It protects users and your brand and satisfies platform policies.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle multi-tenant AI applications?",
+   "a": "Isolate tenant data and prompts, apply per-tenant rate limits and budgets, attribute cost per tenant and never mix tenants' context in one request or cache entry.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a human-in-the-loop design?",
+   "a": "A person reviews or approves AI output for high-risk steps, such as sending customer emails or approving refunds. Build review queues, clear diffs and fast approve or edit actions.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you communicate AI limitations to users?",
+   "a": "Label AI-generated content, show sources where possible, set expectations about accuracy, give easy ways to give feedback and escalate to a human, and avoid presenting guesses as facts.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a chatbot and an agent integration?",
+   "a": "A chatbot replies to messages. An agent also plans and takes actions through tools over several steps. Agents need stricter permissions, step limits, logging and approval gates.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an AI feature that summarises support tickets into a CRM.",
+   "a": "A webhook from the ticket system queues a job, a worker fetches the ticket, redacts PII, calls the model with a schema for summary, sentiment and next action, validates the JSON, retries on failure, writes to the CRM idempotently by ticket ID, logs cost and flags low-confidence cases for human review.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would you put on a launch checklist for an AI integration?",
+   "a": "Secrets management, rate-limit and retry handling, timeouts and fallbacks, structured output validation, evaluation results, prompt-injection and privacy review, cost budgets and alerts, monitoring, logging with redaction and a rollback plan.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a webhook and when is it better than polling?",
+   "a": "A webhook is an HTTP callback the provider sends to your server when an event happens. It gives near-real-time updates and avoids wasteful polling, but you must verify signatures, handle retries and process events idempotently.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you version and document an internal AI API?",
+   "a": "Version the endpoint (for example /v1), publish an OpenAPI spec, keep response schemas stable, add new fields without removing old ones and announce deprecations with dates. Tests against the spec catch accidental breaking changes.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a system prompt and where should it live in an integration?",
+   "a": "A system prompt sets durable behaviour and constraints for the model. Keep it in versioned configuration or a prompt registry, not scattered through code, so it can be reviewed, tested and rolled back.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between temperature and top_p?",
+   "a": "Both control sampling randomness: temperature rescales token probabilities, while top_p restricts sampling to the smallest set of tokens whose cumulative probability reaches p. Tune one at a time, and use low values for extraction and deterministic tasks.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a max_tokens limit important?",
+   "a": "It caps output length, which bounds cost and latency and prevents runaway generations. Set it high enough for a valid answer, or the response may be cut off mid-JSON with a length finish reason.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a request ID and why log it?",
+   "a": "Providers return a request ID per call. Logging it alongside your own trace ID lets you correlate incidents and give the provider's support something concrete to investigate.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an SDK and calling the REST API directly?",
+   "a": "SDKs handle auth, retries, streaming parsing and types, which speeds development. Raw REST gives full control and fewer dependencies, but you must implement those concerns yourself.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage multiple environments such as dev, staging and prod for AI calls?",
+   "a": "Use separate keys, projects and budgets per environment, with configuration injected at deploy time. Never let tests burn production quota or send production data to dev prompts.",
+   "topic": "Production",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a circuit breaker and how does it apply to LLM providers?",
+   "a": "It stops calling a failing dependency after an error threshold and retries after a cooldown. This prevents retry storms and lets you fail over to a fallback model quickly.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a streaming response that is interrupted mid-way?",
+   "a": "Detect the broken stream, keep the partial text, and either retry the whole request or resume with the partial output as context if the use case allows. Make sure the UI shows an incomplete state and no side effects ran on partial data.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement request queuing to stay within rate limits?",
+   "a": "Put requests on a queue with a worker pool and a token-bucket limiter sized to requests-per-minute and tokens-per-minute quotas. Prioritise interactive traffic over batch jobs.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a dead-letter queue in an async AI pipeline?",
+   "a": "It holds jobs that failed after the maximum retries so they are not lost or retried forever. Engineers can inspect, fix the cause and replay them.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle long-running generations behind an HTTP API?",
+   "a": "Return a job ID immediately, process asynchronously, and let clients poll, subscribe via server-sent events or receive a webhook. This avoids gateway timeouts that cut off long requests.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a semantic cache and what are its risks?",
+   "a": "It returns a stored answer when a new query is embedding-similar to a past one, saving cost and latency. The risk is returning a wrong or stale answer for a subtly different question, or leaking data across users, so tune the threshold and scope by tenant.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design tool schemas to reduce model errors?",
+   "a": "Use clear names, concise descriptions, typed parameters with enums, and few required fields. Fewer, well-described tools with unambiguous purposes are chosen more reliably than many overlapping ones.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make tool-executing agents safe for write actions?",
+   "a": "Separate read and write tools, apply least-privilege credentials, require confirmation for destructive actions, and make the operations idempotent. Log every call with arguments for audit.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is structured output or schema-constrained decoding?",
+   "a": "Some APIs let you supply a JSON schema so generation is constrained to valid output. It greatly reduces parse failures, but you should still validate semantics because valid JSON can still contain wrong values.",
+   "topic": "Output",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a model that returns invalid JSON despite instructions?",
+   "a": "Validate with a schema, retry once with the validation error appended, and fall back to a repair step or a stricter structured-output mode. Count the failure rate as a metric.",
+   "topic": "Output",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version prompts alongside code?",
+   "a": "Store prompts as files or registry entries with semantic versions, tie each release to an evaluation run, and log the prompt version with each request so regressions can be traced.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an evaluation harness for an integration?",
+   "a": "It is an automated suite that runs a fixed set of inputs through your pipeline and scores outputs with assertions, rubrics or an LLM judge. It runs in CI to catch regressions from prompt or model changes.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock an LLM provider in unit tests?",
+   "a": "Wrap the provider behind an interface and inject a fake that returns recorded or canned responses. This keeps tests fast, free and deterministic, with a small set of live tests kept separate.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are contract tests for third-party AI APIs?",
+   "a": "They periodically call the real API with known requests to confirm the response shape and behaviour you depend on has not changed. They detect silent provider changes before users do.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you propagate a trace through an LLM pipeline with retrieval and tools?",
+   "a": "Use distributed tracing such as OpenTelemetry, with a span per step carrying model, token counts, latency and status. This shows exactly where time and errors occur in a multi-step chain.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What cost metrics should you track per request?",
+   "a": "Input tokens, output tokens, cached tokens, model used and computed cost, tagged by feature and tenant. Aggregating this enables budgets, alerts and unit-economics analysis.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set per-tenant budgets and quotas?",
+   "a": "Meter usage per tenant, enforce soft alerts and hard caps in the gateway, and return a clear error or degrade to a cheaper model when the cap is hit. This prevents one customer from exhausting shared quota.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an AI gateway?",
+   "a": "A proxy layer between applications and providers that centralises auth, rate limiting, routing, caching, logging and policy. It lets teams change providers or add guardrails without editing every service.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle secrets rotation for API keys?",
+   "a": "Store keys in a secrets manager, reference them at runtime, and rotate on a schedule or after any suspected leak. Support two active keys during rotation so there is no downtime.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent sensitive data leaking through logs and traces?",
+   "a": "Redact or hash PII before logging, restrict log access, set short retention, and avoid logging full prompts in production unless needed and approved. Treat logs as a data store with its own compliance scope.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SSRF risk when an agent can fetch URLs?",
+   "a": "A model-driven fetch tool could be steered to call internal services or cloud metadata endpoints. Mitigate with allow-lists, blocking private IP ranges, egress proxies and no credentials in the fetch environment.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle user-uploaded files sent to a model?",
+   "a": "Validate type and size, scan for malware, strip hidden content where possible, and treat file text as untrusted input that may contain injection. Store files with proper access control and retention.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multimodal input handling in an API integration?",
+   "a": "Images, audio or PDFs are sent as base64 or file references in the message content. Watch size limits, token cost of images, and format support, and check current documentation for each provider's limits.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle context window overflow in a long conversation?",
+   "a": "Truncate old turns, summarise earlier history, or retrieve only relevant past messages. Always keep the system prompt and the most recent turns, and count tokens before sending.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between embeddings for search and embeddings for classification?",
+   "a": "Both use vectors, but search relies on nearest-neighbour similarity in an index, while classification feeds vectors into a trained classifier. Use the same embedding model for indexing and querying.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle embedding model upgrades?",
+   "a": "A new model produces incompatible vectors, so you must re-embed the corpus and build a new index. Run both in parallel, evaluate retrieval quality, then switch over.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design retries for non-idempotent tool calls such as sending an email?",
+   "a": "Attach an idempotency key so repeated calls do not duplicate the action, and record completed steps durably. Without that, do not auto-retry actions with side effects.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the saga pattern in AI workflows?",
+   "a": "A long multi-step process where each step has a compensating action to undo it if a later step fails. It keeps systems consistent without distributed transactions.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you throttle and prioritise traffic during provider degradation?",
+   "a": "Shed low-priority or batch work first, enable the cheaper fallback model for interactive traffic, and show degraded-mode messaging. Alert on error rate and latency SLO burn.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What SLOs would you define for an AI endpoint?",
+   "a": "Examples are availability, p95 latency or time to first token, valid-output rate and an answer-quality score from sampling. Add cost per request as a guardrail metric.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shadow mode deployment for a new model?",
+   "a": "The new model processes live traffic in parallel but its output is not shown to users. You compare it with the current model offline to assess quality and cost before cutover.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run a canary release for a prompt or model change?",
+   "a": "Route a small percentage of traffic to the new version, monitor quality, error and cost metrics, and expand only if they hold. Keep a one-click rollback.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you collect user feedback signals in an integration?",
+   "a": "Capture thumbs up/down, edits, regenerations and abandonment, linked to the request ID. These signals feed evaluation sets and prioritise failure analysis.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data minimisation in prompts?",
+   "a": "Send only the fields the model needs, not whole records. It lowers privacy exposure, token cost and the chance of leaking unrelated data in the output.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle regulated data like health or financial information in AI integrations?",
+   "a": "Confirm the provider's compliance terms and agreements, such as a signed data processing agreement and any sector-specific contract, restrict regions, redact where possible and audit access. Check current provider documentation for eligibility.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a prompt template injection bug?",
+   "a": "It occurs when user text is inserted into a template that is later interpreted, letting users alter instructions or template variables. Keep user content in clearly delimited fields and never evaluate it as a template.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement graceful degradation for AI features?",
+   "a": "Define non-AI fallbacks such as cached answers, rules or a simpler model, and trigger them on timeouts or errors. The core user task should still be completable.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between synchronous batch jobs and the provider batch API?",
+   "a": "Synchronous jobs call the standard endpoint in a loop and pay standard prices. A provider batch API processes requests asynchronously at a discount with a longer completion window, which suits non-urgent bulk work.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle pagination or large result sets from tool calls?",
+   "a": "Return summaries or a bounded page plus a cursor, and let the model request more if needed. Dumping thousands of rows into context wastes tokens and degrades answers.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is deterministic post-processing and why add it?",
+   "a": "Code-based normalisation, validation and formatting applied after the model output. It enforces business rules the model cannot guarantee, such as number formats or allowed values.",
+   "topic": "Output",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate whether to self-host a model versus use an API?",
+   "a": "Compare volume-driven cost, latency, data control, customisation need and the operational burden of GPUs and scaling. APIs usually win at low scale and for fast iteration.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you explain an AI integration architecture to a non-technical stakeholder?",
+   "a": "Describe the flow in terms of input, the model's role, the checks around it and what happens on failure. Focus on risk controls, cost and measurable outcomes.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What belongs in an incident runbook for an AI service?",
+   "a": "Symptoms and dashboards, how to switch to the fallback model, how to roll back prompts, provider status links, escalation contacts and communication templates. Review it after every incident.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle clock skew and replay attacks in signed webhooks?",
+   "a": "Include a timestamp in the signed payload and reject messages outside a short tolerance window, and store event IDs to ignore replays. Verify signatures with a constant-time comparison.",
+   "topic": "Security",
+   "level": "Advanced"
+  }
+ ]
+}

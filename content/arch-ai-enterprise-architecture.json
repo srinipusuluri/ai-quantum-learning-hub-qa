@@ -1,0 +1,606 @@
+{
+ "title": "AI Architecture: Enterprise Reference Architectures — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "What is a capability map for an enterprise AI platform?",
+   "a": "A structured inventory of the platform's capabilities (data access, models, retrieval, evaluation, safety, deployment) with owner, maturity and consumers. It reveals gaps and duplicates and guides investment sequencing.",
+   "topic": "Layers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide which AI quality signals to alert on?",
+   "a": "Alert on signals tied to user harm or business impact, such as safety violations, groundedness drops, tool-failure rates and cost per task, with thresholds from baselines. Too many noisy alerts get ignored.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main layers of an enterprise AI platform?",
+   "a": "Typically data and feature layer, model layer, orchestration and retrieval layer, application and integration layer, plus cross-cutting security, governance and observability. Separating layers lets teams swap models or vendors without rewriting applications.",
+   "topic": "Layers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use a layered architecture for enterprise AI?",
+   "a": "Layers isolate change: models, data stores and apps evolve at different speeds. It also gives clear ownership, enforceable control points and reuse across many use cases.",
+   "topic": "Layers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an AI platform team's role?",
+   "a": "It provides shared, governed building blocks (gateway, retrieval, evaluation, observability, deployment) so product teams build use cases faster and safely. The aim is a paved road, not a bottleneck.",
+   "topic": "Layers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a paved road or golden path in AI platforms?",
+   "a": "A supported, opinionated default way to build and ship AI features with approved tools and built-in controls. Teams can deviate, but the paved road is the easiest and safest option.",
+   "topic": "Layers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a platform capability and a use-case-specific component?",
+   "a": "Platform capabilities (auth, gateway, logging, evaluation harness, vector store service) are reusable across use cases. Use-case components (domain prompts, specific tools, business rules) stay with the product team.",
+   "topic": "Layers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide what to centralise versus federate in an AI organisation?",
+   "a": "Centralise what needs consistent control or economies of scale: security, model access, cost tracking, evaluation standards. Federate domain knowledge, prompts and workflow design to the teams that understand the business.",
+   "topic": "Layers",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a hub-and-spoke operating model apply to enterprise AI?",
+   "a": "A central hub owns the platform, standards and governance, while spokes in business units build use cases on it. The hub must stay thin and product-minded, or spokes will route around it with shadow AI.",
+   "topic": "Layers",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is the data layer foundational to enterprise AI?",
+   "a": "Model quality and answer relevance are bounded by data quality, freshness and access. Poor data produces confident but wrong outputs regardless of the model.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data lakehouse and why does AI use it?",
+   "a": "A lakehouse combines cheap object storage with warehouse-style tables, ACID transactions and governance. It serves analytics, ML training and retrieval pipelines from one governed store.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a feature store?",
+   "a": "A system that stores, versions and serves computed features consistently for training and online inference. It prevents each team recomputing features and reduces training-serving skew.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is training-serving skew and how does architecture reduce it?",
+   "a": "Skew occurs when features at inference differ from those used in training. Using one feature definition for both offline and online paths, with point-in-time correct joins, removes the divergence.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor data quality for AI pipelines?",
+   "a": "Add automated checks for freshness, completeness, schema, value ranges and distribution shifts at ingestion and before training or indexing. Fail or quarantine bad batches and alert the data owner. Poor data quality shows up later as degraded model or retrieval quality.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data contract?",
+   "a": "A formal agreement between a data producer and consumers on schema, semantics, freshness and quality guarantees. Breaking changes are caught at the contract boundary instead of silently corrupting downstream models.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you structure unstructured data ingestion for AI?",
+   "a": "Use pipelines that extract text, parse layout, clean, chunk, enrich with metadata (source, owner, ACLs, date) and index. Keeping the raw source and a reproducible pipeline allows re-indexing when models change.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data mesh and how does it affect AI architecture?",
+   "a": "Data mesh treats domain-owned datasets as products with their own owners and contracts. For AI it improves data ownership and discoverability but needs strong federated governance and a shared catalog to avoid inconsistency.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle data residency in a global AI architecture?",
+   "a": "Keep regulated data and the indexes, logs and model calls derived from it within permitted regions, using regional deployments and routing by tenant or data class. Be sure embeddings, caches and traces do not leak data across borders.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the model layer in an AI platform?",
+   "a": "The layer providing access to models, whether hosted APIs, managed cloud services or self-hosted open-weight models. It exposes them through a consistent interface with controls.",
+   "topic": "Model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is model distillation and when would an enterprise use it?",
+   "a": "Distillation trains a smaller student model to imitate a larger teacher on your task data. It can cut latency and cost for narrow, high-volume workloads. Check licence terms of the teacher model and evaluate the student carefully against the original.",
+   "topic": "Model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model registry?",
+   "a": "A catalogue of model versions with metadata, lineage, evaluation results and stage (staging, production). It supports reproducibility, approval workflows and rollback.",
+   "topic": "Model",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should an enterprise be multi-model rather than single-model?",
+   "a": "Different tasks need different cost, latency and quality trade-offs, and providers have outages and changing terms. A multi-model design reduces lock-in and lets you route simple work to cheaper models.",
+   "topic": "Model",
+   "level": "Mid"
+  },
+  {
+   "q": "When does an enterprise self-host models rather than use APIs?",
+   "a": "When data cannot leave a boundary, volume makes per-token pricing worse than owned GPUs, latency or customisation needs are strict, or you need offline operation. It trades operational burden for control.",
+   "topic": "Model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a small language model and where is it useful in enterprise?",
+   "a": "A compact model, often a few billion parameters, that can run cheaply on modest hardware. It suits narrow, high-volume tasks such as classification, extraction or routing, often after fine-tuning.",
+   "topic": "Model",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage model lifecycle and deprecation risk at the platform level?",
+   "a": "Pin versions, track provider deprecation dates, keep a regression evaluation suite and route through an abstraction so migration is a config change plus eval run. Treat every model as a replaceable dependency.",
+   "topic": "Model",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the orchestration layer do?",
+   "a": "It coordinates prompts, retrieval, tool calls, model calls and business logic into a workflow that completes a task. It manages state, retries and control flow.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a workflow versus an agent in orchestration?",
+   "a": "A workflow follows a predefined path of steps, while an agent lets the model decide which steps or tools to use dynamically. Workflows are more predictable; agents are more flexible.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you prefer a deterministic workflow over an autonomous agent?",
+   "a": "When the process is known, compliance requires predictability, or errors are costly. Use agent autonomy only for open-ended tasks where fixed steps cannot cover the variation.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is durable execution and why does it matter for AI workflows?",
+   "a": "Durable execution persists workflow state so long-running processes survive crashes and restarts, resuming from the last step. It is important for multi-step agent jobs with human approvals or slow tool calls.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage state in agent orchestration?",
+   "a": "Separate short-term conversation state, task state and long-term memory, and persist them in external stores with IDs and versions. Stateless workers then scale horizontally and recover from failure.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent runaway agent loops and cost explosions?",
+   "a": "Enforce step, token, time and spend budgets per task, detect repeated tool calls, and add circuit breakers and human escalation. Budgets should be enforced by the platform, not trusted to the prompt.",
+   "topic": "Orchestration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is retrieval-augmented generation in an enterprise architecture?",
+   "a": "RAG fetches relevant enterprise content at query time and gives it to the model as context. It grounds answers in current, private data without retraining.",
+   "topic": "Retrieval",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a vector database not the whole retrieval layer?",
+   "a": "Production retrieval also needs chunking, metadata filters, keyword search, reranking, access control and freshness handling. The vector store is just one component.",
+   "topic": "Retrieval",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a knowledge graph and how does it help enterprise retrieval?",
+   "a": "A knowledge graph stores entities and their relationships, allowing queries that follow links, such as which products a supplier affects. It complements vector search for multi-hop questions and for explainability. It requires effort to build and maintain, so use it where relationships matter.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "How should access control work in enterprise RAG?",
+   "a": "Store source ACLs as metadata and filter at query time using the caller's identity, so users only retrieve what they can already see. Filtering after generation is too late.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a reranker and where does it sit?",
+   "a": "A reranker is a model that rescores the top retrieved candidates against the query for better precision. It runs after initial retrieval and before the context is passed to the LLM.",
+   "topic": "Retrieval",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you architect retrieval for hundreds of heterogeneous sources?",
+   "a": "Use connectors with a common document schema, per-source ingestion pipelines and ACL sync, and possibly a router that picks sources or indexes per query. Federated search at query time suits sources that cannot be copied.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep enterprise indexes consistent with source systems?",
+   "a": "Use change data capture or webhooks for incremental updates, handle deletions and permission changes as first-class events, and run periodic reconciliation. Stale ACLs are a security risk, not just a quality issue.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an AI agent in enterprise architecture?",
+   "a": "A system where an LLM plans and invokes tools or APIs to accomplish goals with some autonomy. Enterprise agents need identity, permissions and audit just like human users.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Model Context Protocol and why do enterprises care?",
+   "a": "MCP is an open protocol for exposing tools and data to AI applications in a standard way. It reduces custom integration work, but servers must be governed, authenticated and least-privilege.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is human-in-the-loop in agent architecture?",
+   "a": "It inserts approval or review points before consequential actions or when confidence is low. It is implemented as a pause state in the workflow with a review interface and audit trail.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do multi-agent systems fail in production and how do you mitigate?",
+   "a": "Failures include compounding errors, message loops, context loss between agents and unclear responsibility. Mitigate with narrow roles, typed hand-offs, shared state, per-agent evaluation and tracing across agents.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you do agent-to-agent communication across teams or organisations?",
+   "a": "Use well-defined protocols and schemas for task hand-off, authenticated identities, and treat other agents' output as untrusted input. Contracts and observability matter as much as in service-to-service APIs.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does an AI platform integrate with existing enterprise systems?",
+   "a": "Through APIs, event streams, connectors and iPaaS or ESB layers to ERP, CRM, ticketing and data platforms. Reusing existing integration patterns avoids bespoke point-to-point links.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use event-driven architecture with AI?",
+   "a": "Events trigger AI processing asynchronously, decouple producers from slow model calls, and allow retries and scaling via queues. It suits document processing, enrichment and monitoring workloads.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the API-first approach for AI capabilities?",
+   "a": "Expose AI features as versioned, documented APIs with contracts, authentication and quotas. Consumers depend on the contract, not the model behind it.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you use synchronous versus asynchronous AI endpoints?",
+   "a": "Use synchronous or streaming for interactive tasks needing fast responses; use async with queues and callbacks for long or batch work. Async smooths load spikes and rate-limit pressure.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate AI into legacy systems that cannot call modern APIs?",
+   "a": "Place an adapter or anti-corruption layer that translates between legacy formats and AI services, using files, queues or screen-level automation as a last resort. Keep AI logic out of the legacy system itself.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the key security concerns for enterprise AI?",
+   "a": "Data leakage, prompt injection, excessive agent permissions, insecure plugins and tools, model supply chain risk and weak access control. They require controls at every layer.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is identity important in AI architecture?",
+   "a": "Every request should carry who is asking, so retrieval filters, tool permissions and audit logs act on the real user. Without identity propagation, the system falls back to over-privileged service accounts.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is identity propagation or on-behalf-of access?",
+   "a": "The user's identity or a delegated token flows from the app through the AI layer to downstream systems. Downstream services then enforce the user's own permissions.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you defend against prompt injection architecturally?",
+   "a": "Treat all retrieved and tool content as untrusted, separate instructions from data, limit tool privileges, filter outputs and require approval for sensitive actions. No single filter is sufficient, so use layered controls.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is secrets management for AI platforms?",
+   "a": "API keys and credentials live in a vault with rotation, short-lived tokens and per-service scoping. Keys are never embedded in prompts, code or logs.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a zero-trust approach to AI services?",
+   "a": "Every call is authenticated and authorised regardless of network location, with least privilege and continuous verification. Model endpoints and vector stores get the same treatment as other sensitive services.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle AI supply chain security?",
+   "a": "Verify model and dependency provenance, scan weights and containers, pin versions and hashes, restrict sources and sandbox untrusted model formats. Unsafe serialisation formats can execute code on load.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure a shared vector store holding multiple sensitivity levels?",
+   "a": "Combine per-tenant or per-classification indexes or namespaces with metadata ACL filters, encryption and audit logs. For highly sensitive data, physical separation is safer than relying on filters alone.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is AI governance?",
+   "a": "The policies, roles, processes and controls that ensure AI is used lawfully, safely and in line with company values. It covers approval, risk assessment, monitoring and accountability.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an AI use-case intake process?",
+   "a": "A structured way for teams to propose AI use cases, classify risk, and get review before building. It prevents unmanaged shadow deployments.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you tier AI use cases by risk?",
+   "a": "Classify by impact on people and the business, data sensitivity, autonomy and regulatory exposure. Higher tiers get stricter review, testing, human oversight and monitoring.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model card and what does it contain?",
+   "a": "A document describing a model's intended use, training data summary, evaluation results, limitations and risks. It helps reviewers and consumers decide whether the model fits a use.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the EU AI Act mean for architecture?",
+   "a": "It sets risk-based obligations such as documentation, logging, human oversight and transparency for certain systems. Architects need traceability and records built in, and should check current legal guidance.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build auditability into AI systems?",
+   "a": "Log inputs, retrieved sources, model and prompt versions, tool calls, outputs and approvals with correlation IDs and retention policy, while protecting sensitive content. This allows reconstruction of why a decision was made.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is observability different for AI systems?",
+   "a": "Outputs are non-deterministic and quality can degrade without errors. You must monitor quality, cost and safety signals in addition to latency and errors.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should be traced in an AI request?",
+   "a": "The full chain: user request, retrieval queries and results, prompts, model calls with tokens and latency, tool calls and final output. Distributed trace IDs tie these to downstream services.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is drift in AI systems?",
+   "a": "Drift is change in input data, user behaviour or retrieval content that degrades performance over time. Monitoring input distributions and quality scores detects it.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure quality in production?",
+   "a": "Combine user feedback, sampled human review, automated judge scores and task success metrics. Offline test sets alone miss real traffic behaviour.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an AI incident response process?",
+   "a": "Define severity levels for harmful output, data exposure and outages, with kill switches, rollback of prompts or models, communication paths and post-incident evaluation additions. Every incident should become a regression test.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is CI/CD for AI applications?",
+   "a": "Pipelines that run tests and evaluation suites on every change to code, prompts, models or indexes, then promote through environments. Quality gates block regressions.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What should be version controlled in an AI system?",
+   "a": "Code, prompts, model versions, evaluation datasets, index and embedding versions, configs and infrastructure. Without them, results cannot be reproduced or rolled back.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a canary or shadow release for a model?",
+   "a": "A canary sends a small share of traffic to the new version; shadow runs it in parallel without affecting users. Both compare behaviour before full rollout.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design automated retraining triggers?",
+   "a": "Trigger on drift metrics, quality drops, new labelled data volume or schedule, then validate against gates before promotion. Avoid retraining blindly, since it can degrade a stable model.",
+   "topic": "MLOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the build versus buy decision in AI?",
+   "a": "It weighs developing capabilities in-house against using vendor products or APIs. Factors include differentiation, speed, cost, control and risk.",
+   "topic": "Buildbuy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What criteria help decide build versus buy?",
+   "a": "Strategic differentiation, data sensitivity, time to value, total cost of ownership, team skills, vendor maturity and exit options. Buy commodity capabilities and build what differentiates.",
+   "topic": "Buildbuy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is vendor lock-in in AI and how do you limit it?",
+   "a": "Lock-in arises from proprietary APIs, formats and embeddings. Limit it with abstraction layers, open standards, portable data, and keeping prompts and eval suites vendor-neutral.",
+   "topic": "Buildbuy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute the total cost of ownership for self-hosted versus API LLMs?",
+   "a": "Include GPU or reserved capacity at realistic utilisation, engineering and on-call staff, networking, redundancy and idle time, versus tokens at forecast volume. Break-even often requires high, steady utilisation.",
+   "topic": "Buildbuy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-tenancy in an AI platform?",
+   "a": "Serving multiple customers or business units from shared infrastructure while keeping their data, configuration and usage isolated. It improves efficiency but demands strict isolation.",
+   "topic": "Tenancy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common tenant isolation models?",
+   "a": "Silo (dedicated stack per tenant), pool (shared with logical separation) and bridge or hybrid models. The choice trades cost against isolation, compliance needs and noisy-neighbour risk.",
+   "topic": "Tenancy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the noisy-neighbour problem and how do you mitigate it?",
+   "a": "One tenant's heavy load degrades others sharing resources. Use per-tenant quotas, rate limits, queues with fair scheduling and, for premium tenants, reserved capacity.",
+   "topic": "Tenancy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle per-tenant customisation of prompts, models and knowledge?",
+   "a": "Store tenant config (prompt overrides, models, tool sets, indexes) as versioned data resolved at request time under platform guardrails. Test the configuration surface, since each customisation multiplies evaluation needs.",
+   "topic": "Tenancy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale an AI application horizontally?",
+   "a": "Make app and orchestration services stateless, put work in queues and scale replicas based on load. Model serving scales by adding GPU replicas or using managed endpoints.",
+   "topic": "Scale",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the typical bottleneck in scaling LLM applications?",
+   "a": "Model provider rate limits and GPU capacity, not application servers. Quotas, queues, caching and multi-provider routing address them.",
+   "topic": "Scale",
+   "level": "Mid"
+  },
+  {
+   "q": "How does caching help scalability and cost?",
+   "a": "Exact and semantic caches avoid repeated model calls, and embedding or retrieval caches cut latency. Cache keys must respect tenant, permissions and prompt versions to avoid leaks.",
+   "topic": "Scale",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you capacity-plan GPU inference for an enterprise?",
+   "a": "Estimate tokens per second from request rates, input and output lengths and latency targets, then size using measured throughput per GPU with headroom for peaks. Revalidate after model, quantisation or batching changes.",
+   "topic": "Scale",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make an AI system reliable when model APIs fail?",
+   "a": "Use timeouts, retries with backoff, fallback models or providers, and graceful degradation such as cached or simpler answers. Never let one dependency take down the whole feature.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is graceful degradation in AI features?",
+   "a": "The feature continues with reduced capability when a component fails, such as returning search results without a generated summary. It preserves core user value during outages.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define SLOs for an AI feature?",
+   "a": "Combine availability and latency SLOs with quality SLOs such as groundedness or task success on sampled traffic. Error budgets then govern release speed and risk.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What drives cost in an enterprise LLM system?",
+   "a": "Mainly token volume (input and output), model choice, retrieval and storage, GPU capacity if self-hosted, and engineering effort. Long prompts and agent loops inflate token spend.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you attribute AI costs to teams?",
+   "a": "Tag every request with team, application and tenant identifiers at the gateway and aggregate usage with price tables. Showback or chargeback then makes spend visible and accountable.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What architectural levers reduce AI cost?",
+   "a": "Model routing by task difficulty, caching, prompt compression, smaller or distilled models, batching and limiting retrieved context. Measure quality impact before and after each change.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build FinOps governance for AI?",
+   "a": "Set budgets and alerts per team, forecast from usage trends, review unit economics (cost per task) and enforce hard limits at the gateway. Tie spend to business value to prioritise optimisation.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an architecture decision record?",
+   "a": "A short document capturing a significant architectural decision, its context, options considered, the choice made and consequences. It preserves reasoning for future teams.",
+   "topic": "ADR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What sections should an ADR include?",
+   "a": "Title, status, context, decision, alternatives considered and consequences, often with date and owners. Keeping it short and immutable once accepted, with superseding records for changes, aids traceability.",
+   "topic": "ADR",
+   "level": "Mid"
+  },
+  {
+   "q": "Which AI decisions deserve an ADR?",
+   "a": "Model and provider selection, hosting approach, retrieval and vector store choices, agent autonomy levels, data handling and evaluation strategy. These are costly to reverse and affect risk.",
+   "topic": "ADR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a reference architecture?",
+   "a": "A reusable blueprint showing components, interactions and standards for a class of solutions. It speeds delivery and keeps designs consistent.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the reference pattern for a RAG chatbot?",
+   "a": "An app calls an orchestrator that authenticates the user, retrieves permitted chunks, builds a prompt, calls the LLM through a gateway, applies guardrails and logs a trace. Ingestion and evaluation pipelines run alongside.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the reference pattern for a document intelligence pipeline?",
+   "a": "Ingest to storage, trigger an event, run OCR or layout parsing, extract structured fields with an LLM against a schema, validate, route low-confidence items to human review and write to the system of record.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the gateway pattern in AI architecture?",
+   "a": "All model traffic passes through a central proxy that handles authentication, routing, quotas, caching, guardrails and logging. It gives one control point across providers and applications.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the router pattern?",
+   "a": "A lightweight classifier or rule chooses the model, tool or workflow per request based on complexity, intent or cost. It balances quality and spend.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sidecar or in-app copilot versus a standalone assistant?",
+   "a": "An in-app copilot sits inside a workflow with its context and actions; a standalone assistant is a separate destination for general help. In-app tends to give higher task success because context is known.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a knowledge base versus a data warehouse in AI use?",
+   "a": "A knowledge base holds unstructured or semi-structured content for retrieval, while a warehouse holds structured, queryable facts. Many solutions need both, such as text-to-SQL beside document RAG.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  }
+ ]
+}

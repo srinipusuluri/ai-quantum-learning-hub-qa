@@ -1,0 +1,606 @@
+{
+ "title": "Playwright Test Automation — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is Playwright?",
+   "a": "An open-source end-to-end testing and browser automation framework from Microsoft that drives Chromium, Firefox and WebKit through one API. It supports TypeScript, JavaScript, Python, Java and .NET.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which browsers does Playwright support?",
+   "a": "Chromium (including Chrome and Edge channels), Firefox and WebKit, on Windows, macOS and Linux. Playwright downloads its own patched browser builds.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install Playwright Test?",
+   "a": "Run `npm init playwright@latest`, which sets up the config, an example test and downloads browsers. Browsers can also be installed later with `npx playwright install`.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run tests from the command line?",
+   "a": "Use `npx playwright test`, optionally with a file name, `--project=chromium` or `--grep` filters. Add `--headed` to see the browser and `--ui` for UI mode.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a basic Playwright test look like?",
+   "a": "`test('title', async ({ page }) => { await page.goto(url); await expect(page).toHaveTitle(/Home/); });`. The `page` fixture is created fresh for each test.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main objects: Browser, BrowserContext and Page?",
+   "a": "A Browser is the launched browser instance, a BrowserContext is an isolated profile with its own cookies and storage, and a Page is a tab within a context. Tests normally get a new context and page automatically.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Playwright test generator (codegen)?",
+   "a": "A tool launched with `npx playwright codegen` that records your actions and generates test code with suggested locators. It is a good starting point but output should be refined.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is UI Mode?",
+   "a": "An interactive runner started with `npx playwright test --ui` that shows tests, a timeline, DOM snapshots and watch mode. It helps with debugging and iteration.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is auto-waiting in Playwright?",
+   "a": "Before performing an action, Playwright automatically checks actionability such as the element being attached, visible, stable, enabled and receiving events. This removes most manual waits.",
+   "topic": "Auto-waiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Do you still need explicit sleeps in Playwright tests?",
+   "a": "Almost never, because actions and web-first assertions wait automatically. Avoid `page.waitForTimeout` except for temporary debugging.",
+   "topic": "Auto-waiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are web-first assertions?",
+   "a": "Assertions like `await expect(locator).toBeVisible()` that retry until the condition is met or the timeout expires. They differ from plain value assertions which evaluate once.",
+   "topic": "Auto-waiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Playwright locator?",
+   "a": "An object created with `page.locator()` or helpers that describes how to find elements, and is resolved lazily on each action. This makes it resilient to re-renders.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which built-in locator helpers are recommended?",
+   "a": "`getByRole`, `getByText`, `getByLabel`, `getByPlaceholder`, `getByAltText`, `getByTitle` and `getByTestId`. Role-based locators mirror how users and assistive technology see the page.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you click a button by its accessible name?",
+   "a": "`await page.getByRole('button', { name: 'Submit' }).click();`. The name option matches the accessible name, and can be a string or regex.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you fill a form field and check a checkbox?",
+   "a": "Use `locator.fill('value')` and `locator.check()`. `fill` clears and sets the input value, while `check` ensures the box is checked.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set a custom test id attribute?",
+   "a": "Configure `testIdAttribute` in `use` of the config, for example `'data-qa'`, and then use `getByTestId`. The default attribute is `data-testid`.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you select an option in a dropdown?",
+   "a": "`await page.getByLabel('Country').selectOption('IN')` using the value, label or index. For custom dropdowns click the trigger and then the option.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name a few common assertions in Playwright.",
+   "a": "`toBeVisible`, `toHaveText`, `toHaveValue`, `toHaveURL`, `toHaveCount`, `toBeEnabled` and `toBeChecked`. All of the locator ones auto-retry.",
+   "topic": "Assertions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are soft assertions?",
+   "a": "`expect.soft(...)` records a failure but lets the test continue, reporting all failures at the end. Useful for checking several independent items on a page.",
+   "topic": "Assertions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is playwright.config.ts?",
+   "a": "The central configuration file defining projects, timeouts, retries, reporters, base URL, `use` options and web server settings. It is generated by the init command.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are projects in Playwright config?",
+   "a": "Named configurations that run the same tests under different settings, such as browsers, devices or environments. Each project can override `use` options.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "What is baseURL and why use it?",
+   "a": "A config option that lets `page.goto('/login')` use relative paths against a configured origin. It makes environment switching trivial.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "What timeouts exist in Playwright?",
+   "a": "Test timeout (default 30 seconds), expect timeout (default 5 seconds), and action and navigation timeouts. All are configurable; check current documentation for current defaults.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "Which reporters are built in?",
+   "a": "list, line, dot, HTML, JSON, JUnit and GitHub reporters, plus support for custom reporters. The HTML report is opened with `npx playwright show-report`.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug a test with the Playwright Inspector?",
+   "a": "Run `npx playwright test --debug` or call `await page.pause()`. The inspector lets you step through actions and test locators live.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Trace Viewer?",
+   "a": "A tool that opens recorded traces with actions, DOM snapshots, network, console and screenshots, via `npx playwright show-trace`. It is the primary way to analyze CI failures.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does Playwright run tests in parallel by default?",
+   "a": "Yes, test files run in parallel across worker processes, while tests inside a single file run serially unless `fullyParallel` is enabled. Each worker uses its own browser.",
+   "topic": "Parallelism",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you navigate and go back or reload?",
+   "a": "Use `page.goto(url)`, `page.goBack()` and `page.reload()`. Navigation waits for the load event by default, which can be tuned via `waitUntil`.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you take a screenshot?",
+   "a": "`await page.screenshot({ path: 'a.png', fullPage: true })`, or `locator.screenshot()` for one element. Config can also capture screenshots on failure.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle dialogs like alert and confirm?",
+   "a": "Register `page.on('dialog', d => d.accept())` before the action that triggers it. Without a handler Playwright auto-dismisses dialogs.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you work with multiple pages or tabs?",
+   "a": "Listen with `context.waitForEvent('page')` around the action that opens the tab, then use the new page object. Each tab is a separate Page in the same context.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle iframes?",
+   "a": "Use `page.frameLocator('#frame').getByRole(...)` to target content inside an iframe without manual switching. Locators work through the frame chain.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you upload and download files?",
+   "a": "Upload with `locator.setInputFiles('file.pdf')`, and wait for downloads with `page.waitForEvent('download')`, then save via `download.saveAs`. File choosers are also supported.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "Name a key difference between Playwright and Selenium.",
+   "a": "Playwright communicates with browsers over a persistent connection with built-in auto-waiting and tracing, while Selenium uses the W3C WebDriver HTTP protocol and needs explicit waits. Selenium supports more languages and legacy browsers.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "Name a key difference between Playwright and Cypress.",
+   "a": "Cypress runs inside the browser and historically has limits on multi-tab and cross-origin scenarios, whereas Playwright controls browsers from outside and supports multiple tabs, contexts and origins. Check current documentation as both evolve.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "Which languages does Playwright support?",
+   "a": "TypeScript and JavaScript through Playwright Test, plus Python, Java and .NET libraries. The full-featured test runner is the Node version, while other languages use runners such as pytest or NUnit.",
+   "topic": "Comparison",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the page.evaluate method?",
+   "a": "It runs JavaScript in the page context and returns a serializable result, for example `await page.evaluate(() => document.title)`. Use it sparingly since it bypasses user-like interaction.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is headless mode in Playwright?",
+   "a": "Tests run headless by default without a visible window, and you can use `--headed` or `headless: false` to watch them. Headless runs are faster and suit CI.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you emulate a mobile device?",
+   "a": "Use a built-in descriptor such as `devices['iPhone 13']` in a project's `use`, setting viewport, user agent and touch support. This emulates but does not replace real devices.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you filter and chain locators?",
+   "a": "Use `locator.filter({ hasText: 'x' })` or `has`, and chain like `page.getByRole('listitem').getByText('Buy')`. This narrows to the right element within a repeated structure.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "What are strict mode violations?",
+   "a": "When a locator resolves to multiple elements and you perform an action requiring one, Playwright throws an error. Fix it by making the locator more specific, or use `first()`, `nth()` or `all()` deliberately.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do CSS and XPath locators work in Playwright?",
+   "a": "Use `page.locator('css=...')` or `xpath=...`, and Playwright auto-detects most. They are supported but the docs recommend user-facing locators for resilience.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do locators pierce shadow DOM?",
+   "a": "CSS and role locators pierce open shadow roots by default, so no special switching is needed. XPath does not pierce shadow roots.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a Locator and an ElementHandle?",
+   "a": "A Locator re-resolves each time and auto-waits, while an ElementHandle points to a specific DOM node and can become stale. Locators are recommended over handles.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "What actionability checks run before a click?",
+   "a": "Playwright checks the element is attached, visible, stable (not animating), enabled and receives events at the click point. It retries until all pass or timeout.",
+   "topic": "Auto-waiting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you wait for a network response or a URL change?",
+   "a": "Use `page.waitForResponse(...)` started before the trigger, or `await page.waitForURL('**/dashboard')`. Prefer assertions such as `toHaveURL` where possible.",
+   "topic": "Auto-waiting",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the force option do on actions?",
+   "a": "`click({ force: true })` skips actionability checks except attachment. It can hide real UI problems, so use it only when justified.",
+   "topic": "Auto-waiting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Playwright fixtures?",
+   "a": "Reusable, isolated setup and teardown units injected into tests by name, such as `page`, `context` and `request`. Custom fixtures are created with `test.extend`.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a custom fixture for a page object?",
+   "a": "`const test = base.extend<{ loginPage: LoginPage }>({ loginPage: async ({ page }, use) => { await use(new LoginPage(page)); } });`. Tests then request `loginPage` in their parameters.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "What are worker-scoped fixtures?",
+   "a": "Fixtures with `{ scope: 'worker' }` are set up once per worker process and shared across its tests. They suit costly resources like seeded accounts.",
+   "topic": "Fixtures",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reuse authentication across tests?",
+   "a": "Log in once in a setup project, save `storageState` to a file, and have other projects load it via `use.storageState`. This avoids repeated UI logins.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enable tracing?",
+   "a": "Set `trace: 'on-first-retry'` (or `retain-on-failure`) in `use`, or use `context.tracing.start()` manually. Check current documentation for available modes.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a trace contain?",
+   "a": "A timeline of actions with before and after DOM snapshots, network requests, console messages, source code and screenshots. You can inspect locators and network details offline.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you view a trace from CI?",
+   "a": "Download the trace.zip artifact and run `npx playwright show-trace trace.zip`, or open it on trace.playwright.dev. The HTML report also links traces.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you record video?",
+   "a": "Set `video: 'retain-on-failure'` or `on` in `use`. Videos are saved per test and attached to the report.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock an API response?",
+   "a": "`await page.route('**/api/users', route => route.fulfill({ json: [...] }))`. Register the route before the request occurs.",
+   "topic": "Mocking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you modify a real response instead of replacing it?",
+   "a": "Call `route.fetch()` to get the actual response, change it, then `route.fulfill({ response, json })`. This keeps realistic data while altering fields.",
+   "topic": "Mocking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test APIs directly with Playwright?",
+   "a": "Use the `request` fixture or `APIRequestContext` to send GET, POST and other requests and assert on responses. It shares cookies with browser contexts if desired.",
+   "topic": "Mocking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control time in tests?",
+   "a": "Use the `page.clock` API to install a fake clock, fast-forward timers and set the time. Check current documentation for exact methods.",
+   "topic": "Mocking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between workers and fullyParallel?",
+   "a": "Workers are parallel processes, and `fullyParallel: true` lets tests within the same file also be distributed across workers. Without it, tests in one file run in order on one worker.",
+   "topic": "Parallelism",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run tests in a file serially?",
+   "a": "Use `test.describe.configure({ mode: 'serial' })`, so a failure skips the rest and the group retries together. Prefer independent tests where possible.",
+   "topic": "Parallelism",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sharding?",
+   "a": "Splitting the suite across machines with `--shard=1/4`, each running a slice. Reports from shards can be merged with the blob reporter and `merge-reports`.",
+   "topic": "Parallelism",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set the number of workers?",
+   "a": "Use `workers` in config or `--workers=4` on the CLI, often lower on CI. Default is based on CPU cores; check current documentation.",
+   "topic": "Parallelism",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you start the app server before tests?",
+   "a": "Configure `webServer` with `command`, `url` and `reuseExistingServer` so Playwright launches and waits for it. It shuts it down after the run.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How do retries work?",
+   "a": "Set `retries` in config or CLI, and failed tests rerun in a fresh worker. Results mark tests as flaky if they pass on retry.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use environment variables and multiple environments?",
+   "a": "Read `process.env` in the config, perhaps with dotenv, to set baseURL and credentials per environment. Keep secrets in CI secret stores.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "What is globalSetup versus project dependencies?",
+   "a": "`globalSetup` is a script run once before all tests, while project `dependencies` run setup tests as a normal project with fixtures and traces. Dependencies are generally recommended.",
+   "topic": "Config",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do visual comparisons work?",
+   "a": "`await expect(page).toHaveScreenshot()` compares against stored baselines and fails on differences beyond thresholds. The first run creates the baseline.",
+   "topic": "Visual",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you update snapshots?",
+   "a": "Run `npx playwright test --update-snapshots` and review the changes before committing. Baselines are platform-specific by default.",
+   "topic": "Visual",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce flakiness in screenshot tests?",
+   "a": "Mask dynamic regions with `mask`, disable animations, fix viewport and fonts, and generate baselines in the same environment as CI, such as a Docker image.",
+   "topic": "Visual",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is ARIA snapshot testing?",
+   "a": "`toMatchAriaSnapshot` compares the accessibility tree structure of an element to an expected YAML template. Check current documentation for syntax and availability.",
+   "topic": "Visual",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Playwright in GitHub Actions?",
+   "a": "Install dependencies, run `npx playwright install --with-deps`, run tests, and upload the HTML report and traces as artifacts. The init command can generate a workflow.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Playwright in Docker?",
+   "a": "Use the official Playwright image matching your library version, which includes browsers and system dependencies. Mismatched versions cause browser not found errors.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug with VS Code?",
+   "a": "Use the Playwright VS Code extension to run tests, set breakpoints, pick locators and show browsers. It also supports recording new tests.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Playwright handle cross-origin and multi-tab scenarios compared with Cypress?",
+   "a": "Because it controls the browser externally, Playwright can navigate across origins and drive multiple tabs and contexts in one test. Cypress has improved cross-origin support via `cy.origin`, but multi-tab remains limited.",
+   "topic": "Comparison",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you still choose Selenium over Playwright?",
+   "a": "For legacy browser support, existing large suites, languages such as Ruby, or specific vendor grids and enterprise tooling. Playwright is often preferred for new projects.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "What are advantages of the Playwright Test runner compared with Jest and Mocha?",
+   "a": "It bundles parallelism, fixtures, retries, reporters, tracing and browser management out of the box. With Jest you would assemble these pieces yourself.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Playwright's architecture differ from Selenium's?",
+   "a": "Playwright talks to browsers via a persistent WebSocket-based protocol such as CDP, which allows event-driven automation and lower latency. Selenium sends discrete HTTP commands via the driver.",
+   "topic": "Comparison",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle cookies and local storage?",
+   "a": "Use `context.addCookies`, `context.cookies()` and `storageState`, or `page.evaluate` for localStorage. Contexts are isolated, so state does not leak between tests.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run tests with the Page Object Model?",
+   "a": "Create classes taking a `Page`, exposing locators and actions, and provide them via fixtures. Keep assertions mostly in the tests.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how Playwright isolates tests.",
+   "a": "Each test gets its own BrowserContext, which is cheap to create and has separate cookies, storage and cache. Workers reuse a browser process but never share contexts.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a scalable Playwright framework for a large organization?",
+   "a": "Use project dependencies for auth, custom fixtures and page objects, tagged suites, sharding on CI with merged blob reports, and data seeded via APIs. Add flake tracking and ownership metadata.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose and fix flaky Playwright tests?",
+   "a": "Review traces from retries, check for races between actions and network or state changes, switch to web-first assertions, and isolate data. Use `--repeat-each` to reproduce.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you merge reports from sharded runs?",
+   "a": "Use the blob reporter in each shard and run `npx playwright merge-reports` on the collected blob directories to produce one HTML report. Upload the blobs as CI artifacts.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you test WebSockets or server-sent events?",
+   "a": "Use `page.routeWebSocket` where available to mock or intercept messages, or listen to `page.on('websocket')` for observation. Check current documentation for supported APIs.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement authentication for multiple roles?",
+   "a": "Create setup tests that save separate storage state files per role, and select them per project or via `test.use`. Fixtures can expose role-specific pages.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the architecture of the Playwright test runner processes?",
+   "a": "A main runner process schedules tests to isolated worker processes, each launching its own browsers and running fixtures. Workers restart after failures to keep state clean.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test accessibility with Playwright?",
+   "a": "Combine `@axe-core/playwright` for automated rule checks with role-based locators and ARIA snapshots. Automated tools find only a subset of issues, so supplement with manual testing.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you extend Playwright with custom matchers?",
+   "a": "Use `expect.extend({...})` to add matchers, and merge with `mergeExpects`. Matchers should be async and retry where appropriate.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control the order and dependency between projects?",
+   "a": "Declare `dependencies: ['setup']` on a project so setup runs first, and use `teardown` projects for cleanup. Failures in a dependency skip dependents.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you do performance or network throttling tests?",
+   "a": "Use CDP sessions in Chromium (`context.newCDPSession`) to emulate network conditions and gather metrics. It is Chromium-only, and dedicated tools are better for load testing.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test applications requiring multiple concurrent users?",
+   "a": "Create multiple browser contexts in one test, each with its own state, and coordinate with waits on shared events. Contexts are isolated like separate browsers.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep traces and artifacts from bloating CI storage?",
+   "a": "Use `retain-on-failure` or `on-first-retry`, set retention for artifacts and avoid video unless needed. Store only failures long-term.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of the Playwright MCP and AI agents in testing?",
+   "a": "Playwright MCP lets AI agents drive a browser through structured accessibility snapshots, and test agents can plan and generate tests. Check current documentation as this area changes quickly.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you safely run Playwright tests against production-like environments?",
+   "a": "Use dedicated test accounts, read-only or idempotent flows, rate limits and feature flags. Never run destructive tests in production.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you migrate a Cypress or Selenium suite to Playwright?",
+   "a": "Migrate by feature priority, wrap shared logic in page objects, map waits to web-first assertions, and run both in CI during transition. Compare flake and runtime metrics.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle downloads, popups and file chooser races reliably?",
+   "a": "Start the `waitForEvent` promise before the triggering action and await both together, for example with `Promise.all`. This avoids missing events that fire quickly.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you configure test sharding balanced by duration?",
+   "a": "Use `fullyParallel` with sufficient granularity and shard counts, and consider last-run data or splitting large files. Check current documentation for built-in balancing options.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you structure a reliable test data strategy?",
+   "a": "Seed and clean data through APIs or database fixtures per test or worker, use unique identifiers and avoid shared mutable records. Make tests independent for parallel runs.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you measure and enforce locator quality across a team?",
+   "a": "Adopt guidelines favoring role and label locators, use lint rules such as eslint-plugin-playwright, and review in code review. Pair with the testIdAttribute for gaps.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  }
+ ]
+}

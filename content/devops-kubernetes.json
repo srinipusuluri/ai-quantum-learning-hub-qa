@@ -1,0 +1,606 @@
+{
+ "title": "Kubernetes — 100 Questions",
+ "category": "DevOps & Cloud Native",
+ "questions": [
+  {
+   "q": "What is Kubernetes?",
+   "a": "Kubernetes is an open-source container orchestrator that schedules, scales and heals containerized workloads across a cluster of machines. You declare desired state in YAML and controllers continually reconcile reality to it. It originated at Google and is maintained by the CNCF.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name the control plane components.",
+   "a": "kube-apiserver, etcd, kube-scheduler and kube-controller-manager, plus cloud-controller-manager on cloud providers. The API server is the front door and the only component that talks to etcd. Together they store and drive the cluster's desired state.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name the components that run on every worker node.",
+   "a": "The kubelet, which manages pods on the node, kube-proxy for Service networking (in many setups) and a container runtime such as containerd or CRI-O. Network plugins run via CNI. The kubelet reports node status to the API server.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is etcd and why is it critical?",
+   "a": "etcd is a consistent distributed key-value store holding all cluster state. Losing it without backup means losing the cluster configuration. Back it up regularly with `etcdctl snapshot save` and run it in an odd-numbered quorum.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the reconciliation (control) loop.",
+   "a": "Controllers watch objects through the API server, compare the observed state with the desired spec and take action to converge them. For example a ReplicaSet controller creates or deletes pods to match replicas. This level-triggered design makes the system self-healing.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you run `kubectl apply -f deploy.yaml`?",
+   "a": "kubectl sends the object to the API server, which authenticates, authorizes, runs admission control and persists it to etcd. The Deployment controller creates a ReplicaSet, which creates pods. The scheduler assigns them to nodes and kubelets start the containers.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a namespace?",
+   "a": "A namespace is a logical partition of cluster resources used to group and isolate objects, apply quotas and scope RBAC. Examples are default, kube-system and team-specific namespaces. Not all resources are namespaced, for example Nodes and PersistentVolumes.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the CRI, CNI and CSI?",
+   "a": "They are plugin interfaces: Container Runtime Interface for runtimes, Container Network Interface for pod networking and Container Storage Interface for storage drivers. They let Kubernetes stay vendor-neutral. Examples: containerd, Calico, EBS CSI driver.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the API server handle a request end to end?",
+   "a": "It performs authentication, then authorization (RBAC), then mutating admission, schema validation, validating admission and finally persists to etcd. Watches then notify controllers. Webhooks can extend both admission phases.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Pod?",
+   "a": "A Pod is the smallest deployable unit, containing one or more containers sharing network namespace, IP and volumes. Containers in a pod communicate over localhost. Pods are ephemeral and are normally managed by controllers.",
+   "topic": "Pods",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you run multiple containers in one Pod?",
+   "a": "For tightly coupled helpers such as sidecars for logging or proxies, adapters and init containers. They share lifecycle, network and storage. Otherwise keep one main container per pod.",
+   "topic": "Pods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are init containers?",
+   "a": "Init containers run to completion, in order, before app containers start. They are used for setup like waiting for a dependency, migrating schema or fetching config. If one fails, the pod restarts per its restart policy.",
+   "topic": "Pods",
+   "level": "Mid"
+  },
+  {
+   "q": "Show a minimal Pod manifest.",
+   "a": "`apiVersion: v1` / `kind: Pod` / `metadata: {name: web}` / `spec:` / `  containers:` / `  - name: web` / `    image: nginx:1.27` / `    ports: [{containerPort: 80}]`. Apply with `kubectl apply -f pod.yaml`.",
+   "topic": "Pods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when a Pod is deleted?",
+   "a": "The API marks it Terminating, removes it from endpoints, runs preStop hooks, sends SIGTERM and waits terminationGracePeriodSeconds (default 30s) before SIGKILL. Apps should handle SIGTERM and finish requests. Endpoint removal and shutdown race, so a short preStop sleep sometimes helps.",
+   "topic": "Pods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Deployment?",
+   "a": "A Deployment declaratively manages a ReplicaSet and its pods, providing rolling updates, rollbacks and scaling. You change the pod template and the controller handles the rollout. It is the standard way to run stateless apps.",
+   "topic": "Deployments",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you scale a Deployment?",
+   "a": "`kubectl scale deployment web --replicas=5` or edit `spec.replicas` in the manifest. For automatic scaling use a HorizontalPodAutoscaler. Declarative edits are preferred in GitOps.",
+   "topic": "Deployments",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the RollingUpdate strategy parameters.",
+   "a": "maxSurge is how many extra pods may exist above desired during the update, and maxUnavailable is how many may be unavailable. Together they control rollout speed and capacity. Example: maxSurge 25% and maxUnavailable 0 for zero capacity loss.",
+   "topic": "Deployments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you roll back a Deployment?",
+   "a": "`kubectl rollout undo deployment/web` or `--to-revision=2`. View history with `kubectl rollout history deployment/web`. Revision history length is set by revisionHistoryLimit.",
+   "topic": "Deployments",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Deployment, StatefulSet and DaemonSet?",
+   "a": "Deployment runs interchangeable stateless pods. StatefulSet gives stable identity, ordered rollout and per-pod storage for stateful apps. DaemonSet runs one pod per node, for agents like log collectors.",
+   "topic": "Deployments",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Jobs and CronJobs?",
+   "a": "A Job runs pods to completion, with retries via backoffLimit. A CronJob creates Jobs on a schedule using cron syntax. Set concurrencyPolicy and history limits to avoid overlap and clutter.",
+   "topic": "Deployments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do StatefulSets provide stable network identity?",
+   "a": "Pods are named sequentially (db-0, db-1) and get stable DNS names through a headless Service, like db-0.db.ns.svc. Each gets its own PVC from volumeClaimTemplates that persists across rescheduling. Scale-down does not delete PVCs by default.",
+   "topic": "Deployments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do a canary or blue-green deployment?",
+   "a": "Native Deployments only do rolling updates, so use two Deployments with weighted routing through an ingress, service mesh or Argo Rollouts/Flagger. Blue-green switches a Service selector between versions. Canary shifts traffic gradually with metric checks.",
+   "topic": "Deployments",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Service?",
+   "a": "A Service gives a stable virtual IP and DNS name that load-balances to a set of pods selected by labels. Pods come and go but the Service stays constant. It is the basis of in-cluster discovery.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare ClusterIP, NodePort and LoadBalancer.",
+   "a": "ClusterIP exposes the service inside the cluster only. NodePort opens a port (30000-32767 by default) on every node. LoadBalancer provisions a cloud load balancer in front, building on NodePort.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a headless Service?",
+   "a": "A Service with `clusterIP: None` has no virtual IP, and DNS returns the pod IPs directly. It is used by StatefulSets and for client-side load balancing. Each pod can be addressed individually.",
+   "topic": "Services",
+   "level": "Mid"
+  },
+  {
+   "q": "How does service discovery via DNS work?",
+   "a": "CoreDNS resolves names like `svc.namespace.svc.cluster.local`. Pods in the same namespace can use just the service name. Pods get search domains injected in resolv.conf.",
+   "topic": "Services",
+   "level": "Mid"
+  },
+  {
+   "q": "How does kube-proxy implement Services?",
+   "a": "It programs iptables or IPVS rules (or uses eBPF replacements like Cilium) on each node to redirect Service IPs to healthy endpoint pod IPs. Traffic is load-balanced pseudo-randomly. Only ready pods are included.",
+   "topic": "Services",
+   "level": "Mid"
+  },
+  {
+   "q": "What do `externalTrafficPolicy: Local` and `Cluster` mean?",
+   "a": "Cluster spreads traffic to pods on any node but may SNAT and hide the client IP. Local only routes to pods on the receiving node, preserving the client IP but risking uneven balance. Health checks drop nodes without local pods.",
+   "topic": "Services",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does a Service have no endpoints?",
+   "a": "The selector does not match any pod labels, pods are not Ready, or they are in another namespace. Check with `kubectl get endpoints svc` and compare labels using `kubectl get pods --show-labels`. Readiness probe failures also remove pods.",
+   "topic": "Services",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Ingress?",
+   "a": "An Ingress defines HTTP/HTTPS routing rules by host and path to Services, and requires an Ingress controller such as NGINX or Traefik to implement it. It consolidates many services behind one load balancer. It can terminate TLS.",
+   "topic": "Ingress",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Gateway API and how does it relate to Ingress?",
+   "a": "Gateway API is the newer, more expressive successor with role-oriented resources like GatewayClass, Gateway and HTTPRoute. It supports more protocols and traffic features in a standard way. Check current documentation for status in your version.",
+   "topic": "Ingress",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enable TLS on an Ingress?",
+   "a": "Create a TLS Secret (`kubectl create secret tls`) and reference it in `spec.tls`. cert-manager can automate issuing and renewing certificates from Let's Encrypt. The controller terminates TLS.",
+   "topic": "Ingress",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you troubleshoot an Ingress returning 502 or 404?",
+   "a": "Check the controller logs, whether the Service and endpoints exist and are ready, that ports and pathType match, the ingressClassName and host headers. Test the Service directly with port-forward. 502 usually means unhealthy backends and 404 a routing mismatch.",
+   "topic": "Ingress",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a ConfigMap?",
+   "a": "A ConfigMap stores non-sensitive configuration as key-value pairs, consumable as environment variables or mounted files. It decouples config from images. Create with `kubectl create configmap app --from-file=app.properties`.",
+   "topic": "Config and Secrets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Secret and is it encrypted?",
+   "a": "A Secret holds sensitive data such as passwords, base64-encoded in the API. Base64 is not encryption, so enable encryption at rest for etcd and restrict RBAC. Consider external secret managers.",
+   "topic": "Config and Secrets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Do ConfigMap changes update running pods?",
+   "a": "Mounted ConfigMap volumes update eventually in place (except with subPath), but environment variables do not change until the pod restarts. Apps need to reload files or be restarted. A common approach is hashing config into pod annotations to trigger rollouts.",
+   "topic": "Config and Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "What are ways to manage secrets more securely?",
+   "a": "Use External Secrets Operator, Secrets Store CSI driver with Vault or cloud managers, Sealed Secrets or SOPS for GitOps. These avoid plaintext secrets in Git. Also enable etcd encryption and limit RBAC.",
+   "topic": "Config and Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "What are PersistentVolumes and PersistentVolumeClaims?",
+   "a": "A PV is a piece of storage in the cluster, and a PVC is a request for storage by a user. Kubernetes binds a PVC to a suitable PV. Pods mount the PVC, so they need not know the storage details.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a StorageClass and dynamic provisioning?",
+   "a": "A StorageClass describes a type of storage and its provisioner, such as gp3 SSD. When a PVC references it, a PV is created automatically. A default class applies when none is specified.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain access modes ReadWriteOnce, ReadOnlyMany and ReadWriteMany.",
+   "a": "RWO can be mounted read-write by one node, ROX read-only by many nodes and RWX read-write by many. Block storage usually supports RWO only, and shared filesystems like NFS or EFS support RWX. There is also ReadWriteOncePod for single-pod access.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an emptyDir volume?",
+   "a": "It is a temporary volume created when a pod starts on a node and deleted when the pod is removed. It is shared among the pod's containers and can use memory (`medium: Memory`). It suits scratch space and caches.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you expand a PVC?",
+   "a": "Set `allowVolumeExpansion: true` on the StorageClass and edit the PVC's `spec.resources.requests.storage` to a larger size. The CSI driver resizes, sometimes needing a pod restart for the filesystem. Shrinking is not supported.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is volumeBindingMode WaitForFirstConsumer?",
+   "a": "It delays volume binding until a pod using the PVC is scheduled, so the volume is created in the zone where the pod lands. This avoids zone mismatch errors in multi-zone clusters. Immediate mode binds at PVC creation.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you back up and restore stateful workloads?",
+   "a": "Use CSI VolumeSnapshots for storage-level snapshots and tools like Velero for cluster resources plus volumes. For databases prefer application-consistent dumps or operators with backup support. Regularly test restores.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the scheduler decide where a pod runs?",
+   "a": "It filters out nodes that cannot satisfy requests, taints, affinity or other constraints, then scores the remaining nodes and picks the best. Resource requests (not limits) drive placement. The result is a binding to a node.",
+   "topic": "Scheduling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between requests and limits?",
+   "a": "Requests are the guaranteed resources used for scheduling, and limits are the maximum a container may use. Exceeding the memory limit gets the container OOMKilled, and CPU over the limit is throttled. Example: `resources: {requests: {cpu: 250m, memory: 256Mi}, limits: {memory: 512Mi}}`.",
+   "topic": "Scheduling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are taints and tolerations?",
+   "a": "Taints on nodes repel pods unless the pod has a matching toleration. They reserve nodes for specific workloads, like GPUs. Example: `kubectl taint nodes n1 gpu=true:NoSchedule`.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare nodeSelector and node affinity.",
+   "a": "nodeSelector is a simple label equality match. Node affinity offers expressive operators and preferred (soft) rules versus required (hard) rules. Use affinity for anything beyond simple selection.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pod anti-affinity used for?",
+   "a": "It spreads pods away from others, typically replicas of the same app across nodes or zones for high availability. Use `topologyKey: kubernetes.io/hostname` or the zone label. Topology spread constraints are a more flexible alternative.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are QoS classes?",
+   "a": "Guaranteed (requests equal limits for all containers), Burstable and BestEffort (no requests or limits). Under node pressure, BestEffort pods are evicted first. Set requests properly for stability.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a PodDisruptionBudget?",
+   "a": "A PDB limits how many pods of an app can be voluntarily disrupted at once, e.g. during node drains. Example: `minAvailable: 2`. It does not protect against involuntary failures.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are PriorityClasses and preemption?",
+   "a": "PriorityClasses assign priority values to pods, and if a high priority pod cannot be scheduled, the scheduler may evict lower-priority pods to make room. It protects critical workloads. Use carefully to avoid cascading evictions.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are topology spread constraints?",
+   "a": "They distribute pods evenly across topology domains like zones or nodes, controlled by maxSkew and whenUnsatisfiable. They give better balance than anti-affinity alone. Example topologyKey: topology.kubernetes.io/zone.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do LimitRange and ResourceQuota do?",
+   "a": "LimitRange sets default and bounds for container resources in a namespace, while ResourceQuota caps aggregate usage such as total CPU, memory or object counts. Together they prevent noisy neighbors. Pods lacking requests may be rejected when quotas require them.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are liveness, readiness and startup probes?",
+   "a": "Liveness decides whether to restart a container, readiness decides whether it receives traffic, and startup delays other probes for slow-starting apps. Probes may be HTTP, TCP, exec or gRPC. They are configured per container.",
+   "topic": "Probes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens if a readiness probe fails?",
+   "a": "The pod is removed from Service endpoints but not restarted. It rejoins when the probe succeeds again. During rollouts, it also blocks progress.",
+   "topic": "Probes",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can an aggressive liveness probe cause outages?",
+   "a": "If it checks dependencies or has tight timeouts, temporary slowness triggers restarts that worsen load and cascade. Keep liveness checks simple and use startup probes for slow starts. Put dependency checks in readiness at most.",
+   "topic": "Probes",
+   "level": "Mid"
+  },
+  {
+   "q": "Show an HTTP readiness probe.",
+   "a": "`readinessProbe: {httpGet: {path: /healthz, port: 8080}, initialDelaySeconds: 5, periodSeconds: 10}`. Add failureThreshold and timeoutSeconds as needed. A 2xx or 3xx status counts as success.",
+   "topic": "Probes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Horizontal Pod Autoscaler?",
+   "a": "HPA adjusts the replica count of a Deployment based on metrics such as CPU utilization relative to requests. Example: `kubectl autoscale deployment web --cpu-percent=70 --min=2 --max=10`. It requires metrics-server.",
+   "topic": "Autoscaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does HPA not scale when CPU is high?",
+   "a": "Common causes: missing resource requests, metrics-server not working, pod count at maxReplicas or the stabilization window. Check `kubectl describe hpa` for conditions. Utilization is computed against requests.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Vertical Pod Autoscaler?",
+   "a": "VPA recommends or applies CPU and memory requests based on observed usage. It may restart pods to apply changes in some modes. Avoid combining VPA and HPA on the same CPU or memory metric.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do HPA, Cluster Autoscaler and Karpenter fit together?",
+   "a": "HPA adds pods, and when pods are unschedulable the Cluster Autoscaler or Karpenter adds nodes. They scale on different layers and work in sequence. Scale-down consolidates nodes when underutilized.",
+   "topic": "Autoscaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is RBAC in Kubernetes?",
+   "a": "Role-Based Access Control authorizes API requests using Roles (permissions) bound to subjects with RoleBindings. Permissions are additive, with no deny rules. It is the standard authorization mode.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Role and ClusterRole?",
+   "a": "A Role is namespaced, and a ClusterRole is cluster-wide or can define reusable permissions and non-namespaced resources. A ClusterRole can be bound within one namespace via a RoleBinding. ClusterRoleBinding grants it across the whole cluster.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you check what a user can do?",
+   "a": "`kubectl auth can-i create deployments --as jane -n dev` or `kubectl auth can-i --list`. It helps debug Forbidden errors. Impersonation requires privileges.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a ServiceAccount?",
+   "a": "A ServiceAccount is an identity for pods to call the API server. Bind roles to it for permissions, and avoid using the default account for apps. Modern clusters use short-lived projected tokens.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What are RBAC best practices?",
+   "a": "Grant least privilege, prefer namespaced Roles, avoid wildcards and cluster-admin, and audit bindings regularly. Disable token automounting where not needed. Be cautious with permissions like create pods, secrets or escalate/bind.",
+   "topic": "RBAC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does workload identity work for cloud access?",
+   "a": "Pods use ServiceAccount tokens exchanged for cloud credentials via OIDC, such as IRSA on EKS or Workload Identity on GKE. This avoids long-lived keys in Secrets. Setup details vary, so check current documentation.",
+   "topic": "RBAC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a NetworkPolicy?",
+   "a": "A NetworkPolicy defines which pods may communicate by selecting pods and specifying allowed ingress and egress. By default all pod traffic is allowed. It needs a CNI plugin that enforces policies, such as Calico or Cilium.",
+   "topic": "Network Policies",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a default deny policy?",
+   "a": "Use a policy with `podSelector: {}` and `policyTypes: [Ingress]` (and Egress) with no rules, then add allow policies. Remember to allow DNS egress. Policies are additive.",
+   "topic": "Network Policies",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a NetworkPolicy have no effect?",
+   "a": "The CNI may not support enforcement, selectors might not match, or namespaceSelector and podSelector are combined incorrectly. Test with temporary pods and netcat. Check that policies exist in the right namespace.",
+   "topic": "Network Policies",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Helm?",
+   "a": "Helm is the package manager for Kubernetes, bundling manifests as charts with templates and values. It supports releases, upgrades and rollbacks. Install with `helm install myrel bitnami/nginx`.",
+   "topic": "Helm",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you override chart values?",
+   "a": "Use `--set key=value`, or `-f values.yaml` for files, with later values taking priority. Inspect defaults with `helm show values chart`. Keep environment values files in Git.",
+   "topic": "Helm",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between `helm install`, `upgrade` and `rollback`?",
+   "a": "install creates a release, upgrade applies a new chart or values and creates a new revision, and rollback reverts to a prior revision. `helm upgrade --install` is idempotent for CI. Use `helm history` to view revisions.",
+   "topic": "Helm",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Helm hooks and their limitations?",
+   "a": "Hooks run Jobs or resources at lifecycle points such as pre-install or post-upgrade via annotations. Hook resources are not tracked as part of the release, so cleanup and failures need care. Use them sparingly for migrations.",
+   "topic": "Helm",
+   "level": "Advanced"
+  },
+  {
+   "q": "Helm versus Kustomize: when would you choose each?",
+   "a": "Helm templating suits distributing configurable packages, while Kustomize uses overlays and patches on plain YAML, with no templates. Many teams use Helm for third-party charts and Kustomize for in-house environment differences. They can also be combined.",
+   "topic": "Helm",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Custom Resource Definition (CRD)?",
+   "a": "A CRD extends the API with new resource types, such as `Certificate` or `PostgresCluster`. The API server stores and serves them like native objects. A controller gives them behavior.",
+   "topic": "Operators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Operator?",
+   "a": "An Operator is a controller plus CRDs encoding operational knowledge for an application, such as backups, failover and upgrades of a database. It follows the reconciliation pattern. Examples: Prometheus Operator, cert-manager.",
+   "topic": "Operators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build an operator?",
+   "a": "Use frameworks like Kubebuilder, Operator SDK or controller-runtime to scaffold CRDs and a reconcile function. Reconcile must be idempotent and handle partial failures, using finalizers for cleanup. Check current documentation for framework versions.",
+   "topic": "Operators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are finalizers?",
+   "a": "Finalizers are keys on an object that block its deletion until a controller finishes cleanup and removes them. They are used to release external resources. A stuck finalizer leaves objects in Terminating.",
+   "topic": "Operators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the first commands you run when a pod is not working?",
+   "a": "`kubectl get pods`, `kubectl describe pod <p>` for events and `kubectl logs <p>` (with `--previous` after a crash). Then check the Deployment, Service endpoints and node status. Events usually point to the cause.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes a Pod to be stuck in Pending?",
+   "a": "Insufficient CPU or memory on nodes, unsatisfiable affinity or taints, unbound PVCs or quota limits. `kubectl describe pod` shows a FailedScheduling event with the reason. Cluster autoscaling may be needed.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does CrashLoopBackOff mean?",
+   "a": "The container keeps crashing and kubelet is restarting it with exponential backoff. Check `kubectl logs --previous`, exit codes, config, probes and resource limits. Common causes are app errors, missing config and OOM kills.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ImagePullBackOff?",
+   "a": "Kubernetes cannot pull the image, due to wrong name or tag, missing registry credentials (imagePullSecrets) or network issues. `kubectl describe pod` shows the pull error. Fix the reference or credentials.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug a running pod with no shell?",
+   "a": "Use ephemeral containers: `kubectl debug -it pod/web --image=busybox --target=web`. Or copy the pod with debug changes via `--copy-to`. This avoids rebuilding images with tools.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "What does exit code 137 mean?",
+   "a": "The process was killed by SIGKILL, most often OOMKilled by exceeding memory limits or forced after a grace period. `kubectl describe pod` shows Reason: OOMKilled. Increase limits or fix memory use.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "A node is NotReady. What do you check?",
+   "a": "Run `kubectl describe node` for conditions, check kubelet and container runtime status and logs, disk, memory and network pressure, and CNI health. Cordon and drain if you must repair it. Cloud nodes may simply be replaced.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot DNS issues in a cluster?",
+   "a": "Run a debug pod and `nslookup kubernetes.default`, check CoreDNS pods and logs, the kube-dns Service and the pod's resolv.conf (ndots). Network policies blocking UDP/TCP 53 are a common cause. Review the CoreDNS ConfigMap.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose intermittent latency between services?",
+   "a": "Correlate traces and metrics, check CPU throttling, DNS lookup load (ndots), conntrack limits and noisy neighbors. Compare pod and node level metrics. Tools include Prometheus, kubectl top and distributed tracing.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you upgrade a Kubernetes cluster safely?",
+   "a": "Read the release notes and deprecations, back up etcd, upgrade the control plane first, then nodes one at a time, one minor version per step. Drain nodes with PDBs respected. Managed services provide automated paths; check current documentation.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `kubectl drain` do?",
+   "a": "It cordons the node and evicts pods so they reschedule elsewhere, honoring PodDisruptionBudgets. Use `--ignore-daemonsets` and `--delete-emptydir-data` as needed. Uncordon afterwards to restore scheduling.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the version skew policy?",
+   "a": "Components may differ in minor versions within limits: kubelet may trail the API server by a few minor versions and kubectl may be one minor off. Never run components newer than the API server. Check current documentation for the exact skew allowed.",
+   "topic": "Upgrades",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you achieve multi-tenancy in Kubernetes?",
+   "a": "Combine namespaces with RBAC, ResourceQuotas, LimitRanges, NetworkPolicies and Pod Security Standards. For stronger isolation use separate clusters or virtual clusters like vcluster. Soft tenancy is for trusted teams, hard tenancy needs more.",
+   "topic": "Multi-tenancy",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Pod Security Standards?",
+   "a": "Privileged, Baseline and Restricted profiles enforced through the built-in Pod Security Admission by namespace labels in enforce, audit or warn mode. They replaced PodSecurityPolicy. Restricted requires non-root and dropped capabilities.",
+   "topic": "Multi-tenancy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a label and a selector?",
+   "a": "Labels are key-value metadata on objects, and selectors query objects by labels. Services, Deployments and others use them to find pods. Example: `kubectl get pods -l app=web`.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between `kubectl apply` and `kubectl create`?",
+   "a": "`create` makes a new object and fails if it exists, while `apply` creates or updates declaratively and tracks changes. Apply is preferred for config managed in Git. Server-side apply provides better conflict handling.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you view logs of all pods of a deployment?",
+   "a": "`kubectl logs deployment/web` shows one pod, or use `kubectl logs -l app=web --all-containers`. For aggregation use stern or a logging stack like Loki or EFK.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a kubeconfig file?",
+   "a": "It holds cluster connection details, user credentials and contexts, usually at ~/.kube/config. Switch with `kubectl config use-context name`. Treat it as a secret.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get a shell in a running pod?",
+   "a": "`kubectl exec -it pod/web -- sh`. Specify a container with `-c` for multi-container pods. Prefer ephemeral debug containers for production.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is server-side apply?",
+   "a": "Server-side apply lets the API server track field ownership and merge changes from multiple managers, reporting conflicts. Use `kubectl apply --server-side`. It suits GitOps controllers and shared objects.",
+   "topic": "Basics",
+   "level": "Mid"
+  }
+ ]
+}

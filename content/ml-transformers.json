@@ -1,0 +1,606 @@
+{
+ "title": "Transformers — 100 Questions",
+ "category": "Machine Learning, Deep Learning & Data",
+ "questions": [
+  {
+   "q": "What is a transformer?",
+   "a": "A neural network architecture introduced in 'Attention Is All You Need' (2017) that relies on self-attention instead of recurrence or convolution, processing all tokens in parallel. It is the basis of modern language, vision and multimodal models.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why did transformers replace RNNs?",
+   "a": "Transformers train much faster because tokens are processed in parallel, and attention connects any two positions directly, so long-range dependencies are easier to learn than with step-by-step RNNs.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main components of a transformer block?",
+   "a": "Multi-head self-attention, a position-wise feed-forward network, residual connections and layer normalisation, repeated in a stack of layers.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is self-attention?",
+   "a": "A mechanism where each token computes a weighted combination of all tokens' value vectors, with weights from the similarity of its query to every key. It lets each token gather context from the whole sequence.",
+   "topic": "Attention",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are queries, keys and values?",
+   "a": "Learned linear projections of each token: the query asks what to look for, keys advertise what each token offers and values carry the content that is mixed according to query-key matches.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "Write the scaled dot-product attention formula.",
+   "a": "Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V. The scaling by sqrt(d_k) keeps dot products from growing large and saturating the softmax.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "Why divide by the square root of d_k?",
+   "a": "Dot products grow with dimension, which pushes softmax into regions with tiny gradients. Scaling keeps variance near one and training stable.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-head attention?",
+   "a": "Running several attention operations in parallel with different learned projections, then concatenating the results. Each head can focus on different relationships such as syntax or coreference.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is positional encoding and why is it needed?",
+   "a": "Self-attention is order-agnostic, so position information must be added to token embeddings. The original model used fixed sinusoidal encodings; many models use learned or rotary embeddings.",
+   "topic": "Position",
+   "level": "Mid"
+  },
+  {
+   "q": "What are rotary position embeddings (RoPE)?",
+   "a": "A method that encodes position by rotating query and key vectors by an angle depending on position, so attention depends on relative distance. It is used in Llama and many other models.",
+   "topic": "Position",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is ALiBi?",
+   "a": "A position method that adds a distance-based penalty directly to attention scores, helping models extrapolate to longer sequences than seen in training.",
+   "topic": "Position",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of the feed-forward network?",
+   "a": "A two-layer MLP applied to each token independently that transforms and stores information after attention. It holds a large share of the model's parameters.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use residual connections and layer normalisation?",
+   "a": "Residuals let gradients flow through deep stacks, and layer norm stabilises activations, together enabling training of very deep transformers.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pre-LN versus post-LN?",
+   "a": "Post-LN applies layer norm after the residual addition as in the original paper; pre-LN applies it before each sub-layer, which trains more stably for deep models and is common today.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the encoder-decoder transformer?",
+   "a": "The encoder reads the input and produces representations; the decoder generates output tokens using masked self-attention and cross-attention to the encoder. It is used in translation and models such as T5.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is masked self-attention?",
+   "a": "A causal mask blocks each position from attending to later tokens, so the decoder predicts the next token using only past context during both training and generation.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cross-attention?",
+   "a": "Attention where queries come from the decoder and keys and values from the encoder output, letting the decoder look at the source sequence.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the complexity of self-attention?",
+   "a": "Time and memory scale quadratically with sequence length, O(n^2), which makes very long contexts expensive. Efficient variants and kernels reduce the cost.",
+   "topic": "Efficiency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FlashAttention?",
+   "a": "An exact attention algorithm that tiles computation to minimise reads and writes to GPU memory, making attention faster and more memory-efficient without approximation.",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are sparse and linear attention?",
+   "a": "Approximations that reduce quadratic cost by attending to a subset of tokens (sparse, sliding window) or by re-writing attention with kernel feature maps (linear).",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-query and grouped-query attention?",
+   "a": "Variants where many query heads share one or a few key-value heads, shrinking the KV cache and speeding up inference with little quality loss.",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the KV cache?",
+   "a": "During generation, previously computed keys and values are stored so each new token only needs its own computation. It speeds decoding but its memory grows with context length.",
+   "topic": "Efficiency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is BERT?",
+   "a": "An encoder-only transformer pre-trained with masked language modelling and next-sentence prediction. It produces bidirectional contextual embeddings for understanding tasks.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is GPT?",
+   "a": "A decoder-only transformer trained to predict the next token, which scales into a general-purpose text generator.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is T5?",
+   "a": "A text-to-text encoder-decoder transformer that casts every NLP task as generating text from text, pre-trained with span corruption.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "Which transformer type fits which task?",
+   "a": "Encoder-only for classification, tagging and embeddings; decoder-only for open-ended generation and chat; encoder-decoder for translation and summarisation, though decoder-only now dominates.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Vision Transformer (ViT)?",
+   "a": "It splits an image into patches, embeds them as tokens and processes them with a standard transformer encoder, matching or beating CNNs at scale.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CLIP?",
+   "a": "A model that trains an image encoder and a text encoder jointly with contrastive learning so matching image-caption pairs have similar embeddings, enabling zero-shot image classification.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tokenisation in transformers?",
+   "a": "Converting text into subword tokens with methods such as BPE, WordPiece or SentencePiece. The vocabulary choice affects sequence length, multilingual coverage and cost.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the embedding layer in a transformer?",
+   "a": "A lookup table converting token IDs to dense vectors, to which position information is added before the first block. The output layer often shares these weights.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pre-training and fine-tuning for transformers?",
+   "a": "Pre-training learns general language knowledge on huge unlabelled data; fine-tuning adapts the model to a specific task with a smaller labelled set.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are masked language modelling and causal language modelling?",
+   "a": "Masked LM hides random tokens and predicts them from both sides; causal LM predicts the next token from left context only.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the learning-rate warm-up?",
+   "a": "Gradually raising the learning rate at the start of training, which prevents unstable updates in transformers, followed by a decay schedule such as cosine.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common regularisation techniques for transformers?",
+   "a": "Dropout in attention and feed-forward layers, weight decay, label smoothing, data augmentation and large, diverse training data.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is label smoothing?",
+   "a": "Replacing hard one-hot targets with slightly softened ones, which reduces overconfidence and can improve generalisation.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are scaling laws for transformers?",
+   "a": "Loss decreases as a smooth power law with parameters, data and compute. Compute-optimal training balances model size and the number of training tokens.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a mixture-of-experts transformer?",
+   "a": "The feed-forward layer is replaced by several expert networks and a router sends each token to a few of them, adding capacity without proportional compute.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is parameter-efficient fine-tuning?",
+   "a": "Techniques like LoRA, prefix tuning and adapters that update only a small set of parameters, making fine-tuning large transformers affordable.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How does LoRA work?",
+   "a": "It freezes the original weights and learns low-rank update matrices A and B added to selected weight matrices, so only a tiny fraction of parameters are trained and stored.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is attention visualisation and what are its limits?",
+   "a": "Plotting attention weights to see which tokens influence others. It offers hints but is not a reliable explanation of model decisions.",
+   "topic": "Interpretability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between attention and self-attention?",
+   "a": "Attention in general relates a query to a set of keys and values, possibly from another sequence; self-attention uses the same sequence for queries, keys and values.",
+   "topic": "Attention",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the limitations of transformers?",
+   "a": "Quadratic attention cost, large memory use, a fixed context window, heavy data and compute needs, and weaknesses in precise reasoning and factual reliability.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What are alternatives to transformers?",
+   "a": "State-space models such as Mamba, linear RNN variants and hybrids offer linear-time sequence modelling, though transformers remain dominant for quality at scale.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Hugging Face Transformers?",
+   "a": "An open-source library providing pre-trained transformer models, tokenizers, pipelines and training utilities in PyTorch, TensorFlow and JAX.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you load and use a pre-trained model in Hugging Face?",
+   "a": "Use AutoTokenizer and AutoModel (or a pipeline) with a model name from the Hub: tokenise the text, run the model and decode or post-process the outputs.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you fine-tune a transformer for classification?",
+   "a": "Add a classification head on a pre-trained encoder, tokenise data, train with a small learning rate for a few epochs using the Trainer API and evaluate on a held-out set.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient checkpointing?",
+   "a": "Saving memory by not storing all intermediate activations during the forward pass and recomputing them during backward, trading compute for memory when training large models.",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is distributed training for large transformers?",
+   "a": "Splitting work across GPUs with data parallelism, tensor parallelism, pipeline parallelism and sharded optimisers such as ZeRO or FSDP to fit models and batches in memory.",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are transformers good at transfer learning?",
+   "a": "Large-scale pre-training gives them general representations that adapt to many tasks with little data, so one model family serves language, vision, speech and more.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain a transformer to a non-technical person?",
+   "a": "It reads a whole sentence at once and, for every word, decides which other words matter most for its meaning, repeating this over many layers to build a deep understanding.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is perplexity in language models?",
+   "a": "A measure of how well a model predicts text, equal to the exponential of the average negative log-likelihood per token. Lower perplexity means the model is less surprised by the text, but compare it only between models using the same tokenizer and data.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between encoder-only, decoder-only and encoder-decoder models?",
+   "a": "Encoder-only models (BERT) read the full input bidirectionally for understanding tasks, decoder-only models (GPT) generate text left to right, and encoder-decoder models (T5) map an input sequence to an output sequence. The choice follows the task.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an attention head?",
+   "a": "A head is one set of learned query, key and value projections that computes its own attention pattern. Several heads run in parallel so the model can attend to different relations at once.",
+   "topic": "Attention",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the softmax do in attention?",
+   "a": "It turns the scaled query-key scores into weights that are positive and sum to one across positions. These weights then average the value vectors.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the shape of the attention matrix?",
+   "a": "For a sequence of length n it is n by n per head, giving one weight for each query-key pair. This is the source of quadratic memory and compute in sequence length.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a causal mask and how is it implemented?",
+   "a": "It is a triangular mask that sets scores for future positions to negative infinity before softmax. Those positions then get zero weight, so each token only sees earlier tokens.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a padding mask?",
+   "a": "It prevents attention to padding tokens added to equalise sequence lengths in a batch. Without it, padding would influence the representation of real tokens.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sliding-window attention?",
+   "a": "Each token attends only to a fixed window of nearby tokens, giving linear cost in sequence length. Information still propagates across layers, and some models add a few global tokens.",
+   "topic": "Attention",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-head latent attention?",
+   "a": "It compresses keys and values into a smaller latent representation to shrink the KV cache while keeping multi-head quality. It was introduced in the DeepSeek models; check the paper for details.",
+   "topic": "Attention",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do different heads learn?",
+   "a": "Studies show some heads track syntax, positions or rare tokens, while many are redundant and can be pruned. Interpretations are partial, so treat them cautiously.",
+   "topic": "Attention",
+   "level": "Mid"
+  },
+  {
+   "q": "What are attention sinks?",
+   "a": "Models often put large attention weight on the first tokens regardless of content, using them as a place to dump unneeded attention. Streaming approaches keep these sink tokens in the cache to stay stable on long inputs.",
+   "topic": "Attention",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are learned versus sinusoidal positional embeddings?",
+   "a": "Sinusoidal encodings are fixed functions of position, while learned embeddings are trained parameters per position. Learned ones are limited to the trained length, and sinusoidal ones extrapolate only modestly.",
+   "topic": "Position",
+   "level": "Mid"
+  },
+  {
+   "q": "What is relative position encoding?",
+   "a": "Instead of absolute positions, attention scores depend on the distance between tokens. This generalises better to different lengths and is used in T5 biases, RoPE and ALiBi.",
+   "topic": "Position",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you extend the context window of a RoPE model?",
+   "a": "Techniques such as position interpolation, NTK-aware scaling and YaRN rescale rotary frequencies, usually followed by a short fine-tune. Quality at long lengths must be tested; check the model's documentation.",
+   "topic": "Position",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between LayerNorm and RMSNorm?",
+   "a": "LayerNorm subtracts the mean and divides by the standard deviation, while RMSNorm only rescales by the root mean square. RMSNorm is cheaper and works about as well, so many recent LLMs use it.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What activation functions are used in transformer FFNs?",
+   "a": "Original models used ReLU, BERT and GPT used GELU, and many recent LLMs use gated variants such as SwiGLU. Gated variants usually give a small quality gain.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SwiGLU?",
+   "a": "SwiGLU multiplies a Swish-activated linear projection by another linear projection element-wise inside the feed-forward layer. The gating lets the layer filter information and usually improves quality for the same compute.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is weight tying?",
+   "a": "The input embedding matrix is shared with the output projection layer. It saves parameters and often helps small models.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How are parameters distributed in a transformer block?",
+   "a": "Roughly one third sit in attention projections and two thirds in the feed-forward network when the hidden expansion is 4x. Embeddings add more, especially with large vocabularies.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the final softmax layer over the vocabulary?",
+   "a": "The last hidden state is projected to one logit per vocabulary token, and softmax converts these to probabilities for the next token. Large vocabularies make this layer costly in memory.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the decoder generate text step by step?",
+   "a": "It predicts a distribution for the next token, a sampling or search rule picks one, and the token is appended and fed back in. The KV cache avoids recomputing earlier tokens.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are greedy, beam and sampling decoding?",
+   "a": "Greedy picks the most likely token each step, beam search keeps several best partial sequences, and sampling draws from the distribution. Sampling gives variety, while beam suits tasks like translation.",
+   "topic": "Decoding",
+   "level": "Mid"
+  },
+  {
+   "q": "What do temperature, top-k and top-p do?",
+   "a": "Temperature rescales logits to sharpen or flatten the distribution, top-k keeps only the k most likely tokens, and top-p keeps the smallest set whose probability mass reaches p. They trade determinism against diversity.",
+   "topic": "Decoding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is speculative decoding?",
+   "a": "A small draft model proposes several tokens and the large model verifies them in one pass, accepting those that match its own distribution. It speeds up generation without changing the output distribution.",
+   "topic": "Decoding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is PagedAttention?",
+   "a": "It stores the KV cache in fixed-size blocks like virtual memory pages, cutting fragmentation and allowing sharing across requests. It is used by vLLM to raise serving throughput.",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantisation for transformers?",
+   "a": "Weights, and sometimes activations or the KV cache, are stored in lower precision such as INT8 or 4-bit. It reduces memory and often latency at a small accuracy cost that must be evaluated.",
+   "topic": "Efficiency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is mixed-precision training?",
+   "a": "Computation uses FP16 or BF16 while keeping master weights or sensitive operations in FP32. It speeds up training and saves memory; BF16 avoids most loss-scaling issues.",
+   "topic": "Efficiency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is knowledge distillation for transformers?",
+   "a": "A smaller student model is trained to match the outputs of a larger teacher. DistilBERT is a classic example that keeps most of the accuracy with fewer parameters.",
+   "topic": "Efficiency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between data, tensor and pipeline parallelism?",
+   "a": "Data parallelism replicates the model across devices on different batches, tensor parallelism splits individual matrix operations, and pipeline parallelism assigns layers to different devices. Large runs combine them, often with ZeRO or FSDP sharding.",
+   "topic": "Efficiency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main differences between BERT and GPT?",
+   "a": "BERT is bidirectional and trained with masked language modelling for understanding tasks, while GPT is autoregressive and trained to predict the next token for generation. GPT-style models scale better to general instruction following.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What are RoBERTa and DistilBERT?",
+   "a": "RoBERTa is BERT with more data, longer training and no next-sentence prediction. DistilBERT is a smaller distilled BERT that is faster with modest accuracy loss.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Swin Transformer?",
+   "a": "Swin applies self-attention within shifted local windows in a hierarchical vision backbone. It gives linear cost in image size and works well for detection and segmentation.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Whisper?",
+   "a": "Whisper is an encoder-decoder transformer for speech recognition and translation trained on large amounts of weakly supervised audio. It transcribes many languages; check current documentation for supported ones.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is instruction tuning and RLHF in relation to transformers?",
+   "a": "Instruction tuning fine-tunes a pre-trained model on prompt-response pairs, and RLHF or preference optimisation further aligns outputs with human preferences. They turn a raw next-token predictor into an assistant.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is DPO?",
+   "a": "Direct Preference Optimization trains the model directly on preferred versus rejected responses with a classification-style loss, without a separate reward model or RL loop. It is simpler than RLHF with PPO.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the AdamW optimiser and why is it used?",
+   "a": "AdamW is Adam with decoupled weight decay, which regularises weights correctly rather than mixing decay into the gradient update. It is the standard choice for training transformers.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient clipping and why use it?",
+   "a": "Gradients whose norm exceeds a threshold are scaled down. It prevents exploding updates and loss spikes in transformer training.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes loss spikes in large transformer training?",
+   "a": "Common causes are high learning rates, bad data batches, numerical issues in attention or low precision, and optimiser state problems. Mitigations include lower rates, clipping, skipping bad batches and checkpoint rollback.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantization for transformer inference?",
+   "a": "Quantization stores weights, and sometimes activations, in lower precision such as INT8 or 4-bit instead of 16-bit floats. It cuts memory and speeds inference at a small accuracy cost, which you should measure on your task.",
+   "topic": "Efficiency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is QLoRA?",
+   "a": "QLoRA fine-tunes LoRA adapters on top of a base model quantised to 4-bit, with techniques such as NF4 and paged optimisers. It makes fine-tuning large models feasible on a single GPU.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between full fine-tuning and prompt tuning?",
+   "a": "Full fine-tuning updates all weights, while prompt tuning learns a small set of soft prompt embeddings with the model frozen. Prompt tuning is cheap but may fall behind full tuning on small models.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a context window and what are its trade-offs?",
+   "a": "It is the maximum number of tokens the model can attend to at once. Longer windows allow more input but raise memory and cost and can reduce recall of middle content.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What are embeddings from a transformer used for?",
+   "a": "Hidden states or dedicated embedding models give vectors for search, clustering, classification and recommendation. Sentence-level models are trained with contrastive objectives so similar texts are close.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do transformers struggle with exact arithmetic and long reasoning?",
+   "a": "They learn statistical patterns rather than executing algorithms, and errors accumulate across steps. Tool use, chain-of-thought and code execution reduce the problem.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between in-context learning and fine-tuning?",
+   "a": "In-context learning conditions the model on examples in the prompt without changing weights, while fine-tuning updates the weights. In-context learning is flexible but limited by the window and does not persist.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a transformer circuit in mechanistic interpretability?",
+   "a": "A circuit is a set of attention heads and MLP neurons that together implement an identifiable computation, such as induction heads copying earlier patterns. The field tries to reverse-engineer such mechanisms.",
+   "topic": "Interpretability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a tokenizer vocabulary and why does size matter?",
+   "a": "It is the set of subword tokens the model knows. Larger vocabularies shorten sequences but enlarge embedding and output layers; the choice also affects multilingual efficiency.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a model checkpoint and a config in Hugging Face?",
+   "a": "The checkpoint holds the trained weights, while the config describes the architecture such as layers, hidden size and heads. Both are needed to rebuild the model.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of the [CLS] and [SEP] tokens in BERT?",
+   "a": "[CLS] is added at the start and its final hidden state is used as a summary for classification, while [SEP] separates or ends sentences. They give the model a consistent input structure.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between pre-training data quality and quantity?",
+   "a": "Large corpora give breadth, but filtering, deduplication and balanced sources often improve quality more than raw size. Scaling studies suggest both matter, so check current research for ratios.",
+   "topic": "Training",
+   "level": "Mid"
+  }
+ ]
+}

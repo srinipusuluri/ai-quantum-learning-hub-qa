@@ -1,0 +1,115 @@
+{
+ "title": "Advanced SQL & Query Optimization — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "How should you generally order columns in a composite index for a query with an equality filter and a range filter?",
+   "options": [
+    "Equality-filtered columns first, then the range-filtered column",
+    "The range-filtered column first, then all the equality-filtered columns",
+    "Alphabetically by column name, so the index layout stays predictable",
+    "Widest data type first, which keeps the index compact on disk"
+   ],
+   "answer": 0,
+   "explain": "After a range condition, later index columns cannot be used for seeking, so equality columns go first."
+  },
+  {
+   "q": "What is the N+1 query problem?",
+   "options": [
+    "A query joins N tables and then fails as soon as one more table is added to it",
+    "An index is rebuilt N+1 times during a very large bulk load",
+    "One query fetches parent rows, then one more query runs for each parent",
+    "N transactions all wait on a single lock held by another one"
+   ],
+   "answer": 2,
+   "explain": "It causes many round trips; fix it with a join, batching or an IN list."
+  },
+  {
+   "q": "Why is OR across different columns in a WHERE clause often slow?",
+   "options": [
+    "OR forces the database to sort the entire result set before it can return any rows",
+    "A single index usually cannot satisfy both branches, so scans or merges result",
+    "OR makes the query read from disk instead of using memory buffers",
+    "OR is converted to AND, returning fewer rows"
+   ],
+   "answer": 1,
+   "explain": "Rewriting as UNION ALL lets each branch use its own index in many engines."
+  },
+  {
+   "q": "What is a reliable way to reduce deadlocks in application code?",
+   "options": [
+    "Hold locks for as long as possible so that all work finishes first",
+    "Use the highest possible isolation level for every query you run",
+    "Retry the failed statement immediately without any delay or rollback",
+    "Access tables and rows in the same order in every transaction"
+   ],
+   "answer": 3,
+   "explain": "Consistent lock ordering prevents the circular wait that defines a deadlock; short transactions also help."
+  },
+  {
+   "q": "What is the difference between shared and exclusive locks?",
+   "options": [
+    "Exclusive locks allow many concurrent readers, while shared locks block them",
+    "Shared locks apply only to tables, while exclusive locks apply to databases",
+    "Shared locks allow concurrent readers; exclusive locks block other access",
+    "Exclusive locks expire automatically once a single statement has finished"
+   ],
+   "answer": 2,
+   "explain": "Multiple transactions can hold shared locks together, but an exclusive lock needs sole access to the resource."
+  },
+  {
+   "q": "Why does columnar storage speed up analytic queries?",
+   "options": [
+    "Only the referenced columns are read, and similar values compress well",
+    "Every row is stored in its own separate file so updates stay easy",
+    "It removes the need for any table statistics or query planning steps",
+    "It keeps all table data permanently in memory, so disk is never read"
+   ],
+   "answer": 0,
+   "explain": "Analytic queries touch few columns across many rows, so columnar layouts reduce I/O."
+  },
+  {
+   "q": "How does a ROWS window frame differ from a RANGE frame?",
+   "options": [
+    "ROWS works only with date columns, while RANGE works only with numbers",
+    "RANGE counts physical rows, while ROWS uses the values of the sort key instead",
+    "They differ only in speed, never in results",
+    "ROWS counts physical rows; RANGE includes peers with equal or nearby values"
+   ],
+   "answer": 3,
+   "explain": "ROWS offsets are positional; RANGE offsets are based on the ORDER BY value, so ties are treated as peers."
+  },
+  {
+   "q": "What is SELECT ... FOR UPDATE typically used for?",
+   "options": [
+    "Automatically updating every selected row so that it is reset to its column defaults",
+    "Locking the selected rows so others cannot change them until the transaction ends",
+    "Making the query read only from an older, stale snapshot of the data",
+    "Skipping every row that is currently locked by another session"
+   ],
+   "answer": 1,
+   "explain": "It takes row locks, enabling safe read-modify-write patterns such as claiming a job or balance."
+  },
+  {
+   "q": "What is write skew?",
+   "options": [
+    "Two transactions write to the very same row at once, and one of the updates is silently lost",
+    "A replica applies the writes in a different order than the primary did",
+    "Two transactions read overlapping data and update different rows, breaking an invariant",
+    "A single write is split across two partitions and one half then fails"
+   ],
+   "answer": 2,
+   "explain": "It is possible under snapshot isolation, e.g. two on-call doctors both leaving because each saw the other present."
+  },
+  {
+   "q": "What does partition pruning do?",
+   "options": [
+    "Deletes the oldest partitions automatically once they grow too large",
+    "Merges many small partitions into a single one at query time",
+    "Rebuilds all of the indexes on each partition before it reads them",
+    "Skips partitions that cannot match the filter on the partition key"
+   ],
+   "answer": 3,
+   "explain": "When the WHERE clause constrains the partition key, the optimiser reads only the relevant partitions."
+  }
+ ]
+}

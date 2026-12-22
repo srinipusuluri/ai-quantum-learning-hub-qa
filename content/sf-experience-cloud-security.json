@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Experience Cloud & Security Model Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "How do you let anonymous visitors see only certain records, such as public events or articles?",
+   "a": "Give the guest user read access to the object, then use guest user sharing rules (criteria-based) to share only the records that match a public flag. Keep OWD private for the object. Test as the guest user via the site, and check current Salesforce documentation for how guest sharing rules are defined.",
+   "topic": "Guest user",
+   "level": "Mid"
+  },
+  {
+   "q": "What are login IP ranges and login hours on a profile?",
+   "a": "They restrict when and from where users on that profile can log in. Login hours block access outside defined times, and profile login IP ranges block logins from IPs outside the range. They are a simple baseline control, though org-wide trusted IP ranges behave differently from profile ranges.",
+   "topic": "Login",
+   "level": "Beginner"
+  },
+  {
+   "q": "A partner user reports seeing another partner's records after a release. How do you respond?",
+   "a": "Treat it as a security incident: contain by disabling the affected access path or site page, then identify what changed using Setup Audit Trail, deployment history and sharing settings. Check OWD, sharing rules, guest or external profile changes, and Apex running without sharing. Use Event Monitoring to determine who viewed what, then notify per policy, fix, add regression tests as an external user and review the release process.",
+   "topic": "Case study",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a pipeline that uses Salesforce event data for security analytics.",
+   "a": "Pull Event Log Files or stream real-time events to a data store or SIEM, normalise by user and event type and join with user and permission metadata. Build detections, such as bulk export, logins from new geographies or privilege changes, and route alerts to the security team. Consider volume and retention costs and check current Salesforce documentation for available events and delivery options.",
+   "topic": "Event monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the dangers of running Apex in system mode in a portal context and how do you mitigate them?",
+   "a": "Without sharing or user mode, Apex can return records and fields the portal user could not otherwise see, which risks data leakage through components. Use 'with sharing' by default, enforce CRUD and FLS via user mode queries, and limit 'without sharing' to a small, reviewed helper class. Add tests that run as external users to prove isolation.",
+   "topic": "Apex sharing",
+   "level": "Advanced"
+  },
+  {
+   "q": "You have three branded sites sharing the same Salesforce org. How do you isolate their users and data?",
+   "a": "Use separate network (site) membership via profiles and permission sets per site, separate licences if needed, and sharing rules or record types to isolate data by brand. Components should filter by site context. There is no hard tenant boundary in one org, so weigh against separate orgs if isolation requirements are strict.",
+   "topic": "Multi-site",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Aura-based and LWR-based Experience Cloud sites at a high level?",
+   "a": "Aura-based sites run on the older Aura framework and support the widest set of standard components and features. LWR (Lightning Web Runtime) sites use a newer, lighter runtime that aims for faster page loads and LWC-first development, and supports a more limited feature set that changes by release. Check current Salesforce documentation for feature parity before choosing.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you migrate a legacy Aura site to LWR safely?",
+   "a": "Inventory the pages, components and features used and check each against what LWR supports now. Rebuild custom components in LWC, test authentication, search and integrations, and run both in parallel if possible with redirects. Plan for a phased cutover, performance and accessibility testing, and check current Salesforce documentation for migration guidance.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "A customer wants everything encrypted. How do you respond with trade-offs?",
+   "a": "Encrypting every field is rarely needed and can break search, filters, formulas and some integrations; encrypt only fields classified as sensitive. Classify data first, then apply Platform Encryption or alternatives like masking, restricted access and field-level security. Plan key management and rotation, test impacts in a sandbox, and check current Salesforce documentation on encryption limitations.",
+   "topic": "Encryption",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the role hierarchy do and what does it not do?",
+   "a": "The role hierarchy lets users higher in the hierarchy see and (depending on settings) edit records owned by users below them. It controls record access only, not object or field permissions, which come from profiles and permission sets. It also is not an org chart; design it around data visibility needs.",
+   "topic": "Role hierarchy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between object permissions and record access?",
+   "a": "Object permissions (CRUD) say whether a user can create, read, edit or delete records of an object at all, and they come from profiles and permission sets. Record access says which individual records the user can see, and it comes from OWD, hierarchy, sharing rules and ownership. A user needs both an object permission and record access to work with a record.",
+   "topic": "Sharing model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are organization-wide defaults (OWD) and why are they the starting point of the sharing model?",
+   "a": "OWD set the baseline record access for each object for users who do not own the record, with options such as Private, Public Read Only, Public Read/Write and Controlled by Parent. Every other sharing mechanism can only open access up from this baseline, never restrict it. So the usual best practice is to set OWD to the most restrictive level the business needs and then grant access with hierarchy, rules, teams and manual sharing.",
+   "topic": "OWD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Health Check and how would you use it?",
+   "a": "Health Check scores your org's security settings against a baseline and lists risky settings, with a way to fix them. Use it as a regular review and report improvement over time. It is a starting point rather than a full security assessment.",
+   "topic": "Health Check",
+   "level": "Mid"
+  },
+  {
+   "q": "A site has 2 million external users. How does your sharing design change compared with 5,000 users?",
+   "a": "At that scale you need licences without roles and use sharing sets and share groups rather than hierarchy-based sharing to avoid heavy recalculation. Avoid many-to-many contact-account structures that explode share rows, and keep ownership distributed. Test with realistic volumes in a full sandbox, and check current Salesforce documentation on large data volume guidance and licence capabilities.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are account teams and opportunity teams?",
+   "a": "They let you add users to a specific record with a team role and an access level such as read or edit. They are a way to give record-level access to users who are not the owner or in the owner's hierarchy. Teams must be enabled and configured before use.",
+   "topic": "Teams",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are permission set groups and why use them?",
+   "a": "A permission set group bundles several permission sets so you can assign a role-based set of permissions in one step. Muting permission sets inside a group can remove specific permissions without editing the original sets. This lets you build personas such as 'Support Agent' from reusable components.",
+   "topic": "Permission set groups",
+   "level": "Mid"
+  },
+  {
+   "q": "What session settings can an admin configure to improve security?",
+   "a": "Admins can set session timeout, require secure connections (HTTPS), lock sessions to the IP address they started from and enable clickjack protection. Setting stricter timeouts balances security against user convenience. Check current Salesforce documentation for defaults and recommended values.",
+   "topic": "Session security",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is My Domain needed for SSO?",
+   "a": "My Domain gives your org a unique login URL, which is required to configure SSO and to control login options like showing identity provider buttons. It also enables deep-link and branded login pages. Check current Salesforce documentation for requirements.",
+   "topic": "SSO",
+   "level": "Mid"
+  },
+  {
+   "q": "What are restriction rules and how do they differ from sharing rules?",
+   "a": "Restriction rules limit the records a given set of users can access even where other sharing would allow it, by applying criteria so only matching records are visible. Sharing rules only add access. They are supported on specific objects, so check current Salesforce documentation for supported objects, performance notes and limits.",
+   "topic": "Restriction rules",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would you check in a security review of an Experience Cloud implementation?",
+   "a": "Review guest profile and sharing, Apex classes enabled for guests and external users, exposed objects and fields, and sharing sets and rules. Check authentication flows, session and CSP settings, file visibility and registration handlers. Run Health Check, scan code with security tooling, and perform penetration testing with Salesforce approvals where required.",
+   "topic": "Security review",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is just-in-time provisioning in SSO?",
+   "a": "Just-in-time provisioning creates or updates a Salesforce user from the attributes in the SAML assertion at login time, without pre-creating users. It reduces admin work for onboarding but requires correct attribute mapping and licences available. Deprovisioning must be handled separately, for example with SCIM or an offboarding process.",
+   "topic": "JIT",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a profile and a permission set?",
+   "a": "A profile is a mandatory, single assignment per user that holds baseline settings such as login hours, IP ranges, default record types and permissions. A permission set is an additive bundle of permissions you can assign many of to a user. Salesforce guidance is to move toward minimal profiles plus permission sets and permission set groups; check current Salesforce documentation on the retirement of permissions on profiles.",
+   "topic": "Profiles vs permission sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use Apex managed sharing?",
+   "a": "Use it when access rules are too complex for declarative sharing rules, such as sharing based on a calculated relationship. You create share records (for example AccountShare) with a custom sharing reason, and they persist across owner changes. OWD must be private or read-only for the object, and it needs careful bulk-safe code and tests.",
+   "topic": "Apex sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'Account with partner roles' or account-based access give you for B2B portals?",
+   "a": "B2B portals normally expose data via the account relationship, so an external contact can see records for their own account and, depending on licence and settings, related accounts. Design the account and contact data model first, since sharing sets and rules key off it. Be explicit about contacts who belong to multiple accounts, and check current Salesforce documentation for supported options.",
+   "topic": "Account hierarchy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between classic encryption of custom fields and Platform Encryption?",
+   "a": "Classic encrypted custom fields use a single org-wide key, are limited to a special text field type and mask values. Platform Encryption encrypts many standard and custom fields, files and more using tenant secrets and keys, and supports key rotation. Platform Encryption is part of Shield; check current Salesforce documentation for supported fields and limits.",
+   "topic": "Encryption",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you roll out MFA to a large partner population on an Experience Cloud site?",
+   "a": "Plan communications and support, pick supported verification methods such as authenticator apps or security keys, and roll out in phases starting with a pilot. Decide whether MFA is handled at your identity provider or in Salesforce. Provide a recovery process for lost devices and check current Salesforce documentation for MFA enforcement options for external users.",
+   "topic": "MFA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is single sign-on and why would an organisation use it with Salesforce?",
+   "a": "SSO lets users authenticate with a central identity provider and then access Salesforce without a separate password. It improves security, since the company controls passwords, MFA and offboarding in one place, and it improves user experience. Salesforce can act as a service provider using SAML or OpenID Connect, or itself as an identity provider.",
+   "topic": "SSO",
+   "level": "Beginner"
+  },
+  {
+   "q": "A security review flags that the guest user can create Cases. How would you handle this?",
+   "a": "Review whether the use case needs anonymous submission. If so, restrict the guest profile to create only, with the minimum fields visible, and add validation and bot protection such as a CAPTCHA. Avoid giving guests read access to Cases and consider routing submissions through a controlled Apex or Flow path, then check current Salesforce documentation for guest record ownership and sharing behaviour.",
+   "topic": "Guest user",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Setup Audit Trail?",
+   "a": "Setup Audit Trail records recent configuration changes made in an org, such as permission changes, new fields or sharing setting edits, with who made them and when. It is available in setup and via download. Check current Salesforce documentation for the retention period, since it is limited.",
+   "topic": "Audit",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you address a customer requirement that data stays in a specific country?",
+   "a": "Check which Salesforce infrastructure options (Hyperforce regions) and contractual terms exist, and ask your Salesforce account team since availability changes. Consider what data flows out through integrations, support access and sub-processors. Document the data map and consider encryption with customer-held keys as an additional control.",
+   "topic": "Data residency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control who can see files uploaded to an Experience Cloud site?",
+   "a": "File access follows the sharing of the linked record, library permissions and the link's visibility setting such as InternalUsers or AllUsers. Set the ContentDocumentLink visibility deliberately in code or flow. Guest access to files needs special care and review.",
+   "topic": "Files",
+   "level": "Mid"
+  },
+  {
+   "q": "Which permissions are considered high-risk and how do you control them?",
+   "a": "Examples are Modify All Data, View All Data, Author Apex, Manage Users and API Enabled, since they bypass sharing or grant broad capability. Limit them to a few named admins through narrowly scoped permission sets, review regularly and monitor with Event Monitoring or audit. Avoid putting them on profiles used by many users.",
+   "topic": "High-risk permissions",
+   "level": "Mid"
+  },
+  {
+   "q": "What are login flows and when would you use them?",
+   "a": "Login flows run a Flow right after authentication to add steps such as accepting terms, collecting missing profile data or custom MFA-style checks. They apply per profile and are useful for compliance prompts. They should be tested carefully since an error can block users from logging in.",
+   "topic": "Login flows",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Bring Your Own Key and why might a customer want it?",
+   "a": "Bring Your Own Key (BYOK) lets the customer supply their own tenant secret rather than relying on one generated by Salesforce. It provides control and ability to revoke by destroying the key. Cache-only key service is an option for customers who keep keys outside Salesforce. Check current Salesforce documentation for supported options.",
+   "topic": "Key management",
+   "level": "Mid"
+  },
+  {
+   "q": "How do sharing and role design influence reporting and list view performance?",
+   "a": "Complex sharing means more share rows and joins at query time, and large hierarchies or skew can slow queries and recalculations. Selective filters and indexed fields help, but sharing evaluation still adds cost. Simplify the model and avoid unnecessary rules to reduce overhead.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you track who changed a permission set last week?",
+   "a": "Use Setup Audit Trail to see who changed which permission set and when, within its retention window. For longer history, keep permission metadata in source control and export audit trail regularly. Event Monitoring can add a security view for related events.",
+   "topic": "Audit",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make an Experience Cloud site discoverable by search engines while keeping private pages private?",
+   "a": "Public pages for the guest user can be indexed, and you configure meta tags, robots settings and sitemap in the site settings. Authenticated pages are not exposed to crawlers. Review exactly what the guest user can read so crawlers cannot reach sensitive content.",
+   "topic": "Branding and SEO",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control which external users can use the API?",
+   "a": "API access depends on the API Enabled permission and licence, and OAuth scopes in the connected app. Restrict by permission sets, require approved connected apps and set IP restrictions. Monitor with API usage events.",
+   "topic": "Mobile and API",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main considerations when enabling Platform Encryption on a field already in use?",
+   "a": "Existing data is not encrypted until you run the encryption sync, and some features such as certain filters, SOQL operations, formulas and search may be limited. Choose probabilistic or deterministic encryption depending on filtering needs. Test integrations and reports in a sandbox before enabling in production.",
+   "topic": "Encryption",
+   "level": "Mid"
+  },
+  {
+   "q": "Does Platform Encryption replace sharing and field-level security?",
+   "a": "No. Encryption protects data at rest, so that someone with access to storage or backups cannot read it, but it does not decide who in Salesforce can see a record. Sharing and FLS remain the controls for user access. Encryption also can restrict certain features such as searching or filtering on encrypted fields.",
+   "topic": "Encryption",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Experience Builder?",
+   "a": "Experience Builder is the visual editor used to build and brand Experience Cloud sites. You choose a template, configure themes, pages, navigation and add standard or custom components. Experience Builder generates the site from the template your site uses.",
+   "topic": "Experience Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would Enterprise Territory Management be a better choice than a role hierarchy for sharing?",
+   "a": "When access follows geography, segment or product rather than reporting lines, and a user may belong to several territories. Territories assign accounts by rules and give access through territory sharing. It adds model complexity and needs a design, so use it when the role hierarchy cannot express the business structure.",
+   "topic": "Territory and sharing",
+   "level": "Advanced"
+  },
+  {
+   "q": "A custom Apex controller on an Experience Cloud page returns data to guests. What must you check?",
+   "a": "Confirm the class runs in the right sharing mode with 'with sharing', that queries enforce object and field access such as WITH USER_MODE or WITH SECURITY_ENFORCED, and that the guest profile has access to the class via its setup. Also protect against SOQL injection and validate inputs. Never return more fields than the page needs.",
+   "topic": "Apex security",
+   "level": "Mid"
+  },
+  {
+   "q": "A bank must keep field changes for many years. What solution would you propose?",
+   "a": "Field Audit Trail with a history retention policy extends the retention of tracked field history well beyond standard limits. Define which objects and fields to retain, and set archive and retention periods. Check current Salesforce documentation for field and retention limits and compare with an external archive if needs exceed them.",
+   "topic": "Field Audit Trail",
+   "level": "Mid"
+  },
+  {
+   "q": "A role hierarchy has 12 levels and sharing recalculations are slow. What would you review?",
+   "a": "Deep hierarchies increase sharing calculation, so first see if the depth reflects true visibility needs or just the org chart. Reduce depth, avoid roles with a very large number of users and records, and lean on sharing rules and groups where possible. Also look for data skew, such as one owner with huge record counts.",
+   "topic": "Role hierarchy",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main components of Salesforce Shield?",
+   "a": "Shield is a paid add-on made of Platform Encryption, Event Monitoring and Field Audit Trail, and in current offerings Einstein Data Detect or similar security tools; check current Salesforce documentation for the exact bundle. Together they protect data at rest, give visibility into usage and keep long-term field history. It is typically sold for regulated industries and compliance needs.",
+   "topic": "Shield",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do guest users interact with Apex, and what changed regarding guest record ownership?",
+   "a": "Guest users can run Apex classes only if the class is enabled on the guest profile. Record ownership for records created by guests has been tightened in recent releases, so you cannot rely on guests owning records for sharing. Check current Salesforce documentation for current behaviour and use a default record owner pattern.",
+   "topic": "Guest user",
+   "level": "Mid"
+  },
+  {
+   "q": "What is field-level security and where is it configured?",
+   "a": "Field-level security controls whether a user can see or edit a specific field on an object. It is set through profiles and permission sets, either from the field definition or from the permission set or profile. Hiding a field with FLS also hides it from page layouts, reports and most API access for that user, unlike a page layout which only hides it in the UI.",
+   "topic": "FLS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Transaction Security policies?",
+   "a": "They are policies that evaluate events in real time, such as logins or report exports, and take actions such as block, require MFA or notify. They can be defined with the builder or Apex conditions. They are part of the Shield / Event Monitoring set; check current Salesforce documentation for licensing.",
+   "topic": "Transaction Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you support a GDPR deletion request across Salesforce and linked systems?",
+   "a": "Identify all places the person's data lives, including Salesforce records, files, backups and downstream systems. Delete or anonymise through a controlled process, with audit logs of what was done and when. Account for legal retention obligations and consider whether archived or encrypted data needs separate handling. Work with the privacy office rather than answering as legal advice.",
+   "topic": "Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose OpenID Connect over SAML for an Experience Cloud site?",
+   "a": "OIDC is JSON/token-based and typically simpler for modern web and mobile identity providers, while SAML is XML-based and common for enterprise workforce IdPs. For social or consumer logins, OIDC or auth providers are common. Choose based on what the IdP supports and the user experience required.",
+   "topic": "SAML vs OIDC",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CSP and clickjack protection and how do they affect an Experience Cloud site?",
+   "a": "Content Security Policy restricts which external sources scripts, images and frames can load from, and trusted sites must be added for external resources. Clickjack protection stops your site being framed by untrusted pages, which affects embedding. When a third-party script fails to load, check the CSP trusted sites and console errors.",
+   "topic": "Clickjack and CSP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between deterministic and probabilistic encryption in Platform Encryption?",
+   "a": "Probabilistic encryption produces different ciphertext for the same value each time and is the stronger default, but encrypted fields cannot be used in exact-match filters. Deterministic encryption lets you do case-sensitive or insensitive exact matches and use the field in some filters, at the cost of weaker protection against pattern analysis. Check current Salesforce documentation for the supported fields.",
+   "topic": "Encryption",
+   "level": "Mid"
+  },
+  {
+   "q": "What are public groups used for in sharing?",
+   "a": "Public groups collect users, roles and other groups so you can reuse them as targets in sharing rules, list views, folder access and queues. They save you from maintaining the same list of users in many places. Keep naming conventions clear so groups remain understandable as they multiply.",
+   "topic": "Public groups",
+   "level": "Beginner"
+  },
+  {
+   "q": "A regulator audit asks: who accessed customer X's record last month? What can Salesforce provide?",
+   "a": "Standard features show field history and Setup Audit Trail for changes, but record views are not always logged by default. Event Monitoring can give read-access events such as record views via logs if enabled and licensed, and Field Audit Trail extends history. Check current Salesforce documentation for what exactly can be captured, and design logging before the audit.",
+   "topic": "Case study",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would you do to improve the page load performance of an Experience Cloud site?",
+   "a": "Reduce page weight by trimming components and images, use caching where supported, avoid chatty Apex calls with cacheable methods and batch data retrieval. Consider an LWR template if it fits since it targets better performance. Measure with browser tools before and after and a CDN setting where available.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a share group and when would you use it?",
+   "a": "A share group lets you share records owned by high-volume external users with internal users or other external users, because those users have no roles. It is a way for internal staff to access records created by many portal users. Check current Salesforce documentation for how share groups are set up and their limits.",
+   "topic": "Share groups",
+   "level": "Mid"
+  },
+  {
+   "q": "What is delegated administration and how would you use it for partner portals?",
+   "a": "Delegated administration lets selected users, such as a partner administrator, manage specific users or profiles in their own group without full admin rights. Use it for partner user management so you do not become a bottleneck. Define the scope tightly to specific profiles or roles.",
+   "topic": "Delegated admin",
+   "level": "Mid"
+  },
+  {
+   "q": "What are custom permissions used for?",
+   "a": "They are flags you define and assign through permission sets that code, validation rules, flows and formulas can check. They let you gate custom features without creating profiles. For example, you can allow only users with a custom permission to approve discounts.",
+   "topic": "Custom permissions",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare three architectures: Salesforce as IdP, external IdP with SAML, and a customer identity (CIAM) provider for a consumer portal.",
+   "a": "With an external workforce IdP, Salesforce is the service provider and the corporate directory governs MFA and offboarding. For consumers, a CIAM platform handles social login, progressive profiling and scale, connected via OIDC or SAML. Salesforce as an IdP suits when Salesforce is the master of identities for connected apps. Choose by identity ownership, user volume, and required features; check current Salesforce documentation on identity features.",
+   "topic": "Identity",
+   "level": "Advanced"
+  },
+  {
+   "q": "A SAML SSO login fails with 'invalid assertion'. How do you troubleshoot?",
+   "a": "Use the SAML Assertion Validator and Login History in setup to see the failure reason. Typical causes are a wrong or expired IdP certificate, mismatched entity ID or audience, clock skew, or the Federation ID in the assertion not matching a user. Fix the mismatched value, then test again with the My Domain login URL.",
+   "topic": "SSO",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you change OWD or a role in a large org?",
+   "a": "Salesforce recalculates sharing for affected records, which can take significant time and may lock related setup changes. Plan changes for off-peak windows, use deferred sharing calculations where appropriate, and test in a full or partial copy sandbox. Check current Salesforce documentation for deferred sharing options.",
+   "topic": "Sharing recalculation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a sharing set and a sharing rule for external users?",
+   "a": "Sharing sets give access to high-volume portal users on records tied to their account or contact, because those licences cannot be in roles or sharing rules. Sharing rules apply to users in roles or groups, which applies to users with roles such as partner or customer community plus licences. The licence type decides which mechanism is available.",
+   "topic": "Sharing sets",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you decide between Aura and LWR for a new site?",
+   "a": "Compare required features such as supported components, search, authentication flows and integrations against what the LWR template supports today, since that changes with releases. LWR is usually favoured for performance and LWC-first builds if the feature set fits. If you rely on Aura-only features or existing Aura components, stay with Aura. Check current Salesforce documentation for the latest comparison.",
+   "topic": "Experience Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how sharing rules, role hierarchy and OWD interact for a user who belongs to multiple groups.",
+   "a": "Access is the union of all grants: ownership, hierarchy, sharing rules, teams, manual and Apex sharing, each only opening access beyond OWD. Restriction rules and scoping rules can narrow what users see in supported objects, so they are the exception to additive-only logic. Debugging means checking each mechanism, for example with the sharing button on the record and the 'Why can this user see this' style tools.",
+   "topic": "Sharing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a sharing set in Experience Cloud?",
+   "a": "A sharing set grants external users with high-volume licences access to records based on a relationship between their user or contact and the record, usually via an account or contact lookup. It is the access mechanism for those licences, since they do not have roles and are not eligible for sharing rules. It is configured in the Experience Cloud site settings.",
+   "topic": "Sharing sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the 'View All' and 'Modify All' object permission do?",
+   "a": "View All and Modify All grant read, or read, edit and delete, access to all records of an object regardless of OWD and sharing. They are powerful and bypass the sharing model, so assign them sparingly. They are often used for integration or admin roles, and they should be reviewed during access audits.",
+   "topic": "Permission sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Customer wants 500,000 external users who only view their own orders. How do you approach licensing?",
+   "a": "A high-volume style licence is typically designed for large numbers of users with simple access based on sharing sets. Compare it to full-featured licences that support roles and richer sharing but cost more per user. Present options with a clear trade-off and say to check current Salesforce documentation and the account executive for pricing and entitlements.",
+   "topic": "Licences",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between field history tracking and Field Audit Trail?",
+   "a": "Standard field history tracking records changes to selected fields for a limited retention period and number of fields per object. Field Audit Trail, part of Shield, extends retention and the number of tracked fields using a history retention policy. Check current Salesforce documentation for precise limits and retention.",
+   "topic": "Audit",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is manual sharing and when would you use it?",
+   "a": "Manual sharing lets a record owner, or a user with full access, share an individual record with another user, role or group. It suits one-off exceptions that rules cannot predict. It is lost if the record owner changes, so it is not a durable design for recurring access needs.",
+   "topic": "Manual sharing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you apply zero trust principles to a Salesforce environment with employees, partners and customers?",
+   "a": "Verify every login with MFA and conditions such as IP or device, give least privilege access via permission set groups, and segment populations by licence and sharing. Continuously monitor with event data and transaction policies, and limit session length. Treat integrations as identities with scoped credentials.",
+   "topic": "Zero trust",
+   "level": "Advanced"
+  },
+  {
+   "q": "List common anti-patterns you see in Salesforce security designs.",
+   "a": "Examples are cloning profiles for each team, giving broad permissions like Modify All Data for convenience, owners with huge record counts, 'without sharing' by default, and guest users with wide read access. Others are shared integration logins and no regular access review. Fix them with permission set groups, scoped integration users and periodic audits.",
+   "topic": "Anti-patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "Can you use sharing rules for Customer Community users, and what is the alternative?",
+   "a": "Sharing rules generally apply to users with roles, so check the licence: some external licences have no roles and instead rely on sharing sets and share groups. Check current Salesforce documentation for what each licence supports. Where rules are available, use criteria-based rules to share by account or other attributes.",
+   "topic": "Sharing sets",
+   "level": "Mid"
+  },
+  {
+   "q": "A user cannot see a record they should. Describe your step-by-step diagnosis.",
+   "a": "Confirm object permission and FLS for the user via profile and permission sets, then check OWD, record owner and the user's role position. Look at sharing rules, teams, share groups and the record's sharing detail, and use Login As or 'View Summary' tools to compare to a working user. Check list view filters, record types, page layouts, and for external users the licence and sharing set.",
+   "topic": "Debugging access",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which settings can you control with a profile that are not available in a permission set?",
+   "a": "Profile-only settings include login hours, login IP ranges, the default record type and page layout assignments, and the default app and tab visibility settings. Most permissions that grant access can be given by permission sets. Check current Salesforce documentation since this boundary is shifting over releases.",
+   "topic": "Profiles",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Event Monitoring provide?",
+   "a": "Event Monitoring gives access to log data about user and system activity, such as logins, report exports, API calls and page views. It is typically consumed via Event Log Files or real-time event streaming, and used for security investigations and adoption analytics. It is a Shield or add-on capability, so check current Salesforce documentation for licensing and available event types.",
+   "topic": "Event monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design the security model for a partner portal where partners see their own deals and their sub-partners' deals but never competitors' deals.",
+   "a": "Use Partner Community type licences with roles per partner account, creating a role hierarchy within each partner account so the parent partner sees sub-partner records. Set Opportunity OWD to Private and rely on partner role hierarchy and sharing rules for visibility. Keep competitors in separate accounts with no cross-sharing. Validate with test users in each partner and check current Salesforce documentation for partner role limits.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you deploy security configuration safely between environments?",
+   "a": "Keep profiles, permission sets, sharing rules and settings in source control and deploy via pipelines with review and tests. Prefer permission sets since profile deployments are error-prone with partial metadata. Validate in a sandbox, and keep production changes out of band to a minimum with audit reviews.",
+   "topic": "Metadata",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is implicit sharing?",
+   "a": "Salesforce automatically gives some access, such as read access to a parent account for users who have access to its child contacts, opportunities or cases, and vice versa in certain cases. It is built in and cannot be turned off. Account for it when assuming a private model really hides parent data.",
+   "topic": "Implicit sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "How should an integration user be set up securely?",
+   "a": "Create a dedicated user with a minimal permission set for exactly the objects and fields it needs, and use OAuth with a connected app and limited scopes instead of a shared password. Restrict by IP where possible and monitor its activity. Avoid giving it the System Administrator profile.",
+   "topic": "Integration users",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a policy to stop mass export of Contacts?",
+   "a": "Use a Transaction Security policy on report or API query events with conditions on row count, and an action to block or require MFA with a notification. Test in sandbox to avoid blocking legitimate integrations by excluding named integration users. Confirm which events are supported with current Salesforce documentation.",
+   "topic": "Transaction Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "A customer wants Accounts to be private but all sales staff to see accounts in their region. How do you model this?",
+   "a": "Set Account OWD to Private, then build a role hierarchy or use criteria-based sharing rules keyed on a Region field to share to a public group per region. If regions map cleanly to territories, Enterprise Territory Management is another option. Document the design so it scales when new regions are added.",
+   "topic": "OWD",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the guest user in an Experience Cloud site?",
+   "a": "The guest user is the unauthenticated profile that represents anyone visiting a public page without logging in. It has its own profile and should have the minimum access needed, such as reading public knowledge articles. Because anyone on the internet can act as this user, it is the highest-risk access path in a site.",
+   "topic": "Guest user",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do ownership skew and parent-child skew affect sharing?",
+   "a": "If one user owns a very large number of records, or one parent has many children, changes to roles or sharing cause large recalculations and possible lock errors. Spread ownership across users or use integration users distributed in the hierarchy carefully. Skew guidance is covered in Salesforce large data volume documentation.",
+   "topic": "Data skew",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use Event Monitoring to detect data exfiltration?",
+   "a": "Review events such as report export, list view and API queries to spot unusual volumes by user or at odd hours. Feed event data into a SIEM or analytics tool and build alerts on thresholds. Transaction Security policies can block or notify in real time. Check current Salesforce documentation for available events.",
+   "topic": "Event monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the roles of the identity provider and service provider in SAML SSO?",
+   "a": "The identity provider (IdP) authenticates the user and issues a signed SAML assertion. The service provider (SP), here Salesforce, trusts the IdP certificate and accepts the assertion to log the user in. Mapping the user is commonly done through the Federation ID or username in the assertion.",
+   "topic": "SAML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a sharing rule and what are the two main types?",
+   "a": "A sharing rule automatically grants additional access to records for groups of users, beyond OWD and the role hierarchy. The main types are owner-based rules, which share records owned by certain roles or groups, and criteria-based rules, which share records matching field values. Sharing rules can only extend access, never restrict it.",
+   "topic": "Sharing rules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a connected app and how does it relate to security?",
+   "a": "A connected app is the configuration that lets an external application integrate with Salesforce using OAuth or SAML. It defines allowed OAuth scopes, callback URLs, IP relaxation and policies such as who can use the app. Limiting scopes and pre-authorizing users with permission sets reduces risk. Check current Salesforce documentation for newer external client apps.",
+   "topic": "Connected apps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you give external users reporting without leaking data?",
+   "a": "Check whether the licence supports reports and dashboards at all. Reports honour sharing, so the same model that limits records applies. Alternatively expose curated data through custom components or a summary object. Always test as an external user.",
+   "topic": "Reports",
+   "level": "Mid"
+  },
+  {
+   "q": "Who are the typical external user types of an Experience Cloud site?",
+   "a": "Typical external users are customers (B2C or B2B contacts), partners (channel resellers working on leads and opportunities) and members or employees of an external organisation. Which licence they use determines what objects they can access and how sharing works. Check current Salesforce documentation for the exact licence names and entitlements.",
+   "topic": "Experience Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "Walk through how you would harden a public site with a guest-facing form that creates Leads.",
+   "a": "Restrict the guest profile to create on Lead with only needed fields, no read, and route submission through a vetted Apex or flow with input validation. Add CAPTCHA, rate limiting at CDN or WAF, and duplicate handling. Set a default lead owner, use field validation and monitor with Event Monitoring. Review against the current guest user security guidance.",
+   "topic": "Guest user",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an authentication provider in Salesforce?",
+   "a": "An authentication provider lets users log in with an external identity such as Google, Microsoft or a generic OpenID Connect provider. It is configured in setup, and a registration handler Apex class can create or update users on first login. It is commonly used in Experience Cloud sites for social or customer identity login.",
+   "topic": "Auth providers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-factor authentication and how does it apply to Salesforce?",
+   "a": "MFA requires a user to prove identity with something beyond a password, such as an authenticator app, security key or built-in authenticator. Salesforce requires MFA for direct logins to its products; check current Salesforce documentation for exact requirements. If users log in through SSO, the MFA is typically enforced at the identity provider.",
+   "topic": "MFA",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you govern permission changes across a large org?",
+   "a": "Use a defined process where permission changes are made in source control as metadata, reviewed and deployed through pipelines, with Setup Audit Trail for monitoring. Use permission set groups as the standard unit and run periodic access reviews. Tools can report on who has high-risk permissions like Modify All Data.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are guest user permissions tightly restricted by Salesforce?",
+   "a": "Guest users are anonymous and public, so any data they can read or write is potentially exposed to the internet. Salesforce has progressively restricted guest access, for example by making guest sharing rules more constrained and removing broad object access defaults. Always review the guest profile and its sharing, and check current Salesforce documentation for the latest guest security behaviours.",
+   "topic": "Guest user",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Salesforce Experience Cloud?",
+   "a": "Experience Cloud lets you build branded sites, portals and communities for external users such as customers, partners and members, and share Salesforce data and processes with them. Sites can be built with Experience Builder and use templates, LWC and Aura components. Typical examples are customer help portals, partner deal registration and self-service knowledge sites.",
+   "topic": "Experience Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you plan key rotation and key destruction in Platform Encryption?",
+   "a": "Rotate tenant secrets on a schedule, and note that data stays readable using the old key until re-encrypted, so you may run a background re-encryption on existing data. Destroying a key makes the data encrypted with it unrecoverable, so confirm backups and the business impact first. Document who may manage keys and require a dedicated permission with separation of duties.",
+   "topic": "Key rotation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you apply least privilege when designing profiles and permission sets?",
+   "a": "Start with a minimal profile with no object access, then grant capabilities through small, purpose-based permission sets combined into groups. Review regularly using setup views and tools, and remove unused permissions. Keep a clear naming convention and documentation for each set.",
+   "topic": "Least privilege",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do external user licences matter when designing a portal?",
+   "a": "The licence determines which objects the user can access, whether they have roles, and which sharing features are available. Costs also vary widely, so picking too rich a licence for many users inflates cost. Check current Salesforce documentation for current licence names, features and pricing before design.",
+   "topic": "Licences",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can a site support self-registration safely?",
+   "a": "Use self-registration with a controlled handler that matches or creates the contact and account correctly, and avoid creating duplicates. Add email verification and rate limiting or bot protection. Decide the default profile and licence for new users and audit the registration handler Apex.",
+   "topic": "Custom login",
+   "level": "Mid"
+  }
+ ]
+}

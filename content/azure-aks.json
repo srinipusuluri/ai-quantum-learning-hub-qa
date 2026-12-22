@@ -1,0 +1,606 @@
+{
+ "title": "Azure Kubernetes Service (AKS) — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What does Azure manage versus you in AKS?",
+   "a": "Azure runs and patches the managed control plane (API server, etcd, scheduler, controller manager) and does not charge for it on the Free tier. You own the worker nodes' configuration choices, upgrades, workloads and the security of what runs in the cluster.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between the system node pool and user node pools?",
+   "a": "System pools host critical pods such as CoreDNS and metrics-server, and every cluster needs at least one. User pools run your application pods and can be scaled to zero, while system pools cannot.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the AKS control plane tiers?",
+   "a": "Free, Standard and Premium tiers exist. Standard adds a financially backed uptime SLA and supports up to 5,000 nodes, while Free has no SLA and is meant for experimentation; Premium adds long-term support options (check current documentation).",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the node resource group in AKS?",
+   "a": "It is an automatically created group, usually named `MC_<rg>_<cluster>_<region>`, holding the VMSS, NICs, load balancers and disks for the cluster. You should not modify resources in it manually because AKS reconciles them.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a basic AKS cluster with the CLI?",
+   "a": "Run `az aks create -g myRG -n myAKS --node-count 3 --generate-ssh-keys`, then fetch credentials with `az aks get-credentials -g myRG -n myAKS`. After that `kubectl get nodes` confirms the cluster works.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `az aks get-credentials` do?",
+   "a": "It merges the cluster's connection details into your local kubeconfig so kubectl can reach the API server. With Entra ID integration, access then depends on your Azure role and Kubernetes RBAC.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are availability zones in AKS?",
+   "a": "You can spread a node pool across zones in a region so a single datacenter failure does not take down all nodes. Zones must be chosen at pool creation and workloads should use topology spread constraints to benefit.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use multiple node pools?",
+   "a": "Different pools allow different VM sizes, GPUs, OS types (Linux or Windows), Spot capacity and scaling settings. You steer pods to pools using node selectors, taints and tolerations.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Spot node pool and when is it appropriate?",
+   "a": "It uses Azure Spot VMs at a deep discount that can be evicted when Azure needs capacity. Use it for interruptible work like batch jobs and tolerate eviction; it cannot be a system pool.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the default node OS for AKS Linux nodes?",
+   "a": "AKS commonly uses Ubuntu or Azure Linux (Microsoft's container-optimized distribution) for Linux nodes. Azure Linux has a smaller footprint; check current documentation for supported versions and defaults.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is kubenet networking in AKS?",
+   "a": "With kubenet only nodes get VNet IPs and pods get addresses from a separate overlay CIDR using NAT and user-defined routes. It conserves VNet IPs but limits features and has a route-table node cap, and Azure CNI Overlay is generally the preferred successor.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure CNI?",
+   "a": "Traditional Azure CNI assigns each pod an IP address directly from the VNet subnet, making pods first-class VNet citizens. This gives straightforward connectivity but consumes many IPs, so subnets must be sized accordingly.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure CNI Overlay?",
+   "a": "Nodes get VNet IPs while pods get addresses from a private overlay CIDR, with traffic from pods SNAT'd to the node IP when leaving the cluster. It scales to large pod counts without exhausting VNet address space.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure CNI Powered by Cilium?",
+   "a": "It uses eBPF-based dataplane from Cilium for pod networking, network policy enforcement and observability. It improves performance and supports FQDN-based policies in the advanced offering (check current documentation).",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Kubernetes Service types?",
+   "a": "ClusterIP exposes inside the cluster, NodePort opens a port on each node, and LoadBalancer provisions an Azure Load Balancer with a public or internal IP. ExternalName maps to a DNS name.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create an internal load balancer in AKS?",
+   "a": "Annotate the Service with `service.beta.kubernetes.io/azure-load-balancer-internal: \"true\"`. AKS then assigns a private IP from the VNet subnet instead of a public one.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Kubernetes Ingress?",
+   "a": "It is an API object that defines HTTP/HTTPS routing rules from a single entry point to services by host and path. An ingress controller must be installed to implement those rules.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What ingress options exist on AKS?",
+   "a": "Choices include the managed application routing add-on (managed NGINX), self-managed ingress-nginx, Application Gateway for Containers or AGIC with Application Gateway, and Istio ingress gateway. The right choice depends on WAF, TLS and operations needs.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the application routing add-on?",
+   "a": "It is an AKS-managed NGINX-based ingress controller with integrations for Azure DNS and Key Vault certificates. Azure maintains the controller lifecycle, reducing your operational burden.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Kubernetes NetworkPolicy?",
+   "a": "It restricts pod-to-pod and pod-to-external traffic using label selectors, and is only enforced if the cluster has a network policy engine such as Azure Network Policy Manager, Calico or Cilium. By default all pod traffic is allowed.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does DNS work inside an AKS cluster?",
+   "a": "CoreDNS resolves service names like `svc.namespace.svc.cluster.local` and forwards other queries upstream, typically to the VNet's DNS. Custom domains can be configured via the `coredns-custom` ConfigMap.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Microsoft Entra ID integration for AKS?",
+   "a": "It lets users authenticate to the Kubernetes API with their Entra identity and map Entra groups to Kubernetes RBAC or Azure RBAC for Kubernetes. This replaces shared admin certificates for day-to-day access.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure RBAC for Kubernetes authorization?",
+   "a": "Role assignments such as Azure Kubernetes Service RBAC Reader or Writer, scoped to cluster or namespace, authorize kubectl actions instead of native Role bindings. This centralizes access governance in Azure.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Microsoft Entra Workload ID?",
+   "a": "It lets a pod authenticate to Azure services using a federated credential tied to a Kubernetes service account, with no secrets stored. The pod gets a projected OIDC token that is exchanged for an Entra token.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What does enabling workload identity require on the cluster?",
+   "a": "You enable `--enable-oidc-issuer` and `--enable-workload-identity` on the cluster. Then you create a managed identity, a federated credential and an annotated service account.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure a federated credential for workload identity?",
+   "a": "Create a user-assigned managed identity and add a federated identity credential specifying the cluster's OIDC issuer URL, subject `system:serviceaccount:<ns>:<sa>` and audience `api://AzureADTokenExchange`. Annotate the service account with the identity's client ID.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is workload identity preferred over pod identity (v1)?",
+   "a": "AAD Pod Identity relied on NMI daemonsets intercepting IMDS traffic and is deprecated. Workload identity uses standard OIDC federation, works across clusters and does not need privileged components.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What identity does the kubelet use to pull from ACR?",
+   "a": "The cluster has a kubelet managed identity that is granted `AcrPull` on the registry. Attaching ACR with `az aks update --attach-acr` creates that role assignment for you.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cluster control plane managed identity used for?",
+   "a": "AKS uses it to create and manage Azure resources like load balancers, route tables and disks on your behalf. Using a user-assigned identity lets you pre-grant permissions on custom VNets.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Horizontal Pod Autoscaler do?",
+   "a": "It adjusts the replica count of a Deployment based on observed metrics such as CPU utilization relative to requests. It needs resource requests defined and the metrics server running.",
+   "topic": "Autoscaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the cluster autoscaler?",
+   "a": "It adds nodes when pods are unschedulable due to insufficient resources and removes underused nodes after a delay. It is configured per node pool with minimum and maximum counts.",
+   "topic": "Autoscaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is KEDA?",
+   "a": "Kubernetes Event-driven Autoscaling scales workloads, including to zero, based on external event sources like Service Bus queue length or Kafka lag. AKS offers it as a managed add-on.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Vertical Pod Autoscaler?",
+   "a": "VPA recommends or applies right-sized CPU and memory requests based on usage history. It should not target the same metric as an HPA on the same workload because they conflict.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Node Auto Provisioning in AKS?",
+   "a": "It is a Karpenter-based capability that provisions nodes of fitting VM sizes directly in response to pending pods instead of scaling fixed pools. It is evolving, so check current documentation for availability.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you upgrade an AKS cluster?",
+   "a": "Use `az aks get-upgrades` to list versions then `az aks upgrade --kubernetes-version <v>`. AKS surges new nodes, cordons and drains old ones, and replaces them one by one.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "What storage options does AKS offer for persistent volumes?",
+   "a": "Azure Disks (block, single-attach), Azure Files (SMB or NFS shares, multi-attach) and Azure Blob via the blob CSI driver. Container Storage and ephemeral NVMe options also exist.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a StorageClass?",
+   "a": "It describes the type of storage and provisioner used for dynamic PersistentVolume creation. AKS ships classes like `managed-csi` for Azure Disk and `azurefile-csi`.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Azure Policy add-on for AKS?",
+   "a": "It deploys Gatekeeper (OPA) so Azure Policy definitions can audit or deny non-compliant Kubernetes resources like privileged containers. Compliance is reported in the Azure portal.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Container Insights?",
+   "a": "It is Azure Monitor's feature that collects node and pod metrics and container logs into a Log Analytics workspace. It provides prebuilt views for cluster health and performance.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you size and plan the system node pool for production?",
+   "a": "Use at least three nodes across zones with a VM size of 4 vCPUs or more, and apply the `CriticalAddonsOnly=true:NoSchedule` taint so application pods do not crowd out system components. Standard tier and zones make it resilient.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a private AKS cluster?",
+   "a": "The API server gets a private endpoint in your VNet, so it is reachable only from connected networks. Access is typically via a jumpbox, VPN, or `az aks command invoke`.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is API Server VNet Integration?",
+   "a": "It projects the API server into a delegated subnet of your VNet using an internal load balancer instead of Private Link. It simplifies private connectivity and removes some Private Link limits (check current documentation).",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you limit which IP ranges can call the public API server?",
+   "a": "Use `--api-server-authorized-ip-ranges` to allow-list CIDRs. Everything else is rejected at the API server, a lightweight alternative to going fully private.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose AKS Automatic over standard AKS?",
+   "a": "Automatic opinionates best practices such as managed node pools, Karpenter provisioning, workload identity and network policy by default. It suits teams wanting less operational overhead and accepting fewer knobs.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are node taints and tolerations used for in AKS?",
+   "a": "Taints repel pods from a node pool unless they carry a matching toleration, dedicating pools to GPU, system or special workloads. They are often paired with node affinity to attract pods positively.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do pod topology spread constraints improve resilience?",
+   "a": "They distribute replicas evenly across zones or nodes using `topologySpreadConstraints` with a `topologyKey` such as `topology.kubernetes.io/zone`. This limits blast radius when a zone fails.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are PodDisruptionBudgets and why do they matter during upgrades?",
+   "a": "A PDB sets the minimum available or maximum unavailable pods during voluntary disruptions. Overly strict PDBs can block node drains and stall an upgrade.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide between kubenet, Azure CNI and CNI Overlay?",
+   "a": "Overlay suits most new clusters needing scale with limited IP space. Classic CNI with pod subnet fits cases requiring pods directly addressable on the VNet, and kubenet is legacy and slated for retirement (check current documentation).",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you size subnets for Azure CNI?",
+   "a": "Each node reserves up to max-pods IPs plus its own, so a 3-node pool at 30 pods needs roughly 3 x 31 addresses plus extra for surge upgrades and scale-out. Azure also reserves five addresses per subnet.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the outbound type setting for AKS?",
+   "a": "`loadBalancer` uses a standard LB with a public IP for egress, `managedNATGateway` or `userAssignedNATGateway` provide scalable SNAT ports, and `userDefinedRouting` sends egress through a firewall or NVA. Choosing early matters because changes are restricted.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How can SNAT port exhaustion affect AKS and how do you fix it?",
+   "a": "Many outbound connections from nodes can exhaust ports on the load balancer's public IPs causing timeouts. Add more outbound IPs, use a NAT gateway, or reuse connections in applications.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure egress traffic from AKS with Azure Firewall?",
+   "a": "Use a UDR with `0.0.0.0/0` pointing to the firewall and `outboundType userDefinedRouting`, then allow required FQDN tags such as `AzureKubernetesService`. Add application rules for registries and package sources.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Application Gateway for Containers?",
+   "a": "It is Azure's newer layer-7 load balancer for Kubernetes using the Gateway API or Ingress API, with WAF and traffic splitting. It replaces the older AGIC pattern, though check current documentation for feature parity.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How does cert-manager with Let's Encrypt work on AKS?",
+   "a": "cert-manager watches Ingress annotations or Certificate resources and obtains certificates via ACME HTTP-01 or DNS-01 challenges. It stores them as Secrets and renews automatically before expiry.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pull TLS certificates from Key Vault into pods?",
+   "a": "Use the Secrets Store CSI Driver with the Azure Key Vault provider, authenticated via workload identity. A `SecretProviderClass` mounts secrets and can sync them to Kubernetes Secrets.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you disable local accounts on AKS?",
+   "a": "Use `--disable-local-accounts` with Entra ID integration so admin kubeconfig certificates no longer work. All access then flows through Entra and its audit trail.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you let a pod read a Key Vault secret without secrets in the cluster?",
+   "a": "Federate a managed identity to the pod's service account, grant it `Key Vault Secrets User`, and use the SDK's `DefaultAzureCredential`. The token is obtained from the projected service account token.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What labels and annotations must pods carry for workload identity?",
+   "a": "The pod needs the label `azure.workload.identity/use: \"true\"` and a service account annotated with `azure.workload.identity/client-id`. The mutating webhook then injects the token file and env variables.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does the HPA need resource requests?",
+   "a": "CPU utilization is computed as usage divided by the request, so without requests the HPA cannot compute a percentage. Requests also drive scheduling and cluster autoscaler decisions.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune the cluster autoscaler profile?",
+   "a": "Settings like `scale-down-unneeded-time`, `scan-interval` and `balance-similar-node-groups` can be set via `az aks update --cluster-autoscaler-profile`. Tuning trades faster cost savings against churn.",
+   "topic": "Autoscaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does KEDA scale a Deployment?",
+   "a": "A `ScaledObject` references a scaler such as `azure-servicebus` with a threshold, and KEDA feeds metrics to the HPA while handling 0-to-1 activation itself. When the event source is empty it can scale to zero.",
+   "topic": "Autoscaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes pods to stay Pending even though the cluster autoscaler is on?",
+   "a": "Common causes are the pool hitting its max count, unsatisfiable node selectors or taints, zone-bound volumes in a full zone, or VM quota limits. The autoscaler logs in the `cluster-autoscaler-status` ConfigMap explain why.",
+   "topic": "Autoscaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is max surge in an AKS upgrade?",
+   "a": "It sets how many extra nodes are added during an upgrade, either as a count or percentage, with a default of one node. Higher surge speeds upgrades but needs more quota and IPs.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "What are auto-upgrade channels in AKS?",
+   "a": "Channels such as `patch`, `stable`, `rapid`, `node-image` and `none` automatically apply Kubernetes or node image upgrades. Planned maintenance windows control when they run.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Kubernetes version upgrades and node image upgrades?",
+   "a": "Version upgrades move the control plane and kubelet to a new Kubernetes minor or patch. Node image upgrades refresh the OS image with security patches without changing the Kubernetes version.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you handle the AKS version support policy?",
+   "a": "AKS supports roughly the three latest minor versions and you cannot skip minor versions when upgrading the control plane. Plan regular upgrades to avoid falling out of support.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Azure Files over Azure Disk for a workload?",
+   "a": "Choose Files when multiple pods across nodes need shared read-write access (ReadWriteMany). Disks give better performance but attach to a single node, and zonal disks bind pods to a zone.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you back up persistent volumes in AKS?",
+   "a": "AKS Backup uses Azure Backup with the CSI snapshot feature for disk volumes, or tools like Velero. Test restores since snapshot consistency depends on the application.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `volumeBindingMode: WaitForFirstConsumer` do?",
+   "a": "It delays disk provisioning until a pod is scheduled so the disk is created in the pod's zone. This avoids zone-mismatch scheduling failures.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you integrate ACR with AKS?",
+   "a": "Run `az aks update -n myAKS -g myRG --attach-acr myacr` to give the kubelet identity `AcrPull`. Then images referenced like `myacr.azurecr.io/app:v1` pull without imagePullSecrets.",
+   "topic": "ACR",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you pull images from ACR through a private network?",
+   "a": "Use Premium ACR with a private endpoint and private DNS zone `privatelink.azurecr.io`, linked to the cluster VNet. Optionally disable public network access.",
+   "topic": "ACR",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Microsoft Defender for Containers provide for AKS?",
+   "a": "It offers image vulnerability scanning in ACR, runtime threat detection, and Kubernetes posture recommendations. It uses a sensor on nodes and audit log analysis.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you encrypt Kubernetes secrets at rest in AKS with your own key?",
+   "a": "Enable KMS etcd encryption with a Key Vault key so secrets in etcd are wrapped by your key. Also consider customer-managed keys for disks.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is managed Prometheus on AKS?",
+   "a": "Azure Monitor managed service for Prometheus scrapes cluster metrics without you running Prometheus servers, storing them in an Azure Monitor workspace. You query with PromQL and visualize in Azure Managed Grafana.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control Container Insights log costs?",
+   "a": "Use data collection rules to drop namespaces, choose basic logs tables, and reduce collection frequency. Container logs can dominate Log Analytics spending.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GitOps in AKS using Flux?",
+   "a": "The Flux extension syncs cluster state from a Git repo or OCI source, applying Kustomize or Helm manifests continuously. It is enabled with `az k8s-configuration flux create`.",
+   "topic": "GitOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you reduce AKS compute cost?",
+   "a": "Right-size requests, use the cluster autoscaler, Spot pools for tolerant workloads, reserved instances or savings plans for steady nodes, and stop dev clusters off-hours. Also use smaller or Arm-based VM sizes where compatible.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose a pod stuck in ImagePullBackOff on AKS?",
+   "a": "Run `kubectl describe pod` to see the error, then check the image name and tag, ACR attachment or `AcrPull` role, network path to the registry, and DNS. Verify with `az aks check-acr`.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "What does CrashLoopBackOff mean and how do you debug it?",
+   "a": "The container repeatedly starts and exits so kubelet backs off restarts. Check `kubectl logs --previous`, exit codes, probes, resource limits (OOMKilled) and config or secret mounts.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a multi-region AKS architecture?",
+   "a": "Deploy independent clusters in paired or chosen regions behind Azure Front Door or Traffic Manager, with infrastructure and apps defined by IaC and GitOps. Replicate data using geo-replicated stores and ACR geo-replication, and rehearse failover.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the AKS Fleet Manager?",
+   "a": "Azure Kubernetes Fleet Manager orchestrates multiple clusters, including coordinated upgrades with update runs and workload propagation. It helps manage fleets at scale (check current documentation for features).",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Azure CNI Overlay treat egress and ingress for pods compared with classic CNI?",
+   "a": "Overlay pod IPs are not routable from the VNet, so inbound traffic must go through load balancers or ingress and outbound is SNAT'd to node IPs. Classic CNI pods are directly routable, simplifying on-premises integration.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you troubleshoot intermittent DNS timeouts in AKS?",
+   "a": "Look for CoreDNS CPU throttling, the conntrack race or high query volume, and consider NodeLocal DNSCache. Tune ndots, scale CoreDNS, and check upstream VNet DNS and SNAT port limits.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you implement multi-tenant isolation in a shared AKS cluster?",
+   "a": "Combine namespaces with RBAC, ResourceQuotas, NetworkPolicies, Pod Security and dedicated node pools with taints. For strong isolation, use separate clusters or sandboxed nodes since the kernel is shared.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate from AAD Pod Identity to workload identity with minimal downtime?",
+   "a": "Enable OIDC and workload identity, create federated credentials for existing managed identities, and migrate workloads one at a time to annotated service accounts and updated SDKs. Remove NMI components after verification.",
+   "topic": "Identity",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can combining HPA with the cluster autoscaler produce slow scale-up and how do you mitigate it?",
+   "a": "The node provisioning delay (minutes) occurs after pods go Pending. Mitigate with overprovisioning placeholder pods at low priority, warm pools, higher HPA headroom, or Node Auto Provisioning.",
+   "topic": "Autoscaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do pod priority and preemption interact with overprovisioning?",
+   "a": "Low-priority pause pods hold spare capacity and are evicted when real workloads need it, triggering the autoscaler to add nodes to reschedule the placeholders. This hides node startup latency.",
+   "topic": "Autoscaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe a safe production upgrade strategy for AKS.",
+   "a": "Upgrade lower environments first, check API deprecations, review PDBs, then use the fleet or blue-green cluster approach for critical workloads. In-place upgrades use surge, maintenance windows and monitoring with rollback via a replacement cluster since control plane downgrades are not supported.",
+   "topic": "Upgrades",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes an AKS upgrade to fail or hang?",
+   "a": "Typical causes are insufficient quota or IPs for surge nodes, blocking PDBs, pods that cannot be evicted, failed admission webhooks, or deprecated APIs. Inspect activity log and events, then fix the blocker and retry.",
+   "topic": "Upgrades",
+   "level": "Mid"
+  },
+  {
+   "q": "How do zonal disks and cluster autoscaler interact in zone-constrained scenarios?",
+   "a": "A pod with a zonal disk can only run in that zone, so the autoscaler needs a node pool or VMSS available in that zone. Use one pool per zone with balance-similar-node-groups so scaling targets the right zone.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure the AKS supply chain end to end?",
+   "a": "Use signed and scanned images in ACR, restrict registries with Azure Policy, enforce admission via Ratify, apply least-privilege workload identity, and protect pipelines with federated credentials. Add runtime detection through Defender for Containers.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the limits of namespaces as a security boundary?",
+   "a": "Namespaces isolate names and RBAC but share the node kernel and cluster-scoped resources, so a container escape or misconfigured privileges can cross them. Hard multi-tenancy needs separate pools, sandboxing or clusters.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How can Pod Sandboxing or confidential containers help in AKS?",
+   "a": "Pod Sandboxing runs pods in lightweight Kata-based VMs for kernel isolation, and confidential containers use hardware TEEs to protect data in use. Both are specialized, so check current documentation for support status.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build an alerting strategy for AKS?",
+   "a": "Alert on symptoms like pod restarts, node NotReady, pending pods, API server latency and saturation through Prometheus recommended alert rules and Azure Monitor. Route to action groups and tie to SLOs to avoid noise.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage multi-environment promotion with Flux and Kustomize?",
+   "a": "Keep a base plus per-environment overlays in Git, with Flux Kustomizations per cluster pointing to different paths or branches. Promote by merging or bumping image tags via image automation, with PR review as the gate.",
+   "topic": "GitOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you attribute AKS costs to teams?",
+   "a": "Enable the AKS cost analysis add-on to break down cost by namespace and workload, apply resource tags, and label workloads consistently. Combine with dedicated pools per team when chargeback must be exact.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "A node shows NotReady, how do you investigate?",
+   "a": "Use `kubectl describe node` for conditions like MemoryPressure or kubelet stopped posting, check VMSS instance health and boot diagnostics, and review kubelet logs. If it is unrecoverable, cordon, drain and reimage or delete the node and let the pool replace it.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use ephemeral debug containers and `az aks command invoke`?",
+   "a": "`kubectl debug` attaches a temporary container to a pod or node for diagnostics without rebuilding images. `az aks command invoke` runs kubectl commands through the Azure API, useful for private clusters.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design ingress for high availability and WAF in a regulated workload?",
+   "a": "Place Azure Front Door or Application Gateway WAF in front of internal ingress, use zone-redundant ingress replicas with PDBs, and TLS from Key Vault. Restrict backend access to the WAF using NSGs and Private Link.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Helm and how is it used with AKS?",
+   "a": "Helm is a package manager for Kubernetes that bundles manifests into versioned charts with configurable values. You use `helm install` or GitOps tools to deploy and upgrade apps such as ingress controllers on AKS.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  }
+ ]
+}

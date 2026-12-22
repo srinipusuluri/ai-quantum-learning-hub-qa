@@ -1,0 +1,606 @@
+{
+ "title": "AWS Compute & Containers Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "What is an EC2 instance family and how do you choose one?",
+   "a": "Families group instance types by hardware profile: general purpose (M, T), compute optimized (C), memory optimized (R, X), storage optimized (I, D), and accelerated (P, G, Inf, Trn). You pick based on the workload bottleneck (CPU, memory, IOPS, GPU), then validate with load tests and CloudWatch metrics. Compute Optimizer can recommend right-sizing afterward.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an AMI, an instance, and a snapshot?",
+   "a": "An AMI is a template (root volume snapshot plus launch permissions and block device mapping) used to launch instances. An instance is the running virtual server. A snapshot is a point-in-time copy of an EBS volume stored in S3-managed storage; AMIs reference snapshots.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the EC2 purchasing options?",
+   "a": "On-Demand (pay per second, no commitment), Reserved Instances and Savings Plans (1 or 3 year commitment for discounts), Spot (spare capacity at a discount, interruptible), Dedicated Hosts/Instances (physical isolation or licensing), and Capacity Reservations. Choose by how steady and interruption-tolerant the workload is. Check current AWS documentation for discount levels.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens to data on instance store volumes when an instance stops?",
+   "a": "Instance store data is lost when the instance is stopped, hibernated, terminated, or the underlying host fails. It survives a reboot. Use it only for caches, buffers, or scratch data that can be rebuilt, and use EBS or S3 for durable data.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between stopping and terminating an EC2 instance?",
+   "a": "Stopping shuts the instance down but keeps EBS root volume and attached EBS data, so you can start it again (compute charges stop, storage continues). Terminating deletes the instance and, by default, the root volume (DeleteOnTermination). Termination protection can prevent accidental termination.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is user data in EC2 and when does it run?",
+   "a": "User data is a script or cloud-init directive passed at launch, by default executed once as root on first boot. It is used for bootstrapping such as installing packages or joining a cluster. It is not encrypted or secret, so do not put credentials in it.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an Elastic IP and when would you avoid one?",
+   "a": "An Elastic IP is a static public IPv4 address you can remap between instances. Public IPv4 addresses are charged, so avoid them when a load balancer, DNS name, or NAT gateway would do. Prefer DNS-based endpoints behind an ELB over hard-coding IPs.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an instance profile?",
+   "a": "An instance profile is the container that attaches an IAM role to an EC2 instance, giving applications temporary credentials via the instance metadata service. It avoids storing access keys on the box. Apply least-privilege policies to the role.",
+   "topic": "EC2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are placement groups and what types exist?",
+   "a": "Placement groups influence instance placement: cluster (low latency, same rack/AZ, for HPC), spread (each instance on distinct hardware, for small critical sets), and partition (groups on separate racks, for Hadoop/Cassandra/Kafka). Cluster groups risk correlated failure, so use them only when network performance dominates.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Auto Scaling group?",
+   "a": "An ASG maintains a desired number of EC2 instances across subnets/AZs using a launch template, replaces unhealthy instances, and scales between min and max based on policies or schedules. It integrates with load balancers for health checks and registration.",
+   "topic": "Auto Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a launch template and a launch configuration?",
+   "a": "Launch templates are the current, versioned way to define instance settings and support mixed instance types, Spot, and newer features. Launch configurations are legacy, immutable, and no longer recommended. Always use launch templates for new ASGs.",
+   "topic": "Auto Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main Auto Scaling policy types?",
+   "a": "Target tracking (keep a metric near a target, simplest), step scaling (different adjustments by alarm breach size), simple scaling (single adjustment with cooldown), scheduled scaling (known patterns), and predictive scaling (forecast-based). Target tracking is the usual starting point.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the types of Elastic Load Balancers and when do you use each?",
+   "a": "ALB works at layer 7 (HTTP/HTTPS, path/host routing, Lambda targets), NLB at layer 4 (TCP/UDP/TLS, static IPs, very low latency), GWLB for inserting third-party virtual appliances, and Classic is legacy. Pick ALB for web apps and microservices, NLB for non-HTTP or static IP needs.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cross-zone load balancing?",
+   "a": "It lets each load balancer node distribute traffic evenly across registered targets in all enabled AZs rather than only its own AZ. It is on by default for ALB, and off by default for NLB. Enabling it on NLB can add inter-AZ data charges, so check current AWS documentation.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "How does an ALB health check work and what happens when a target fails?",
+   "a": "The ALB periodically calls a configured path/port on each target, and marks it unhealthy after a threshold of failures. Unhealthy targets stop receiving traffic until they pass enough checks again. With an ASG using ELB health checks, persistently unhealthy instances are also replaced.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is connection draining (deregistration delay)?",
+   "a": "When a target is deregistered or unhealthy, the load balancer stops sending new requests but lets in-flight requests finish within the deregistration delay. This prevents dropped requests during deployments or scale-in. Tune the timeout to your longest typical request.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS Lambda and what are typical use cases?",
+   "a": "Lambda runs code in response to events without managing servers, billing per request and duration. Typical uses are API backends behind API Gateway, S3/SQS/Kinesis event processing, scheduled jobs, and glue automation. It suits short, stateless, event-driven work.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Lambda cold start and how can you reduce it?",
+   "a": "A cold start is the extra latency when Lambda creates a new execution environment and initializes runtime and your code. Reduce it with smaller packages, lighter runtimes, lazy initialization of SDK clients, provisioned concurrency, or SnapStart where supported. Placing a function in a VPC is no longer a major cold start factor.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between synchronous and asynchronous Lambda invocation?",
+   "a": "Synchronous callers (API Gateway, SDK RequestResponse) wait for the result and handle errors themselves. Asynchronous invocation (S3, SNS, EventBridge) queues the event, retries on failure (configurable), and can send failures to a DLQ or on-failure destination. Event source mappings (SQS, Kinesis, DynamoDB Streams) are polled by Lambda.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Lambda layers?",
+   "a": "Layers are ZIP archives of libraries, runtimes, or shared code that you attach to functions, keeping deployment packages small and sharing dependencies. A function can use a limited number of layers and size limits apply; check current AWS documentation. Layers are versioned and immutable.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is Lambda priced?",
+   "a": "You pay for the number of requests and for duration (billed in milliseconds) scaled by the memory configured, with a free tier. Provisioned concurrency and ephemeral storage add costs. Check current AWS documentation for exact rates.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an ECS task definition, task, and service?",
+   "a": "A task definition is the blueprint (images, CPU/memory, ports, roles). A task is a running instantiation of it. A service keeps a desired count of tasks running, replaces failed ones, and integrates with load balancers and deployments.",
+   "topic": "ECS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the ECS launch types?",
+   "a": "EC2 launch type runs tasks on container instances you manage, while Fargate runs them serverlessly without managing hosts. Fargate reduces operations but gives less host control and can cost more at steady high utilization. EC2 suits GPUs, custom AMIs, or tight cost optimization.",
+   "topic": "ECS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a task role and a task execution role in ECS?",
+   "a": "The task execution role is used by the ECS agent to pull images from ECR, write logs, and fetch secrets. The task role is assumed by your application code to call AWS APIs. Keeping them separate enforces least privilege.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "What does EKS manage for you and what do you still manage?",
+   "a": "EKS runs and patches the Kubernetes control plane across multiple AZs. You still manage worker capacity (unless using Fargate or Auto Mode), add-ons, upgrades of nodes, workload security, and networking policies. Cluster version upgrades are your responsibility to schedule.",
+   "topic": "EKS",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the options for running worker nodes on EKS?",
+   "a": "Managed node groups (AWS handles AMI lifecycle and draining), self-managed nodes (full control), Fargate profiles (serverless pods), and EKS Auto Mode or Karpenter-provisioned nodes for dynamic scaling. Choose managed node groups by default and Karpenter for efficient bin-packing.",
+   "topic": "EKS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Fargate and what are its limitations?",
+   "a": "Fargate is serverless compute for ECS and EKS where you specify CPU and memory per task or pod and AWS provides isolated infrastructure. Limitations include no privileged containers or host access, no DaemonSets on EKS, limited GPU/storage options, and cost at sustained high utilization. Check current AWS documentation for supported sizes.",
+   "topic": "Fargate",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon ECR and what useful features does it have?",
+   "a": "ECR is a managed private container registry integrated with IAM. Key features include image scanning, lifecycle policies to expire old images, cross-region and cross-account replication, and immutable tags. Lifecycle policies help control storage cost.",
+   "topic": "ECR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Batch and when would you use it?",
+   "a": "Batch runs batch computing jobs by queueing them and provisioning EC2, Spot, or Fargate compute automatically. It fits large numbers of independent or dependent jobs like rendering, genomics, or ETL. It differs from Lambda because jobs can run for long periods with large resources.",
+   "topic": "Batch",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Elastic Beanstalk?",
+   "a": "Beanstalk is a PaaS that deploys application code (Java, .NET, Node, Python, Docker, etc.) and provisions EC2, ASG, ELB, and monitoring for you. You keep control of the underlying resources. It suits teams wanting fast deployment without writing infrastructure code.",
+   "topic": "Beanstalk",
+   "level": "Beginner"
+  },
+  {
+   "q": "What deployment policies does Elastic Beanstalk support?",
+   "a": "All at once, rolling, rolling with additional batch, immutable, and traffic splitting (canary), plus blue/green via CNAME swap. Immutable and blue/green give safest rollback at the cost of extra capacity. All at once is fastest but causes downtime.",
+   "topic": "Beanstalk",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between On-Demand Capacity Reservations and Reserved Instances?",
+   "a": "Capacity Reservations guarantee that EC2 capacity is available in a specific AZ for as long as you hold them, with no discount by themselves. Reserved Instances and Savings Plans provide billing discounts for a commitment. You can combine a reservation with a Savings Plan to get both capacity and a discount.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Spot Instances and what workloads suit them?",
+   "a": "Spot uses spare EC2 capacity at a discount but can be reclaimed with a two-minute interruption notice. They suit stateless, fault-tolerant, flexible work such as batch, CI, big data, and containers workers. Diversify across instance types and AZs to reduce interruption.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools help you analyze and control compute cost?",
+   "a": "Cost Explorer, AWS Budgets with alerts, Cost and Usage Reports, Compute Optimizer for right-sizing, Trusted Advisor, and cost allocation tags. Tag consistently so spend can be attributed to teams. Review commitments regularly against actual usage.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the EC2 instance metadata service and why is IMDSv2 recommended?",
+   "a": "IMDS exposes instance info and role credentials at 169.254.169.254. IMDSv2 requires a session token obtained via PUT request, which mitigates SSRF-based credential theft. Enforce it with HttpTokens=required.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "What are burstable (T-family) instances and what is the risk?",
+   "a": "T instances earn CPU credits at a baseline and spend them to burst. If credits run out they throttle to baseline, or in unlimited mode incur extra charges. They suit spiky low-average workloads, not sustained high CPU.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give a Lambda function permission to access other AWS services?",
+   "a": "Attach an execution role with least-privilege policies; Lambda assumes it at runtime. Separately, a resource-based policy controls who can invoke the function. Never embed access keys in code or environment variables.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "Why would you choose an NLB over an ALB?",
+   "a": "Choose NLB for non-HTTP protocols (TCP/UDP/TLS), static or Elastic IPs per AZ, extreme throughput and ultra-low latency, or PrivateLink service endpoints. ALB is better when you need content-based routing, authentication, or WAF integration.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main EBS-backed vs instance-store-backed AMI considerations?",
+   "a": "EBS-backed AMIs boot from persistent volumes, support stop/start, and are the default choice. Instance-store-backed AMIs boot from ephemeral storage and cannot be stopped. Nearly all modern workloads use EBS-backed AMIs.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a cooldown or instance warm-up in Auto Scaling?",
+   "a": "Cooldown prevents further simple-scaling actions until the previous one settles, and warm-up excludes new instances from metric aggregation until they are ready. Both reduce overscaling from metrics that have not yet stabilized. Set warm-up close to your real boot-and-start time.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do containers in an ECS task communicate with each other?",
+   "a": "Containers in the same task share the network namespace in awsvpc mode, so they talk over localhost. Across tasks and services you use service discovery (Cloud Map), Service Connect, or a load balancer. Each awsvpc task gets its own ENI and security group.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the EKS IAM and Kubernetes RBAC relationship?",
+   "a": "IAM authenticates users and roles to the cluster, and Kubernetes RBAC authorizes what they can do via access entries or the aws-auth ConfigMap mapping. Pods get AWS permissions separately through IRSA or EKS Pod Identity. Keep both layers least-privilege.",
+   "topic": "EKS",
+   "level": "Mid"
+  },
+  {
+   "q": "An EC2 instance in a private subnet cannot reach the internet. How do you troubleshoot?",
+   "a": "Check the route table for a 0.0.0.0/0 route to a NAT gateway, that the NAT sits in a public subnet with a route to an internet gateway and an Elastic IP, and that security groups and NACLs allow outbound and return traffic. Also verify DNS resolution and that the NAT gateway is healthy. VPC Reachability Analyzer can pinpoint the break.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "You cannot SSH into an instance. What do you check?",
+   "a": "Verify the instance status checks, security group allows port 22 from your IP, NACL allows both directions, the subnet has a route to an IGW and the instance has a public IP, and the key pair and username match. Alternatively use SSM Session Manager, which needs no inbound port. EC2 Instance Connect or serial console can help for recovery.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you right-size an over-provisioned fleet safely?",
+   "a": "Collect at least a couple of weeks of CPU, memory (via the CloudWatch agent), network, and disk metrics, then review Compute Optimizer recommendations. Change one tier at a time in lower environments or a canary subset, and watch latency and error rates. Consider Graviton for additional price-performance after compatibility testing.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use Dedicated Hosts instead of Dedicated Instances?",
+   "a": "Dedicated Hosts give visibility into sockets and cores and stable host affinity, which is needed for BYOL licensing tied to physical cores or sockets. Dedicated Instances only guarantee single-tenant hardware at the instance level without that visibility. Hosts are also needed for compliance requirements around host-level control.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an EC2 workload to survive an AZ failure?",
+   "a": "Run instances in an ASG across at least two or three AZs behind a load balancer, keep state off instances (RDS Multi-AZ, S3, EFS), and size capacity so remaining AZs can absorb the load. Use health checks and avoid AZ-pinned resources like single EBS volumes. Test with fault injection.",
+   "topic": "EC2",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between hibernation and stop for EC2?",
+   "a": "Hibernate saves RAM contents to the encrypted EBS root volume and restores the process state on start, so applications resume where they left off. Stop gives a clean boot with an empty memory state. Hibernation has instance type, size, and AMI requirements and a maximum duration; check current AWS documentation.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "Your ASG keeps terminating and launching instances in a loop. How do you diagnose?",
+   "a": "Look at the ASG activity history and the reason for termination: typically failed ELB health checks, a bad AMI or user data, or an unhealthy status check. Check that the health check grace period is long enough for boot time, and inspect console output or logs from a suspended instance. Use lifecycle hooks or temporarily set the process to Standby for debugging.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use lifecycle hooks in an ASG?",
+   "a": "Hooks pause instances in Pending:Wait or Terminating:Wait so you can run custom actions, such as installing software, registering with a service, or draining and uploading logs before termination. A Lambda or SSM automation completes the hook with continue or abandon. Set a heartbeat timeout so stuck hooks do not block scaling.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you pick target tracking versus step scaling?",
+   "a": "Target tracking is simpler and self-adjusting for metrics like average CPU or ALB request count per target. Step scaling gives finer control over response size for different breach levels or custom alarms. For queue-driven workers, a backlog-per-instance custom metric with target tracking is a good pattern.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do mixed instances policies with Spot work in an ASG?",
+   "a": "You define a base On-Demand capacity plus a percentage above it, and a list of instance types across which Spot is diversified. The allocation strategy such as price-capacity-optimized selects pools with lower interruption risk. Capacity rebalancing proactively replaces instances at elevated interruption risk.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "Users report intermittent 502 and 504 errors from an ALB. How do you investigate?",
+   "a": "502 usually means the target closed the connection or sent a malformed response, and 504 means the target did not respond within the idle timeout. Check ALB access logs and target response codes, compare app keep-alive timeout to the ALB idle timeout (the app should be higher), and look for overloaded or unhealthy targets. Also review security groups and target group health.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you preserve the client IP behind an ALB and an NLB?",
+   "a": "ALB terminates the connection, so the app reads the X-Forwarded-For header. NLB preserves the client source IP by default for instance targets and can use proxy protocol v2 where needed. Account for this in security group and logging design.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a blue/green deployment using ALB?",
+   "a": "Use two target groups and weighted forwarding on the listener rule, shifting traffic gradually from blue to green while monitoring metrics. Roll back by moving weight back. CodeDeploy for ECS automates this pattern with test listeners and hooks.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you terminate TLS in AWS and what are the trade-offs?",
+   "a": "Terminate at the ALB with an ACM certificate for managed renewal and offloaded CPU, then optionally re-encrypt to targets for end-to-end encryption. NLB can pass TLS through or terminate it. Terminating at the edge simplifies certificates but means internal traffic is plain unless re-encrypted.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "A Lambda function reading from SQS is processing messages twice. Why and how do you handle it?",
+   "a": "Standard SQS offers at-least-once delivery and messages return after the visibility timeout if processing fails or exceeds it. Make handlers idempotent, set the queue visibility timeout to at least six times the function timeout, and use partial batch responses plus a DLQ. FIFO queues reduce but do not remove the need for idempotency.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Lambda concurrency work and how do you protect downstream systems?",
+   "a": "Each concurrent request uses an execution environment, bounded by an account regional limit. Reserved concurrency guarantees and caps a function's share, while provisioned concurrency keeps environments warm. Cap concurrency or use SQS with max concurrency to avoid overwhelming a database; check current AWS documentation for limits.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "A Lambda in a VPC cannot call an external API. What is wrong?",
+   "a": "VPC Lambdas have only private IPs, so they need a route to a NAT gateway in a public subnet for internet access, or VPC endpoints for AWS services. Check route tables, security groups, and NACLs. Putting the function in a public subnet does not give it internet access.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle connections to RDS from Lambda?",
+   "a": "Many concurrent Lambdas can exhaust database connections, so use RDS Proxy to pool them. Initialize connections outside the handler for reuse and set sensible timeouts. Alternatively use a data API or DynamoDB for highly bursty access.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare Lambda and containers on Fargate for an API backend.",
+   "a": "Lambda scales to zero and per-request, ideal for spiky or low traffic with low ops, but has duration limits, cold starts, and per-invocation cost at high steady load. Fargate suits long-running, steady, or large-footprint services, with predictable cost and no runtime limit. Decide on traffic shape, latency needs, and team skills.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you deploy Lambda safely?",
+   "a": "Publish versions, use aliases with weighted traffic shifting (canary or linear) through CodeDeploy or SAM, and attach CloudWatch alarms for automatic rollback. Keep infrastructure in IaC and use pre-traffic hooks for validation. Never deploy straight to $LATEST in production.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "An ECS service deployment is stuck and tasks keep failing. How do you diagnose?",
+   "a": "Check service events and stopped task reasons for errors such as image pull failures, essential container exits, insufficient resources, or failed health checks. Review CloudWatch logs, execution role permissions, security groups and subnets, and the ALB health check path and grace period. Enable the deployment circuit breaker with rollback.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "How does ECS service auto scaling work?",
+   "a": "Application Auto Scaling adjusts the service desired count using target tracking or step policies on metrics such as CPU, memory, or ALB request count per target. For EC2 launch type, capacity providers scale the underlying ASG to fit tasks. Fargate needs no host scaling.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ECS Service Connect versus Cloud Map service discovery?",
+   "a": "Cloud Map provides DNS or API based discovery of task endpoints. Service Connect adds a managed Envoy proxy sidecar giving service names, retries, load balancing, and metrics within and across ECS services. Service Connect is simpler for ECS-only service-to-service traffic.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pass secrets to ECS containers?",
+   "a": "Reference Secrets Manager or SSM Parameter Store values in the task definition secrets field; the execution role fetches and injects them as environment variables at start. This avoids plaintext in the definition. Rotation requires a task restart unless the app reads secrets dynamically.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "A pod on EKS cannot pull from ECR. What do you check?",
+   "a": "Verify node role (or Fargate pod execution role) has ECR read permissions, the image name and tag exist, and there is network access via NAT or ECR/S3 VPC endpoints for private subnets. For cross-account images check the repository policy. Look at pod events with kubectl describe.",
+   "topic": "EKS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is IRSA or EKS Pod Identity and why use it?",
+   "a": "They map a Kubernetes service account to an IAM role so each pod gets scoped temporary credentials instead of sharing the node role. IRSA uses an OIDC provider and web identity, Pod Identity uses an EKS agent and simpler association. Both support least privilege per workload.",
+   "topic": "EKS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Cluster Autoscaler and Karpenter differ?",
+   "a": "Cluster Autoscaler scales pre-defined node groups (ASGs) up and down. Karpenter watches unschedulable pods and provisions right-sized nodes directly, mixing instance types and Spot, and consolidates underused nodes. Karpenter is typically faster and more cost-efficient.",
+   "topic": "EKS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do pods get IP addresses in EKS and what problem can arise?",
+   "a": "The VPC CNI assigns pods real VPC IPs from node ENIs, so pod density is bounded by ENI and IP limits per instance type and subnet space can be exhausted. Mitigate with prefix delegation, custom networking with secondary CIDRs, and larger subnets. Plan CIDRs early.",
+   "topic": "EKS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you upgrade an EKS cluster with minimal risk?",
+   "a": "Check deprecated APIs and add-on compatibility, upgrade the control plane one minor version at a time, then add-ons, then nodes via rolling replacement with PodDisruptionBudgets in place. Test in a staging cluster first. Blue/green clusters are an alternative for large jumps.",
+   "topic": "EKS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose between ECS on Fargate, ECS on EC2, and EKS?",
+   "a": "Fargate fits teams that want no host management and simple ops. ECS on EC2 suits cost-optimized or GPU/custom host needs. EKS fits teams needing Kubernetes portability, ecosystem tooling, and advanced scheduling at the cost of more operational complexity.",
+   "topic": "Fargate",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure and manage an ECR repository?",
+   "a": "Enable scan on push or enhanced scanning, use immutable tags, restrict access with IAM and repository policies, encrypt with KMS if required, and add lifecycle policies to prune old images. Use pull-through cache for public images. Reference images by digest in production.",
+   "topic": "ECR",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a cost-efficient Batch workload for 50,000 jobs?",
+   "a": "Use array jobs, a managed compute environment with Spot and a best-fit-progressive allocation strategy, and retries for Spot interruptions. Keep jobs idempotent with inputs/outputs in S3, and size vCPU and memory to the job. Use separate queues with priorities for urgent work.",
+   "topic": "Batch",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you move off Elastic Beanstalk?",
+   "a": "When you need fine-grained control of networking, deployment orchestration, or multi-service architectures that outgrow its model, or want container platforms with better scaling. Consider ECS, EKS, or App Runner. Migrate by containerizing and defining infra in IaC.",
+   "topic": "Beanstalk",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you reduce a large EC2 bill without hurting reliability?",
+   "a": "Right-size, remove idle resources, buy Compute Savings Plans for the steady baseline, use Spot for fault-tolerant tiers, adopt Graviton, and schedule non-production shutdown. Reduce data transfer and unused EBS volumes and snapshots. Track with tags and budgets so gains persist.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pick between Savings Plans and RIs for a fleet that changes instance types often?",
+   "a": "Compute Savings Plans give flexibility across families, sizes, regions, and services like Fargate and Lambda, so they fit evolving fleets. RIs only fit when you need zonal capacity reservation or stable known instances. Commit to roughly the stable baseline, not peak.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your Lambda times out calling a slow dependency. What are your options?",
+   "a": "Set client timeouts shorter than the function timeout, add retries with backoff and circuit breakers, and increase memory (which also increases CPU) if compute bound. For long work, move to async patterns using SQS or Step Functions, or to containers. Verify that VPC networking is not the delay.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How does EC2 Image Builder or an AMI pipeline improve operations?",
+   "a": "It automates building, patching, testing, and distributing hardened AMIs across regions and accounts on a schedule. Teams roll new AMIs through launch template versions and ASG instance refresh. This supports immutable infrastructure instead of patching in place.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "How does an ALB route to ECS or EKS targets that scale dynamically?",
+   "a": "With awsvpc networking, the service registers task or pod IPs in the target group (IP target type) automatically as they start and stop. On EKS, the AWS Load Balancer Controller manages ALBs and target groups from Ingress or Service resources. Health checks and deregistration delay handle graceful draining.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a compute platform for a spiky e-commerce site that must survive an AZ outage and control cost.",
+   "a": "Use an ALB across three AZs with an ASG on mixed instances: base On-Demand covered by Savings Plans, burst on Spot, and target tracking plus scheduled scaling for known events. Keep sessions in ElastiCache and data in Multi-AZ databases, and overprovision enough to absorb losing one AZ. Load test and run game days to verify.",
+   "topic": "EC2",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle a Spot interruption gracefully at scale?",
+   "a": "Watch the two-minute interruption notice via IMDS or EventBridge, checkpoint state to S3 or a queue, deregister from the load balancer, and finish or requeue work. Use capacity rebalancing and diversify across many instance types and AZs. Keep a On-Demand fallback via the mixed instances policy.",
+   "topic": "EC2",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how you would migrate a fleet from x86 to Graviton.",
+   "a": "Inventory dependencies and verify arm64 builds for binaries, containers, and native libraries, then build multi-arch images or AMIs. Canary a subset in the ASG using mixed architectures, compare performance and cost per request, then shift fully. Watch for third-party agents lacking arm64 support.",
+   "topic": "EC2",
+   "level": "Advanced"
+  },
+  {
+   "q": "Latency spikes during scale-out events despite target tracking. How do you fix this?",
+   "a": "Reactive scaling lags demand, so reduce boot time via pre-baked AMIs or warm pools, lower the target utilization, and use predictive or scheduled scaling for known surges. Check instance warm-up configuration and scale on a leading indicator like request count or queue depth. Consider provisioned concurrency or overprovisioning for tight SLOs.",
+   "topic": "Auto Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design ingress for a multi-tenant SaaS needing static IPs, WAF, and per-tenant routing?",
+   "a": "Use Global Accelerator or NLB for static IPs fronting an ALB (ALB as NLB target), attach WAF to the ALB, and route on host header or path rules to tenant target groups. Alternatively use CloudFront with WAF and origin headers. Account for rule and target group limits; check current AWS documentation.",
+   "topic": "ELB",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design an event-driven pipeline processing 10 million S3 uploads a day with failure handling.",
+   "a": "Send S3 events to SQS or EventBridge to buffer bursts, process with Lambda using batching and bounded concurrency, and use DLQs plus redrive for poison messages. Make processing idempotent keyed by object version, and use Step Functions for multi-step workflows. Monitor queue age and error rates and plan for cost at this volume.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you reduce Lambda cost and latency for a high-throughput function?",
+   "a": "Use power tuning to find the memory setting with the best cost-duration trade-off, switch to arm64, reuse connections, trim dependencies, and batch event sources. At sustained high load compare against Fargate or EC2 where per-ms billing may cost more. Use provisioned concurrency only where cold starts violate SLOs.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how you would run zero-downtime deployments on ECS with automated rollback.",
+   "a": "Use the ECS rolling update with minimum healthy and maximum percent settings and the deployment circuit breaker, or CodeDeploy blue/green with a test listener and lifecycle hooks. Gate shifting on CloudWatch alarms and ALB health. Ensure graceful shutdown handling SIGTERM and adequate stop timeout and deregistration delay.",
+   "topic": "ECS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure a containerized workload end to end on AWS?",
+   "a": "Build from minimal images with scanning in CI, sign and verify images, run as non-root with read-only filesystems, and use distinct task roles. Isolate with security groups per task, private subnets, VPC endpoints, and secrets from Secrets Manager. Add runtime detection (GuardDuty runtime monitoring) and audit with CloudTrail.",
+   "topic": "ECS",
+   "level": "Advanced"
+  },
+  {
+   "q": "A node is NotReady and pods are being evicted. Walk through your response.",
+   "a": "Describe the node and check conditions like MemoryPressure, DiskPressure, or PIDPressure, then examine kubelet and container runtime logs, ENI/IP exhaustion, and instance status checks. Cordon and drain, replace the node via the node group or Karpenter, and look for noisy pods lacking resource requests and limits. Prevent recurrence with resource quotas, PDBs, and alarms.",
+   "topic": "EKS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-tenant EKS cluster?",
+   "a": "Isolate tenants with namespaces, network policies, resource quotas, RBAC, and Pod Identity roles per team, using dedicated node pools via taints for sensitive workloads. Enforce standards with policy engines such as Kyverno or OPA Gatekeeper and Pod Security Standards. For hard isolation or compliance, use separate clusters or accounts.",
+   "topic": "EKS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle IP exhaustion in a large EKS environment?",
+   "a": "Add secondary CIDR ranges (100.64.0.0/10) with VPC CNI custom networking, enable prefix delegation to raise pod density, and right-size subnets. Consider IPv6 clusters, which remove the problem. Plan CIDR allocation across VPCs before connecting with Transit Gateway.",
+   "topic": "EKS",
+   "level": "Advanced"
+  },
+  {
+   "q": "When can Fargate become more expensive than EC2 and how do you decide?",
+   "a": "At sustained high utilization of large, steady workloads, per vCPU-hour pricing exceeds well-packed EC2 with Savings Plans or Spot. Fargate wins when ops overhead, bursty usage, or poor bin-packing dominate. Model total cost including engineering time and use Fargate Spot or Compute Savings Plans where applicable.",
+   "topic": "Fargate",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a pipeline that runs thousands of dependent compute jobs with retries and visibility.",
+   "a": "Orchestrate with Step Functions (Map state) or AWS Batch job dependencies, run on Spot-backed compute environments, and store inputs and outputs in S3 with idempotent keys. Emit job state to CloudWatch and DynamoDB for tracking and alert on failure counts. Use retry strategies for Spot reclaim and different queues for priority.",
+   "topic": "Batch",
+   "level": "Advanced"
+  },
+  {
+   "q": "Build a FinOps approach for compute across 50 AWS accounts.",
+   "a": "Centralize billing in Organizations, enforce tagging with SCPs and tag policies, and use Cost Explorer, CUR with Athena, and Budgets per team. Purchase Savings Plans at the management level to share benefits, automate idle resource cleanup and scheduling, and review Compute Optimizer monthly. Create showback or chargeback and a regular review cadence.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you patch thousands of EC2 instances with minimal downtime?",
+   "a": "Prefer immutable replacement through new AMIs and instance refresh for ASG-managed fleets, with canary then rolling waves. For long-lived hosts use SSM Patch Manager with maintenance windows, patch baselines, and approval rules, scoped by tag and AZ. Validate with health checks and automatically halt on failure.",
+   "topic": "EC2",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make Lambda-based systems observable and debuggable?",
+   "a": "Use structured JSON logging with correlation IDs, X-Ray or OpenTelemetry tracing, CloudWatch Embedded Metric Format for custom metrics, and Lambda Insights. Alarm on errors, throttles, iterator age, and DLQ depth. Sample traces and include request IDs across SQS, SNS, and API boundaries.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your instance status shows 'impaired' for system checks. What does that mean and how do you respond?",
+   "a": "System status failures indicate an underlying AWS host problem, while instance status failures point to the OS or configuration. For system issues, stop and start the instance to move it to new hardware or rely on auto-recovery alarms. For instance issues, inspect console output, boot logs, and consider attaching the root volume to a rescue instance.",
+   "topic": "EC2",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you troubleshoot high latency through an ALB when targets look healthy?",
+   "a": "Compare ALB TargetResponseTime against app-side metrics and examine access logs for request processing time, target processing time, and response time fields. Look for slow targets by AZ, uneven load from long-lived connections, connection reuse behavior, and cross-zone settings. Check client geography, TLS handshakes, and consider CloudFront or Global Accelerator.",
+   "topic": "ELB",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare running stateful workloads on EKS versus using managed AWS services.",
+   "a": "Managed services like RDS, ElastiCache, and MSK offload patching, backup, HA, and scaling, so they are the default. Running databases on Kubernetes needs EBS CSI, StatefulSets, operators, topology-aware scheduling, and a tested backup and recovery process. Choose self-managed only for unsupported engines, portability requirements, or special tuning.",
+   "topic": "EKS",
+   "level": "Advanced"
+  }
+ ]
+}

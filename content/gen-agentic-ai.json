@@ -1,0 +1,606 @@
+{
+ "title": "Agentic AI — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What is agentic AI?",
+   "a": "Agentic AI refers to AI systems that pursue goals autonomously by planning, using tools, making decisions and adapting over multiple steps, with limited human direction and oversight.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is agentic AI different from generative AI?",
+   "a": "Generative AI produces content in response to a prompt. Agentic AI uses generation as one capability inside a loop that plans and takes actions to accomplish goals.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the key characteristics of agentic systems?",
+   "a": "Autonomy, goal orientation, tool use, planning, memory, adaptation to feedback and the ability to coordinate multiple steps or agents.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are levels of autonomy in agentic AI?",
+   "a": "They range from assistants that suggest, to copilots that act with approval, to supervised agents with bounded autonomy, to fully autonomous agents. Most production systems sit in the middle.",
+   "topic": "Autonomy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an assistant, a copilot and an autonomous agent?",
+   "a": "An assistant answers requests; a copilot works alongside a human and acts with confirmation; an autonomous agent completes tasks on its own within limits.",
+   "topic": "Autonomy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problems suit agentic AI?",
+   "a": "Multi-step tasks with variable paths and tool use, such as research, support resolution, code maintenance, data operations and workflow automation, where rigid rules fail.",
+   "topic": "Use cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problems do not suit agentic AI?",
+   "a": "Simple deterministic tasks, high-stakes decisions without oversight, strict real-time needs and tasks where mistakes are costly and irreversible.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an agentic workflow?",
+   "a": "A multi-step process where an AI model plans and executes steps, calls tools, reflects on results and iterates, as opposed to a single prompt-response.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common agentic design patterns?",
+   "a": "Reflection, tool use, planning, multi-agent collaboration and routing. Andrew Ng popularised these four as core patterns.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reflection?",
+   "a": "The agent critiques and improves its own output through a generate-critique-revise cycle, raising quality on tasks like writing and code.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is routing?",
+   "a": "A classifier or model sends each request to the best specialist agent, tool or model, improving accuracy and cost.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the orchestrator-worker pattern?",
+   "a": "An orchestrator breaks a task into subtasks and delegates them to worker agents, then combines their results.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt chaining versus agents?",
+   "a": "Chaining runs a fixed sequence of prompts; agents choose steps dynamically. Chains are simpler and more predictable and should be used when the path is known.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the evaluator-optimizer pattern?",
+   "a": "One model generates a result and another evaluates it against criteria, looping until the output passes. It suits tasks with clear quality tests.",
+   "topic": "Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a multi-agent system?",
+   "a": "A set of specialised agents that collaborate through messages or a shared state to solve a larger task, such as planner, coder and reviewer.",
+   "topic": "Multi-agent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are advantages and risks of multi-agent systems?",
+   "a": "They give specialisation and parallelism, but add cost, latency, coordination failures and harder debugging. Use them only when one agent with tools is not enough.",
+   "topic": "Multi-agent",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agent-to-agent (A2A) communication?",
+   "a": "A protocol for agents from different vendors to discover each other, exchange tasks and results, complementing MCP, which connects agents to tools.",
+   "topic": "Multi-agent",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is MCP's role in agentic systems?",
+   "a": "The Model Context Protocol standardises how agents discover and call tools and access data, reducing custom integrations.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is memory in agentic AI?",
+   "a": "Persistent information the agent can recall, including conversation history, user preferences and past experiences, stored in databases or vector stores and retrieved when relevant.",
+   "topic": "Memory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is planning in agentic AI?",
+   "a": "Decomposing a goal into ordered steps, deciding which tools to use and revising the plan as new information arrives.",
+   "topic": "Planning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is task decomposition?",
+   "a": "Splitting a complex goal into smaller subtasks that can be solved and verified separately, improving reliability.",
+   "topic": "Planning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is goal drift?",
+   "a": "The agent gradually loses sight of the original objective or pursues side goals. Counter it with clear objectives, periodic goal checks and step limits.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can errors compound in agents?",
+   "a": "Each step has some chance of error, and later steps build on earlier ones, so overall success drops with length. Validation after steps and shorter paths limit this.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make agents reliable?",
+   "a": "Constrain tools, validate outputs, use schemas, add retries and checkpoints, test on realistic tasks, monitor in production and keep humans approving high-impact actions.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a guardrail?",
+   "a": "A control that limits an agent's behaviour, such as input and output filters, allowed-tool lists, spending caps, policy checks and approval gates.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main risks of agentic AI?",
+   "a": "Wrong or harmful actions, prompt injection, data leakage, excessive permissions, cost overruns, loss of accountability and over-reliance on automation.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is excessive agency?",
+   "a": "Giving an agent more tools, permissions or autonomy than its task needs, which magnifies the damage from errors or attacks. Apply least privilege.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure agent identities and credentials?",
+   "a": "Give each agent its own scoped identity with short-lived tokens, never share user passwords, log actions per agent and revoke access quickly.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is human-on-the-loop versus human-in-the-loop?",
+   "a": "In-the-loop means a person approves each key step; on-the-loop means a person monitors and can intervene while the agent works autonomously.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a kill switch?",
+   "a": "A way to instantly stop an agent and revoke its access, essential for containing runaway or compromised behaviour.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What governance does agentic AI need?",
+   "a": "Clear ownership, risk classification, approved use cases, testing before release, audit logs, incident response and review of changes to prompts, tools and models.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you audit what an agent did?",
+   "a": "Log each prompt, tool call, result, decision and approval with timestamps and identities so actions can be reconstructed and reviewed.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is observability in agentic systems?",
+   "a": "Tracing and monitoring every step with latency, cost, errors and quality signals, using tools such as LangSmith, Langfuse or OpenTelemetry.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test agentic systems?",
+   "a": "Create scenario suites with expected outcomes, run them repeatedly in a sandbox, evaluate trajectories as well as final results, include adversarial cases and re-run after each change.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics measure agent performance?",
+   "a": "Task success rate, steps per task, cost, latency, tool-error rate, escalation rate, safety violations and user satisfaction.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sandbox environment for agents?",
+   "a": "A safe, isolated copy of systems and data where agents can act without real-world consequences, used for testing and training.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost model of agentic AI?",
+   "a": "Cost scales with tokens across all steps, tool usage and retries. Control it with step budgets, smaller models for easy steps, caching and early stopping.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agentic RAG?",
+   "a": "An agent decides when and how to retrieve, rewrites queries, searches several sources and verifies evidence before answering, handling complex questions better than single-shot retrieval.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a computer-use agent?",
+   "a": "An agent that operates a graphical interface by seeing screens and issuing clicks and keystrokes, useful for software without APIs but needing strict safeguards.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are coding agents?",
+   "a": "Agents that read code, plan changes, edit files, run tests and iterate, working under human review. They are among the most mature agentic applications.",
+   "topic": "Use cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are examples of agentic AI in business?",
+   "a": "Support resolution, invoice processing, IT operations, sales research, HR onboarding, compliance monitoring and data-quality management, each with approvals for sensitive actions.",
+   "topic": "Use cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does agentic AI relate to RPA?",
+   "a": "RPA follows fixed scripts for structured tasks; agentic AI adds judgement over unstructured inputs and variable paths. Together they combine reliability with flexibility.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "What skills are needed to build agentic systems?",
+   "a": "Prompt and context design, API and tool integration, workflow orchestration, evaluation, security and observability, plus domain knowledge of the process being automated.",
+   "topic": "Career",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main frameworks for agentic AI?",
+   "a": "LangGraph, CrewAI, AutoGen, LlamaIndex Workflows, OpenAI Agents SDK, Semantic Kernel and Google ADK. They differ in control, abstraction and language support.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between building on a framework and writing your own loop?",
+   "a": "Frameworks speed up common patterns, tracing and state handling, while a custom loop gives full control and fewer dependencies. Start simple and adopt a framework when complexity grows.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of evaluation datasets in agent development?",
+   "a": "They define success concretely and catch regressions when prompts, tools or models change. Build them from real tasks and failures.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How should an agent handle ambiguity?",
+   "a": "Ask clarifying questions when the answer changes the plan, state assumptions otherwise and avoid irreversible actions until intent is clear.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you roll out an agent safely?",
+   "a": "Start in shadow mode proposing actions, then supervised mode with approvals, then limited autonomy for low-risk actions, widening scope only as measured quality and safety hold.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the future direction of agentic AI?",
+   "a": "Longer-running autonomous work, standard protocols such as MCP and A2A, stronger reasoning models, better evaluation and safety tooling and agents with their own identities inside organisations.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain agentic AI in one minute to a business leader.",
+   "a": "It is AI that does not just answer questions but takes actions toward a goal, using your tools and data, with guardrails and human approval for important steps. The value is automating complex multi-step work that rules could not handle.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the ReAct pattern?",
+   "a": "ReAct interleaves reasoning with actions: the model thinks, calls a tool, observes the result and repeats. It grounds decisions in real observations rather than guessing.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a plan-and-execute agent?",
+   "a": "It first produces a full plan, then executes steps, replanning if needed. This is more predictable and cheaper than deciding every step ad hoc, but less adaptive.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tool use in an agent and why is tool design important?",
+   "a": "Tools are functions the agent can call to act or fetch data. Clear names, narrow scope and good descriptions strongly affect whether the agent picks and uses them correctly.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between short-term and long-term agent memory?",
+   "a": "Short-term memory is the context window for the current task. Long-term memory is persisted externally, such as a vector store or database, and retrieved when relevant.",
+   "topic": "Memory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is episodic versus semantic memory in agents?",
+   "a": "Episodic memory records past interactions or events, while semantic memory stores facts and knowledge. Agents can combine both to personalise behaviour and avoid repeating mistakes.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context engineering for agents?",
+   "a": "It is the practice of deciding what information goes into the model's context at each step: instructions, tools, retrieved data and history. Good context curation improves reliability more than longer prompts alone.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do agents manage context growth in long tasks?",
+   "a": "They summarise or compact history, store notes externally, and delegate subtasks to sub-agents with fresh context. This keeps the active window focused and cheaper.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sub-agent and why use one?",
+   "a": "A sub-agent handles a delegated subtask with its own context and returns a concise result. It isolates noise and enables parallel work, at the price of more tokens and coordination.",
+   "topic": "Multi-agent",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a supervisor or manager agent?",
+   "a": "A coordinating agent that assigns tasks to specialised agents and merges results. It centralises control but can become a bottleneck and single point of failure.",
+   "topic": "Multi-agent",
+   "level": "Mid"
+  },
+  {
+   "q": "What are handoffs between agents?",
+   "a": "A handoff transfers control and context from one agent to another, such as from triage to a specialist. Define what state is passed so the next agent has what it needs and nothing sensitive.",
+   "topic": "Multi-agent",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a workflow and an agent in Anthropic's framing?",
+   "a": "Workflows follow predefined code paths orchestrating LLM calls, while agents let the model dynamically direct its own process and tool use. Prefer workflows when the steps are known, and agents only when flexibility is needed.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parallelisation in agentic workflows?",
+   "a": "Running independent subtasks or multiple attempts simultaneously, then aggregating or voting on results. It cuts latency or raises confidence but increases cost.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is self-consistency or voting?",
+   "a": "Sampling several reasoning paths and choosing the most common or best-scored answer. It improves accuracy on reasoning tasks at higher token cost.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tree-of-thought or search-based planning for agents?",
+   "a": "The agent explores multiple candidate reasoning branches, evaluates them and backtracks. It helps on hard planning problems but is expensive.",
+   "topic": "Planning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a stopping condition and why must agents have one?",
+   "a": "It defines when the loop ends: goal reached, step budget exhausted, cost cap hit or human approval needed. Without it, agents can loop endlessly and burn budget.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an agent loop and its typical steps?",
+   "a": "Perceive context, decide the next action, call a tool, observe the result and update state, repeating until done. Each iteration should be logged for debugging.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle tool failures in an agent?",
+   "a": "Return structured error messages to the model, allow bounded retries, and fall back or escalate. Silent failures lead to confident but wrong outputs.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a step budget or max-iterations limit?",
+   "a": "A hard cap on loop iterations or tool calls per task. It bounds cost and prevents infinite loops, and exceeding it should trigger escalation rather than a silent stop.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Model Context Protocol?",
+   "a": "MCP is an open protocol for connecting AI applications to tools and data through standardised servers. It decouples tool implementations from specific models or clients.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the security risks of MCP servers?",
+   "a": "Untrusted servers can expose malicious tool descriptions, over-broad permissions or injected content. Vet servers, apply least privilege, and require approval for sensitive tool calls.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is indirect prompt injection against an agent?",
+   "a": "Malicious instructions hidden in content the agent reads, such as a web page or email, can hijack its behaviour. Defences include treating retrieved content as data, restricting tools and requiring confirmation for sensitive actions.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the lethal trifecta in agent security?",
+   "a": "It describes the dangerous combination of access to private data, exposure to untrusted content and the ability to communicate externally. If an agent has all three, an injection can exfiltrate data, so remove at least one.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is least privilege for agents?",
+   "a": "Grant only the tools, scopes and data an agent needs for its task, with time-limited credentials. This limits blast radius if the agent errs or is manipulated.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an approval gate?",
+   "a": "A step where a human must approve a high-impact action before it executes. Place gates on irreversible, costly or externally visible actions.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an agent's blast radius?",
+   "a": "It is the maximum damage the agent could cause given its permissions and access. Reduce it using sandboxing, scoped credentials, rate limits and reversible actions.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate an agent's trajectory and not just the final answer?",
+   "a": "Score the sequence of steps for correctness, efficiency and policy compliance, in addition to outcome. Two agents can reach the same answer with very different risk and cost.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LLM-as-judge for agent evaluation and its caveats?",
+   "a": "A model grades outputs against a rubric, which scales evaluation. Caveats are bias toward verbose or its own style, so calibrate against human labels and use clear rubrics.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are task-completion benchmarks for agents?",
+   "a": "Benchmarks such as web navigation, software engineering or tool-use suites measure end-to-end success on standard tasks. Treat them as indicators and always build evaluations from your own workload.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is regression testing for agents?",
+   "a": "Re-running a fixed suite of scenarios after each prompt, tool or model change to detect degradation. Because outputs vary, run multiple trials and compare success rates.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are agent evaluations non-deterministic and how do you handle it?",
+   "a": "Sampling and tool variability produce different trajectories per run. Run several trials, report pass rates with confidence, and fix seeds or mock tools where possible.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a durable execution or checkpointing for agents?",
+   "a": "Persisting agent state at each step so a long task can resume after a crash or pause. It enables human approval waits and reliable recovery.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of a state machine or graph in agent orchestration?",
+   "a": "Modelling the flow as nodes and edges makes control flow explicit, testable and auditable. It constrains the model to defined transitions instead of free-form behaviour.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agent specialisation versus a single generalist agent?",
+   "a": "Specialised agents with narrow tools and prompts tend to be more reliable on their domain, while a generalist is simpler to maintain. Choose based on tool count, context pressure and failure data.",
+   "topic": "Multi-agent",
+   "level": "Mid"
+  },
+  {
+   "q": "How do multi-agent systems fail?",
+   "a": "Common failures include miscommunication, duplicated work, conflicting actions, error propagation and runaway cost. Clear roles, shared state and bounded interaction help.",
+   "topic": "Multi-agent",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agent identity and why does it matter?",
+   "a": "Each agent should have its own identity and permissions so its actions are attributable and revocable. Shared human credentials make auditing and containment hard.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is delegated authority to an agent?",
+   "a": "Granting an agent the right to act on a user's behalf within defined limits, typically via scoped tokens. It should be explicit, time-bound and revocable.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a policy engine for agent actions?",
+   "a": "A rules layer that checks proposed actions against organisational policy before execution. It enforces constraints deterministically rather than relying on the model's judgement.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you communicate agent uncertainty to users?",
+   "a": "Show confidence cues, cite sources, expose steps taken and ask clarifying questions when needed. Offer easy ways to correct or undo actions.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is proactive versus reactive agent behaviour?",
+   "a": "Reactive agents respond to requests, while proactive agents act on triggers or schedules without being asked. Proactive agents need stricter guardrails and clear user consent.",
+   "topic": "Autonomy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost of long agent trajectories?",
+   "a": "Each step re-sends growing context, so tokens, latency and cost grow quickly. Use caching, compaction and step limits to control it.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How does prompt caching help agents?",
+   "a": "Agents repeatedly send the same system prompt and tool definitions, so caching that prefix cuts cost and latency. Keep stable content at the start of the prompt, and check current documentation for cache rules.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a research agent?",
+   "a": "An agent that plans searches, reads sources, synthesises findings and cites them. Quality depends on source selection, verification and avoiding unsupported claims.",
+   "topic": "Use cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a customer support agent's typical architecture?",
+   "a": "Intent routing, retrieval over knowledge bases, tool access for order or account actions, and escalation to humans. Guardrails and audit logs are essential for account-changing actions.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide how much autonomy to grant an agent?",
+   "a": "Weigh action reversibility, impact, error rate, and monitoring ability. Start with suggestion mode, then widen autonomy as measured reliability earns trust.",
+   "topic": "Autonomy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of a human feedback loop in improving agents?",
+   "a": "Reviewed failures and corrections become evaluation cases, prompt fixes or training data. This steadily improves reliability and shows where autonomy can expand.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common anti-patterns in agent design?",
+   "a": "Giving too many overlapping tools, no stopping rule, unbounded context, no evaluations and granting broad permissions up front. Start simple and add complexity only when measurements justify it.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you debug an agent that behaves inconsistently?",
+   "a": "Replay traces, inspect the tool outputs and context at each step, compare successful and failed runs, and test changes against a fixed scenario set. Look for ambiguous tool descriptions and context pollution first.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a production readiness review for an agent cover?",
+   "a": "Scope and permissions, evaluation results, failure modes, cost limits, monitoring, human oversight, kill switch and an incident process. Sign-off should come from engineering, security and the business owner.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between tool calling and code execution for agents?",
+   "a": "Tool calling invokes predefined functions with typed arguments, whereas code execution lets the agent write and run code for flexible computation. Code execution is more powerful but needs a strict sandbox.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design permissions for an agent that can both read email and send messages?",
+   "a": "Separate read and send capabilities, require approval or recipient allow-lists for sending, and treat email content as untrusted input. This breaks the data-exfiltration path of a prompt injection.",
+   "topic": "Safety",
+   "level": "Advanced"
+  }
+ ]
+}

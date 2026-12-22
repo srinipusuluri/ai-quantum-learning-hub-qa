@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Marketing Cloud & Account Engagement Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "How do you handle a GDPR delete or access request in Marketing Cloud?",
+   "a": "Identify the subscriber key across all data extensions, journeys and logs, then use the contact deletion process or API to remove them, noting it is asynchronous and has a delay. Provide data export if requested. Coordinate with CRM and other systems since the person may exist in several places. Check current documentation and legal guidance for the exact process.",
+   "topic": "Consent",
+   "level": "Mid"
+  },
+  {
+   "q": "What is IP warming and when is it needed?",
+   "a": "IP warming gradually increases sending volume from a new IP so ISPs learn to trust it. It is needed when you move to a dedicated IP or migrate large volume. Start with your most engaged subscribers and ramp daily. Sending a large volume cold from a new IP often leads to throttling or spam folder placement.",
+   "topic": "Deliverability",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design identity and consent for a contact who has several email addresses and devices?",
+   "a": "Use a master person key, link channels as child records with consent per channel and purpose, and map to the subscriber key you use in sends. Keep a consent ledger with timestamps and source. Make sure suppression runs at the person level where required. Align with the CRM and any customer data platform to prevent contradictory states.",
+   "topic": "Data Model",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do business units and connected campaigns work with Account Engagement?",
+   "a": "Account Engagement business units allow separate marketing instances connected to a Salesforce org, with separate assets and prospects. Connected campaigns link marketing assets to Salesforce campaigns so activity influences campaign members. Setup requires planning around data separation and permissions. Check current documentation for current business unit capabilities.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Automation Studio used for?",
+   "a": "Automation Studio runs scheduled or triggered sequences of activities such as SQL queries, imports, data extracts, file transfers, filters and scripts. Typical uses are loading a nightly file into a data extension, running a segmentation query and then triggering a send. It is the batch-processing engine, whereas Journey Builder handles per-contact experiences. Each automation has steps that run in order, with activities within a step running in parallel.",
+   "topic": "Automation Studio",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Account Engagement lists and tags used for?",
+   "a": "Lists group prospects for sending and reporting, and can be static or dynamic. Tags are labels used to organise assets and campaigns. Lists are commonly used for send audiences and opt-in tracking. Good naming conventions help teams keep assets findable.",
+   "topic": "Account Engagement",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Salesforce connector sync work in Account Engagement and what are common pitfalls?",
+   "a": "The connector syncs prospects with Leads and Contacts, mapping fields and applying sync behaviours per field when there is a conflict, such as Use Salesforce's value. Common pitfalls include field mapping conflicts, sync errors from validation rules or required fields and duplicate records. Check the sync error queue and set a clear source of truth for each field. Check current documentation for connector versions and supported objects.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a bounce, a soft bounce and a hard bounce?",
+   "a": "A bounce is a message that the receiving server did not accept. A hard bounce is a permanent failure such as an invalid address, and the address is typically suppressed after one occurrence. A soft bounce is temporary, such as a full mailbox, and the system retries. Repeated soft bounces over time can convert to a held status, so list hygiene matters.",
+   "topic": "Deliverability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an unsubscribe and a suppression?",
+   "a": "An unsubscribe is a recipient's opt-out for a send classification or the whole account, and it must be honoured. A suppression is any rule that stops sending, such as a global suppression list, a bounce hold or an exclusion list. Unsubscribes are a legal and consent concept, while suppressions are broader operational controls. Both should be applied before every send.",
+   "topic": "Consent",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor and troubleshoot failing automations?",
+   "a": "Use automation run history and activity status to find which step failed, enable notifications on error and review file locations and SQL syntax. Common causes are missing files, schema changes and timeouts. Add verification activities before sends and alert the team. Keep automations idempotent so reruns are safe.",
+   "topic": "Automation Studio",
+   "level": "Mid"
+  },
+  {
+   "q": "How does transactional messaging differ from triggered sends in journeys?",
+   "a": "Transactional messaging uses an API to send one-to-one messages like receipts or password resets, with high throughput and low latency. Journey sends are designed for marketing-style orchestrations. Transactional channels also bypass marketing subscription preferences according to their classification. Use the right path for legal and technical reasons.",
+   "topic": "Transactional",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose a sudden drop in inbox placement?",
+   "a": "Check bounce and complaint rates first, then blocklist status, authentication, list source and recent content or frequency changes. Review whether you mailed unengaged or purchased segments. Look at sender reputation tools and ISP-level feedback. Remediate by suppressing inactives, slowing volume and warming gradually. Check current documentation for available deliverability tools.",
+   "topic": "Deliverability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Account Engagement scoring categories and how can they be used?",
+   "a": "Scoring categories let you track score for different product lines or interests separately from the overall score. This supports multi-product companies who need different hand-off rules. Be careful about the number of categories, because maintenance grows. Check current documentation for availability.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you measure the success of a nurture program beyond opens and clicks?",
+   "a": "Tie engagement to pipeline: leads created, MQL to SQL conversion, opportunities influenced and revenue. Use campaign influence or attribution models in Salesforce. Compare cohorts of nurtured and non-nurtured leads. Opens and clicks are leading indicators only.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "You inherit an org with hundreds of data extensions and unclear usage. How do you rationalise?",
+   "a": "Inventory data extensions, find owners via automations and journeys referencing them, check last-modified and row counts, and tag candidates for archive. Remove or consolidate in stages after confirming no dependencies. Document the target model. Communicate with business users before deleting.",
+   "topic": "Data Model",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare using Journey Builder with Automation Studio for a recurring monthly statement campaign. Which would you choose?",
+   "a": "A monthly statement to a known audience on a schedule suits Automation Studio with a query and triggered send, because it is batch and data-driven. Journey Builder suits event-driven, multi-step interactions with branching. Using a journey for a pure batch could add overhead but gives visibility and exit logic. Choose by the pattern of the use case and the team's skills.",
+   "topic": "Journey Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you sync consent and unsubscribes bidirectionally between Marketing Cloud and Salesforce CRM safely?",
+   "a": "Define a system of record, sync unsubscribes quickly using Marketing Cloud Connect or APIs, and handle conflicts by applying the most restrictive state. Ensure Account Engagement and Marketing Cloud also align if both are used. Log changes with timestamps. Test edge cases like re-subscribe and merged contacts.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a wait activity and what kinds exist?",
+   "a": "A wait activity pauses a contact for a duration, until a specific date, or until a date from an attribute. This controls pacing between messages. Waits until an attribute date are common for reminders and renewals. Be aware that a long wait with changing source data may not reflect later data changes.",
+   "topic": "Journey Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a template and a template-based email?",
+   "a": "A template defines the layout and locked or editable areas, and an email built from it inherits that structure. Changes to a template do not always cascade to existing emails depending on how it was created. Use templates to enforce brand layout across authors. Check current documentation for Content Builder template behaviour.",
+   "topic": "Content Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does contact re-entry work, and what are the risks of getting it wrong?",
+   "a": "Journeys can be set to no re-entry, re-entry only after exit, or re-entry anytime. Wrong settings can cause duplicate messages or block legitimate repeat customers, such as a second purchase. For recurring events like abandoned carts, you need re-entry after exit and often a wait window. Always test with a contact that goes through twice.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a test send and why should you always do it?",
+   "a": "A test send previews the email to chosen addresses with real personalization. It catches broken links, rendering problems and wrong dynamic content before the live send. Use seed data that includes edge cases like missing first name. Pair it with a proofing process and rendering checks across clients.",
+   "topic": "Email Studio",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you segment a base for a win-back campaign?",
+   "a": "Define lapsed customers by last purchase or engagement date, exclude unsubscribed and suppressed contacts, and tier by past value. Use SQL on order and engagement data extensions to build the segments. Tailor offers by tier and test control groups. Retire anyone who does not respond after the sequence to protect deliverability.",
+   "topic": "Segmentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for disaster recovery and change management across Marketing Cloud environments?",
+   "a": "Marketing Cloud has no full sandbox parity, so keep assets and automations documented, version AMPscript and SQL in source control and use packages or deployment tools where available. Maintain a test business unit and promote deliberately. Back up key data extensions. Check current documentation for available deployment capabilities.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you pass Salesforce Campaign or Lead data into a journey and keep it in sync?",
+   "a": "Use Marketing Cloud Connect with a Salesforce Data entry source or synchronised data extensions, and map the fields the journey needs. Account for the sync schedule, since changes in CRM may not appear immediately. Test with a record change mid-journey. Check current documentation for supported objects and sync behaviour.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "A journey is sending duplicate emails to some contacts. How do you investigate?",
+   "a": "Check re-entry settings, multiple entry sources firing the same person, duplicate rows in the entry data extension, different subscriber keys for the same email and parallel journeys with the same content. Review journey history and send logs. Fix by adding deduplication in the audience query and correcting re-entry rules. Then add monitoring for duplicate sends.",
+   "topic": "Journey Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a send classification and why is it important?",
+   "a": "A send classification combines a sender profile, delivery profile and CAN-SPAM classification (commercial or transactional). It controls from name and address, IP and footer treatment, and how unsubscribes are handled. Using the wrong classification, for example marketing email sent as transactional, can create compliance and deliverability risk. Check current documentation and legal guidance for how it applies to your region.",
+   "topic": "Email Studio",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you integrate Marketing Cloud with an e-commerce platform for abandoned cart?",
+   "a": "Capture cart events with a web SDK or server-side API and send to a data extension or Event Definition API, trigger a journey with a wait and a check on purchase, then send a reminder. Include product data in the payload for dynamic content. Add a goal for purchase to exit. Ensure consent and frequency rules apply.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main elements required in a commercial email under CAN-SPAM at a general level?",
+   "a": "Commonly cited elements include accurate sender information, a non-misleading subject, a physical postal address, a clear unsubscribe mechanism honoured within a stated period, and identification as an advertisement where applicable. Other regions like the EU have stricter consent rules. This is general information, so check current documentation and legal counsel for your jurisdiction.",
+   "topic": "Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a lead scoring and grading model?",
+   "a": "Start with sales input on what signals indicate buying intent, then assign points to behaviours such as pricing page visits or demo requests, with negative scores for unsubscribes or inactivity. Define grade rules by fit using firmographic data. Set a combined threshold for MQL handoff, and add score decay. Review conversion data quarterly to retune weights.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is send time optimization or engagement scoring in Marketing Cloud at a high level?",
+   "a": "Predictive features use historical engagement to suggest when to send or how likely a subscriber is to engage. They require sufficient data and licensing. Treat predictions as aids to test rather than guarantees. Check current Salesforce documentation for current feature names and availability.",
+   "topic": "Einstein",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom redirect and why is it used?",
+   "a": "A custom redirect is a tracked link that sends a visitor to a destination URL while recording the click against the prospect. It allows tracking of clicks on assets that are not in emails, like social posts or PDFs. Prospects who click are identified if cookies are matched. It also supports attribution for campaigns.",
+   "topic": "Account Engagement",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the pitfalls of using Account Engagement and Marketing Cloud together?",
+   "a": "Duplicate consent states, overlapping sends to the same person, separate data models and inconsistent scoring. Define which system owns which communication and sync consent and suppression across them. Use Salesforce as the shared source of truth. Review the architecture regularly as products evolve; check current documentation.",
+   "topic": "Account Engagement",
+   "level": "Advanced"
+  },
+  {
+   "q": "Write a query to select subscribers who were sent a particular job but did not click.",
+   "a": "Use data views: SELECT s.SubscriberKey, s.EmailAddress FROM _Sent s LEFT JOIN _Click c ON s.JobID = c.JobID AND s.SubscriberID = c.SubscriberID WHERE s.JobID = 12345 AND c.SubscriberID IS NULL. The left join with a null check finds non-clickers. Note that data views have retention limits, so check current documentation. Write results to a data extension for the follow-up send.",
+   "topic": "SQL Queries",
+   "level": "Mid"
+  },
+  {
+   "q": "What security practices do you apply to a Marketing Cloud implementation?",
+   "a": "Use role-based user permissions, restrict API integration scopes, rotate credentials, secure file transfers via SFTP with keys, mask PII in data extensions where possible and apply field-level encryption options. Review CloudPages for injection and expose no tokens. Audit logs regularly. Check current documentation for encryption features and availability.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which kinds of consent information should a marketing database store?",
+   "a": "At minimum store whether the person opted in, when, how, which brand or purpose, and the source or proof such as form or IP. Also store opt-out and preference details per channel. This supports audits and subject access requests. Check current documentation and legal advice for jurisdiction-specific rules.",
+   "topic": "Consent",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is journey versioning and how do you edit a running journey?",
+   "a": "Journeys are versioned. Editing a running journey creates a new version, and you choose whether contacts in the old version continue there while new entrants go to the new version. Some changes are limited once running. Plan edits carefully because contacts mid-journey may not migrate. Check current documentation for versioning behaviour.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "What are system data views and what are their limitations?",
+   "a": "Data views like _Sent, _Open, _Click, _Bounce, _Subscribers and _Journey expose tracking and subscriber data to SQL. They are only queryable in Automation Studio SQL, not directly in Email Studio filters. Retention is limited, so archive long-term history into your own data extensions. Check current documentation for retention and available views.",
+   "topic": "SQL Queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle duplicate subscribers or contacts?",
+   "a": "Prevent duplicates by choosing a consistent subscriber key and using upserts rather than inserts. For existing duplicates, merge in the CRM and reconcile the Marketing Cloud record, or clean using SQL by grouping on the key. Check for the same email under different keys, which can lead to double sends. Add monitoring queries for duplicate email addresses.",
+   "topic": "Data Model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SPF, DKIM and DMARC at a general level?",
+   "a": "SPF lists which servers may send mail for a domain, DKIM signs messages so receivers can check they were not altered, and DMARC tells receivers what to do when SPF or DKIM alignment fails. Together they protect against spoofing and improve inbox placement. Marketing Cloud typically requires sender authentication setup with your DNS. Check current documentation for the exact records for your account.",
+   "topic": "Deliverability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test a journey before going live?",
+   "a": "Use the journey test mode with test contacts, validate decisions and email content, run seeded data covering edge cases and check logs. Test entry source data and re-entry rules. Pilot with a small live segment if possible. Document the test cases so the next version can reuse them.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a welcome series triggered by a signup on the website?",
+   "a": "Use an API event or a data extension entry source triggered by the signup, then an immediate welcome email, waits, decision splits on engagement and follow-up messages. Include a goal such as first purchase and exit criteria. Make sure the event payload carries subscriber key and consent. Test with real signups and monitor errors in journey history.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design journeys to handle data that changes mid-journey?",
+   "a": "Contacts get their attributes at entry and some activities re-read data later, so design decisions around data that is refreshed, using lookups or data-driven decision splits. Where freshness is critical, call an external check or use Journey Builder's data extension refresh. Add exit criteria to remove contacts whose state changed. Check current documentation for how data is evaluated.",
+   "topic": "Journey Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a real-time event ingestion pattern into Journey Builder from a website at peak load?",
+   "a": "Send events to a queue or an integration layer that batches and calls the Event API at a controlled rate, instead of calling Marketing Cloud directly from the browser. Handle retries and idempotency keys. Monitor for throttling. Check current documentation for API rate limits.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the standard email metrics and how do you interpret them?",
+   "a": "Common metrics are sent, delivered, open rate, click rate, click-to-open rate, bounce rate and unsubscribe rate. Opens are unreliable because of image proxying and privacy features, so clicks and conversions are more trustworthy. Delivered rate is based on sent minus bounces. Always compare against your own baseline rather than generic benchmarks.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are personalization strings and how do they differ from AMPscript?",
+   "a": "Personalization strings are simple merge fields like %%FirstName%% that print an attribute from the subscriber or sending data. AMPscript is a scripting language that lets you look up data, apply conditions, format values and build dynamic content. Strings suit basic merges, and AMPscript handles anything needing logic. In an interview, mention you would use AMPscript for fallbacks and conditional blocks.",
+   "topic": "Personalization",
+   "level": "Beginner"
+  },
+  {
+   "q": "Sales complains that leads passed by Account Engagement are poor quality. How do you improve the process?",
+   "a": "Review the scoring and grading thresholds with sales, analyse closed-won versus lost leads to recalibrate weights and add negative scoring. Introduce lead qualification stages and feedback loops from sales in Salesforce. Check data quality and sync issues. Establish an SLA and review dashboards jointly.",
+   "topic": "Account Engagement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common causes of AMPscript errors in sends and how do you avoid them?",
+   "a": "Typical causes are null values, wrong data types, missing data extension fields and lookups returning no rows. Guard with Empty checks, use AttributeValue and test with edge-case subscribers. Use preview with a test contact and send to a seed list. In journeys, an error may skip the contact silently, so check send logs.",
+   "topic": "AMPscript",
+   "level": "Mid"
+  },
+  {
+   "q": "How does link tracking and alias work, and what are common problems?",
+   "a": "Marketing Cloud wraps links for click tracking, and link aliases give friendly names in reports. Problems include the same URL appearing under different aliases, personalised URLs breaking tracking and links in AMPscript not being wrapped. Use consistent naming and RedirectTo for dynamic links. Test the final rendered email.",
+   "topic": "Tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common ways to build a segment in Marketing Cloud?",
+   "a": "You can use filtered data extensions, Contact Builder segmentation tools, SQL queries in Automation Studio or Journey Builder decision splits. SQL gives the most flexibility for complex joins and calculations. Filters are quick for simple conditions, and decision splits work per contact in a journey. Check current documentation for newer segmentation features, since this area evolves.",
+   "topic": "Segmentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Content Builder and what are content blocks?",
+   "a": "Content Builder is the central asset library for emails, images, templates and reusable blocks. Content blocks are reusable pieces such as headers, footers and dynamic content sections that you can embed in many emails. Updating a shared block updates every email that references it. This supports brand consistency and faster production.",
+   "topic": "Content Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a suppression strategy for a large send?",
+   "a": "Combine global unsubscribes, bounce holds, recent-send suppression, customer-service holds and legal exclusions. Implement it either as a suppression list in the send or via a SQL query that creates the final send audience. Make it central and reusable so every campaign uses it. Test with a seed to confirm suppressed contacts are excluded.",
+   "topic": "Segmentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom journey activity and when would you build one?",
+   "a": "A custom activity is an externally hosted component that adds a new step in Journey Builder, such as calling a loyalty system or sending a WhatsApp message. It requires a hosted service implementing the activity lifecycle endpoints such as execute and validate. Build it only when native activities and APIs do not meet needs. Check current documentation for the specification.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage naming conventions, folders and permissions across a large marketing team?",
+   "a": "Define a naming standard including campaign, date and type, use a folder structure by brand and region, and apply role-based access so only authorised users can send. Add peer review and approval before sends. Regularly archive unused assets and data extensions. Governance reduces errors and audit risk.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use Marketing Cloud Engagement versus a CDP-driven approach with Data Cloud for audience building?",
+   "a": "Marketing Cloud data extensions suit campaign-oriented data local to the platform, while a CDP-style unified profile makes sense when you need cross-system identity, large volumes of behavioural data and consistent audiences across channels. A hybrid is common, activating Data Cloud segments into Marketing Cloud. The decision depends on data sources, identity needs and cost. Check current documentation for integration options and packaging.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an A/B test in Email Studio and what can you test?",
+   "a": "An A/B test sends variants to a percentage of an audience and measures an outcome like opens or clicks, then sends the winner to the rest. Typical variables are subject line, from name, content and send time. Only change one variable at a time to get clear learning. Consider apple mail privacy effects on open-rate based winners.",
+   "topic": "Email Studio",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dynamic content and how does it differ from AMPscript conditionals?",
+   "a": "Dynamic content blocks show different content to subscribers based on rules defined in the UI, without writing code. AMPscript conditionals achieve the same with code and give more flexibility. Dynamic content is easier for marketers to maintain, and AMPscript is better for complex logic. The choice depends on who maintains the content.",
+   "topic": "Personalization",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a cross-channel performance view for a multi-journey programme?",
+   "a": "Collect sends, engagement and conversion data from Marketing Cloud data views into data extensions, join with CRM opportunity data, and expose it to a BI tool or reporting product. Use consistent campaign and journey identifiers. Deduplicate and handle attribution rules explicitly. Check current documentation for analytics product options.",
+   "topic": "Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main differences between Marketing Cloud and Account Engagement and when would you choose each?",
+   "a": "Account Engagement focuses on B2B lead generation, scoring and nurture tightly aligned to Salesforce CRM sales processes. Marketing Cloud targets high-volume, multi-channel B2C and B2B engagement with complex data and journeys. Selection depends on audience, volume, data complexity and channel needs. Some companies use both. Check current documentation, since product packaging changes.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main API types in Marketing Cloud and when do you use each?",
+   "a": "The REST API handles modern operations like journeys, transactional messaging and data events, while the SOAP API covers legacy objects like subscribers and sends. Authentication uses installed packages with OAuth client credentials. Choose REST where an endpoint exists, SOAP where it does not. Check current documentation for endpoint availability and rate limits.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "A SQL query that worked on 1 million rows now times out at 20 million. How do you fix it?",
+   "a": "Look for non-sargable joins, SELECT *, wide tables and unfiltered data views. Split the query into stages that write to intermediate data extensions, filter to deltas using a modified date, and add primary keys or indexes on join columns. Pre-aggregate before joining. Test on production-sized data and respect documented time limits.",
+   "topic": "SQL Queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a single-send journey and a multi-step journey?",
+   "a": "A single-send journey sends one message to an audience and is simple, like a one-off announcement. A multi-step journey has multiple activities, waits, decisions and goals. Multi-step journeys are used for welcome series, abandoned carts and renewals. The choice depends on whether you need conditional logic and lifecycle paths.",
+   "topic": "Journey Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are forms and form handlers used for?",
+   "a": "Forms are Account Engagement-hosted forms that capture prospect data and can trigger completion actions. Form handlers let you post data from an external form on your own site to Account Engagement without using their form layout. Both create or update prospects and record activity. Form handlers suit teams that already have designed website forms.",
+   "topic": "Account Engagement",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a daily automation that imports a file, segments and triggers a send?",
+   "a": "Use a file drop or schedule start, then steps: import the file to a staging data extension, run a SQL query to segment into a send data extension, then trigger the send or a journey entry. Add verification and notification activities. Use a staging table so a bad file cannot overwrite production data. Add alerts for failures and monitor run history.",
+   "topic": "Automation Studio",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you query for the latest record per subscriber in a data extension with multiple rows?",
+   "a": "Use ROW_NUMBER() OVER (PARTITION BY SubscriberKey ORDER BY ModifiedDate DESC) in a subquery and filter to row number 1. Alternatively join to a MAX date subquery. Window functions help deduplicate large tables. Check that the SQL dialect version supports the function you use.",
+   "topic": "SQL Queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are CloudPages and what security considerations apply?",
+   "a": "CloudPages let you build landing pages, microsites and forms hosted in Marketing Cloud, using AMPscript and SSJS. They can read and write data extensions. Do not expose identifiers in URLs without encryption or signing, and validate inputs to prevent injection. Treat any public page as an attack surface.",
+   "topic": "CloudPages",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you look up related data in AMPscript, and which functions do you use?",
+   "a": "Use Lookup for a single value, LookupRows for multiple rows and LookupOrderedRows when ordering matters, all against a data extension by key and value. You loop over the returned rowset with Row and FieldCount or RowCount. Always test for empty rowsets to avoid errors. Lookups scale per send, so large volumes can slow rendering, which is worth checking.",
+   "topic": "AMPscript",
+   "level": "Mid"
+  },
+  {
+   "q": "Opens have collapsed since privacy features changed. How do you reset your reporting and automation logic?",
+   "a": "Shift to clicks, conversions and downstream behaviour for engagement measures. Rebuild engagement-based segments and journey splits that relied on opens. Use a mix of signals and run holdout tests. Communicate the change in baseline to stakeholders.",
+   "topic": "Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes spam complaints and how do you reduce them?",
+   "a": "Complaints come from unexpected mail, unclear opt-in, too high frequency, irrelevant content and hard-to-find unsubscribe links. Reduce them with clear consent, a preference center, frequency control and engagement-based sending. Make unsubscribe prominent. Monitor feedback loop data if available.",
+   "topic": "Deliverability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are goals and exit criteria in Journey Builder?",
+   "a": "A goal is the success condition for the journey, such as a purchase, and contacts who meet it can exit early. Exit criteria remove contacts when a condition is true, such as becoming a customer. Both prevent sending irrelevant messages. They are evaluated against contact data, so ensure the data is current.",
+   "topic": "Journey Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle data retention for data extensions with millions of rows of old data?",
+   "a": "Set data retention policies on data extensions to delete rows or tables after a period, and archive what you need elsewhere. This controls storage and improves query speed. Align periods with legal requirements and consent. Check current documentation for available retention settings.",
+   "topic": "Data Retention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data extension and how does it differ from a list?",
+   "a": "A data extension is a custom table in Marketing Cloud that holds fields you define, such as email address, first name and loyalty tier. A list is a legacy structure tied to the subscriber record with limited fields. Data extensions scale better, support relational modelling, can be used in queries and sends, and are the standard choice for modern builds. Lists are mainly used for simple subscription-style use cases like publication lists.",
+   "topic": "Contact Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What controls would you build to ensure no suppressed contact ever receives a message?",
+   "a": "Centralise suppression in one source, apply it as a send-level suppression and in the audience query, and run validation checks on every automation that compares the send list to suppression. Alert on any non-zero overlap. Restrict who can bypass it, and audit sends. Defence in depth is better than a single control.",
+   "topic": "Consent",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a migration of prospects and history from another marketing automation tool into Account Engagement?",
+   "a": "Map fields, clean and deduplicate data, bring in consent status first and decide what activity history is worth importing. Load in stages with prospect upsert on email, validate the Salesforce sync with a pilot and avoid sending outside consent. Rebuild forms, landing pages and programs rather than lifting them as is. Plan DNS and authentication changes in parallel.",
+   "topic": "Account Engagement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the subscriber key and why does choosing it matter?",
+   "a": "The subscriber key is the unique identifier for a person in Marketing Cloud, separate from the email address. Using a stable ID such as the Salesforce Contact or Lead ID lets one person keep one history even if their email changes. Using email as the key can cause duplicates, merged history and problems with consent. Changing the key strategy after go-live is painful, so decide it early.",
+   "topic": "Contact Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you handle form submissions that fail to sync due to Salesforce validation rules?",
+   "a": "Review the sync error queue, identify the failing rule or required field and decide whether to adjust marketing field mappings, give defaults, or update the validation rule for the integration user. Add error notifications. Avoid bypassing rules in ways that harm data quality. Retest with a sample prospect.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "What are automation rules, completion actions and dynamic lists and how do they differ?",
+   "a": "Automation rules evaluate prospects against criteria and perform actions, either once or repeatedly. Completion actions fire when a prospect interacts with an asset, such as submitting a form. Dynamic lists continuously update membership based on criteria. Use dynamic lists for audiences, completion actions for immediate reaction and automation rules for housekeeping.",
+   "topic": "Account Engagement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between score and grade in Account Engagement?",
+   "a": "Score measures engagement, such as email clicks, form submissions and page views, and rises with activity. Grade measures fit against an ideal customer profile using criteria like job title or company size, usually shown as letters. A high score with a low grade suggests an interested but poor-fit prospect. Sales often prioritises prospects strong on both.",
+   "topic": "Account Engagement",
+   "level": "Beginner"
+  },
+  {
+   "q": "A journey with 5 million entries starts failing intermittently. Where do you look?",
+   "a": "Check journey error logs and contact status, API event throttling, data extension size and refresh timing, SQL feeding the entry, and any external callouts in custom activities. Spread entries over time rather than a single spike. Check the platform limits and ask Salesforce support if platform-level errors persist. Add monitoring to catch issues earlier.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main constraints and good practices for SQL queries in Automation Studio?",
+   "a": "Marketing Cloud uses a T-SQL-like dialect where you SELECT from data extensions and system data views and write results to a target data extension. Queries have timeouts and limits, so check current documentation. Practice includes selecting only needed columns, filtering early, avoiding SELECT * in large joins and choosing the right target update type (overwrite, append, update). Test with small data first.",
+   "topic": "SQL Queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you model a customer, orders and preferences in Contact Builder?",
+   "a": "Create a master Contact record with subscriber key, then data extensions for orders, preferences and attributes related through the subscriber key. In Contact Builder you define attribute groups and relationships (one to one or one to many). Orders are one-to-many with the contact. This model then supports segmentation and personalization across channels, and keeps the schema clean.",
+   "topic": "Contact Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a re-engagement and sunsetting policy for unengaged subscribers?",
+   "a": "Define inactivity by clicks and purchases over a time window, run a re-engagement series, then suppress non-responders and stop mailing them. Use multiple signals since opens are unreliable. Review impact on reach versus deliverability. Revisit thresholds regularly.",
+   "topic": "Deliverability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Email Studio and what are its main building blocks?",
+   "a": "Email Studio is the Marketing Cloud application for building and sending email. Its core pieces are content (emails and templates), subscribers and lists or data extensions, sends and tracking. Most implementations build emails in Content Builder and send to data extensions rather than legacy lists. Check current Salesforce documentation, since the interface and bundled products change between releases.",
+   "topic": "Email Studio",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build responsive email content that renders across clients?",
+   "a": "Use responsive templates with fluid tables, inline CSS, media queries and tested fallbacks for Outlook. Test with rendering tools across popular clients and dark mode. Keep images optimised and provide alt text. Build reusable blocks in Content Builder to keep consistent.",
+   "topic": "Content",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a preference center?",
+   "a": "Create a landing page using CloudPages that reads and writes subscriber preferences to a data extension, with options for topics, frequency and channels, plus an unsubscribe-all. Authenticate via a secure token in the link. Ensure the data feeds into segmentation and suppression. Test thoroughly for security and data integrity.",
+   "topic": "Preference Management",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between overwrite, add and update when writing to a data extension?",
+   "a": "Overwrite replaces all rows, add and update inserts new rows and updates matches based on primary key, and append only adds rows. Choosing overwrite for incremental data can wipe history. Primary keys are required for update and upsert behaviour. Match the action to whether the target is a full snapshot or an incremental table.",
+   "topic": "Data Model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Journey Builder and what is an entry source?",
+   "a": "Journey Builder is the canvas for designing multi-step, multi-channel customer journeys. An entry source defines how contacts enter, such as a data extension, a Salesforce data event, an API event or an audience from Marketing Cloud Connect. Once in, contacts move through activities like emails, waits, decision splits and updates. Check current documentation for the available entry sources and activities.",
+   "topic": "Journey Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a program to migrate a large sender to a new dedicated IP and domain with minimal reputation damage.",
+   "a": "Set up authentication and branding on the new domain, then create a warm-up schedule starting with the most engaged segment and increasing volume gradually while watching complaints and bounces. Keep sending steady daily volume and split traffic during transition. Maintain a fallback to the old IP with limited volume. Check current documentation for IP warming tools and recommendations.",
+   "topic": "Deliverability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a prospect in Account Engagement (Pardot)?",
+   "a": "A prospect is a person record in Account Engagement, usually mapped to a Salesforce Lead or Contact. It stores profile data, activity history, score and grade. Prospects can be synced with Salesforce so sales sees marketing activity. Check current documentation, since product naming and the Pardot to Account Engagement branding have changed.",
+   "topic": "Account Engagement",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a sendable and a non-sendable data extension?",
+   "a": "A sendable data extension has a field mapped to the subscriber key, so you can use it as a send audience. A non-sendable one is lookup or reference data, such as product catalogues or order lines. Non-sendable tables are joined in SQL or accessed via AMPscript lookups. Choose the type based on whether the table identifies recipients.",
+   "topic": "Data Model",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you do frequency capping across multiple journeys?",
+   "a": "Use journey settings such as contact-level send limits where available, plus a central suppression data extension or an exclusion query that checks recent sends from the _Sent view. Align on a business rule, like no more than three marketing emails per week. Priority rules can decide which journey wins. Check current documentation for built-in features.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure file exchange between a source system and Marketing Cloud?",
+   "a": "Use SFTP with key-based authentication and IP allow-listing, encrypt files with PGP where required, and put files in a restricted folder that is cleaned after import. Avoid PII in file names. Monitor failed transfers and audit access. Check current documentation for the supported encryption and transfer options.",
+   "topic": "File Transfer",
+   "level": "Mid"
+  },
+  {
+   "q": "A retailer with 20 million contacts wants real-time personalization and nightly segmentation. How do you structure the data and automation?",
+   "a": "Keep a master customer table keyed by subscriber key plus related tables for orders and behaviour, and refresh with incremental loads rather than full reloads. Build nightly SQL segmentation into summary data extensions with indexes on keys. Use API events or Event Definitions for real-time triggers, and pre-compute attributes so AMPscript lookups are light. Watch SQL timeouts and processing windows, and check current documentation for scale limits.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do SMS and push channels differ in Marketing Cloud from email regarding consent and set up?",
+   "a": "SMS and push need explicit channel consent and registration of devices or numbers, with regulatory requirements such as opt-in keywords and carrier rules. Email consent does not cover SMS. Setup involves short codes or long codes and keyword handling. Check current documentation for supported countries and channel names.",
+   "topic": "Mobile",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a multi-brand, multi-region Marketing Cloud account structure?",
+   "a": "Consider business units per brand or region for data and permission separation, with shared content and a shared suppression strategy. Think about legal entities, data residency and consent differences. Decide what is shared at the enterprise level versus unit level, since sharing data across units has restrictions. Check current documentation for business unit and Enterprise 2.0 capabilities.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an engagement program or Engagement Studio?",
+   "a": "Engagement Studio is a visual tool for building nurture flows with emails, wait times, triggers (like clicked or opened) and rules. Prospects are added to a program and take a path based on their behaviour and data. It is used for lead nurturing and onboarding sequences. Check current documentation for exact action types and limits.",
+   "topic": "Account Engagement",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a decision split differ from an engagement split?",
+   "a": "A decision split evaluates contact or journey data attributes and routes contacts onto paths. An engagement split routes based on whether the contact opened or clicked an earlier email in the journey. Decision splits need data to be present at evaluation time. Engagement splits depend on tracking and so inherit the open-tracking caveats.",
+   "topic": "Journey Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "Show a simple AMPscript example that falls back to a default greeting if first name is empty.",
+   "a": "You can set a variable and use IIF or an IF block. For example: %%[ SET @fn = AttributeValue(\"FirstName\") IF Empty(@fn) THEN SET @fn = \"there\" ENDIF ]%% Hello %%=v(@fn)=%%. AttributeValue safely reads the attribute without erroring if it is missing. This avoids sending 'Hello ,' to subscribers with missing data.",
+   "topic": "AMPscript",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design an auditable consent record that survives a regulator's inquiry?",
+   "a": "Store immutable events recording who consented, to what purpose and wording version, when, where and via what source, and link to the subscriber key. Keep it separate from marketing preference toggles. Provide reports for audit. Align retention with legal advice.",
+   "topic": "Consent",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a running audience of customers who purchased in the last 90 days but have not received a campaign in 7 days, efficiently?",
+   "a": "Join the orders data extension filtered on date with a left join to the _Sent view filtered by the last 7 days, keeping rows with no match. Write to a send data extension with overwrite on a schedule. Index on subscriber key and date, and exclude suppression. Validate counts against expectations each run.",
+   "topic": "SQL Queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Marketing Cloud Connect do?",
+   "a": "Marketing Cloud Connect links Marketing Cloud with Sales or Service Cloud so you can use CRM Leads, Contacts and campaign data in marketing and show email activity in CRM. It enables Salesforce data entry sources in Journey Builder and synchronised data extensions. Setup requires an integration user and careful mapping. Check current documentation for supported objects and setup steps.",
+   "topic": "Marketing Cloud Connect",
+   "level": "Beginner"
+  }
+ ]
+}

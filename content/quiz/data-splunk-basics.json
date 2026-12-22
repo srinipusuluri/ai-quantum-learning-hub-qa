@@ -1,0 +1,115 @@
+{
+ "title": "Splunk Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which are the three main processing tiers in a Splunk deployment?",
+   "options": [
+    "Forwarding, indexing and search heads",
+    "Collection, parsing and dashboarding",
+    "Agents, brokers and report servers",
+    "Collectors, storage nodes and query engines"
+   ],
+   "answer": 0,
+   "explain": "Forwarders collect data, indexers store and index it, and search heads handle user searches."
+  },
+  {
+   "q": "What does the stats command do in SPL?",
+   "options": [
+    "Shows index statistics such as size, bucket count and retention per index",
+    "Adds a field with running totals to each event without grouping them",
+    "Returns the first and last event seen for each value of a field",
+    "Calculates aggregates such as count, sum and average, optionally by field"
+   ],
+   "answer": 3,
+   "explain": "stats is the workhorse aggregation command, for example `| stats count by host`."
+  },
+  {
+   "q": "How does timechart differ from chart?",
+   "options": [
+    "timechart only works on metrics indexes, while chart works on event indexes",
+    "timechart puts _time on the x-axis, while chart lets you pick the x-axis field",
+    "chart can only count events, while timechart supports any stats function",
+    "timechart can only draw line charts, while chart can also draw bar and pie charts"
+   ],
+   "answer": 1,
+   "explain": "timechart plots statistics over _time, whereas chart splits by arbitrary fields."
+  },
+  {
+   "q": "Which file on a forwarder defines where it sends data?",
+   "options": [
+    "inputs.conf",
+    "outputs.conf",
+    "props.conf",
+    "savedsearches.conf"
+   ],
+   "answer": 1,
+   "explain": "outputs.conf lists the target indexers; inputs.conf defines what data to collect."
+  },
+  {
+   "q": "Why is tstats often much faster than a normal search?",
+   "options": [
+    "It runs only on the search head, so the indexers do no work for the query",
+    "It samples a small fraction of the events and extrapolates the statistical results",
+    "It skips the time range filter and reads every bucket in one sequential pass",
+    "It reads indexed fields or accelerated data models instead of scanning raw events"
+   ],
+   "answer": 3,
+   "explain": "tstats queries index-time metadata and summaries, avoiding expensive raw event processing."
+  },
+  {
+   "q": "What is the difference between index-time and search-time field extraction?",
+   "options": [
+    "Index-time extracts fields at ingestion and stores them; search-time extracts at query time",
+    "Index-time extraction runs on the search head at query time, while search-time runs on forwarders",
+    "Search-time extraction requires reindexing the data whenever a field definition changes",
+    "Index-time extraction is the default for all fields, and search-time is a legacy option"
+   ],
+   "answer": 0,
+   "explain": "Search-time extraction is preferred for flexibility; index-time is used sparingly because it cannot be changed after the fact."
+  },
+  {
+   "q": "What is a lookup used for in Splunk?",
+   "options": [
+    "Searching for a keyword across every index the user is allowed to read",
+    "Mapping user names to roles when people sign in to Splunk Web",
+    "Enriching events with fields from an external table such as a CSV",
+    "Finding which forwarder sent a given event by its host field"
+   ],
+   "answer": 2,
+   "explain": "The lookup command adds fields like department or location by matching event values to a lookup table."
+  },
+  {
+   "q": "What is alert throttling?",
+   "options": [
+    "Lowering a scheduled search's priority so it uses less search head CPU",
+    "Limiting how many alerts a single user can create per app",
+    "Delaying an alert until its search has matched on several consecutive scheduled runs",
+    "Suppressing repeated alert actions for a set period after the first trigger"
+   ],
+   "answer": 3,
+   "explain": "Throttling avoids flooding recipients with identical notifications."
+  },
+  {
+   "q": "How can you drop unwanted events before they are indexed?",
+   "options": [
+    "Use props.conf and transforms.conf to route matching events to the nullQueue",
+    "Pipe the search to the delete command so the events are removed before indexing",
+    "Lower the index's frozenTimePeriodInSecs so the events expire right away",
+    "Add a blacklist in savedsearches.conf so the events are skipped at search time"
+   ],
+   "answer": 0,
+   "explain": "Filtering at parsing time with nullQueue discards events so they are never stored or licensed."
+  },
+  {
+   "q": "What does the Splunk Common Information Model (CIM) provide?",
+   "options": [
+    "A compressed storage format that indexers use for warm and cold buckets",
+    "A licensing model that charges by normalized data volume per source type",
+    "A shared set of field names and data models to normalize data from many sources",
+    "A standard set of dashboards and alerts that every Splunk app must ship with by default"
+   ],
+   "answer": 2,
+   "explain": "CIM normalization lets apps like Enterprise Security work consistently across varied data sources."
+  }
+ ]
+}

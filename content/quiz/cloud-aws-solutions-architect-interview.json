@@ -1,0 +1,115 @@
+{
+ "title": "AWS Solutions Architect Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the main difference between high availability and fault tolerance?",
+   "options": [
+    "High availability guarantees zero downtime, while fault tolerance allows brief outages",
+    "Fault tolerance applies only to storage, while high availability covers compute",
+    "Fault tolerance continues with no interruption when a component fails",
+    "High availability needs multiple regions, while fault tolerance needs one AZ only"
+   ],
+   "answer": 2,
+   "explain": "HA minimizes downtime; fault tolerance aims for zero disruption, typically at higher cost."
+  },
+  {
+   "q": "Which storage service provides shared POSIX file access across many Linux instances?",
+   "options": [
+    "Amazon EFS",
+    "Amazon EBS gp3",
+    "Amazon S3 Glacier",
+    "Instance store"
+   ],
+   "answer": 0,
+   "explain": "EFS is a managed NFS file system mountable from many instances across AZs."
+  },
+  {
+   "q": "What is a key advantage of Transit Gateway over VPC peering at scale?",
+   "options": [
+    "It allows attached VPCs to use overlapping CIDR ranges",
+    "It removes the need for route tables in attached VPCs",
+    "It has no data processing charges, unlike VPC peering",
+    "Hub-and-spoke routing avoids many pairwise connections"
+   ],
+   "answer": 3,
+   "explain": "Peering is non-transitive and requires a mesh; Transit Gateway centralizes connectivity."
+  },
+  {
+   "q": "Which service is best for storing rarely accessed data at the lowest cost?",
+   "options": [
+    "EBS Cold HDD (sc1) volumes",
+    "S3 Glacier storage classes",
+    "EC2 instance store",
+    "Amazon ElastiCache nodes"
+   ],
+   "answer": 1,
+   "explain": "Archive tiers trade retrieval time for very low storage cost."
+  },
+  {
+   "q": "How do Savings Plans generally differ from Reserved Instances?",
+   "options": [
+    "They need no commitment and are billed purely on demand",
+    "They reserve capacity in a specific AZ for every instance",
+    "They apply only to on-premises servers in hybrid setups",
+    "They commit to spend per hour and offer more flexibility"
+   ],
+   "answer": 3,
+   "explain": "Savings Plans commit to a dollar-per-hour amount across eligible usage rather than a specific instance configuration."
+  },
+  {
+   "q": "A legacy app stores sessions in server memory and cannot scale out. What is a good fix?",
+   "options": [
+    "Move to a larger instance size and keep one server",
+    "Externalize sessions to ElastiCache or DynamoDB",
+    "Pin all users to a single AZ's instances",
+    "Disable the load balancer health checks"
+   ],
+   "answer": 1,
+   "explain": "Making the tier stateless lets any instance serve any request."
+  },
+  {
+   "q": "Which pattern gives a loosely coupled order pipeline that does not lose orders?",
+   "options": [
+    "Queue orders in SQS with a dead-letter queue",
+    "Call each service synchronously in a chain",
+    "Keep pending orders in each instance's memory",
+    "Have services poll a shared file on one EC2 host"
+   ],
+   "answer": 0,
+   "explain": "A durable queue buffers work and retries failures, with a DLQ capturing poison messages."
+  },
+  {
+   "q": "Which service helps move 100 TB over a slow 100 Mbps link in reasonable time?",
+   "options": [
+    "Route 53",
+    "Amazon CloudFront",
+    "AWS Snowball",
+    "AWS Shield"
+   ],
+   "answer": 2,
+   "explain": "At 100 Mbps, 100 TB would take about 100 days; a physical Snow device is much faster."
+  },
+  {
+   "q": "When identity policies allow an action but an SCP denies it, what is the result?",
+   "options": [
+    "The action is allowed",
+    "The action is denied",
+    "The SCP is ignored for admins",
+    "The result depends on the region"
+   ],
+   "answer": 1,
+   "explain": "An explicit deny or missing SCP allow limits permissions regardless of identity policies."
+  },
+  {
+   "q": "In their default multi-Region eventual consistency mode, how do DynamoDB global tables resolve concurrent writes to the same item?",
+   "options": [
+    "Quorum voting",
+    "Manual merge by an admin",
+    "Last-writer-wins",
+    "Two-phase commit"
+   ],
+   "answer": 2,
+   "explain": "Conflicts are resolved by latest timestamp, so applications should avoid concurrent writes to the same item in different regions."
+  }
+ ]
+}

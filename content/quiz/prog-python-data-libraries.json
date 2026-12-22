@@ -1,0 +1,115 @@
+{
+ "title": "Python Data Libraries: NumPy, pandas, Matplotlib & SciPy — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the main benefit of vectorized NumPy operations?",
+   "options": [
+    "They use less memory because results are computed lazily on demand",
+    "They work only on integer data, which avoids floating-point overhead",
+    "They automatically offload large arrays to the GPU when one is present",
+    "They run in compiled loops, avoiding slow Python-level iteration"
+   ],
+   "answer": 3,
+   "explain": "Operations execute in C over whole arrays."
+  },
+  {
+   "q": "Why should you not compare floats with == after arithmetic?",
+   "options": [
+    "Rounding errors mean results may differ slightly, so use np.isclose",
+    "NumPy raises an error when floats are compared with the == operator",
+    "== compares object identity for floats, not their numeric values",
+    "Floats are stored as decimal strings, so == compares their text form"
+   ],
+   "answer": 0,
+   "explain": "Floating-point arithmetic is inexact; tolerance-based comparison is safer."
+  },
+  {
+   "q": "What does broadcasting do in NumPy?",
+   "options": [
+    "Copies the smaller array in memory until it matches the larger one's shape exactly",
+    "Lets arrays of different but compatible shapes combine without explicit copying",
+    "Converts all arrays in an expression to float64 so their dtypes match",
+    "Sends array operations to multiple cores so large arrays are processed in parallel"
+   ],
+   "answer": 1,
+   "explain": "Dimensions are aligned from the right; size-1 dimensions are stretched."
+  },
+  {
+   "q": "What does a pandas groupby with agg do?",
+   "options": [
+    "Joins two DataFrames on matching keys and summarizes the result",
+    "Pivots each column's values into new rows, one row per key value",
+    "Splits rows by key and computes summary statistics per group",
+    "Fills missing values in each column with that column's group mean"
+   ],
+   "answer": 2,
+   "explain": "groupby followed by aggregation computes per-group summaries."
+  },
+  {
+   "q": "Why use pandas Categorical dtype for a column with few distinct values?",
+   "options": [
+    "It reduces memory and can speed up grouping",
+    "It enables arithmetic on strings",
+    "It sorts the column automatically on every read",
+    "It prevents missing values"
+   ],
+   "answer": 0,
+   "explain": "Categories store integer codes plus one copy of each label."
+  },
+  {
+   "q": "Why is Parquet usually better than CSV for analytics?",
+   "options": [
+    "It is human readable, so files can be inspected in any text editor",
+    "It stores rows without a schema, so adding new columns never breaks readers",
+    "It holds more rows per file than CSV, which has a hard row limit",
+    "It is columnar, typed and compressed, so reads are smaller and faster"
+   ],
+   "answer": 3,
+   "explain": "Columnar storage lets engines read only needed columns with preserved types."
+  },
+  {
+   "q": "When would a Mann-Whitney U test be preferred over a t-test?",
+   "options": [
+    "When samples are paired and the differences are normally distributed",
+    "When there is only one sample to compare against a known mean",
+    "When data are not normally distributed or are ordinal",
+    "When comparing the slopes of two fitted regression lines"
+   ],
+   "answer": 2,
+   "explain": "Mann-Whitney is a rank-based non-parametric test."
+  },
+  {
+   "q": "Why is iterrows often a poor choice?",
+   "options": [
+    "It modifies the DataFrame in place, so the loop can corrupt the data",
+    "It is slow and can change dtypes by returning each row as a Series",
+    "It skips rows with missing values, so results can silently be incomplete",
+    "It only works on sorted indexes and raises an error on unsorted data"
+   ],
+   "answer": 1,
+   "explain": "Row-wise iteration loses vectorization and may upcast types."
+  },
+  {
+   "q": "Why can an int column become float in pandas when NaN appears?",
+   "options": [
+    "Classic integer dtypes cannot hold NaN, so values are upcast to float",
+    "pandas converts NaN to zero, which is stored as a float by default",
+    "pandas stores every numeric column as float internally, even integers",
+    "NaN rows are dropped and the remaining values are re-parsed as floats"
+   ],
+   "answer": 0,
+   "explain": "NumPy int arrays have no missing value, so float is used unless nullable Int64 is chosen."
+  },
+  {
+   "q": "In Matplotlib, what is the relationship between a Figure and Axes?",
+   "options": [
+    "Axes is the window that holds several Figures, each one a separate plotted line",
+    "A Figure is the whole canvas that holds one or more Axes where data is plotted",
+    "They are the same object; plt.figure and plt.axes return identical handles",
+    "A Figure holds only the title and legend, while Axes stores the underlying data"
+   ],
+   "answer": 1,
+   "explain": "Figure is the container; each Axes is a plot area with its own axis objects."
+  }
+ ]
+}

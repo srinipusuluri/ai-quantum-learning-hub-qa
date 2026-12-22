@@ -1,0 +1,115 @@
+{
+ "title": "Salesforce Platform Developer (Apex & SOQL) Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why should triggers be bulkified?",
+   "options": [
+    "Up to 200 records can arrive per invocation, so SOQL and DML must stay out of loops",
+    "Triggers fire once per record, so bulkified code simply lets them run in parallel faster",
+    "Bulk code avoids the need for tests",
+    "Loops are forbidden by the Apex compiler"
+   ],
+   "answer": 0,
+   "explain": "Placing SOQL or DML inside loops quickly hits per-transaction governor limits."
+  },
+  {
+   "q": "Which collection stores unique records keyed by Id for quick lookup?",
+   "options": [
+    "List<SObject>",
+    "Set<String>",
+    "Map<Id, SObject>",
+    "Array of Strings"
+   ],
+   "answer": 2,
+   "explain": "A Map provides key-based lookup, and the Map constructor accepts a list of SObjects."
+  },
+  {
+   "q": "What does the Test.startTest and Test.stopTest pair do?",
+   "options": [
+    "It disables all triggers and flows so only the tested method's own code runs",
+    "It commits the test data permanently so later test methods can reuse the records",
+    "Skips code coverage calculation",
+    "It resets governor limits and runs queued async work synchronously at stopTest"
+   ],
+   "answer": 3,
+   "explain": "Asynchronous jobs queued between them execute when stopTest is called."
+  },
+  {
+   "q": "What is the minimum Apex code coverage required to deploy to production?",
+   "options": [
+    "50 percent for each Apex class",
+    "75 percent across the org's Apex",
+    "90 percent for every Apex trigger",
+    "100 percent per package"
+   ],
+   "answer": 1,
+   "explain": "Deployment needs at least 75 percent overall coverage, with all tests passing."
+  },
+  {
+   "q": "Which approach protects dynamic SOQL from injection?",
+   "options": [
+    "Concatenate user input directly",
+    "Run the query in a trigger",
+    "Use bind variables or String.escapeSingleQuotes",
+    "Wrap the query in a try-catch block and log errors"
+   ],
+   "answer": 2,
+   "explain": "Bind variables keep input as data; escaping handles values that must be concatenated."
+  },
+  {
+   "q": "In a before insert trigger, how do you change a field on the records being saved without extra DML?",
+   "options": [
+    "Set the value on the Trigger.new records directly",
+    "Call update on Trigger.new at the end of the trigger",
+    "Query the records and update them",
+    "Use Trigger.oldMap to assign values"
+   ],
+   "answer": 0,
+   "explain": "Before triggers can modify the records in Trigger.new, and the changes save automatically."
+  },
+  {
+   "q": "What happens if a callout is made after DML in the same transaction?",
+   "options": [
+    "The pending DML is silently rolled back before the callout",
+    "A CalloutException for uncommitted work pending is thrown",
+    "The callout runs asynchronously",
+    "The governor limit doubles"
+   ],
+   "answer": 1,
+   "explain": "Callouts must precede DML, or be moved to async code such as Queueable."
+  },
+  {
+   "q": "When is Batch Apex the better choice than a synchronous method?",
+   "options": [
+    "Responding instantly to a user click on a Lightning page with a result",
+    "Running a quick validation on one record",
+    "Reading custom labels",
+    "Processing record volumes too large for a single transaction's limits"
+   ],
+   "answer": 3,
+   "explain": "Batch Apex splits work into chunks, each with its own governor limits."
+  },
+  {
+   "q": "What does the with sharing keyword on an Apex class enforce?",
+   "options": [
+    "Field-level security and object permissions automatically",
+    "Skipping all validation rules",
+    "The running user's record-level sharing rules",
+    "Running all methods asynchronously"
+   ],
+   "answer": 2,
+   "explain": "With sharing enforces sharing rules but does not itself enforce object or field permissions."
+  },
+  {
+   "q": "Which feature lets you catch limit-related problems early by reading consumption in code?",
+   "options": [
+    "The System.assert method",
+    "The Limits class, such as Limits.getQueries()",
+    "The Schema describe methods",
+    "The Test.setMock method"
+   ],
+   "answer": 1,
+   "explain": "Limits methods report current usage against governor limits during execution."
+  }
+ ]
+}

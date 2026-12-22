@@ -1,0 +1,115 @@
+{
+ "title": "Transformers — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What problem does positional encoding solve?",
+   "options": [
+    "Attention scores grow too large for long sequences",
+    "Self-attention alone has no notion of token order",
+    "Token embeddings cannot tell rare words from common ones",
+    "The decoder could otherwise see tokens that come later"
+   ],
+   "answer": 1,
+   "explain": "Attention is permutation-invariant, so position information must be injected; hiding later tokens is the causal mask's job."
+  },
+  {
+   "q": "In attention, how are queries, keys and values used?",
+   "options": [
+    "Keys are matched against values to weight a sum of the queries",
+    "Queries hold the vocabulary; keys and values hold position data",
+    "Values are matched against queries to decide which keys to drop",
+    "Queries are matched against keys to weight a sum of the values"
+   ],
+   "answer": 3,
+   "explain": "Query-key similarity scores pass through softmax and weight the value vectors."
+  },
+  {
+   "q": "Why are attention scores divided by the square root of the key dimension?",
+   "options": [
+    "To stop large dot products from saturating the softmax",
+    "To make each row of attention weights sum to exactly one",
+    "To divide the work evenly between the attention heads",
+    "To keep the output the same size as the input embeddings"
+   ],
+   "answer": 0,
+   "explain": "Scaling keeps gradients healthy; summing to one is what the softmax itself does."
+  },
+  {
+   "q": "What does multi-head attention allow?",
+   "options": [
+    "Processing several input sequences in parallel with shared weights",
+    "Splitting the vocabulary so each head predicts its own set of tokens",
+    "Attending to different relationships in several subspaces in parallel",
+    "Running attention several times in a row to refine the same output"
+   ],
+   "answer": 2,
+   "explain": "Each head can specialise in different patterns, and the results are concatenated and projected."
+  },
+  {
+   "q": "What does a causal mask do in a decoder?",
+   "options": [
+    "Prevents attention to padding tokens in the batch",
+    "Hides random input tokens so the model predicts them",
+    "Limits each token to a fixed window of nearby tokens",
+    "Prevents each token from attending to later tokens"
+   ],
+   "answer": 3,
+   "explain": "Predictions depend only on earlier positions, as autoregressive generation requires."
+  },
+  {
+   "q": "Which architecture is BERT?",
+   "options": [
+    "Encoder-only",
+    "Decoder-only",
+    "Encoder-decoder",
+    "Convolution-only"
+   ],
+   "answer": 0,
+   "explain": "BERT stacks encoder blocks with bidirectional attention; GPT-style models are decoder-only."
+  },
+  {
+   "q": "What is cross-attention used for?",
+   "options": [
+    "Letting encoder tokens attend to the decoder's outputs",
+    "Letting each attention head attend to other heads' outputs",
+    "Letting decoder tokens attend to the encoder's outputs",
+    "Letting tokens in one batch attend to another batch's tokens"
+   ],
+   "answer": 2,
+   "explain": "In encoder-decoder models, queries come from the decoder and keys/values from the encoder."
+  },
+  {
+   "q": "What does top-p (nucleus) sampling do?",
+   "options": [
+    "Samples from the p most likely tokens, where p is a whole number",
+    "Samples from the smallest token set whose total probability reaches p",
+    "Keeps only tokens whose own probability is at least p, then samples",
+    "Divides every logit by p before the softmax, like a temperature"
+   ],
+   "answer": 1,
+   "explain": "It adaptively truncates the distribution to the tokens covering probability mass p; a fixed count is top-k."
+  },
+  {
+   "q": "Why does grouped-query attention help inference?",
+   "options": [
+    "Groups of query heads share key/value heads, shrinking the KV cache",
+    "Queries are grouped by position, so attention cost becomes linear",
+    "Heads are pruned after training when their outputs look redundant",
+    "Each group of layers shares one set of attention weights to save memory"
+   ],
+   "answer": 0,
+   "explain": "Fewer KV heads cut memory and bandwidth during decoding with small quality loss."
+  },
+  {
+   "q": "How does the compute cost of standard self-attention grow with sequence length n?",
+   "options": [
+    "Linearly, O(n)",
+    "Logarithmically, O(log n)",
+    "Cubically, O(n^3)",
+    "Quadratically, O(n^2)"
+   ],
+   "answer": 3,
+   "explain": "Every token attends to every other, so the score matrix has n by n entries."
+  }
+ ]
+}

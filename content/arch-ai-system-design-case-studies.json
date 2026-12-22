@@ -1,0 +1,606 @@
+{
+ "title": "AI System Design Case Studies — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "Design enterprise search over 5 million internal documents across SharePoint, Confluence and Drive. What is the minimal architecture?",
+   "a": "Connectors with incremental sync, a parsing and chunking stage, an embedding model, a hybrid (vector plus keyword) index, a reranker and an LLM that answers with citations. The main pitfalls are stale content and ignoring source-system permissions, so carry ACLs into the index from day one.",
+   "topic": "Enterprise RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your RAG answers are correct in tests but employees report seeing snippets of documents they should not access. Where is the design flaw?",
+   "a": "Authorisation is probably applied after retrieval or only at the UI instead of as a filter at query time using the user's group memberships. Store ACL metadata per chunk, filter in the retrieval query, and re-sync permission changes quickly because stale ACLs leak data.",
+   "topic": "Enterprise RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you size the vector index for 5 million documents averaging 20 chunks each with 1024-dimension float32 embeddings?",
+   "a": "That is about 100 million vectors at roughly 4 KB each, so around 400 GB raw before index overhead. Quantisation (int8 or binary), lower dimensions or tiered storage can cut this by 4x to 30x at some recall cost, so measure recall before choosing.",
+   "topic": "Enterprise RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "Users ask questions that need information from 30 different documents (for example 'summarise all supplier risks'). Why does top-k RAG fail and what do you do?",
+   "a": "Top-k retrieval returns a handful of chunks and cannot cover aggregate questions. Use map-reduce summarisation over pre-computed per-document summaries, hierarchical indexes, or an agentic loop that iterates over a metadata-filtered document set, accepting higher latency and cost.",
+   "topic": "Enterprise RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a copilot that suggests replies to customer support agents. What are the key components?",
+   "a": "Ticket context ingestion, retrieval over the knowledge base and past resolved tickets, an LLM drafting step with tone and policy instructions, and an agent UI to edit and accept drafts. Log acceptance and edit distance as feedback, and keep a human in the loop so wrong drafts never reach the customer unreviewed.",
+   "topic": "Support copilot",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you measure whether a support copilot is actually helping?",
+   "a": "Track agent-level outcomes such as handle time, first-contact resolution, draft acceptance rate and edit distance, plus customer CSAT, ideally via an A/B test across agents. Watch for deflection that merely shifts effort or for agents blindly accepting drafts, which inflates acceptance without improving quality.",
+   "topic": "Support copilot",
+   "level": "Beginner"
+  },
+  {
+   "q": "A customer-facing support bot must never promise refunds outside policy. How do you design for that?",
+   "a": "Keep policy decisions in deterministic code or a rules service that the LLM calls as a tool, rather than letting the model decide. Add an output check for commitment language, and escalate to a human for any money-related action.",
+   "topic": "Support copilot",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main parts of an AI code completion feature in an IDE?",
+   "a": "A context builder (current file, cursor position, related files), a low-latency code model, a ranking and filtering step, and an IDE client that debounces and streams suggestions. Latency is critical, since completions are useless if they arrive after the developer keeps typing.",
+   "topic": "Coding assistant",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you give a coding assistant useful context from a 2-million-line repository?",
+   "a": "Index the repo with symbol-aware chunking and embeddings plus keyword and dependency-graph lookups, then retrieve files related to the open file and the query. Prioritise recently edited and imported files and respect a strict token budget, since dumping more code usually reduces quality.",
+   "topic": "Coding assistant",
+   "level": "Mid"
+  },
+  {
+   "q": "A coding agent can run shell commands and edit files. How do you design its sandbox and approvals?",
+   "a": "Run it in an ephemeral container or microVM with no production credentials, restricted network egress, resource limits and a scoped filesystem. Require human approval for destructive or out-of-scope actions, and record every command for audit; the pitfall is trusting repo content, which can contain prompt injections.",
+   "topic": "Coding assistant",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate a coding assistant offline before shipping a new model version?",
+   "a": "Run a task suite with executable checks such as unit tests (pass@k on repo-specific tasks), plus a review of style and security findings. Complement it with a small online canary measuring acceptance rate and retained code, because benchmark scores often do not match your codebase.",
+   "topic": "Coding assistant",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a multi-agent workflow that produces a market research report. Which roles would you define?",
+   "a": "A planner that decomposes the question, researcher agents that search and extract evidence in parallel, a writer that synthesises and a critic or fact-checker that verifies claims against sources. Keep a shared state with citations and limit steps and budget so it terminates.",
+   "topic": "Multi-agent research",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your multi-agent research system sometimes produces confident claims without sources. What controls would you add?",
+   "a": "Require each claim to link to a retrieved passage, run a verifier that checks claim-to-evidence entailment, and drop or flag unsupported statements. Store evidence in structured state rather than free text so the writer cannot invent citations.",
+   "topic": "Multi-agent research",
+   "level": "Mid"
+  },
+  {
+   "q": "Parallel research agents cost 15x the tokens of a single agent for a modest quality gain. How do you decide if it is worth it?",
+   "a": "Compare quality uplift per dollar on a representative eval set against a single-agent baseline, and segment by task complexity. Route only broad or high-value queries to the multi-agent path, and cap parallelism, because many tasks do not benefit from the extra coordination overhead.",
+   "topic": "Multi-agent research",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a pipeline that extracts fields from 100,000 scanned invoices per day.",
+   "a": "Ingest to object storage, OCR or layout model, LLM or specialised extractor producing structured JSON, schema and business-rule validation, then human review for low-confidence cases. Track field-level accuracy and use confidence thresholds to balance automation rate against errors.",
+   "topic": "Document processing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Invoice extraction accuracy is 96% overall, but finance says that is not good enough. What do you look at?",
+   "a": "Break accuracy down by field and vendor, since an amount error matters far more than a typo in a description. Add cross-field checks (line items sum to total), route uncertain fields to review, and report an error cost per document rather than a single accuracy figure.",
+   "topic": "Document processing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle documents in 40 languages, mixed layouts and handwritten notes in one pipeline?",
+   "a": "Use a router that classifies document type and language, then dispatches to specialised OCR or vision-language models, with a general fallback. Maintain per-segment evaluation sets because aggregate metrics hide weak segments, and budget for much higher human-review volume on handwriting.",
+   "topic": "Document processing",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a personalised content feed for a mobile app. What is the standard architecture?",
+   "a": "Candidate generation (collaborative filtering, embeddings, trending), a ranking model that scores candidates using user and item features, and a re-ranking layer for diversity and business rules. Serve from a low-latency store and log impressions and engagement for training.",
+   "topic": "Recommendation feed",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you balance engagement with long-term user satisfaction in a feed?",
+   "a": "Optimise multi-objective rankers with signals beyond clicks, such as dwell time, explicit feedback, return rate and complaints. Add diversity and exploration constraints and validate with long-running holdouts, since click-only optimisation often drives clickbait.",
+   "topic": "Recommendation feed",
+   "level": "Mid"
+  },
+  {
+   "q": "Offline NDCG improved by 8% but the online A/B test shows no lift. What are likely causes?",
+   "a": "Offline logs reflect previous model exposure bias, so the metric rewards items users could already see. Other causes are training-serving skew, latency regressions, novelty effects and a mismatch between the offline label and the online goal; use counterfactual evaluation and interleaving to diagnose.",
+   "topic": "Recommendation feed",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a real-time card fraud detection system with a 100 ms decision budget.",
+   "a": "Stream the transaction through a feature service (velocity counters, device and merchant features), a fast model such as gradient boosting, and a rules layer for hard blocks, returning approve, decline or step-up. Keep features precomputed in a low-latency store and log all decisions for retraining.",
+   "topic": "Fraud detection",
+   "level": "Beginner"
+  },
+  {
+   "q": "Fraud labels arrive 30-90 days late via chargebacks. How does that affect model design?",
+   "a": "Training data is always stale and recent fraud patterns are unlabeled, so you use early proxy signals (disputes, analyst reviews), time-based splits and frequent retraining on matured cohorts. Add anomaly detection and rules to react to new attack patterns before labels arrive.",
+   "topic": "Fraud detection",
+   "level": "Mid"
+  },
+  {
+   "q": "Adversaries adapt to your fraud model. How do you design for an adversarial setting?",
+   "a": "Layer defences (rules, models, graph features, device intelligence), avoid exposing decision reasons to the customer, and monitor feature drift for sudden attack shifts. Maintain a fast path to ship rules, use champion/challenger models and keep a random exploration holdout so you can measure what you are missing.",
+   "topic": "Fraud detection",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a real-time voice assistant. What is the pipeline?",
+   "a": "Streaming speech-to-text, an LLM or dialogue manager, tools if needed, and streaming text-to-speech, with voice activity detection and barge-in handling. Overlap the stages by streaming tokens to TTS as soon as sentences form to keep the response gap low.",
+   "topic": "Voice assistant",
+   "level": "Beginner"
+  },
+  {
+   "q": "What latency budget would you set for a conversational voice agent, and how do you hit it?",
+   "a": "Aim for roughly 500-1000 ms from end of user speech to first audio, split across endpointing, STT finalisation, first LLM token and TTS first byte. Use streaming everywhere, warm connections, a smaller or faster model, and filler or acknowledgement audio when tools are slow.",
+   "topic": "Voice assistant",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle interruptions (barge-in) and false endpointing in a voice agent?",
+   "a": "Run VAD and an endpointing model that waits for semantic completeness, and cancel TTS playback and in-flight LLM generation immediately when real user speech is detected. Tune against echo (the agent hearing itself) and noise, and record what the agent actually said so context stays consistent after interruption.",
+   "topic": "Voice assistant",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a content moderation system for user-generated posts.",
+   "a": "A fast classifier or LLM screens every post, with thresholds creating three outcomes: auto-allow, auto-remove, or send to human review. Add user reporting, appeals, audit logs and policy-versioned decisions.",
+   "topic": "Content moderation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a sudden spike of new abuse content that the model has never seen?",
+   "a": "Use hash matching and rules for rapid blocking, lower thresholds temporarily with more human review, and fast-track labeled examples into a retraining or prompt-update cycle. Keep a rapid-response path that does not need a full model release.",
+   "topic": "Content moderation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep moderation consistent across languages and cultures at scale?",
+   "a": "Define policy in a versioned rubric with examples, use multilingual models and local reviewers, and measure precision and recall per language and region. Pitfalls are over-flagging dialects and under-enforcing low-resource languages, so evaluate each separately.",
+   "topic": "Content moderation",
+   "level": "Mid"
+  },
+  {
+   "q": "What does an internal LLM evaluation platform need to provide?",
+   "a": "Dataset management, a way to run prompts or models over datasets, scorers (code, LLM judge, human), versioned results and comparison dashboards. Integration with CI so changes are gated by eval results is what makes it useful in practice.",
+   "topic": "LLM evaluation platform",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design an LLM-as-judge pipeline that teams can trust?",
+   "a": "Use clear rubrics, calibrate the judge against human labels, randomise answer order for pairwise comparisons and track agreement over time. Pin the judge model version, because a silent judge change shifts every score.",
+   "topic": "LLM evaluation platform",
+   "level": "Mid"
+  },
+  {
+   "q": "Evaluation costs are exploding because every pull request runs 20,000 judged examples. How do you restructure?",
+   "a": "Tier the suite: a small fast smoke set per PR, a stratified medium set nightly, and the full set before releases. Cache outputs for unchanged prompt/model/input combinations, use sampling with confidence intervals, and use cheaper judges after validating agreement with the stronger judge.",
+   "topic": "LLM evaluation platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "What problems does an AI gateway solve for a company with many teams using LLMs?",
+   "a": "It centralises authentication, rate limits, key management, logging, cost attribution, model routing and policy enforcement behind one API. This avoids every team shipping API keys and duplicated retry logic, at the price of a new critical dependency.",
+   "topic": "AI gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you implement fallback across providers in an AI gateway?",
+   "a": "Define ordered model routes with health checks and timeouts, retry on transient errors and fail over on outages or rate limits. Normalise request formats and handle behavioural differences (tool calling, context length, safety filters), since a naive swap can silently change output quality.",
+   "topic": "AI gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make the AI gateway itself not a single point of failure or a latency tax?",
+   "a": "Deploy it stateless across zones or regions with autoscaling, keep policy checks local with cached config, and stream responses without buffering. Fail open or closed deliberately per policy, add per-tenant concurrency limits and keep overhead to a few milliseconds.",
+   "topic": "AI gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a multi-tenant SaaS copilot where each customer has private data. What is the key rule?",
+   "a": "Tenant isolation must be enforced at every layer: per-tenant data partitions or filters in retrieval, scoped credentials for tools, and tenant-tagged logs and caches. Never let a shared cache or prompt carry one tenant's data into another's request.",
+   "topic": "Multi-tenant copilot",
+   "level": "Beginner"
+  },
+  {
+   "q": "Large tenants want dedicated infrastructure and small ones share. How do you design this?",
+   "a": "Build a tiered model: a shared pool with logical isolation for most tenants and dedicated indexes, keys or deployments for premium or regulated ones, all behind the same control plane. Parameterise by tenant config to avoid forked code, and use per-tenant quotas to stop noisy neighbours.",
+   "topic": "Multi-tenant copilot",
+   "level": "Mid"
+  },
+  {
+   "q": "A noisy tenant triggers rate limits that degrade all tenants of your copilot. How do you fix it architecturally?",
+   "a": "Introduce per-tenant token and request budgets with fair-share queueing and priority classes, and separate provider quota pools for tiers. Add backpressure and clear degradation (shorter answers, smaller models) before hard failure.",
+   "topic": "Multi-tenant copilot",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you personalise an LLM assistant for each user without retraining a model?",
+   "a": "Store user preferences and facts as structured memory and retrieve relevant parts into the prompt. Let users view, edit and delete memory, and avoid storing sensitive data without consent.",
+   "topic": "Personalisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide what to remember about a user in long-term assistant memory?",
+   "a": "Extract durable, useful facts (preferences, ongoing projects) with a policy that excludes sensitive categories, deduplicate and timestamp them, and expire stale items. Verify extracted memories where errors would matter, since a wrong memory is repeated indefinitely.",
+   "topic": "Personalisation",
+   "level": "Mid"
+  },
+  {
+   "q": "Design semantic search for an e-commerce catalogue with 20 million products.",
+   "a": "Embed product text and images, use hybrid retrieval with keyword and filters such as price and stock, then rerank using behavioural signals. Updates to price and inventory should flow via fast attribute updates, not re-embedding.",
+   "topic": "Semantic search",
+   "level": "Beginner"
+  },
+  {
+   "q": "Hybrid search returns good results for descriptive queries but misses exact SKUs and brand names. Why, and what is the fix?",
+   "a": "Dense embeddings blur exact tokens, so identifiers need lexical matching. Combine BM25 with vectors using rank fusion, add query classification to up-weight exact matching for codes, and handle synonyms and spelling in an analyzer.",
+   "topic": "Semantic search",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a continuous relevance evaluation loop for search without constant manual labelling?",
+   "a": "Combine a curated judgement set, click and conversion logs with position-bias correction, and LLM-generated relevance labels validated on a human-labeled sample. Track NDCG and zero-result rate per query segment and use interleaving for online comparisons.",
+   "topic": "Semantic search",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a demand forecasting service for 50,000 SKUs across 500 stores.",
+   "a": "Build hierarchical forecasts, with a global model using features such as seasonality, price, promotions and holidays, and a data pipeline producing daily forecasts into a store. Use backtesting on rolling windows and publish prediction intervals, not just point estimates.",
+   "topic": "Forecasting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle new products and promotions in a forecasting system?",
+   "a": "For new items use attributes and similar-item analogies (cold start) within a global model, and include promotion calendars as features. Track forecast bias separately for promoted periods, since they are where errors cost most.",
+   "topic": "Forecasting",
+   "level": "Mid"
+  },
+  {
+   "q": "Where would an LLM add value in a forecasting platform, and where would it be a bad idea?",
+   "a": "LLMs can explain forecasts, summarise drivers, parse planner notes into structured features and answer questions over results. Using an LLM to generate the numeric forecast itself is generally a poor choice versus purpose-built statistical or ML models, which are cheaper, calibrated and testable.",
+   "topic": "Forecasting",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design an image generation service for marketing teams.",
+   "a": "An API with queueing, GPU workers running diffusion models, prompt and output safety filters, asset storage with a CDN, and user history. Because generation takes seconds to minutes, use asynchronous jobs with status polling or webhooks.",
+   "topic": "Image generation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage GPU capacity for bursty image generation traffic?",
+   "a": "Separate interactive from batch queues, autoscale on queue depth with warm pools to hide model load time, and use priority and per-user quotas. Consider spot instances for batch work and smaller or distilled models for previews.",
+   "topic": "Image generation",
+   "level": "Mid"
+  },
+  {
+   "q": "What safety and rights controls does a commercial image generation service need?",
+   "a": "Input prompt screening, output classifiers for unsafe content and likeness, watermarking or provenance metadata, and licensing-aware training data policies. Log requests for abuse investigation and provide a takedown process, since legal exposure differs by jurisdiction.",
+   "topic": "Image generation",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a batch inference platform for scoring 200 million records nightly.",
+   "a": "Partition input in object storage, run distributed workers (Spark or a job queue) with the model loaded once per worker, write results to a table, and add checkpointing for retries. Make jobs idempotent so a failed partition can be safely rerun.",
+   "topic": "Batch inference",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is batch LLM inference preferable to online, and how does it change the design?",
+   "a": "When results are not needed immediately, such as enrichment, classification or summarisation of backlogs, batch allows discounted batch APIs or saturating GPUs with large batches. You can sort by length, retry failures in bulk, and prioritise throughput and cost over latency.",
+   "topic": "Batch inference",
+   "level": "Mid"
+  },
+  {
+   "q": "A nightly batch job occasionally does not finish before the morning deadline. How do you make it dependable?",
+   "a": "Set a deadline-aware design: monitor progress, parallelise with elastic capacity, prioritise high-value records first and keep a partial-results publish path. Add alerts on projected completion time, and cap per-record retries to avoid poison records stalling the job.",
+   "topic": "Batch inference",
+   "level": "Mid"
+  },
+  {
+   "q": "Why would a company building real-time ML introduce a feature store?",
+   "a": "It provides one definition of each feature for both offline training and online serving, which prevents training-serving skew and enables reuse across teams. It adds operational complexity, so it pays off mainly when several models share features or latency matters.",
+   "topic": "Feature store",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you do point-in-time correct training data from a feature store?",
+   "a": "Join each training label with feature values as they were at the label's event time, using timestamped feature history, never the latest values. Otherwise future information leaks into training and offline metrics look better than production.",
+   "topic": "Feature store",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an internal platform that lets teams build agents with tool access. What are the core services?",
+   "a": "An agent runtime, a tool registry with schemas, an identity and permissions layer, a model gateway, memory and state storage, observability and an evaluation harness. Central policy enforcement is the main reason to build a platform rather than letting each team roll its own.",
+   "topic": "Agent platform",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should tool permissions work in an agent platform?",
+   "a": "Give each agent its own identity, grant least-privilege scopes per tool, and act on behalf of the end user using delegated, short-lived credentials where possible. Require approvals for high-risk actions and keep an audit log linking each tool call to a user and a run.",
+   "topic": "Agent platform",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop one compromised tool output from hijacking an agent and escalating privileges?",
+   "a": "Treat tool outputs as untrusted data: separate instructions from data, restrict which tools can follow others, limit scopes by task and require confirmation for side effects. Add output filtering and anomaly detection on tool call patterns, because prompt injection cannot be fully prevented by prompting alone.",
+   "topic": "Agent platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your LLM feature costs $0.40 per user per day and the plan yields $0.20. What levers do you pull first?",
+   "a": "Reduce tokens through shorter prompts and context, cache repeated requests, route simple tasks to cheaper models, and cap output length. Then add per-user quotas and measure cost per successful task rather than per request.",
+   "topic": "Cost-controlled LLM product",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build an LLM cost model for a new feature?",
+   "a": "Estimate requests per user, average input and output tokens, retry rate and model prices, then add embedding, retrieval, storage and evaluation costs. Model p50 and p95 usage, because heavy users and long contexts often dominate spend.",
+   "topic": "Cost-controlled LLM product",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design usage-based pricing or throttling that protects margin without wrecking the user experience?",
+   "a": "Meter by a unit that tracks cost (credits weighted by model and token usage), offer soft limits with warnings and degrade gracefully to cheaper models before blocking. Analyse the usage distribution so the top few percent of users do not erode margin.",
+   "topic": "Cost-controlled LLM product",
+   "level": "Mid"
+  },
+  {
+   "q": "A chatbot gets 10 million messages a day. How do you estimate peak requests per second?",
+   "a": "Divide by 86,400 for roughly 115 requests per second on average, then apply a peak factor of 3-10x based on traffic shape, giving a design target of several hundred requests per second. Then convert to concurrent generations using average response time.",
+   "topic": "Capacity estimation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Estimate how many GPUs you need for 300 requests per second with 500 input and 300 output tokens each.",
+   "a": "That is roughly 150k input and 90k output tokens per second. Divide by the measured throughput per GPU for your model and batch settings (benchmark it, since numbers vary widely) and add headroom for peaks and failures; decode is usually the bottleneck.",
+   "topic": "Capacity estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a GPU cluster sized by average tokens per second still fail under real traffic?",
+   "a": "Long contexts consume KV-cache memory, limiting concurrency, and tail latency from queueing appears under bursts. Size for concurrent sequences and memory, not just throughput, and test with a realistic length distribution.",
+   "topic": "Capacity estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "A chat feature must show the first token within 1.5 seconds. How do you allocate the budget?",
+   "a": "Break it into network and auth, retrieval, prompt assembly, queueing and model time to first token, giving each an explicit limit. Measure each stage and parallelise independent steps such as retrieval and guardrail checks.",
+   "topic": "Latency budgets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Retrieval plus reranking takes 900 ms and dominates your budget. What options do you have?",
+   "a": "Run searches in parallel, reduce rerank candidates, use a smaller or distilled reranker, cache frequent queries and move the index closer to the application. You can also stream a preliminary answer or show progress while heavier steps complete.",
+   "topic": "Latency budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do p99 latencies matter more than the average for agentic workflows?",
+   "a": "Multi-step flows multiply the chance of hitting a slow call, so end-to-end tail latency is much worse than the per-call tail. Use timeouts, hedged requests, parallel tool calls and step-count limits, and set SLOs on end-to-end task time.",
+   "topic": "Latency budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "What kinds of caching can be used in an LLM application?",
+   "a": "Exact-match response caching, semantic caching for similar queries, embedding caches, retrieval result caches and provider prompt caching for repeated prefixes. Each has different freshness and correctness risk.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the risks of semantic caching for answers?",
+   "a": "A similar but not identical question may receive a wrong cached answer, and cached answers may be stale or leak across users or tenants. Mitigate with high similarity thresholds, scoping by tenant and permission, TTLs and excluding personalised or time-sensitive queries.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you structure prompts to maximise provider-side prompt cache hits?",
+   "a": "Place stable content (system instructions, tool definitions, reference documents) at the start and variable user content at the end, and keep the prefix byte-identical across calls. Avoid putting timestamps or per-user data early in the prompt, and check current provider rules for minimum lengths and TTLs.",
+   "topic": "Caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "What fallback options exist when the main LLM is unavailable?",
+   "a": "Retry with backoff, switch to a secondary model or provider, serve cached results, or degrade to a non-AI path such as search results or a static message. Decide per feature which is acceptable.",
+   "topic": "Fallback",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide when to fail over to a secondary model automatically?",
+   "a": "Use health signals such as error rates, timeouts and latency percentiles with a circuit breaker, and fail over after thresholds are crossed. Test the secondary regularly on your eval set, since an untested fallback may behave badly when needed.",
+   "topic": "Fallback",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the risks of silent fallback to a weaker model, and how do you manage them?",
+   "a": "Quality can drop unnoticed, outputs may break format or tool-calling expectations, and safety behaviour may differ. Tag responses with the model used, monitor quality metrics per route and disable high-risk actions when running on the fallback.",
+   "topic": "Fallback",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you roll out a new LLM version to production?",
+   "a": "Evaluate offline on a golden set, run in shadow mode, then canary to a small percentage with monitoring, and expand gradually. Keep one-click rollback and compare quality, latency and cost at each stage.",
+   "topic": "Rollout",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do you monitor during a canary of a new prompt or model?",
+   "a": "Task success proxies, user feedback, refusal and error rates, latency, cost per request, format-validity failures and safety flags, compared against the control cohort. Define abort thresholds before starting.",
+   "topic": "Rollout",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you roll out a model change when quality cannot be measured automatically and users depend on consistent behaviour?",
+   "a": "Use staged exposure with human review samples, opt-in beta cohorts and clear release notes, and consider pinning versions for customers who need stability. Offer a version sunset schedule so enterprises can validate before forced migration.",
+   "topic": "Rollout",
+   "level": "Advanced"
+  },
+  {
+   "q": "Where do guardrails belong in a customer-facing LLM system?",
+   "a": "On input (injection and PII checks), around tool calls (permission and parameter validation) and on output (safety, format and policy checks). Layered checks are more robust than relying on the model's instructions alone.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "Output guardrails add 400 ms latency to every response. How do you reduce impact?",
+   "a": "Run checks in parallel with generation where possible, use small fast classifiers, apply heavy checks only for risky intents and stream with chunk-level checking. Accept that some streamed content may need retraction logic.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a chatbot for a bank where hallucinated answers are unacceptable. What approach?",
+   "a": "Constrain it to grounded answers from approved content with citations, refuse when retrieval confidence is low, and use deterministic flows for transactions. Add compliance review of the content, audit logs and escalation to humans.",
+   "topic": "Customer-facing chat",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a meeting summarisation feature. What components are required?",
+   "a": "Audio capture, speech-to-text with speaker labels, chunking for long transcripts, an LLM generating summaries and action items, and a way to edit and share. Consent and retention policies are essential.",
+   "topic": "Summarisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "A two-hour meeting transcript exceeds practical context limits and summaries miss details. What do you do?",
+   "a": "Use map-reduce or hierarchical summarisation over segments, then merge, with extraction of decisions and action items as a separate pass. Preserve timestamps so users can verify points against the source.",
+   "topic": "Summarisation",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a natural-language analytics assistant over a company warehouse with 3,000 tables.",
+   "a": "Use a semantic layer or curated schema subset, retrieve relevant tables and example queries, generate SQL, validate it with a parser and dry run, and execute with read-only least-privilege credentials. Show the SQL so users can verify, since silent wrong numbers erode trust fast.",
+   "topic": "Text-to-SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop an NL-to-SQL assistant from producing plausible but wrong metrics?",
+   "a": "Route metric requests through governed definitions in a semantic layer instead of free-form joins, add test questions with known answers and flag ambiguity by asking clarifying questions. Cross-check results against dashboards where they exist.",
+   "topic": "Text-to-SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why stream LLM responses to the client and what must the backend handle?",
+   "a": "Streaming lowers perceived latency since users read as tokens arrive. The backend must support server-sent events or websockets, handle cancellation, partial failures and moderation of incomplete output.",
+   "topic": "Streaming UX",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should every trace of an LLM request include for debugging?",
+   "a": "Request and user identifiers, model and version, prompt template version, retrieved chunks, tool calls, token counts, latencies per stage, cost and the final output, with PII handling applied. This makes it possible to replay and diagnose bad answers.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "Design the data flow for an AI feature that processes patient notes under strict privacy rules.",
+   "a": "Keep data in an approved region, use a provider contract with no training on data and appropriate retention, minimise and redact identifiers before calls and encrypt at rest and in transit. Add access logging, role-based access and a documented data-protection assessment.",
+   "topic": "Data privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you support a user's right to deletion when their data was used in embeddings, logs and memory?",
+   "a": "Maintain a data map linking user IDs to every derived store (chunks, embeddings, logs, caches, memory), and implement deletion jobs across them with verification. Training a model on that data is far harder to undo, so avoid training on personal data unless consent and unlearning plans exist.",
+   "topic": "Data privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should you choose a workflow over an autonomous agent in a system design?",
+   "a": "Prefer a fixed workflow when steps are known, predictable and need testability and bounded cost. Use agents only where the path depends on intermediate results, and wrap them with limits, since autonomy adds variance and cost.",
+   "topic": "Hybrid architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an AI system that triages 50,000 inbound emails per hour into queues and drafts replies.",
+   "a": "Ingest via a queue, classify with a small model, extract entities, route and draft with a larger model only where useful, with priority lanes and dead-letter handling. Scale consumers on queue depth and keep idempotency keys so retries do not double-send.",
+   "topic": "Event-driven AI",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a review queue for AI outputs that need approval before release.",
+   "a": "Prioritise by risk and confidence, show the evidence and source, capture structured decisions and edits, and track reviewer agreement and turnaround time. Feed corrections back into evaluation and training data.",
+   "topic": "Human-in-the-loop",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the first thing to establish before designing an AI feature?",
+   "a": "The user problem, success metric and constraints such as latency, cost, accuracy, data availability and risk. Without these, architecture choices have nothing to be judged against.",
+   "topic": "Requirements",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your team can call a hosted frontier model or host an open-weight model. How do you decide?",
+   "a": "Compare quality on your tasks, volume-based unit cost, data residency needs, latency, customisation needs and the team's ability to operate GPUs. Hosted APIs usually win early, while self-hosting makes sense at high steady volume or strict control requirements.",
+   "topic": "Build vs buy",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an HR policy assistant. What makes it different from a general chatbot?",
+   "a": "Answers must come from the current approved policy documents with citations, may depend on employee location or role, and sensitive questions should route to humans. Version the policies so answers reflect the effective date.",
+   "topic": "Knowledge assistants",
+   "level": "Beginner"
+  },
+  {
+   "q": "An assistant gives different answers for the same policy question depending on phrasing. How do you improve consistency?",
+   "a": "Lower the temperature, retrieve more consistently via query rewriting, and use a structured answer template grounded in the same passages. Add paraphrase test sets to your evaluation to catch inconsistencies.",
+   "topic": "Knowledge assistants",
+   "level": "Mid"
+  },
+  {
+   "q": "A user cancels a long-running agent task midway. What must the system do?",
+   "a": "Propagate cancellation to the runtime, stop model calls and tool executions, and clean up or compensate for partial side effects. Persist run state so the user sees what was completed.",
+   "topic": "Streaming agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design an agent workflow that runs for hours and survives crashes.",
+   "a": "Use a durable execution engine or persisted state machine that checkpoints after each step, with idempotent tool calls and retry policies. Include human-wait states and timeouts, so the workflow resumes rather than restarts.",
+   "topic": "Long-running workflows",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a system that detects when an LLM answer is probably unreliable?",
+   "a": "Combine signals such as retrieval score, self-consistency across samples, verifier model checks and citation coverage, then calibrate against labeled outcomes. Use the signal to abstain, hedge or escalate, not just to log.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "Which online metrics tell you an AI assistant is succeeding?",
+   "a": "Task completion rate, thumbs up/down, retention of users, escalation rate and cost per resolved task. Pair them with guardrail metrics such as complaints and error rates, so improvements in one area do not hide harm in another.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your LLM app grows 20x in three months and provider rate limits are the bottleneck. What is your plan?",
+   "a": "Negotiate higher limits or provisioned capacity, add multiple regions or providers via a gateway, apply caching and model routing to reduce calls, and queue non-urgent work. Introduce per-feature quotas so critical flows keep capacity.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build an ingestion pipeline that keeps embeddings consistent after source documents change?",
+   "a": "Track content hashes per document, re-chunk and re-embed only changed documents, delete stale chunks by document ID and version the index. Run reconciliation jobs to detect drift between source and index.",
+   "topic": "Data pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a system that answers questions about engineering PDFs containing diagrams, tables and charts.",
+   "a": "Parse layout to separate text, tables and figures, caption or embed figures with a vision-language model and store structured tables, then retrieve across modalities and answer with references to page regions. Parsing quality is usually the bottleneck, so evaluate extraction separately from generation.",
+   "topic": "Multimodal",
+   "level": "Advanced"
+  }
+ ]
+}

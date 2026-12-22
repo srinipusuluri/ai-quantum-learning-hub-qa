@@ -1,0 +1,606 @@
+{
+ "title": "Advanced Python — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What methods make an object an iterator?",
+   "a": "An iterator implements `__iter__` (returning itself) and `__next__`, which returns the next value or raises `StopIteration` when exhausted.",
+   "topic": "Iterators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a for loop work under the hood?",
+   "a": "It calls `iter(obj)` to get an iterator, then repeatedly calls `next()` on it until `StopIteration` is raised, which ends the loop silently.",
+   "topic": "Iterators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can you only iterate a generator once?",
+   "a": "A generator is its own iterator and keeps its execution state; once it has run to completion further `next()` calls just raise `StopIteration`, so you must create a new generator to start over.",
+   "topic": "Iterators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the two-argument form of iter()?",
+   "a": "`iter(callable, sentinel)` calls the callable repeatedly with no arguments and stops when it returns the sentinel, e.g. `iter(lambda: f.read(4096), b'')` to read a file in chunks.",
+   "topic": "Iterators",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do send(), throw() and close() work on a generator?",
+   "a": "`send(v)` resumes the generator and makes the paused `yield` expression evaluate to `v`; `throw(exc)` raises an exception at the yield point; `close()` raises `GeneratorExit` there so cleanup in `finally` can run.",
+   "topic": "Generators",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a generator return value do, and how is it accessed?",
+   "a": "A `return x` inside a generator ends it with `StopIteration(x)`; the value is exposed as `e.value` and is what `yield from` evaluates to in a delegating generator.",
+   "topic": "Generators",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use a generator pipeline instead of building lists?",
+   "a": "Each stage lazily pulls one item at a time, so memory stays constant and work starts immediately; the trade-off is no random access and single-pass consumption.",
+   "topic": "Generators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between yield and return in a function?",
+   "a": "`return` ends the function and gives back one value, while `yield` pauses it, hands a value to the caller and later resumes from the same point with local state intact.",
+   "topic": "Generators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens if a generator is garbage collected while suspended?",
+   "a": "Python calls `close()` on it, raising `GeneratorExit` at the paused `yield`, so `try/finally` blocks and context managers inside it do execute, though timing depends on reference counting in CPython.",
+   "topic": "Generators",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a decorator that accepts arguments?",
+   "a": "Add an outer factory function that takes the arguments and returns the actual decorator, giving three nested layers: factory, decorator, and wrapper, with `functools.wraps` on the wrapper.",
+   "topic": "Decorators",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a class be used as a decorator?",
+   "a": "Implement `__init__(self, func)` to store the function and `__call__` to wrap behaviour; call `functools.update_wrapper(self, func)` so metadata is preserved.",
+   "topic": "Decorators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decorate methods correctly with a class-based decorator?",
+   "a": "Plain class instances are not descriptors, so they do not bind `self`; implement `__get__` (for example returning `functools.partial(self, instance)` or `types.MethodType`) so the decorated method receives its instance.",
+   "topic": "Decorators",
+   "level": "Advanced"
+  },
+  {
+   "q": "In what order are stacked decorators applied?",
+   "a": "The decorator closest to the function is applied first, so `@a @b def f` equals `f = a(b(f))`, meaning `a` wraps the result of `b` and runs outermost at call time.",
+   "topic": "Decorators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a class decorator and what is it used for?",
+   "a": "It is a callable applied to a class at definition time, receiving and usually returning the class; `@dataclass` is the classic example, adding generated methods.",
+   "topic": "Decorators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does functools.singledispatch do?",
+   "a": "It turns a function into a generic function that dispatches on the type of its first argument, with implementations registered via `@fn.register`, offering open extension without isinstance chains.",
+   "topic": "Decorators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do __enter__ and __exit__ do?",
+   "a": "`__enter__` runs on entering the `with` block and its return value is bound by `as`; `__exit__` always runs on leaving, receiving exception info, and can suppress the exception by returning a truthy value.",
+   "topic": "Context managers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does contextlib.contextmanager work?",
+   "a": "It turns a generator with a single `yield` into a context manager: code before the yield is setup, the yielded value is bound by `as`, and code after (ideally in `try/finally`) is teardown.",
+   "topic": "Context managers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is contextlib.ExitStack for?",
+   "a": "It manages a dynamic number of context managers or callbacks, entering them as needed and unwinding them in reverse order, e.g. opening a variable list of files in one `with`.",
+   "topic": "Context managers",
+   "level": "Mid"
+  },
+  {
+   "q": "How should __exit__ treat exceptions and when should it return True?",
+   "a": "Return True only when you deliberately handle and swallow the exception; otherwise return a falsy value so the original exception propagates, and never raise a new one without chaining unless intended.",
+   "topic": "Context managers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do async context managers differ?",
+   "a": "They implement `__aenter__` and `__aexit__` as coroutines and are used with `async with`, allowing awaiting during setup and teardown, such as acquiring a connection from a pool.",
+   "topic": "Context managers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a closure cell?",
+   "a": "It is the storage object that lets an inner function keep a variable from an enclosing scope alive after the outer function returns; inspect them via `func.__closure__`.",
+   "topic": "Closures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the late-binding closure gotcha in loops?",
+   "a": "Closures capture variables, not values, so lambdas created in a loop all see the final loop value; fix it with a default argument like `lambda i=i: i` or `functools.partial`.",
+   "topic": "Closures",
+   "level": "Mid"
+  },
+  {
+   "q": "What do nonlocal and global do?",
+   "a": "They declare that assignment targets a name in the enclosing function scope (`nonlocal`) or module scope (`global`) rather than creating a new local variable.",
+   "topic": "Closures",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does UnboundLocalError happen when a name is read before assignment in a function?",
+   "a": "If a name is assigned anywhere in a function, the compiler treats it as local for the whole body, so reading it before the assignment fails even if a global with that name exists.",
+   "topic": "Scoping",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do comprehensions have their own scope?",
+   "a": "Since Python 3, list, set and dict comprehensions and generator expressions run in an implicit function scope so the loop variable does not leak; check current documentation for the 3.12 inlining change, which keeps this semantic.",
+   "topic": "Scoping",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the descriptor protocol?",
+   "a": "An object defining `__get__`, and optionally `__set__` or `__delete__`, becomes a descriptor when stored as a class attribute and controls attribute access on instances.",
+   "topic": "Descriptors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between data and non-data descriptors?",
+   "a": "Data descriptors define `__set__` or `__delete__` and take precedence over the instance `__dict__`; non-data descriptors (only `__get__`, such as functions) can be shadowed by instance attributes.",
+   "topic": "Descriptors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is property implemented?",
+   "a": "`property` is a data descriptor whose `__get__`, `__set__` and `__delete__` call the supplied getter, setter and deleter functions.",
+   "topic": "Descriptors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does __set_name__ do?",
+   "a": "It is called on a descriptor when the owning class is created, passing the owner class and attribute name, so a descriptor can know its own name and store per-instance data under it.",
+   "topic": "Descriptors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do functions become bound methods?",
+   "a": "Functions are non-data descriptors; accessing them through an instance calls `function.__get__(instance, cls)`, which returns a bound method that pre-fills `self`.",
+   "topic": "Descriptors",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use a property instead of a getter method?",
+   "a": "It keeps a plain attribute-access API while allowing validation, computation or lazy behaviour later without breaking callers.",
+   "topic": "Properties",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the relationship between type, classes and instances?",
+   "a": "Instances are created by classes, and classes are themselves instances of `type` (or another metaclass); `type(name, bases, dict)` can build a class dynamically.",
+   "topic": "Metaclasses",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use __init_subclass__ instead of a metaclass?",
+   "a": "Use `__init_subclass__` for hooks that run when a class is subclassed, such as registering plugins or validating attributes; it is simpler and avoids metaclass conflicts.",
+   "topic": "Metaclasses",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between __new__ and __init__?",
+   "a": "`__new__` is a static constructor that creates and returns the instance (useful for immutables and singletons), while `__init__` initialises the already-created instance and returns None.",
+   "topic": "Metaclasses",
+   "level": "Mid"
+  },
+  {
+   "q": "What does field(default_factory=list) solve?",
+   "a": "It gives each instance its own fresh default, avoiding the shared mutable default problem; dataclasses raise `ValueError` for bare mutable defaults like `[]`.",
+   "topic": "Dataclasses",
+   "level": "Mid"
+  },
+  {
+   "q": "What do frozen=True and slots=True do in @dataclass?",
+   "a": "`frozen=True` makes instances immutable (and hashable with eq), while `slots=True` generates `__slots__` for lower memory; `slots` requires Python 3.10 or later.",
+   "topic": "Dataclasses",
+   "level": "Mid"
+  },
+  {
+   "q": "What is __post_init__ and InitVar?",
+   "a": "`__post_init__` runs after the generated `__init__` for validation or derived fields, and `InitVar` pseudo-fields are passed to `__init__` and `__post_init__` but not stored as attributes.",
+   "topic": "Dataclasses",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does dataclass ordering and comparison work?",
+   "a": "`eq=True` generates `__eq__` comparing fields as tuples; `order=True` adds `<`, `<=`, `>`, `>=` using the same field order, and both only compare instances of the identical class.",
+   "topic": "Dataclasses",
+   "level": "Mid"
+  },
+  {
+   "q": "How do dataclasses differ from namedtuple?",
+   "a": "Dataclasses are regular mutable classes with optional defaults, methods and inheritance, while namedtuples are immutable tuples that unpack and index like tuples.",
+   "topic": "Dataclasses",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are type hints enforced by at runtime?",
+   "a": "By default nothing; the interpreter ignores annotations, so static checkers like mypy or pyright verify them, and libraries like Pydantic may enforce them explicitly.",
+   "topic": "Typing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is typing.Protocol and structural subtyping?",
+   "a": "A `Protocol` defines required methods or attributes, and any class that has them satisfies it without inheriting, which enables static duck typing; add `@runtime_checkable` for `isinstance` checks of presence only.",
+   "topic": "Typing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a generic function or class?",
+   "a": "Use `TypeVar` (or the Python 3.12 syntax `def f[T](x: T) -> T` and `class Box[T]`) so type checkers track the relationship between inputs and outputs.",
+   "topic": "Typing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are covariance and contravariance in generics?",
+   "a": "A covariant type (e.g. read-only `Sequence[Dog]` as `Sequence[Animal]`) preserves subtype direction, while contravariant (e.g. a callback parameter) reverses it; mutable containers such as `list` are invariant.",
+   "topic": "Typing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Literal, Final and Annotated?",
+   "a": "`Literal` restricts values to specific constants, `Final` marks a name as not reassigned, and `Annotated[T, meta]` attaches metadata to a type that libraries can read.",
+   "topic": "Typing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does from __future__ import annotations do?",
+   "a": "It stores annotations as strings (postponed evaluation), allowing forward references and cheaper import-time cost; check current documentation as later Python versions change annotation evaluation.",
+   "topic": "Typing",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the asyncio event loop run coroutines?",
+   "a": "A single-threaded loop schedules tasks and switches between them at `await` points, so I/O-bound work overlaps while CPU-bound code blocks everything.",
+   "topic": "Asyncio",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a coroutine and a Task?",
+   "a": "A coroutine object does nothing until awaited or scheduled; `asyncio.create_task()` wraps it in a Task that starts running concurrently on the loop.",
+   "topic": "Asyncio",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is asyncio.gather versus TaskGroup?",
+   "a": "`gather` runs awaitables concurrently and returns results in order, while `asyncio.TaskGroup` (3.11+) provides structured concurrency, cancelling siblings if one fails and raising an `ExceptionGroup`.",
+   "topic": "Asyncio",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle cancellation correctly?",
+   "a": "Cancellation raises `CancelledError` inside the task at an await point; clean up in `finally` and re-raise it rather than swallowing it, or the task will not actually stop.",
+   "topic": "Asyncio",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you call blocking code from async code?",
+   "a": "Use `await asyncio.to_thread(func, ...)` or `loop.run_in_executor` so the blocking call runs in a worker thread and does not stall the event loop.",
+   "topic": "Asyncio",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the danger of forgetting to await a coroutine or keep a task reference?",
+   "a": "An un-awaited coroutine never runs (with a warning), and tasks without a strong reference can be garbage collected mid-run, so keep references or use a TaskGroup.",
+   "topic": "Asyncio",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you apply timeouts in asyncio?",
+   "a": "Use `asyncio.timeout(seconds)` as an async context manager (3.11+) or `asyncio.wait_for`; both cancel the work and raise `TimeoutError`.",
+   "topic": "Asyncio",
+   "level": "Mid"
+  },
+  {
+   "q": "What are asyncio.Queue and Semaphore used for?",
+   "a": "`Queue` passes work between producer and consumer tasks with back-pressure, and `Semaphore` bounds concurrency, such as limiting simultaneous HTTP requests.",
+   "topic": "Asyncio",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the GIL and what does it limit?",
+   "a": "The Global Interpreter Lock lets only one thread execute Python bytecode at a time in standard CPython, so threads do not speed up CPU-bound pure Python but do help I/O-bound work.",
+   "topic": "Concurrency",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you choose threads, processes or asyncio?",
+   "a": "Use asyncio or threads for I/O-bound work, and `multiprocessing` or `ProcessPoolExecutor` for CPU-bound work to use multiple cores; processes cost pickling and startup overhead.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is free-threaded Python?",
+   "a": "Python 3.13 introduced an experimental build without the GIL (PEP 703) that allows true parallel threads; it is optional and extension compatibility and performance vary, so check current documentation for its status.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is concurrent.futures useful for?",
+   "a": "It offers `ThreadPoolExecutor` and `ProcessPoolExecutor` with a uniform `submit`, `map` and `Future` API, making it easy to switch between threads and processes.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid race conditions with threads?",
+   "a": "Protect shared mutable state with `threading.Lock`, use thread-safe structures like `queue.Queue`, or avoid sharing by passing messages; operations like `x += 1` are not atomic.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does multiprocessing require picklable objects and a main guard?",
+   "a": "Arguments and results are pickled between processes, and with the spawn start method the module is re-imported in children, so unguarded top-level code would re-execute and spawn recursively.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does CPython manage memory?",
+   "a": "Primarily with reference counting that frees objects when the count hits zero, plus a cyclic garbage collector for reference cycles.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the generational garbage collector work?",
+   "a": "Container objects are tracked in generations; young objects are collected most often, surviving ones are promoted, and the `gc` module lets you tune thresholds or trigger collection, though details change by version.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are weak references and when are they useful?",
+   "a": "`weakref` references do not increase the reference count, making them ideal for caches and observer lists that should not keep objects alive; not all builtins like `int` or `list` support them.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What do sys.getsizeof and sys.getrefcount tell you?",
+   "a": "`getsizeof` gives only the shallow size of an object in bytes (not referenced objects), and `getrefcount` returns the count plus one temporary reference from the call itself.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is small integer and string interning?",
+   "a": "CPython caches small ints (about -5 to 256) and interns some strings so equal values may share one object; this is an implementation detail, so never rely on `is` for value comparison.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find memory leaks in Python?",
+   "a": "Use `tracemalloc` to compare snapshots and find allocation sources, `gc.get_objects` or `objgraph` to inspect growth, and look for lingering references such as caches, globals and cycles with `__del__`.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does __slots__ change about an instance?",
+   "a": "It replaces the per-instance `__dict__` with fixed storage for the named attributes, saving memory and blocking creation of undeclared attributes.",
+   "topic": "Slots",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the pitfalls of __slots__ with inheritance?",
+   "a": "Subclasses without their own `__slots__` get a `__dict__` again, multiple inheritance of slotted classes with non-empty slots conflicts, and weakrefs need `__weakref__` listed.",
+   "topic": "Slots",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you measure the speed of a small snippet?",
+   "a": "Use `timeit`, which repeats the code to reduce noise and avoids common timing mistakes, rather than a single `time.time()` difference.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do cProfile and line profilers differ?",
+   "a": "`cProfile` reports time per function call, helping find hot functions, while tools such as `line_profiler` show per-line cost; sampling tools like `py-spy` attach with low overhead.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Which built-in data structure choices speed up code?",
+   "a": "Use sets and dicts for membership, `collections.deque` for queue ends, local variable binding in hot loops, `str.join` instead of repeated concatenation, and generators to avoid building large lists.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you speed up CPU-heavy Python beyond pure Python?",
+   "a": "Vectorise with NumPy, use multiprocessing, compile with Cython, Numba or Rust extensions (PyO3), or try the experimental JIT in newer CPython; check current documentation for JIT status.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does pyproject.toml configure?",
+   "a": "It holds project metadata, dependencies and the build-system backend (setuptools, hatchling, flit, poetry-core) under standardised sections, plus tool config like pytest or ruff.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a wheel and an sdist?",
+   "a": "A wheel is a prebuilt binary-installable archive that installs quickly without building, while an sdist is a source archive that must be built on install.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an editable install?",
+   "a": "`pip install -e .` links the installed package to your source directory so code changes take effect without reinstalling, useful in development.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do virtual environments isolate dependencies?",
+   "a": "A venv has its own site-packages and interpreter link, so installs affect only that project; `python -m venv .venv` creates one and activating it adjusts PATH.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pin reproducible dependencies?",
+   "a": "Use a lock file from tools like pip-tools, uv, Poetry or PDM with hashes, and separate loose declared requirements from exact resolved versions.",
+   "topic": "Packaging",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are entry points / console scripts?",
+   "a": "Declared in `[project.scripts]`, they make the installer generate a command that calls a given function, such as `mycli = \"pkg.cli:main\"`.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does unittest.mock.patch work and where should you patch?",
+   "a": "It replaces an attribute temporarily, and you should patch the name where it is looked up (in the module under test), not where it is defined.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Mock, MagicMock and autospec?",
+   "a": "`MagicMock` supports magic methods and any attribute, while `create_autospec` or `autospec=True` restricts the mock to the real object's signature so wrong calls fail.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pytest parametrize?",
+   "a": "`@pytest.mark.parametrize` runs one test function with multiple argument sets, reporting each case separately.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the risks of over-mocking?",
+   "a": "Tests become coupled to implementation, pass despite real integration bugs, and break on refactors; prefer fakes, real in-memory components and mock only at boundaries.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is property-based testing with Hypothesis?",
+   "a": "It generates many random inputs from strategies, checks invariants you state, and shrinks failures to minimal counterexamples.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What does test coverage measure and what does it not?",
+   "a": "It measures which lines or branches executed, not whether assertions are meaningful, so high coverage can still miss bugs.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you implement a singleton in Python?",
+   "a": "Often simply use a module-level instance, since modules are imported once; alternatives are `__new__` or a metaclass, though global state hurts testing.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you import a module?",
+   "a": "Python checks `sys.modules`, otherwise finds a spec through `sys.meta_path` finders, creates the module, executes its code once, and caches it in `sys.modules`.",
+   "topic": "Imports",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes circular import problems and how do you fix them?",
+   "a": "Two modules importing each other get a partially initialised module; fix by restructuring shared code, importing inside functions, or importing the module rather than names.",
+   "topic": "Imports",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between absolute and relative imports?",
+   "a": "Absolute imports name the full package path, while relative imports like `from . import x` are relative to the current package and only work inside packages.",
+   "topic": "Imports",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is exception chaining?",
+   "a": "`raise New from old` sets `__cause__`, and raising inside an `except` sets `__context__` implicitly; tracebacks show both, and `from None` suppresses the context.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What are ExceptionGroup and except*?",
+   "a": "Python 3.11 added `ExceptionGroup` to bundle several errors, and `except*` handles matching subgroups by type, used by `TaskGroup` for concurrent failures.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is a bare except or catching BaseException dangerous?",
+   "a": "It also swallows `KeyboardInterrupt`, `SystemExit` and `CancelledError`, which prevents clean shutdown; catch `Exception` or specific types instead.",
+   "topic": "Exceptions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should you design an exception hierarchy for a library?",
+   "a": "Define a base exception for the package and specific subclasses so callers can catch broadly or narrowly, and keep messages informative; use `add_note` (3.11+) for extra context.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What do functools.partial and partialmethod do?",
+   "a": "They create a new callable with some arguments pre-filled, and `partialmethod` does the same for use inside class definitions.",
+   "topic": "Functools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is lru_cache versus cache?",
+   "a": "`lru_cache(maxsize=n)` bounds the cache with least-recently-used eviction, while `functools.cache` (3.9+) is unbounded; arguments must be hashable.",
+   "topic": "Functools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do itertools.groupby's requirements mean?",
+   "a": "It groups only consecutive equal keys, so you must sort by the key first or you will get repeated groups.",
+   "topic": "Itertools",
+   "level": "Mid"
+  },
+  {
+   "q": "What are chain, islice and tee used for?",
+   "a": "`chain` concatenates iterables lazily, `islice` slices any iterator, and `tee` duplicates an iterator, buffering items so memory can grow if the copies diverge.",
+   "topic": "Itertools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do product, permutations and combinations produce?",
+   "a": "They lazily produce Cartesian products, ordered arrangements and unordered selections respectively, which grow combinatorially, so avoid materialising them.",
+   "topic": "Itertools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does defaultdict do and what is a pitfall?",
+   "a": "It supplies a default via a factory when a missing key is accessed, but that access inserts the key, so merely reading can grow the dict.",
+   "topic": "Collections",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are structural pattern matching patterns?",
+   "a": "`match` supports literal, capture, sequence, mapping, class and OR patterns, with guards via `if`, and `_` as wildcard; it is available from Python 3.10.",
+   "topic": "Matching",
+   "level": "Mid"
+  },
+  {
+   "q": "How do class patterns work in match?",
+   "a": "`case Point(x=0, y=y)` checks `isinstance` and matches attributes; positional patterns rely on `__match_args__`, which dataclasses generate automatically.",
+   "topic": "Matching",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a common pitfall with capture patterns in match?",
+   "a": "A bare name in a pattern captures and binds rather than compares, so `case MAX:` always matches; use a dotted name such as `Consts.MAX` or a literal for comparison.",
+   "topic": "Matching",
+   "level": "Advanced"
+  }
+ ]
+}

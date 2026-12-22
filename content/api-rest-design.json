@@ -1,0 +1,606 @@
+{
+ "title": "REST API Design — 100 Questions",
+ "category": "APIs & Microservices",
+ "questions": [
+  {
+   "q": "What is a resource in REST and how should URIs name it?",
+   "a": "A resource is any noun-like thing the API exposes, such as an order or a customer. URIs identify resources, not actions, so prefer /orders/42 over /getOrder?id=42. Use plural nouns for collections and keep the verb in the HTTP method. Consistent naming makes the API predictable and easy to document.",
+   "topic": "Resources",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should URIs use nouns and not verbs?",
+   "a": "The HTTP method already expresses the action, so a verb in the path duplicates it and creates inconsistent styles like /createUser and /users/delete. Noun-based URIs let a small set of methods cover every resource uniformly. Clients can then guess endpoints without reading docs for each one. Occasional action endpoints are acceptable where no resource modelling fits, such as POST /orders/42/cancel.",
+   "topic": "Resources",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you model a sub-resource relationship such as orders and their items?",
+   "a": "Nest the child under the parent: GET /orders/42/items returns the items of order 42. This expresses ownership and lets you authorize on the parent. Keep nesting shallow, usually one or two levels, and expose items/{id} at the top level if they are also addressed independently. Deeply nested URLs become brittle and hard to evolve.",
+   "topic": "Resources",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does each of GET, POST, PUT, PATCH and DELETE normally mean in a REST API?",
+   "a": "GET reads a resource without side effects. POST creates a resource or triggers a non-idempotent action. PUT replaces a resource entirely at a known URI, PATCH applies a partial update, and DELETE removes it. Using them consistently lets caches, proxies and clients reason about behavior.",
+   "topic": "HTTP methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between safe and idempotent methods?",
+   "a": "A safe method does not change server state, such as GET and HEAD. An idempotent method produces the same end state when repeated, so PUT and DELETE are idempotent even though they change state. POST is neither safe nor idempotent by default. Idempotency matters because clients and networks retry failed requests.",
+   "topic": "HTTP methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use PUT versus PATCH?",
+   "a": "Use PUT when the client sends the full representation that replaces the resource, which makes it naturally idempotent. Use PATCH when only some fields change, for example PATCH /users/7 with {\"phone\":\"...\"}. PATCH formats include JSON Merge Patch and JSON Patch, and they differ in how they express nulls and array edits. Document which one you accept.",
+   "topic": "HTTP methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which status codes should a successful create, read and delete return?",
+   "a": "A create via POST normally returns 201 Created with a Location header pointing at the new resource. A read returns 200 OK with the body. A delete returns 204 No Content, or 200 if you return a body describing the deletion. Returning 200 for everything hides useful information from clients.",
+   "topic": "Status codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between 400, 401, 403, 404 and 422?",
+   "a": "400 means the request is malformed. 401 means the caller is not authenticated, while 403 means authenticated but not allowed. 404 means the resource does not exist, and 422 means the syntax was fine but semantic validation failed. Teams pick between 400 and 422 for validation, so just be consistent and document it.",
+   "topic": "Status codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do 5xx codes tell the client, and how do they differ from 4xx?",
+   "a": "4xx means the client did something wrong and retrying the same request will not help. 5xx means the server failed, and a retry may succeed later, especially for 503 with a Retry-After header. Never leak stack traces in 5xx bodies. Correct classification drives client retry logic and monitoring alerts.",
+   "topic": "Status codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should an API return 409 Conflict?",
+   "a": "Return 409 when the request is valid but conflicts with the current state of the resource, such as creating a duplicate username or updating with a stale version. It tells the client to resolve the conflict rather than fix the syntax. For optimistic locking failures, 412 Precondition Failed is also used when If-Match is involved. Include details in the error body.",
+   "topic": "Status codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must collection endpoints be paginated?",
+   "a": "Unbounded collections cause slow responses, large memory use and timeouts as data grows. Pagination caps the response size and gives clients predictable performance. It also protects the database from full scans on every call. Always set a sensible default and a maximum page size.",
+   "topic": "Pagination",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main pagination styles?",
+   "a": "Offset/limit uses ?offset=40&limit=20 and is simple but slow on deep pages and unstable when rows are inserted. Page-number is offset in disguise. Cursor-based pagination uses an opaque token pointing after the last item and stays stable and fast. Keyset pagination is the database-level technique behind cursors.",
+   "topic": "Pagination",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design filtering and sorting through query parameters?",
+   "a": "Use simple, documented parameters like ?status=open&created_after=2026-01-01 and ?sort=-created_at,name where a minus means descending. Whitelist the allowed fields to avoid injection and expensive unindexed queries. Keep the convention the same across all collections. Complex needs may justify a search endpoint instead.",
+   "topic": "Filtering",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why version an API?",
+   "a": "Clients depend on the contract, so breaking changes would break them without warning. Versioning lets you introduce incompatible changes while old clients keep working. It also gives a clear signal for deprecation timelines. The best strategy is still to avoid breaking changes whenever possible.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common API versioning strategies?",
+   "a": "URI versioning puts it in the path, like /v2/orders, and is the most visible and cache-friendly. Header or media-type versioning, such as Accept: application/vnd.acme.v2+json, keeps URIs clean but is harder to test in a browser. Query parameter versioning is also used. Pick one, apply it consistently and document the deprecation policy.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should a good API error response contain?",
+   "a": "It should include a stable machine-readable code, a human-readable message, the HTTP status, and field-level details for validation errors. A correlation or request ID helps support trace the failure. Never include stack traces or internal details. Use the same shape across all endpoints.",
+   "topic": "Error models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is RFC 9457 Problem Details?",
+   "a": "It is a standard JSON format, media type application/problem+json, with fields type, title, status, detail and instance, plus custom extensions. It replaced the older RFC 7807 and gives clients a uniform way to parse errors. The type URI identifies the error category. Check current documentation for the latest RFC status in your tooling.",
+   "topic": "Error models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do Cache-Control and ETag help an API?",
+   "a": "Cache-Control tells clients and intermediaries how long a response may be reused, for example max-age=60. An ETag is a validator representing the resource version. The client sends If-None-Match and the server answers 304 Not Modified when unchanged, saving bandwidth. Private data should use Cache-Control: private or no-store.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is rate limiting and what does the client see?",
+   "a": "Rate limiting caps how many requests a consumer can make in a time window to protect the service and ensure fairness. When exceeded the API returns 429 Too Many Requests, ideally with a Retry-After header. Many APIs also send headers showing remaining quota, though names vary by provider. Clients should back off and retry later.",
+   "topic": "Rate limiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OpenAPI and why use it?",
+   "a": "OpenAPI is a machine-readable description of an HTTP API's paths, operations, schemas and security. It drives documentation, client and server code generation, mocks and contract tests. Writing it first, or generating it reliably from code, keeps docs and behavior aligned. Check the current specification version when choosing tooling.",
+   "topic": "OpenAPI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Richardson Maturity Model?",
+   "a": "It rates REST adoption in levels: level 0 uses one endpoint as a tunnel, level 1 introduces resources, level 2 adds proper HTTP verbs and status codes, and level 3 adds hypermedia controls. Most real-world APIs stop at level 2. It is a teaching aid rather than a compliance checklist.",
+   "topic": "Maturity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is HATEOAS?",
+   "a": "Hypermedia as the Engine of Application State means responses include links telling the client what it can do next, such as a link to cancel an order. Clients follow links instead of hardcoding URIs, which lets the server change URLs freely. In practice few public APIs fully adopt it because client developers usually code against documented endpoints. It is most useful in workflow-heavy APIs.",
+   "topic": "HATEOAS",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does content negotiation work in REST?",
+   "a": "The client states what it accepts with the Accept header and what it sends with Content-Type. The server picks a matching representation or returns 406 Not Acceptable or 415 Unsupported Media Type. JSON is the common default. Clearly document supported media types and character sets.",
+   "topic": "Content negotiation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Should a REST API expose database tables directly as resources?",
+   "a": "Usually not, because tables reflect storage concerns while resources should reflect what consumers need. Exposing the schema couples clients to internal structure and makes refactoring a breaking change. Model resources around business concepts, possibly composed from several tables. The API is a contract, not a database view.",
+   "topic": "Resources",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do network retries make idempotency important?",
+   "a": "A client that times out does not know whether the server processed the request, so it retries. If the operation is not idempotent, the retry could create a duplicate order or charge. Idempotent design makes retries safe. This is why POST creating money-moving resources needs extra protection.",
+   "topic": "Idempotency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you check first when reviewing a new API design?",
+   "a": "Check that resources and names are consistent, methods and status codes are used correctly, and errors have a uniform format. Look at pagination, authentication, versioning and idempotency for write operations. Confirm the OpenAPI contract exists and examples are accurate. Then consider how the design may evolve without breaking clients.",
+   "topic": "Design review",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of the Location header on a 201 response?",
+   "a": "It gives the URI of the newly created resource so the client can fetch or reference it without guessing. It may be absolute or relative. For 202 Accepted, Location can point to a status resource instead. It is a small touch that makes the API self-describing.",
+   "topic": "Headers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should you handle a singleton or non-CRUD operation such as password reset?",
+   "a": "Model it as a sub-resource or an action resource, for example POST /users/7/password-reset-requests. This keeps verbs out of the URI while giving a resource that can be tracked and audited. Where modelling feels contrived, a clear action endpoint like POST /orders/42/cancel is pragmatic. Document the choice and apply it consistently.",
+   "topic": "Resources",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between 200, 202 and 204?",
+   "a": "200 means success with a response body. 202 Accepted means the request was received but processing is not complete, which suits async work. 204 means success with no body, common for DELETE and some PUTs. Choosing the right one tells clients whether to expect a result immediately.",
+   "topic": "Status codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metadata should a paginated response include?",
+   "a": "Include the items plus a way to get the next page, either a next cursor or links such as next and prev. A total count is optional and can be expensive on large tables. Echo the page size used. Link headers or a body envelope are both common as long as you are consistent.",
+   "topic": "Pagination",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make POST safe to retry using an Idempotency-Key header?",
+   "a": "The client generates a unique key per logical operation and sends it in an Idempotency-Key header. The server stores the key with the request fingerprint and the resulting response; a repeat with the same key returns the stored response instead of executing again. Keys expire after a window, and reusing a key with a different payload should return an error. Store the key and the side effect atomically to avoid races.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "Is DELETE idempotent if the second call returns 404?",
+   "a": "Yes, idempotency refers to server state, not to the response code. After the first delete the resource is gone and a repeat leaves the state unchanged. Some APIs return 204 again to be friendlier to retries, others return 404. Document which you choose so clients can handle retries correctly.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is offset pagination a problem on large or changing data sets?",
+   "a": "Deep offsets force the database to scan and discard many rows, so latency grows with page number. Inserts and deletes between requests cause skipped or duplicated items. Cursor or keyset pagination uses an indexed column and a stable sort, so each page is a cheap seek. The trade-off is that jumping to an arbitrary page is no longer possible.",
+   "topic": "Pagination",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an opaque cursor?",
+   "a": "Encode the sort key values of the last item, plus any filter hash, into a base64 or signed string that clients must treat as opaque. The server decodes it into a WHERE clause such as (created_at, id) < (?, ?). Sign or encrypt it if tampering would expose data. Include a tiebreaker like id so the sort order is total and no items are skipped.",
+   "topic": "Pagination",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you support complex filters without inventing a query language?",
+   "a": "Start with simple equality and range parameters on a whitelisted set of indexed fields. For richer needs consider a documented standard like OData-style filters, or a dedicated POST /search endpoint with a JSON body. Always bound page size and query cost. Avoid exposing arbitrary SQL-like expressions, which invite injection and expensive scans.",
+   "topic": "Filtering",
+   "level": "Mid"
+  },
+  {
+   "q": "What counts as a breaking change in a REST API?",
+   "a": "Removing or renaming a field, endpoint or enum value, changing a type, making an optional field required, tightening validation, or changing semantics of an existing field are all breaking. Adding optional response fields or new endpoints is normally safe, provided clients ignore unknown fields. Changing default sort order or error codes can also break clients. Run contract diff tooling in CI to catch these automatically.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you deprecate an API version gracefully?",
+   "a": "Announce the timeline early, add Deprecation and Sunset headers where supported, and update docs and changelog. Monitor per-client usage so you can contact owners still on the old version. Provide a migration guide and possibly a compatibility shim. Only turn it off after traffic is near zero and a final notice has been given.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the tolerant reader principle and how does it help evolution?",
+   "a": "Clients should ignore fields they do not recognise and not depend on field order or optional elements. That lets the server add fields without breaking anyone. It applies to enums too: clients need a default branch for unknown values. Publish this expectation in your API guidelines.",
+   "topic": "Backward compatibility",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add a required field to a request without breaking existing clients?",
+   "a": "Introduce it as optional with a sensible server-side default, and announce a deprecation period. If the field is truly required, add it in a new version. Monitor how many clients still omit it before enforcing. Use feature flags or per-client configuration to roll enforcement out safely.",
+   "topic": "Backward compatibility",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you return field-level validation errors using Problem Details?",
+   "a": "Return 400 or 422 with application/problem+json and extend the object with an errors array, each entry holding a field pointer such as /address/zip, a code and a message. Return all errors at once rather than one at a time. Use stable codes so clients can localise messages themselves. Keep the type URI documented.",
+   "topic": "Error models",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use stable error codes alongside human messages?",
+   "a": "Messages change wording and language, so clients that parse them break. A stable code like INSUFFICIENT_FUNDS lets clients branch logic and show localised text. It also enables dashboards counting error types. Treat codes as part of the contract and version them like any field.",
+   "topic": "Error models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement optimistic concurrency with ETags and If-Match?",
+   "a": "GET returns an ETag representing the current version. The client sends the update with If-Match set to that ETag, and the server compares it with the current version. On mismatch it returns 412 Precondition Failed, or 428 if the header is required but missing. This prevents lost updates without locks.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between strong and weak ETags?",
+   "a": "A strong ETag changes whenever the representation changes byte for byte, so it is valid for range requests and exact comparison. A weak ETag, prefixed W/, indicates semantic equivalence and tolerates minor differences like compression. Use strong ETags for concurrency control and weak ones where equivalence is enough. Proxies may alter them, so test through your CDN.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "Which responses can be cached safely and how do you guard private data?",
+   "a": "GET responses for public, slowly changing data can use Cache-Control public with max-age, plus validators. Anything user-specific should be private or no-store, and use Vary on headers like Authorization or Accept-Language when the response differs. Never cache error pages for long. Review CDN configuration since defaults may cache more than you expect.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common rate-limiting algorithms?",
+   "a": "Fixed window counts requests per interval and is simple but allows bursts at boundaries. Sliding window smooths that. Token bucket allows controlled bursts while enforcing an average rate, and leaky bucket enforces a steady outflow. Choose based on whether bursts are acceptable and how much state you can store, often in Redis.",
+   "topic": "Rate limiting",
+   "level": "Mid"
+  },
+  {
+   "q": "How should clients behave when they receive 429?",
+   "a": "Respect Retry-After if present, otherwise use exponential backoff with jitter, and cap retries. Avoid retry storms by coordinating across threads. Log the event and reduce request rate. Server docs should describe limits per key, per endpoint and burst allowances.",
+   "topic": "Rate limiting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a bulk create endpoint?",
+   "a": "Accept an array at POST /orders/bulk or a batch envelope and process items independently or atomically, documenting which. Per-item results are usually needed, so return 207 Multi-Status style bodies or a 200 with an array of statuses. Limit batch size and support idempotency keys per item. Atomic all-or-nothing is simpler for clients but harder to scale.",
+   "topic": "Bulk operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How should partial failures in a batch request be reported?",
+   "a": "Return an overall status plus a result entry per item with its own status, resource ID or error object, keyed by an index or client reference ID. Avoid failing the whole call when only one item is bad unless atomic semantics were promised. Make the response order deterministic. Clients can then retry only the failed items.",
+   "topic": "Bulk operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an API for a long-running operation?",
+   "a": "Accept the request with 202 Accepted and a Location header pointing at a status resource, such as /jobs/123. The client polls it, seeing states like queued, running, succeeded or failed, and gets a link to the result when done. Optionally support a callback webhook or Retry-After hints. Make the job resource durable and expire it after a documented time.",
+   "topic": "Async operations",
+   "level": "Mid"
+  },
+  {
+   "q": "Polling versus webhooks for job completion: how do you choose?",
+   "a": "Polling is simple for clients and needs no inbound endpoint, but wastes calls and adds latency. Webhooks push results immediately but require clients to expose and secure a URL, and you must handle retries and signatures. Many APIs offer both, with polling as the fallback. Provide a status endpoint even when webhooks exist.",
+   "topic": "Async operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you let a client cancel a long-running job?",
+   "a": "Expose DELETE /jobs/123 or POST /jobs/123/cancel, which moves the job to a cancelling then cancelled state. Cancellation is best-effort since work may already be complete, so the response reflects the real state. Make cancel idempotent. Document what is rolled back.",
+   "topic": "Async operations",
+   "level": "Mid"
+  },
+  {
+   "q": "Design-first versus code-first OpenAPI: trade-offs?",
+   "a": "Design-first writes the contract before code, allowing review, mocks and parallel client work, but needs discipline to keep implementation in sync. Code-first generates the spec from annotations, which stays accurate but can leak implementation details and produce poor docs. Many teams do design-first plus contract tests. Whichever you pick, validate in CI.",
+   "topic": "OpenAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use OpenAPI to prevent breaking changes?",
+   "a": "Store the spec in version control and run a diff tool in CI that flags removed fields, type changes and newly required parameters. Combine with consumer-driven contract tests for real client expectations. Fail the build on breaking changes unless a new version is declared. Check current documentation for the tools you plan to use.",
+   "topic": "OpenAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "What goes into a reusable OpenAPI components section?",
+   "a": "Shared schemas, parameters such as pagination, standard error responses, security schemes and examples are defined once under components and referenced with $ref. This avoids drift and keeps the spec short. Name schemas consistently. It also makes generated clients cleaner.",
+   "topic": "OpenAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you represent links in a JSON response?",
+   "a": "Include a links object or array with rel, href and optionally method, for example {\"rel\":\"cancel\",\"href\":\"/orders/42/cancel\",\"method\":\"POST\"}. Only include links for actions allowed in the current state, so clients can drive UI from them. Formats like HAL or JSON:API standardise this. Consider the added payload size and client complexity.",
+   "topic": "HATEOAS",
+   "level": "Mid"
+  },
+  {
+   "q": "Review scenario: an endpoint GET /getUsers?action=delete&id=5 is proposed. What is wrong?",
+   "a": "It uses a verb in the path, performs a destructive action through GET which must be safe, and encodes the action in a query parameter. GET requests can be prefetched, cached or crawled, causing accidental deletion. Use DELETE /users/5 with authorization. Also check logging, as IDs in URLs end up in access logs.",
+   "topic": "Design review",
+   "level": "Mid"
+  },
+  {
+   "q": "Review scenario: every response is 200 with {\"success\":false}. What problems does this cause?",
+   "a": "Clients, caches, proxies and monitoring tools rely on status codes, so errors are invisible to infrastructure and look like successes in dashboards. Clients must parse every body to detect failure. Use proper 4xx and 5xx codes with a consistent error body. This also lets retries and alerting work correctly.",
+   "topic": "Design review",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide between returning an embedded object and a link to a related resource?",
+   "a": "Embed when most clients need the data and it is small, which saves round trips. Link when the related data is large, optional or independently cacheable. Offer an expand or include parameter so clients choose, as in ?expand=customer. This balances chattiness against over-fetching.",
+   "topic": "Design review",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a REST API let clients limit returned fields?",
+   "a": "Offer a fields parameter such as ?fields=id,name,price that returns only those properties, or define lightweight representations. This reduces payload and serialization cost on mobile or bandwidth-constrained clients. Whitelist allowed fields and keep caching in mind, because each combination is a different cache key. If clients need highly flexible shapes, consider whether GraphQL fits better.",
+   "topic": "Partial responses",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid exposing sequential IDs in URLs?",
+   "a": "Use UUIDs or other non-guessable identifiers, which also helps hide business volume. This is not a substitute for authorization, since enumeration protection by obscurity is weak. Always check object-level access on the server for each ID. Time-sortable IDs like ULIDs can combine non-guessability with ordering.",
+   "topic": "Security basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you model a search that is too complex for query string parameters?",
+   "a": "Use POST /orders/search with the criteria in the body, or model searches as stored resources you create then read. This avoids URL length limits and encodes complex structures. The trade-off is that POST responses are not cacheable by default and the call looks unsafe. Document that it is read-only and consider the QUERY method only after checking current standards support.",
+   "topic": "Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "How should dates, times and money be represented in JSON?",
+   "a": "Use ISO 8601 timestamps in UTC, for example 2026-12-22T10:30:00Z, and never locale formats. Represent money as an integer amount in minor units plus a currency code, or a decimal string, to avoid floating-point errors. Document rounding rules. Consistent formats avoid subtle bugs between systems.",
+   "topic": "Time and data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the lost update problem and how does an API prevent it?",
+   "a": "Two clients read the same resource, both modify it and the second write silently overwrites the first. Prevent it with optimistic concurrency using a version field or ETag with If-Match. The losing client gets 412 or 409 and must re-read and retry. Pessimistic locks are rarely appropriate across HTTP calls.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "How should PATCH treat null versus missing fields?",
+   "a": "With JSON Merge Patch, a missing field means leave unchanged and an explicit null means delete or clear it. This can be ambiguous for nullable fields, so document the behavior. JSON Patch uses explicit operations like replace and remove and avoids ambiguity at the cost of verbosity. Validate the resulting resource, not just the delta.",
+   "topic": "Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What belongs in a well-designed webhook delivery?",
+   "a": "An event ID, type, timestamp and a payload or resource link, signed with an HMAC so receivers can verify authenticity. Retry with backoff on non-2xx, and let receivers deduplicate using the event ID since delivery is at-least-once. Allow replays from a dashboard. Document ordering guarantees honestly, as they are usually weak.",
+   "topic": "Webhooks design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evolve an enum field safely?",
+   "a": "Document that clients must handle unknown values, and add values only after that guidance exists. Removing or renaming values is breaking. Consider returning enums as strings, not numbers, for readability. For critical flows, announce new values before enabling them for each consumer.",
+   "topic": "Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "Where should authorization checks live relative to resource URLs?",
+   "a": "Enforce them on the server for every request, at both the endpoint level (can this role call this operation) and object level (does this caller own order 42). Nested URLs help by tying checks to the parent but never replace them. Return 404 instead of 403 when revealing existence is itself sensitive. Centralise policy to avoid inconsistent checks.",
+   "topic": "Authorization",
+   "level": "Mid"
+  },
+  {
+   "q": "Review scenario: a team wants /v1/getOrdersWithCustomerAndPaymentAndShipping. How do you respond?",
+   "a": "That is a composite endpoint shaped around one screen, which couples the API to a single UI and grows without bound. Offer resource endpoints with expand or include parameters, or a backend-for-frontend that composes data for that client. Keep the core API resource-oriented. Measure whether round trips are really a problem before optimizing.",
+   "topic": "Design review",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement Idempotency-Key correctly under concurrent duplicate requests?",
+   "a": "Insert the key with a unique constraint and an in-progress state before doing the work, so a second concurrent request either waits or receives 409 while the first runs. Store a hash of the request body to detect key reuse with different payloads. Commit the key's final response in the same transaction as the business effect, or use an outbox when side effects are external. Expire keys after a documented window and scope them per client.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a job API for a report generator taking up to 30 minutes. What states, endpoints and guarantees do you define?",
+   "a": "POST /reports returns 202 with a Location to /reports/{id} and an idempotency key support. The resource exposes status, progress, created and expires times, a result link and a structured error on failure. Add cancel, a webhook option with signed deliveries and Retry-After on the polling endpoint. Guarantee job durability across restarts, and define retention plus what happens to results after expiry.",
+   "topic": "Async operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare URI versioning, header versioning and no versioning with continuous evolution. When would you pick each?",
+   "a": "URI versions are explicit, cache-friendly and easy for public APIs, but multiply surface area and tempt big-bang changes. Header or media-type versioning keeps URIs stable and enables per-resource versions, but is harder for casual clients and caching needs Vary. Evolution without versions works for internal APIs with strict additive rules and consumer contract tests. Choose based on your consumer base, governance maturity and support burden.",
+   "topic": "Versioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "A field must change from a string to an object. How do you migrate without breaking clients?",
+   "a": "Use expand and contract: add a new field with the object shape while keeping the old string populated, document the old one as deprecated and measure usage. Once telemetry and contract tests show no consumers, remove it in the next major version or sunset window. Avoid reusing the old name for a different type. Communicate dates early and provide examples.",
+   "topic": "Backward compatibility",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design distributed rate limiting for an API with many gateway nodes and per-tenant plans.",
+   "a": "Use a shared store such as Redis with atomic token bucket or sliding window operations keyed by tenant and route, accepting a small accuracy trade-off for local caching or batching of counters. Keep plans in configuration with burst and sustained limits, and fail open or closed deliberately if the store is down. Return 429 with Retry-After and quota headers. Add per-endpoint cost weights for expensive operations and monitor throttling by tenant.",
+   "topic": "Rate limiting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design cache invalidation for a REST API behind a CDN?",
+   "a": "Prefer short TTLs with validators for data that changes, and use surrogate keys or tags so writes can purge groups of related URLs. Ensure that personalised responses carry Vary or are not cached at the edge. Consider stale-while-revalidate for resilience, if your CDN supports it, which you should verify in current documentation. Test that a write followed by a read honours your consistency promise.",
+   "topic": "Caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a uniform error contract across 30 microservices?",
+   "a": "Define a shared Problem Details profile with mandatory code, trace ID and optional errors array, published as an OpenAPI component and a library. Enforce via gateway or linter checks in CI and map downstream failures to a consistent set of types instead of passing raw errors upstream. Document retryability for each code. Governance and shared tooling matter more than the schema itself.",
+   "topic": "Error models",
+   "level": "Advanced"
+  },
+  {
+   "q": "Argue for and against full HATEOAS in a public API.",
+   "a": "For: servers can change URLs and workflows without breaking clients, and available actions reflect state and permissions. Against: most client developers code against docs and generated SDKs, links add payload and complexity, and tooling support is uneven. A pragmatic middle path includes links only for state-dependent actions and pagination. Decide based on how often workflows change and who the clients are.",
+   "topic": "Maturity",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a high-throughput bulk import API that must survive partial failures and retries.",
+   "a": "Accept a file upload or a batch with a client-supplied batch ID, return 202 with a job resource, and process items in chunks with per-item idempotency keys. Record per-item outcomes in a result resource, downloadable when done, and make the whole job resumable. Apply backpressure through a queue and limits per tenant. Provide clear semantics for duplicates and ordering.",
+   "topic": "Bulk operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement optimistic locking end to end with ETags across a cache and a database?",
+   "a": "Derive the ETag from a version column or hash that increments on each write, so it is cheap and consistent. Update with WHERE id=? AND version=? and map zero affected rows to 412. Ensure the CDN does not serve stale ETags to writers, using no-cache or short TTL on resources that need strict concurrency. Require If-Match with 428 to catch clients that skip it.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "A client creates a resource and immediately reads it from a replica but gets 404. How do you handle read-after-write in an API?",
+   "a": "Route reads after writes to the primary using a session or token indicating the last write position, or return the created representation in the POST response. Alternatively expose consistency tokens that clients pass back on reads. Document eventual consistency honestly and offer polling guidance. Avoid hiding it behind arbitrary sleeps.",
+   "topic": "Consistency",
+   "level": "Advanced"
+  },
+  {
+   "q": "Review scenario: an API returns 200 with a 5MB array for GET /events. List the design changes you would demand.",
+   "a": "Add mandatory cursor pagination with a maximum page size, filters on indexed fields such as time range, and compression. Introduce field selection if payloads are heavy, and consider a bulk export job for full dumps. Set rate limits and timeouts. Add metrics on response size and slow queries to keep it under control.",
+   "topic": "Design review",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you prevent mass assignment in a PATCH/PUT handler?",
+   "a": "Bind requests to explicit input DTOs listing only client-writable fields rather than deserialising straight into persistence entities. Reject or ignore unknown fields such as role or isAdmin, and apply per-field authorization for sensitive attributes. Validate the final state. Add tests that try to set read-only fields.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you introduce API design standards across many teams without slowing them down?",
+   "a": "Publish a concise style guide covering naming, errors, pagination and versioning, and encode it as automated lint rules on OpenAPI files in CI. Provide templates and shared libraries so the compliant path is the easy path. Run lightweight design reviews for new public APIs, and track compliance metrics. Revisit rules as real needs emerge.",
+   "topic": "API governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make a status polling endpoint cheap at scale?",
+   "a": "Cache the status in a fast store keyed by job ID rather than hitting the main database, and return Retry-After or ETag so clients can use 304 responses. Put a CDN or gateway cache with short TTL in front for terminal states, which never change. Encourage webhooks to cut polling volume. Rate limit polling per client.",
+   "topic": "Long-running",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage an API for both internal and external consumers with different stability needs?",
+   "a": "Separate the contracts: keep the public API strictly versioned and slowly changing, while internal APIs evolve faster under consumer-driven contract tests. Expose the public one via a facade or gateway that translates to internal services, absorbing churn. Publish different deprecation policies for each. Avoid leaking internal fields into the public schema.",
+   "topic": "Evolution",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should a well-behaved API client implement to be safe against your API's failures?",
+   "a": "Timeouts on every call, retries with exponential backoff and jitter only for idempotent or keyed requests, and a circuit breaker for sustained failures. It should respect 429 and Retry-After and treat unknown fields and enum values tolerantly. Correlation IDs should be logged. Your API docs should state which errors are retryable.",
+   "topic": "Resilience",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would JSON Patch be preferable to JSON Merge Patch?",
+   "a": "JSON Patch expresses operations like add, remove, replace, move and test on specific paths, so it handles array element edits and conditional updates explicitly. Merge Patch cannot edit array items individually or distinguish setting null from deleting. The cost is verbosity and a larger attack surface to validate. Use Merge Patch for simple flat documents.",
+   "topic": "Partial updates",
+   "level": "Advanced"
+  },
+  {
+   "q": "Review scenario: a payments API exposes POST /transfers with no idempotency support and a 30 second timeout. What risks and fixes do you raise?",
+   "a": "A client timeout leaves the outcome unknown, and a retry may double-transfer. Require an Idempotency-Key, store outcomes durably, and return the original result on replay. Add a GET to query transfer status by client reference, shorten and document timeouts, and consider making the operation async with 202. Add reconciliation for ambiguous cases.",
+   "topic": "Design review",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a REST API for multi-tenant isolation?",
+   "a": "Derive tenant from the authenticated token rather than a client-supplied parameter, and apply it automatically to every query. Include tenant-scoped rate limits and quotas, and avoid IDs that collide or leak across tenants. Test cross-tenant access explicitly as a security case. Use tenant in logs and metrics for diagnosis.",
+   "topic": "Multi-tenancy",
+   "level": "Advanced"
+  },
+  {
+   "q": "Should GET requests have a request body?",
+   "a": "No, the semantics of a body on GET are undefined, and many proxies, caches and client libraries drop or reject it. Use query parameters for filters or a POST search endpoint for complex criteria. Some products accept GET with a body, but it hurts portability. Check current standards for any new method such as QUERY before relying on it.",
+   "topic": "Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Retry-After header communicate?",
+   "a": "It tells clients how long to wait before retrying, either as seconds or an HTTP date. It is used with 429 and 503 responses and sometimes 3xx. Respecting it prevents hammering a recovering service. Servers should set it realistically.",
+   "topic": "Headers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why enable response compression and what should you watch for?",
+   "a": "Gzip or Brotli can shrink JSON payloads dramatically, saving bandwidth and latency. Negotiate via Accept-Encoding and Content-Encoding and set Vary: Accept-Encoding. Avoid compressing already compressed content and be careful with secrets in compressed responses over TLS, which can enable side-channel attacks like BREACH. Measure CPU cost against the savings.",
+   "topic": "Compression",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a PUT that must be idempotent but triggers a side effect such as sending an email?",
+   "a": "Make the side effect conditional on a state change: only send when the stored state actually transitions. Record the transition and the pending notification atomically, using an outbox so the email is sent at least once and deduplicated by an event ID. A repeated PUT with the same state then produces no new email. Document this behavior for clients.",
+   "topic": "Consistency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you represent relationships such as many-to-many (users and groups) in REST?",
+   "a": "Model the relationship as its own sub-resource, for example PUT /groups/5/members/7 to add and DELETE to remove, and GET /groups/5/members to list. This keeps operations idempotent and lets the relationship carry attributes like role or joined date. Alternatively expose a membership resource with its own ID. Avoid sending full arrays that overwrite everything unless replace semantics are intended.",
+   "topic": "Resources",
+   "level": "Mid"
+  },
+  {
+   "q": "How should an API use CORS headers for browser clients?",
+   "a": "The server answers preflight OPTIONS requests with Access-Control-Allow-Origin, -Methods and -Headers for approved origins only. Avoid reflecting any origin or using wildcard together with credentials. Set Access-Control-Max-Age to reduce preflights. CORS protects browsers, not the API itself, so authentication is still required.",
+   "topic": "Headers",
+   "level": "Mid"
+  },
+  {
+   "q": "When should a server return 304, 412 and 428?",
+   "a": "304 Not Modified answers a conditional GET where the validator still matches, with no body. 412 Precondition Failed answers a conditional write such as If-Match whose ETag no longer matches. 428 Precondition Required is returned when the server demands a conditional header and the client omitted it. Together they implement caching and optimistic concurrency.",
+   "topic": "Status codes",
+   "level": "Mid"
+  },
+  {
+   "q": "Review scenario: a list endpoint returns different JSON shapes depending on whether there are zero, one or many results. What do you recommend?",
+   "a": "Always return the same shape, such as an object with an items array, even when empty or single. Shape-shifting responses force clients into special cases and cause bugs. Wrapping the array in an object also allows adding pagination metadata later without breaking changes. Return 200 with an empty list rather than 404 for an empty collection.",
+   "topic": "Design review",
+   "level": "Mid"
+  },
+  {
+   "q": "What conventions keep field and path naming consistent?",
+   "a": "Pick one case style for JSON fields, commonly camelCase or snake_case, and lowercase hyphenated paths, then apply it everywhere. Use plural collection names and avoid abbreviations or internal jargon. Name booleans positively and timestamps with an At suffix. Enforce it through lint rules rather than reviews alone.",
+   "topic": "Naming",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design the REST API for a shopping cart checkout, considering retries, inventory and payments?",
+   "a": "Model cart, order and payment as resources, and create the order with POST /orders carrying an Idempotency-Key so retries cannot duplicate. Reserve inventory as part of the order state machine, returning 202 with a status resource if payment confirmation is async. Expose order states and allowed transitions, and compensate failures with a saga rather than a distributed transaction. Return clear 409 responses when stock or price changed.",
+   "topic": "Design review",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do consumer-driven contract tests complement OpenAPI in a REST ecosystem?",
+   "a": "OpenAPI describes what the provider promises, while consumer contracts record what each client actually uses. Running consumer contracts against the provider in CI shows whether a change breaks any real consumer, even if the spec allows it. This lets you safely remove unused fields. Tools like Pact are common, but check current documentation for supported features.",
+   "topic": "Evolution",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose and fix the N+1 request problem in a chatty REST API?",
+   "a": "Trace a client session to see many sequential calls fetching related items, then reduce them with expand or include parameters, batch endpoints taking multiple IDs, or a backend-for-frontend aggregating calls. Add HTTP/2 multiplexing and caching to reduce cost where aggregation is not possible. Measure improvements in latency percentiles. If clients need highly variable shapes, evaluate GraphQL as a complement.",
+   "topic": "Performance",
+   "level": "Advanced"
+  }
+ ]
+}

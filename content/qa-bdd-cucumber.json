@@ -1,0 +1,606 @@
+{
+ "title": "BDD & Cucumber — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is Behavior-Driven Development (BDD)?",
+   "a": "BDD is a collaborative practice where business, dev and QA describe desired behavior through concrete examples in a shared language. Those examples become executable specifications and tests. The focus is on shared understanding first, automation second.",
+   "topic": "BDD Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problem does BDD primarily solve?",
+   "a": "It reduces misunderstandings between business and technical people by making requirements concrete through examples. Defects caused by ambiguous requirements are caught before code is written. Automation is a by-product that keeps the examples true.",
+   "topic": "BDD Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is BDD a testing tool or a process?",
+   "a": "BDD is a collaboration process; Cucumber, SpecFlow, Behave and similar tools only support it. Teams that use Cucumber without conversations get little of the benefit. The tool is optional, the conversation is not.",
+   "topic": "BDD Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the Discovery, Formulation, Automation cycle.",
+   "a": "Discovery is the workshop where examples and rules are explored. Formulation writes the agreed examples as Gherkin scenarios. Automation binds them to code through step definitions. Skipping discovery is the most common cause of BDD failure.",
+   "topic": "BDD Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Given-When-Then structure?",
+   "a": "Given sets up the context, When describes the action or event, and Then states the observable outcome. It mirrors Arrange-Act-Assert from unit testing. Each scenario should ideally have one When to keep it focused.",
+   "topic": "BDD Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the relationship between user stories and BDD scenarios?",
+   "a": "A user story describes a goal and value; scenarios are concrete examples that define its acceptance criteria. One story typically has several scenarios covering rules and edge cases. Scenarios clarify the story rather than replace it.",
+   "topic": "BDD Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Three Amigos session?",
+   "a": "It is a short meeting of a business representative (product owner), a developer and a tester to discuss a story before work starts. They explore examples, questions and edge cases from three perspectives. The output is agreed scenarios and a list of open questions.",
+   "topic": "Three Amigos",
+   "level": "Beginner"
+  },
+  {
+   "q": "How long should a Three Amigos session take and when should it happen?",
+   "a": "Typically 15 to 30 minutes per story, just before or during refinement, well ahead of sprint commitment. Doing it too early wastes effort on stories that may change; too late means rework. Keep it small so the conversation stays focused.",
+   "topic": "Three Amigos",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Example Mapping?",
+   "a": "Example Mapping is a structured workshop using colored cards: yellow for the story, blue for rules, green for examples and red for questions. It quickly reveals whether a story is ready or too big. Many red cards signal the story is not ready for development.",
+   "topic": "Three Amigos",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you do if the Three Amigos cannot agree on behavior?",
+   "a": "Record it as an open question, assign an owner to resolve it with the right stakeholder, and do not start building that part. Guessing leads to rework. Splitting the story so the agreed part proceeds is often practical.",
+   "topic": "Three Amigos",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Gherkin?",
+   "a": "Gherkin is the plain-text, line-oriented language used by Cucumber to write specifications in .feature files. It uses keywords such as Feature, Scenario, Given, When, Then, And and But. It is readable by non-programmers and parsed by tools.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "Show the basic structure of a feature file.",
+   "a": "A file starts with Feature: and a description, then one or more Scenario: blocks of steps. Example: `Feature: Login` / `Scenario: Valid login` / `Given a registered user` / `When they log in with valid credentials` / `Then they see the dashboard`. Indentation is cosmetic but conventional.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of And and But keywords?",
+   "a": "They continue the previous step type to improve readability, e.g. multiple Given conditions. They are interchangeable with the keyword they follow as far as matching is concerned. Cucumber ignores the keyword when matching step definitions.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Background in Gherkin?",
+   "a": "Background defines steps that run before every scenario in the feature, placed before the first scenario. Use it for common context such as 'Given the user is logged in'. Keep it short, since readers must remember it while reading scenarios.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you avoid using Background?",
+   "a": "Avoid it when it is long, contains details only some scenarios need, or hides important context. Prefer putting essential context in the scenario itself. Do not use it for UI navigation boilerplate; use hooks or helper code instead.",
+   "topic": "Gherkin Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add comments in Gherkin?",
+   "a": "Start a line with `#`. Comments are ignored by the parser. The only special comment is `# language: fr` on the first line, which selects another keyword language.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does Gherkin support languages other than English?",
+   "a": "Yes, Gherkin supports dozens of spoken languages via a `# language: xx` header. Keywords like Given/When/Then are translated. Check current documentation for the list of supported languages.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a doc string in Gherkin?",
+   "a": "A doc string is a multi-line text argument delimited by triple quotes (\"\"\") placed under a step. It is useful for passing JSON, XML or long messages. The step definition receives it as a single string.",
+   "topic": "Gherkin Syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Rule keyword in Gherkin?",
+   "a": "Rule groups scenarios under a single business rule inside a Feature. It was added in Gherkin 6 to mirror the rules layer in Example Mapping. It improves structure without changing execution.",
+   "topic": "Gherkin Syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Scenario Outline?",
+   "a": "A Scenario Outline is a template scenario run once per row of an Examples table. Placeholders in angle brackets like <amount> are replaced with row values. It avoids duplicating scenarios that differ only in data.",
+   "topic": "Scenario Outline",
+   "level": "Beginner"
+  },
+  {
+   "q": "Show a Scenario Outline example.",
+   "a": "`Scenario Outline: Discount` / `Given a cart total of <total>` / `Then the discount is <discount>` / `Examples:` / `| total | discount |` / `| 100 | 0 |` / `| 500 | 50 |`. Each row runs as a separate scenario.",
+   "topic": "Scenario Outline",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is a Scenario Outline a bad choice?",
+   "a": "When the rows illustrate different behaviors or the table has many columns that make intent unclear. It also hurts when each row needs a different step flow. Prefer separate named scenarios if readers need to understand why each case matters.",
+   "topic": "Scenario Outline",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Scenario Outline and a data table?",
+   "a": "A Scenario Outline repeats the whole scenario for each example row. A data table is an argument to a single step, processed within one scenario run. Use outlines for varying inputs and outputs, tables for structured data in one step.",
+   "topic": "Scenario Outline",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a step definition?",
+   "a": "A step definition is code that Cucumber runs when a Gherkin step matches its pattern. It connects plain-language steps to automation that drives the application. Definitions are matched by a regex or Cucumber Expression.",
+   "topic": "Step Definitions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Cucumber Expressions?",
+   "a": "Cucumber Expressions are a simpler alternative to regular expressions with built-in parameter types such as {int}, {float}, {word} and {string}. Example: `Given I have {int} cucumbers`. They are more readable and support custom parameter types.",
+   "topic": "Step Definitions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when a step has no matching definition?",
+   "a": "Cucumber marks it undefined and prints a suggested snippet to implement it. In strict mode the run fails. The remaining steps in that scenario are skipped.",
+   "topic": "Step Definitions",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens if two step definitions match the same step?",
+   "a": "Cucumber throws an AmbiguousStepDefinitionsException (in Java) and fails the step. Fix it by making patterns more specific or removing duplicates. Ambiguity usually signals overly generic regexes.",
+   "topic": "Step Definitions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you share state between steps in a scenario?",
+   "a": "Use a per-scenario context object, injected via dependency injection such as PicoContainer, Spring or Guice in Java, or `this`/World in JavaScript. Avoid static or global variables, which leak between scenarios and break parallel runs. Cucumber creates fresh instances per scenario.",
+   "topic": "Step Definitions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the World object in Cucumber.js?",
+   "a": "World is the per-scenario context that step definitions and hooks share via `this`. You can customize it with `setWorldConstructor`. It is the idiomatic place for drivers, test data and helpers in JavaScript.",
+   "topic": "Step Definitions",
+   "level": "Mid"
+  },
+  {
+   "q": "How should step definitions be organized?",
+   "a": "Organize by domain concept or feature area, not one file per feature file. Keep them thin, delegating to page objects, API clients or a service layer. Avoid putting assertions logic and navigation details directly inside steps.",
+   "topic": "Step Definitions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a custom parameter type?",
+   "a": "Register it with a name, a regex and a transformer, e.g. in Java `@ParameterType(\"\\\\d{4}-\\\\d{2}-\\\\d{2}\") public LocalDate date(String s)`, or `defineParameterType` in Cucumber.js. Steps can then use `{date}` and receive a typed object. This removes parsing code from step bodies.",
+   "topic": "Step Definitions",
+   "level": "Advanced"
+  },
+  {
+   "q": "Should steps contain UI details such as button IDs?",
+   "a": "No. Steps should express business intent, like 'When the customer places the order', with UI details hidden in page objects or lower layers. This keeps scenarios stable when the UI changes.",
+   "topic": "Step Definitions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are hooks in Cucumber?",
+   "a": "Hooks are code blocks that run at points in the scenario lifecycle, such as Before and After each scenario. They handle setup and teardown like starting a browser or cleaning data. They are not visible in the feature file.",
+   "topic": "Hooks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Before and BeforeAll hooks?",
+   "a": "Before runs ahead of every scenario, while BeforeAll runs once before the whole test run. Use BeforeAll for expensive one-time setup such as starting a server. Check current documentation for availability in your Cucumber version.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run a hook only for certain scenarios?",
+   "a": "Attach a tag expression to the hook, e.g. `@Before(\"@ui\")` in Java or `Before({tags: \"@ui\"}, fn)` in JavaScript. The hook then runs only for scenarios carrying that tag. This keeps API scenarios free of browser setup.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you capture a screenshot on failure?",
+   "a": "In an After hook, check the scenario's status (`scenario.isFailed()` in Java, `result.status` in JS) and attach the screenshot using `scenario.attach(...)`. It then appears in reports. Always still close the browser afterwards.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "How can hook ordering be controlled?",
+   "a": "Hooks accept an order value in Java (`@Before(order = 1)`), and in JavaScript hooks run in definition order for Before and reverse for After. After hooks run in reverse order of Before hooks. Rely on explicit ordering only when setup steps genuinely depend on each other.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are tags in Cucumber?",
+   "a": "Tags are annotations such as @smoke or @regression placed above Feature or Scenario to categorize them. They are used to filter which scenarios run and to bind hooks. Tags on a Feature are inherited by all its scenarios.",
+   "topic": "Tags",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run only scenarios tagged @smoke?",
+   "a": "Pass a tag filter: in Cucumber JVM `-Dcucumber.filter.tags=\"@smoke\"`, in Cucumber.js `npx cucumber-js --tags \"@smoke\"`. The filter selects matching scenarios only. Check current documentation for the exact property names.",
+   "topic": "Tags",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do tag expressions work?",
+   "a": "They combine tags with and, or, not and parentheses, e.g. `@smoke and not @wip` or `(@api or @ui) and not @slow`. This allows flexible suites without changing files. Quote the expression in the shell.",
+   "topic": "Tags",
+   "level": "Mid"
+  },
+  {
+   "q": "How can tags be misused?",
+   "a": "Teams often pile on dozens of overlapping tags, creating a taxonomy nobody understands. Tags used as a substitute for test design, or to permanently skip failing tests with @ignore, hide problems. Keep a small, documented tag vocabulary and review it regularly.",
+   "topic": "Tags",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data table in Gherkin?",
+   "a": "A data table is a pipe-delimited grid passed as an argument to a step. It allows structured data like multiple items in a cart. The step definition receives it as a DataTable object.",
+   "topic": "Data Tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you convert a data table into objects in Java?",
+   "a": "Declare a parameter of type `List<Map<String,String>>` or a custom class and let Cucumber convert it, using `dataTable.asMaps()` or a `@DataTableType` transformer. Typed conversion keeps step code tidy. Check current documentation for the latest API.",
+   "topic": "Data Tables",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read a data table in Cucumber.js?",
+   "a": "The step receives a DataTable; call `.hashes()` for an array of row objects, `.raw()` for arrays, or `.rowsHash()` for two-column key-value tables. Header rows determine keys for hashes(). Example: `const rows = table.hashes();`.",
+   "topic": "Data Tables",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a data table and Examples table?",
+   "a": "Examples tables belong to Scenario Outlines and cause multiple runs. Data tables are step arguments consumed in one run. They look the same but behave very differently.",
+   "topic": "Data Tables",
+   "level": "Mid"
+  },
+  {
+   "q": "What dependencies are needed for Cucumber with Java?",
+   "a": "Typically cucumber-java and cucumber-junit-platform-engine (or cucumber-junit) plus a test framework, and optionally cucumber-spring or cucumber-picocontainer. Versions change often, so check current documentation. Maven or Gradle can pull them in.",
+   "topic": "Cucumber with Java",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run Cucumber with JUnit 5?",
+   "a": "Use the JUnit Platform Suite: annotate a class with `@Suite`, `@IncludeEngines(\"cucumber\")`, `@SelectClasspathResource(\"features\")` and set glue via `@ConfigurationParameter`. Run with `mvn test`. Older setups used `@RunWith(Cucumber.class)` with JUnit 4.",
+   "topic": "Cucumber with Java",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate Cucumber with Spring?",
+   "a": "Add cucumber-spring and annotate one glue class with `@CucumberContextConfiguration` plus `@SpringBootTest`. Step classes then get beans via `@Autowired`. Scenario scope can be used with `@ScenarioScope`/cucumber-glue scope.",
+   "topic": "Cucumber with Java",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you run Cucumber scenarios in parallel in Java?",
+   "a": "With JUnit Platform enable `cucumber.execution.parallel.enabled=true` and configure the strategy and parallelism properties. Scenarios must be fully independent and not share static state or data. Check current documentation for parallel configuration options.",
+   "topic": "Cucumber with Java",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you install and run Cucumber.js?",
+   "a": "Install with `npm install --save-dev @cucumber/cucumber` and run `npx cucumber-js`. Feature files default to the features/ folder and step definitions in features/step_definitions or as configured. A cucumber.js or cucumber.json config file customizes behavior.",
+   "topic": "Cucumber with JavaScript",
+   "level": "Beginner"
+  },
+  {
+   "q": "Show a Cucumber.js step definition.",
+   "a": "`const { Given, When, Then } = require('@cucumber/cucumber');` then `Given('I have {int} items', function (n) { this.count = n; });`. Avoid arrow functions when you need `this` for World. Async steps can return promises or use async/await.",
+   "topic": "Cucumber with JavaScript",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate Cucumber.js with Playwright?",
+   "a": "Create a custom World that launches a browser, context and page in Before hooks and closes them in After. Step definitions drive `this.page`. Playwright also has third-party BDD runners; check current documentation.",
+   "topic": "Cucumber with JavaScript",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set the default step timeout in Cucumber.js?",
+   "a": "Use `setDefaultTimeout(30 * 1000)` imported from @cucumber/cucumber, typically in a support file. The default is 5 seconds, which is short for browser tests. A single step can also override its timeout via options.",
+   "topic": "Cucumber with JavaScript",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use TypeScript with Cucumber.js?",
+   "a": "Use ts-node or a transpile step and register it via the `requireModule` option, with step files listed under `require`. Typing the World class via `setWorldConstructor` gives type-safe `this`. Check current documentation for loader options.",
+   "topic": "Cucumber with JavaScript",
+   "level": "Advanced"
+  },
+  {
+   "q": "Name BDD frameworks for languages other than Java and JavaScript.",
+   "a": "Behave and pytest-bdd for Python, SpecFlow/Reqnroll for .NET, Behat for PHP, RSpec-based Cucumber for Ruby, and Godog for Go. They all use Gherkin or similar. Check current documentation for maintenance status of each.",
+   "topic": "Other Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between pytest-bdd and Behave?",
+   "a": "pytest-bdd integrates with the pytest ecosystem, using fixtures and plugins. Behave is a standalone runner with its own context object and directory conventions. Choose pytest-bdd if you already rely on pytest tooling.",
+   "topic": "Other Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is living documentation?",
+   "a": "Living documentation is documentation generated from executable specifications, so it stays accurate as long as tests pass. Feature files and their results become readable reports. It replaces stale static documents.",
+   "topic": "Living Documentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools generate living documentation from Cucumber?",
+   "a": "Cucumber HTML reports, Cucumber Reports (cloud), Allure, Serenity BDD and Pickles produce readable output. Output is generated via formatters like `--format html:report.html` or message/JSON formatters. Check current documentation for current options.",
+   "topic": "Living Documentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a feature file good living documentation?",
+   "a": "It uses business language, has a clear description of the feature's purpose, groups scenarios by rule and avoids implementation noise. Scenarios are short and stable. It should be understandable by someone new to the domain.",
+   "topic": "Living Documentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep living documentation trustworthy at scale?",
+   "a": "Run it in CI so failures are visible, delete or fix scenarios that no longer reflect behavior, and publish results per build. Organize features by capability rather than by sprint. Review wording as part of code review so documents stay coherent.",
+   "topic": "Living Documentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the imperative vs declarative scenario problem?",
+   "a": "Imperative scenarios list every click and field, making them brittle and hard to read. Declarative scenarios state business intent, such as 'When I transfer 50 to savings'. Prefer declarative, with details in step code.",
+   "topic": "Anti-patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are overly long scenarios an anti-pattern?",
+   "a": "They test many behaviors at once, hide the point, and are hard to diagnose when they fail. Keep scenarios to a handful of steps focused on one rule. Split into several scenarios.",
+   "topic": "Anti-patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is using BDD only for UI tests an anti-pattern?",
+   "a": "UI-driven scenarios are slow and flaky, and the business conversation gets lost in interface details. Many rules can be verified at API or service level through the same steps. Reserve UI for a few end-to-end journeys.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the 'scenario dependency' anti-pattern?",
+   "a": "Scenarios that rely on state or ordering created by earlier scenarios. They break in parallel runs and when run individually. Each scenario must set up its own data and be able to run alone.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What are incidental details in a scenario?",
+   "a": "Data irrelevant to the behavior being shown, such as full addresses when testing discounts. They distract readers and make maintenance harder. Hide them with defaults in step code and show only what matters.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is having testers write all the Gherkin alone a problem?",
+   "a": "It removes the shared-understanding benefit, producing test scripts in Gherkin rather than specifications. Business and developers do not read or trust them. Gherkin should come out of collaborative sessions.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a Cucumber suite with thousands of slow scenarios?",
+   "a": "Push checks lower: move rule-level examples to unit or API-level execution and keep few UI scenarios. Run in parallel, tag a fast smoke subset for pull requests, and remove duplicates. Review whether each scenario still has a business reader.",
+   "topic": "Anti-patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the problem with scenarios that assert on implementation (e.g., database rows)?",
+   "a": "They couple specifications to internals, so refactoring breaks them without behavior changing. Assert on observable outcomes through public interfaces where possible. Use database checks only when the DB state is the actual deliverable.",
+   "topic": "Anti-patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run Cucumber tests in CI?",
+   "a": "Run the same command as locally, e.g. `mvn test` or `npx cucumber-js`, in a pipeline stage and publish the report artifacts. Fail the build on test failures. Use headless browsers and containers for stable environments.",
+   "topic": "CI and Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which report formats does Cucumber support?",
+   "a": "Built-in formatters include pretty, progress, json, junit, html and message (NDJSON). Example: `npx cucumber-js --format json:report.json`. Check current documentation, as some formats are deprecated or changed over time.",
+   "topic": "CI and Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle flaky scenarios in CI?",
+   "a": "Find the root cause first, such as timing, shared data or environment instability. Use explicit waits for conditions, isolate data and quarantine with a tag while fixing, with a deadline. Blind retries hide real defects, so use them sparingly and report retried tests.",
+   "topic": "CI and Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you split a Cucumber suite across CI machines?",
+   "a": "Shard by feature file or scenario using the runner's capabilities, such as `--shard` style options or by listing files per node, then merge JSON/message reports afterward. Balance by historical duration. Ensure each shard has isolated data and environments.",
+   "topic": "CI and Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the rerun file and how is it used?",
+   "a": "The rerun formatter writes failing scenario locations to a file, such as `--format rerun:@rerun.txt`. A second job can run just those with `@rerun.txt`. It speeds up feedback after a failure.",
+   "topic": "CI and Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the main difference between BDD and TDD?",
+   "a": "TDD is a developer practice driving design with unit tests, focused on code correctness. BDD focuses on system behavior from the user's perspective and collaboration across roles. They complement each other.",
+   "topic": "BDD vs TDD",
+   "level": "Beginner"
+  },
+  {
+   "q": "Do BDD and TDD work together?",
+   "a": "Yes, in the double loop: an outer BDD scenario fails, then the developer drives the implementation with inner TDD unit tests until the scenario passes. The scenario guards business behavior and units guard design. This is sometimes called outside-in development.",
+   "topic": "BDD vs TDD",
+   "level": "Mid"
+  },
+  {
+   "q": "When is BDD not worth using?",
+   "a": "For small solo projects, purely technical libraries or teams without access to business stakeholders, the overhead of Gherkin may exceed its value. Plain unit or integration tests may be sufficient. Adopt BDD where misunderstanding of requirements is the real risk.",
+   "topic": "BDD vs TDD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide what to test with BDD versus unit tests?",
+   "a": "Use BDD for behavior that business people care about and can validate, covering key rules and journeys. Use unit tests for algorithms, edge cases and technical details. A test pyramid still applies, with few high-level scenarios.",
+   "topic": "BDD vs TDD",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test a REST API with Cucumber?",
+   "a": "Write steps in business terms and implement them with an HTTP client such as REST Assured or Axios. Example: `When I request the order status` calls GET /orders/{id}, and `Then the status is \"SHIPPED\"` asserts on the response. Keep HTTP and JSON details inside step code.",
+   "topic": "Practical",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage test data in BDD?",
+   "a": "Create data through APIs or builders in Given steps, using unique values per scenario, and clean it up in After hooks or by using disposable environments. Avoid relying on pre-seeded shared data. Keep data in the scenario only if it is meaningful to the rule.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle authentication in scenarios?",
+   "a": "Express it at business level ('Given I am logged in as an admin') and implement it by calling the login API directly or injecting a token, not by driving the UI every time. This speeds tests and reduces flakiness. Test the login UI itself in a dedicated scenario.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test asynchronous behavior in steps?",
+   "a": "Poll or await for a condition with a timeout rather than using fixed sleeps, e.g. with Awaitility in Java or retry helpers in JS. Failures should report what was awaited. Fixed sleeps cause both slowness and flakiness.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test cross-service workflows with BDD without brittle end-to-end tests?",
+   "a": "Use contract tests and service-level scenarios with test doubles for downstream systems, and keep only a few full-stack journeys. Stubs such as WireMock make behavior deterministic. Consumer-driven contracts help ensure stubs match reality.",
+   "topic": "Practical",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you reuse steps across features without coupling them?",
+   "a": "Put shared steps in a common glue package focused on domain actions and keep them parameterized. Do not make features depend on each other. Review duplicates regularly so the step vocabulary stays small.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test non-functional requirements like performance with BDD?",
+   "a": "You can express thresholds as scenarios ('Then the search responds within 2 seconds') but run them with performance tooling in a controlled environment. BDD scenarios in normal CI are not reliable for load. Keep performance checks separate and tagged.",
+   "topic": "Practical",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Page Object and how does it relate to Cucumber?",
+   "a": "A Page Object encapsulates a page's elements and actions in a class. Step definitions call page object methods rather than raw selectors, reducing duplication. It keeps locators in one place when the UI changes.",
+   "topic": "Practical",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Screenplay pattern and how does it differ from Page Objects?",
+   "a": "Screenplay models actors who perform tasks and ask questions, composing small reusable interactions. It scales better than large page objects and reads closer to business language. Serenity BDD popularized it.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a dry run do in Cucumber?",
+   "a": "A dry run checks that all steps have matching definitions without executing them. Use `--dry-run` in Cucumber.js or `cucumber.execution.dry-run=true` in JVM. It is quick for validating syntax and glue.",
+   "topic": "Practical",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug a failing Cucumber scenario?",
+   "a": "Run just that scenario by line number or tag, e.g. `npx cucumber-js features/login.feature:12`, and inspect logs, screenshots and the failing step. Check data and environment state before suspecting the code. Add temporary attachments to reports.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the pending status in Cucumber?",
+   "a": "Pending marks a step as work in progress, typically thrown as PendingException in Java or by returning 'pending' in JS. It signals that a step is not yet implemented, and subsequent steps are skipped. It differs from undefined, which has no definition at all.",
+   "topic": "Practical",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of the product owner in a BDD team?",
+   "a": "They supply business rules and priorities, validate examples in workshops and review the scenarios for correctness. They should be able to read the feature files. Without their engagement, scenarios drift from real needs.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you introduce BDD to a team that has never used it?",
+   "a": "Start with one story and run a Three Amigos session, writing a few scenarios by hand before automating. Show value through caught misunderstandings, then add tooling. Avoid mandating coverage metrics early, since they push teams toward Gherkin as test scripting.",
+   "topic": "Practical",
+   "level": "Advanced"
+  },
+  {
+   "q": "How long should a scenario be, ideally?",
+   "a": "Roughly three to seven steps, focused on a single rule or behavior. Longer scenarios often hide several behaviors. Brevity helps readability and diagnosis.",
+   "topic": "Practical",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a good Given step versus a bad one?",
+   "a": "A good Given states the state of the world in business terms, such as 'Given a customer with a gold membership'. A bad one describes navigation, like 'Given I open the login page and click sign in'. Givens should describe what is true, not what to do.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle data-driven scenarios involving hundreds of combinations?",
+   "a": "Prefer pairwise or boundary-value selection to reduce the set, and run the full matrix at unit or API level instead. Large Examples tables hurt readability. Keep only illustrative examples in Gherkin.",
+   "topic": "Practical",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you structure a project's feature folder?",
+   "a": "Group features by business capability, such as features/checkout and features/accounts, with shared support code and step definitions separated. Avoid folders per sprint or per tester. Consistent naming helps living documentation navigation.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test mobile apps with Cucumber?",
+   "a": "Use Appium or platform tools in step implementations, with the same business-level steps. Run on emulators or device farms and keep platform differences out of the feature files via tags or implementation switching. Check current documentation for Appium setup.",
+   "topic": "Practical",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you share Gherkin steps between API and UI implementations?",
+   "a": "Keep scenarios at business level and implement the steps via an abstraction (driver interface) with API and UI strategies selected by configuration or tags. This allows running the same rules at different layers. It requires disciplined, declarative wording.",
+   "topic": "Practical",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use plain language instead of technical terms in features?",
+   "a": "Because business stakeholders must read and validate the scenarios. Technical wording alienates them and defeats the shared-language goal. Use the ubiquitous language of the domain.",
+   "topic": "Practical",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a ubiquitous language in the BDD context?",
+   "a": "It is a shared vocabulary used by business and developers consistently in conversation, scenarios and code, from Domain-Driven Design. It reduces translation errors. Feature files should use exactly those terms.",
+   "topic": "Practical",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with scenarios that need external systems unavailable in CI?",
+   "a": "Use stubs or service virtualization, such as WireMock or containers via Testcontainers, to simulate dependencies. Keep a small number of tagged scenarios for real integrations run in a dedicated environment. Document which scenarios use doubles.",
+   "topic": "Practical",
+   "level": "Advanced"
+  }
+ ]
+}

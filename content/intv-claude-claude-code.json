@@ -1,0 +1,606 @@
+{
+ "title": "Claude & Claude Code Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "What skills do roles working with Claude require?",
+   "a": "Prompting and evaluation, API and tool use, agent design, RAG, safety awareness and strong software engineering. Roles vary, so read each job description.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Claude Messages API?",
+   "a": "The API for sending messages with a model, optional system prompt and parameters, returning the assistant's response, with support for tools and streaming.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What parameters do you set on a request?",
+   "a": "model, max_tokens, messages, system, temperature or top_p, stop sequences, tools and stream.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you structure a good prompt for Claude?",
+   "a": "Give clear instructions, context and examples, specify the output format, separate data using XML tags and break complex tasks into steps.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use XML tags?",
+   "a": "They delineate instructions, documents and examples, reducing ambiguity and making outputs easier to parse.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a system prompt used for?",
+   "a": "Setting role, rules, tone and constraints that persist across the conversation.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is few-shot prompting?",
+   "a": "Including examples of inputs and desired outputs so the model imitates the pattern.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is chain-of-thought prompting?",
+   "a": "Encouraging step-by-step reasoning before the final answer to improve accuracy on complex tasks.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is extended thinking?",
+   "a": "A feature letting the model reason for longer before answering, improving hard tasks at higher latency and token cost. Check docs for supported models.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "How does tool use work?",
+   "a": "You define tools with schemas; Claude returns a tool_use block; your code runs it and sends back a tool_result until Claude finishes.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write good tool descriptions?",
+   "a": "State what the tool does, when to use it, parameter meanings and constraints with concise, unambiguous language.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you force structured output?",
+   "a": "Use tools with an input schema or structured output features, validate the response and retry on failure.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Model Context Protocol?",
+   "a": "An open standard for exposing tools, resources and prompts to AI applications via MCP servers.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build an MCP server?",
+   "a": "Use an MCP SDK to define tools with schemas and handlers, choose a transport such as stdio or HTTP and test with a client.",
+   "topic": "MCP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt caching?",
+   "a": "Caching a stable prompt prefix so repeated requests are cheaper and faster.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Batch API?",
+   "a": "Asynchronous bulk processing at reduced cost for non-urgent workloads.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle long documents?",
+   "a": "Use the long context window with relevant content placed carefully, or RAG and chunking to reduce tokens.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce hallucinations?",
+   "a": "Provide source material, ask for quotes, allow 'I don't know', lower temperature and verify key claims.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate prompts?",
+   "a": "Create representative test cases, run versions, score with code or a grader model and compare before shipping.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Claude Agent SDK?",
+   "a": "A toolkit for building agents with the same loop, tools and permission concepts used by Claude Code.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What patterns exist for agents?",
+   "a": "Prompt chaining, routing, parallelisation, orchestrator-workers and evaluator-optimiser, preferring simple workflows before complex agents.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What are subagents?",
+   "a": "Specialised agents with separate context and tools that a main agent delegates to, keeping the main context focused.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Claude Code?",
+   "a": "Anthropic's agentic coding tool that runs in the terminal and IDEs to read code, edit files, run commands and complete engineering tasks with user permission.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CLAUDE.md?",
+   "a": "A project file Claude Code loads for conventions, commands and guidance specific to the repository.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do permissions work in Claude Code?",
+   "a": "It asks before risky actions, with allow and deny rules and modes controlling what runs automatically.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are slash commands and custom commands?",
+   "a": "Shortcuts for common actions, and user-defined prompt templates stored in the project or user config.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "What are hooks?",
+   "a": "Shell commands triggered at lifecycle events such as before or after tool use, for formatting, checks and policy enforcement.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is plan mode?",
+   "a": "A mode where Claude explores and proposes a plan without making changes until you approve.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use Claude Code effectively on a large repository?",
+   "a": "Give a clear goal, point to relevant files, ask for a plan, work in small steps, run tests and review diffs.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage context in long sessions?",
+   "a": "Use focused tasks, summarise or compact when needed, keep project guidance in CLAUDE.md and start fresh sessions for new work.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate MCP servers with Claude Code?",
+   "a": "Configure servers in project or user settings so Claude can use their tools, with scopes and permissions reviewed carefully.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use Claude Code in CI?",
+   "a": "Run it headlessly with a prompt and restricted permissions for tasks like review or triage, with outputs reviewed by humans.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Skills?",
+   "a": "Packaged instructions, scripts and resources Claude loads on demand for specialised tasks.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle secrets with Claude Code?",
+   "a": "Keep secrets out of prompts and repository files, deny access to sensitive paths and use environment variables and secret managers.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt injection and how does it affect agents?",
+   "a": "Hidden instructions in content the agent reads may try to redirect it. Treat external content as untrusted, limit permissions and require approval.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you review AI-generated code?",
+   "a": "Read diffs carefully, run tests and linters, check security and edge cases and ensure it matches conventions.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose a smaller Claude model?",
+   "a": "For high-volume, latency-sensitive or simple tasks, validated on your evaluation set.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between Claude models?",
+   "a": "Compare capability, speed and price on your task and use routing so complex requests use stronger models.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle API errors?",
+   "a": "Retry with backoff on rate limits and server errors, validate inputs and log request IDs for support.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you stream responses to a UI?",
+   "a": "Use server-sent events from the API and forward tokens to the client, handling partial tool-use blocks carefully.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you support images and PDFs?",
+   "a": "Send them as content blocks with the message, and instruct the model on what to extract.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a support assistant with Claude?",
+   "a": "Retrieve knowledge base content, ground responses with citations, use tools for account lookups, add guardrails and escalate to humans.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a code review bot?",
+   "a": "Fetch the diff, provide repository guidelines, ask for categorised findings with evidence, filter noise and post comments for human approval.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you evaluate an agent built on Claude?",
+   "a": "Create task scenarios, check tool calls and final results, track success, cost and steps, and review failed traces.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Constitutional AI?",
+   "a": "Training that has a model critique and revise outputs according to written principles to improve harmlessness.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for safety with Claude?",
+   "a": "Clear policies in prompts, content moderation where needed, human oversight for high-risk actions and monitoring.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you control cost in agentic workflows?",
+   "a": "Limit steps, use caching, route sub-tasks to cheaper models and monitor tokens per task.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Tell me about a project you built with Claude.",
+   "a": "Explain the problem, design and prompts, how you evaluated and iterated, and the measurable result.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main content blocks in a Claude response?",
+   "a": "Text blocks, tool_use blocks and, where enabled, thinking blocks. Handle each type in your application loop.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep Claude's output consistent?",
+   "a": "Specify format precisely, give examples, use schemas or tools, lower temperature and validate outputs.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of the max_tokens parameter?",
+   "a": "It caps the number of tokens the model may generate in a response. Setting it too low can truncate output, indicated by a stop reason of max_tokens.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the stop_reason field tell you?",
+   "a": "It indicates why generation ended, such as end_turn, max_tokens, stop_sequence or tool_use. Your code should branch on it.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do conversations work with the Messages API?",
+   "a": "The API is stateless, so you send the full message history, alternating user and assistant turns, on every request. Your app manages and trims history.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is temperature and when would you lower it?",
+   "a": "Temperature controls randomness of sampling. Lower values give more deterministic output for extraction or classification, while higher values suit creative tasks.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why give Claude a role or context in the prompt?",
+   "a": "Clear context about audience, task and format helps Claude calibrate tone and detail. Specific roles and goals generally improve consistency.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you ask Claude for a specific output format?",
+   "a": "State the format explicitly, show an example, and optionally prefill or use tools for strict structure. Validate the output in code.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is it better to say what to do rather than what not to do?",
+   "a": "Positive, specific instructions are followed more reliably than negations. Explain the reason behind constraints to help Claude generalise.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prefilling the assistant response?",
+   "a": "You start the assistant turn with some text, such as an opening brace, to steer format. Support varies by model, so check current documentation.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you start Claude Code on a project?",
+   "a": "Run claude in the project directory, and optionally run /init to generate a CLAUDE.md. Then describe tasks in natural language.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What can Claude Code do beyond editing files?",
+   "a": "It can run shell commands, tests, use git, search the codebase and call MCP tools, subject to your permissions. It works agentically across steps.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you commit often when using Claude Code?",
+   "a": "Frequent commits give restore points so you can revert unwanted changes easily. Reviewing diffs per commit also keeps changes understandable.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Claude Code and the API?",
+   "a": "The API is a model interface you build on, while Claude Code is a ready-made agentic coding tool built using similar capabilities. You can also script Claude Code in headless mode.",
+   "topic": "Claude Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you not paste production credentials into a prompt?",
+   "a": "Prompts may be logged or stored, and the model could echo them. Use environment variables, secret managers and least-privilege tokens.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide when not to use an LLM?",
+   "a": "Skip it when a deterministic rule, query or simple model is cheaper, faster and more reliable. Use LLMs for ambiguity and language-heavy tasks.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between system and user messages?",
+   "a": "The system prompt sets overall behaviour and constraints, while user messages carry the request and data. Keep stable instructions in the system prompt.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you count tokens before sending a request?",
+   "a": "Use the token counting endpoint or SDK helper to estimate cost and fit within the context window. Check current documentation for details.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "What are rate limits and how do you handle them?",
+   "a": "Limits apply to requests and tokens per minute by tier. Handle 429 responses with exponential backoff and retry-after headers, and queue or batch work.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Files API or document handling?",
+   "a": "It lets you upload files once and reference them in requests instead of resending. Check current documentation for availability and limits.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do citations work with documents?",
+   "a": "When enabled, Claude can return references pointing to passages in provided documents. It helps verification of grounded answers.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use prompt chaining?",
+   "a": "Break a task into sequential prompts where each output feeds the next, such as extract, then analyse, then format. It improves reliability and debuggability.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give Claude examples effectively?",
+   "a": "Provide diverse, representative examples in consistent tags, including edge cases. Too narrow examples cause the model to over-copy patterns.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you place long documents in a prompt?",
+   "a": "Put long reference material near the top inside tags and the question at the end. This generally improves answer quality over long inputs.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make Claude admit when it does not know?",
+   "a": "Explicitly permit uncertainty, require quotes or citations from sources, and allow an 'insufficient information' answer. Evaluate with unanswerable questions.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle tool errors?",
+   "a": "Return an error result with a clear message so Claude can retry or adjust, and cap retries. Also validate arguments before executing.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parallel tool use?",
+   "a": "Claude may request multiple independent tool calls in one turn, which you can execute concurrently and return together. It reduces round trips.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What are client tools versus server tools?",
+   "a": "Client tools run in your code and you return results, while server tools such as web search run on Anthropic infrastructure. Check current documentation for available server tools.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tool choice?",
+   "a": "It controls whether Claude may, must or must not call tools, or must call a specific one. Forcing a tool is a way to get structured output.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What are MCP resources, prompts and tools?",
+   "a": "Tools are actions the model can call, resources are readable data, and prompts are reusable templates. Servers can expose any of them.",
+   "topic": "MCP",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the MCP transport options?",
+   "a": "Local servers commonly use stdio, while remote servers use HTTP-based transports. Check the current specification for details.",
+   "topic": "MCP",
+   "level": "Mid"
+  },
+  {
+   "q": "What are security considerations for MCP servers?",
+   "a": "Trust only vetted servers, scope credentials narrowly, validate inputs and watch for prompt injection through tool outputs. Require approval for sensitive actions.",
+   "topic": "MCP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between project and user level settings?",
+   "a": "User settings apply across all projects, while project settings are shared via the repository, and local settings stay private. More specific scopes can override.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use git worktrees with Claude Code?",
+   "a": "Worktrees let several sessions work on separate branches in parallel without conflicts. It suits parallel tasks.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is headless mode?",
+   "a": "Running Claude Code non-interactively with a prompt flag lets you script it in CI or pipelines and get text or JSON output. Restrict allowed tools for safety.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a good CLAUDE.md?",
+   "a": "Keep it concise with build and test commands, conventions and architecture notes that Claude cannot infer. Prune it regularly.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug when Claude Code goes in circles?",
+   "a": "Clarify the goal, provide failing output, narrow the scope, reset context with /clear or compact, and consider plan mode. Break work into smaller verified steps.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "What are custom subagents in Claude Code?",
+   "a": "They are specialised agents with their own prompt, tools and context for tasks like review or research. They keep the main context clean.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you let Claude Code verify its work?",
+   "a": "Give it tests, linters, type checks or a way to run the app and ask it to run them. Verifiable feedback loops improve results.",
+   "topic": "Claude Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep an agent from running forever?",
+   "a": "Set maximum turns, token and time budgets, detect loops and require clear termination criteria. Alert on abnormal usage.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design the context an agent sees?",
+   "a": "Provide only the information needed, summarise or retrieve on demand, and keep tool outputs concise. Good context management drives reliability.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use LLM-as-judge safely?",
+   "a": "Define clear rubrics, use a strong judge model, randomise order and calibrate against human labels. Avoid judging with the same model's bias unchecked.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How does prompt caching reduce latency and cost, and what breaks it?",
+   "a": "Reusing an identical prefix lets cached tokens be read at lower cost and faster. Changing any content before the cache breakpoint invalidates it, so put stable content first.",
+   "topic": "API",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design memory for long-running agents?",
+   "a": "Combine short-term context with external storage such as files or a database, retrieving relevant notes on demand. Summarise periodically and handle stale data.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure an agent that can execute code or shell commands?",
+   "a": "Sandbox execution, use least-privilege credentials, restrict network and filesystem access and require approvals for destructive actions. Log everything for audit.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you mitigate indirect prompt injection from web or file content?",
+   "a": "Treat retrieved content as data not instructions, limit tool privileges, filter outputs and keep humans in the loop for sensitive actions. Test with red-team inputs.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-agent research assistant?",
+   "a": "An orchestrator decomposes the question, subagents search and read in parallel, and results are synthesised with citations. Manage cost, context and verification of claims.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build an automated migration tool with Claude Code in CI?",
+   "a": "Run headless over batches of files with strict tool permissions, tests as the gate and human review of PRs. Track failure rates and cost per file.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build an evaluation harness for Claude Code workflows?",
+   "a": "Define tasks with automatic checks like tests, run them across prompt or configuration variants and record success, cost and turns. Review failures qualitatively.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do model choice, caching and batching combine to cut cost?",
+   "a": "Use smaller models for simple steps, cache stable prefixes, and use batch for non-urgent jobs, measuring quality at each step. Always re-run evaluations after changes.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle sensitive data and compliance when using Claude?",
+   "a": "Minimise and redact data, use appropriate agreements and data controls, and log access. Check current provider documentation for retention and compliance options.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a good first step when a prompt gives poor results?",
+   "a": "Look at concrete failures, clarify instructions and add examples, then re-test on a fixed set of cases. Change one thing at a time.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "LLM Engineering — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "How do you estimate token counts before sending a request?",
+   "a": "Use the model's own tokeniser library to count exactly, or a characters-divided-by-four rule for rough English estimates. Exact counts are needed for budgeting near the context limit.",
+   "topic": "Tokenisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the roofline intuition for choosing GPU hardware for LLMs?",
+   "a": "Prefill is limited by compute (FLOPs) and decode by memory bandwidth, so large models with small batches favour high-bandwidth memory. Pick hardware by which bottleneck your workload hits.",
+   "topic": "Inference",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do stop sequences work and when are they useful?",
+   "a": "Generation halts when the model emits a configured string, which truncates trailing text or enforces format boundaries. They are handy for structured templates and delimiting turns.",
+   "topic": "Sampling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is role prompting and how much does it help?",
+   "a": "Role prompting assigns the model a persona such as a senior reviewer to steer tone, vocabulary and focus. It tends to help style and framing more than factual accuracy. Pair it with a specific task, audience and format instead of relying on the role alone.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle tables and PDFs with complex layout in RAG ingestion?",
+   "a": "Use layout-aware parsers or vision models to extract tables and structure, keep tables as coherent chunks with captions and headers, and store source page references. Naive text extraction scrambles tables.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a pairwise preference evaluation?",
+   "a": "Showing a judge or human two outputs for the same input and asking which is better. Comparisons are often more reliable than absolute scores, and results aggregate into win rates.",
+   "topic": "Eval",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between an API provider and self-hosted open-weight serving for an LLM workload?",
+   "a": "Compare quality on your tasks, privacy needs, expected token volume, latency targets and team capacity to run GPUs. APIs win for low or spiky volume and speed to market; self-hosting wins at steady high volume or tight data control.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How does byte-pair encoding build a vocabulary?",
+   "a": "It starts from characters or bytes and repeatedly merges the most frequent adjacent pair into a new token until the target vocabulary size is reached. Common words become single tokens while rare ones split into pieces.",
+   "topic": "Tokenisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do different models produce different token counts for the same text?",
+   "a": "Each model family has its own tokeniser and vocabulary, so splits differ. Always count with the tokeniser of the exact model you call.",
+   "topic": "Tokenisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do non-English languages and code often cost more tokens?",
+   "a": "Vocabularies are trained mostly on English text, so other scripts split into more, smaller tokens. The same content then uses more context and costs more.",
+   "topic": "Tokenisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems do tokenisers cause for arithmetic and character-level tasks?",
+   "a": "Numbers and words are split into inconsistent chunks, so the model does not see individual digits or letters reliably. Tasks like counting letters or exact digit arithmetic are error-prone without tools.",
+   "topic": "Tokenisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are special tokens and why do they matter?",
+   "a": "Reserved tokens mark boundaries such as start, end and chat roles. Using the wrong chat template or leaking special-token strings into user input can change model behaviour.",
+   "topic": "Tokenisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is byte-level fallback and why is it useful?",
+   "a": "Byte-level tokenisers can represent any input as bytes, so there are no unknown tokens. Rare characters just become several byte tokens.",
+   "topic": "Tokenisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an embedding model?",
+   "a": "A model that maps text, or other data, to a fixed-length vector so that semantically similar items are close together. It underpins semantic search and clustering.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between dense and sparse embeddings?",
+   "a": "Dense embeddings are low-dimensional continuous vectors from a neural model that capture semantic similarity. Sparse representations, such as BM25 or SPLADE-style vectors, are high-dimensional and mostly zeros, capturing lexical matches. Production search often combines both.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate embedding models for your own domain?",
+   "a": "Build a labelled set of realistic queries paired with relevant documents, then compare candidate models on recall@k, MRR or nDCG. Public benchmarks such as MTEB are a useful shortlist but may not reflect your language, jargon or document types. Include latency, dimension size and cost in the comparison.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is approximate nearest neighbour search?",
+   "a": "Algorithms such as HNSW or IVF find close vectors much faster than exact search, trading a little recall for speed. Index parameters tune that trade-off.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Matryoshka embeddings?",
+   "a": "Embeddings trained so that the leading dimensions carry the most information, allowing truncation to smaller sizes with modest quality loss. They reduce storage and search cost.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "How do asymmetric query and document embeddings work?",
+   "a": "Some models use different prefixes or encoders for short queries and long passages to better match question-to-answer relationships. You must apply the documented prefixes consistently.",
+   "topic": "Embeddings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is speculative decoding?",
+   "a": "A small draft model proposes several tokens and the large target model verifies them in a single forward pass, accepting those that match. The output distribution of the target model is preserved. Speed-up depends on how often the draft is accepted and works best when the draft model is well aligned with the target.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the KV cache?",
+   "a": "It stores the key and value tensors of earlier tokens so each new token does not recompute attention over the whole history. It speeds decoding but consumes GPU memory proportional to sequence length.",
+   "topic": "Inference",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is decoding memory-bandwidth-bound?",
+   "a": "Each new token requires reading all model weights and the KV cache from memory for little arithmetic. Throughput therefore depends heavily on memory bandwidth and batching.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "How does KV cache size scale?",
+   "a": "Roughly with layers times KV heads times head dimension times sequence length times batch size times bytes per value. Long contexts and large batches can exceed memory even when weights fit.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous batching?",
+   "a": "Instead of waiting for a whole batch to finish, the serving engine adds new requests and removes finished ones at each decoding step. This keeps the GPU busy and raises throughput, because sequences of different lengths no longer block each other. It is a core feature of modern engines such as vLLM.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time to first token versus inter-token latency?",
+   "a": "Time to first token is dominated by queueing plus prefill, while inter-token latency reflects decode speed. They respond to different optimisations, such as prefix caching for the first and quantisation for the second.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does temperature do?",
+   "a": "It rescales logits before sampling: low values make output more deterministic, high values more varied. Zero typically means greedy choice of the most likely token.",
+   "topic": "Sampling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is top-p sampling?",
+   "a": "It samples only from the smallest set of tokens whose cumulative probability reaches p. It adapts the candidate pool size to the model's confidence.",
+   "topic": "Sampling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is beam search and why is it rarely used for chat models?",
+   "a": "Beam search keeps the top N partial sequences at each step and returns the highest-scoring complete one. It suits tasks with one right answer such as translation. For open-ended chat it tends to produce repetitive, generic text, so sampling methods are preferred.",
+   "topic": "Sampling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are frequency and presence penalties?",
+   "a": "They reduce the probability of tokens already used, cutting repetition. Frequency scales with count, while presence applies once a token has appeared.",
+   "topic": "Sampling",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is temperature zero still not always deterministic?",
+   "a": "Floating-point non-associativity, batching differences and parallel kernels can change results slightly, and some providers do not guarantee determinism. A seed parameter helps but is best effort.",
+   "topic": "Sampling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is constrained or grammar-guided decoding?",
+   "a": "The decoder masks tokens that would violate a grammar or schema at each step, guaranteeing syntactically valid output such as JSON. It can slightly affect quality if the grammar fights the model's preferences.",
+   "topic": "Sampling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is context rot or lost-in-the-middle?",
+   "a": "Models often use information at the start and end of long inputs better than the middle, and quality can degrade as context grows. Put key instructions and evidence in prominent positions and keep contexts lean.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "What strategies manage long conversations?",
+   "a": "Sliding windows, summarising older turns, storing facts in external memory and retrieving them when relevant. Combine them while preserving key constraints and decisions.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you budget tokens in a prompt?",
+   "a": "Allocate a share to system instructions, retrieved context, history and reserved output, and enforce limits with a tokeniser. Prioritise by relevance when you must cut.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context compaction in agents?",
+   "a": "Periodically summarising or pruning tool results and old steps so long-running agents stay within the window. Important state should be saved to external notes or memory.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does a larger context window replace RAG?",
+   "a": "Not usually. Long contexts cost more, add latency, can dilute attention and cannot hold all enterprise data, while retrieval gives targeted, permissioned and citable context.",
+   "topic": "Context",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the parts of a good prompt?",
+   "a": "A clear role or task, relevant context, specific instructions, constraints, the desired output format and sometimes examples. Clear, specific prompts outperform vague ones.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is self-consistency prompting?",
+   "a": "Sample several independent reasoning paths for the same question at a non-zero temperature, then take the majority answer. It often improves accuracy on reasoning problems. The cost is several times the tokens and latency, so use it where correctness matters more than speed.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of a system prompt?",
+   "a": "It sets persistent behaviour, role, rules and style for the model across a conversation. It has higher priority than user messages in most designs, though it is not a security boundary.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should you separate instructions from data in a prompt?",
+   "a": "Use clear delimiters or structured tags around untrusted or variable content and tell the model to treat it as data. This improves clarity and reduces, but does not eliminate, injection risk.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can positive instructions work better than negative ones in prompts?",
+   "a": "Telling the model what to do, such as 'answer in two plain sentences', gives it a clear target. 'Do not' rules can be ignored or can even draw attention to the unwanted behaviour. Use negatives sparingly and pair them with the desired alternative.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you iterate on prompts systematically?",
+   "a": "Create a test set, change one thing at a time, measure with metrics or a judge, and version the prompt. Evidence-driven iteration beats ad-hoc tweaking.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do prompts break when models change?",
+   "a": "Different models respond differently to phrasing, formatting and examples, so a prompt tuned for one may regress on another. Keep evaluation suites and re-validate prompts on every model change.",
+   "topic": "Prompting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the stages of a RAG pipeline?",
+   "a": "Ingest and chunk documents, embed and index them, retrieve relevant chunks for a query, optionally rerank, then generate an answer grounded in them. Evaluation spans each stage.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a reranker and when should you add one to RAG?",
+   "a": "A reranker, often a cross-encoder, rescores the top candidates from fast first-stage retrieval by reading the query and passage together. It improves precision at the cost of extra latency and compute. Add it when retrieval returns relevant material but ranks it poorly, and verify the gain with your retrieval metrics.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is chunking by document structure?",
+   "a": "Splitting along headings, sections, tables or code blocks rather than fixed character counts. It keeps units coherent and improves retrieval.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is query rewriting in RAG?",
+   "a": "Using a model to rewrite a conversational or ambiguous query into a standalone search query, or generating multiple variants. It improves recall, particularly in multi-turn chats.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is contextual retrieval or chunk enrichment?",
+   "a": "Adding document-level context, such as title or a generated summary, to each chunk before embedding so isolated chunks remain interpretable. It improves retrieval for ambiguous passages.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate retrieval separately from generation?",
+   "a": "Use labelled query-to-document pairs and measure recall at k, precision, MRR or nDCG for retrieval, then measure faithfulness and answer quality for generation. This isolates where failures occur.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-hop retrieval?",
+   "a": "Answering questions that need information from several documents by retrieving iteratively, using intermediate findings to form the next query. It can be implemented with agentic loops or graph-based retrieval.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is GraphRAG and when does it help?",
+   "a": "It builds a knowledge graph of entities and relations from documents and retrieves over it, supporting global or relationship-heavy questions. It costs more to build and maintain than plain vector RAG.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use structured outputs?",
+   "a": "Downstream code needs predictable fields and types rather than free text. Structured output modes or schemas make parsing reliable.",
+   "topic": "Structured",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is JSON mode versus schema-enforced output?",
+   "a": "JSON mode ensures syntactically valid JSON, while schema-enforced modes also constrain keys and types. Even then you should validate values and handle refusals or truncation.",
+   "topic": "Structured",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle invalid structured output?",
+   "a": "Validate with a schema library, retry with the error message fed back, and fall back or escalate after a limit. Log failure rates as a quality metric.",
+   "topic": "Structured",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can truncation break structured output?",
+   "a": "If max_tokens cuts generation mid-object, the JSON becomes invalid. Check the finish reason, allow enough output tokens and keep schemas compact.",
+   "topic": "Structured",
+   "level": "Mid"
+  },
+  {
+   "q": "How does schema design affect extraction quality?",
+   "a": "Clear field names, descriptions, enums and optional fields guide the model, while ambiguous or overly nested schemas increase errors. Putting reasoning fields before answer fields can improve accuracy.",
+   "topic": "Structured",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is tool calling?",
+   "a": "The model emits a structured request naming a function and arguments, your code executes it, and the result is returned to the model. It lets models fetch data or take actions.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does the model execute tools itself?",
+   "a": "No. The model only proposes a call; your application runs it and returns the result, so you control validation and permissions.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a good tool definition?",
+   "a": "A precise name, a clear description of when to use it, a typed parameter schema with descriptions and examples, and informative errors. Tool descriptions are effectively prompts.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate and secure tool calls?",
+   "a": "Validate arguments against the schema, check authorisation for the real user, apply allowlists and limits and require confirmation for destructive actions. Never trust model-generated arguments.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce tool selection errors with many tools?",
+   "a": "Keep tool sets small per task, group or route by intent, use distinct names and descriptions, or retrieve relevant tools dynamically. Evaluate tool-choice accuracy explicitly.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should tool errors be returned to the model?",
+   "a": "Return concise, actionable error messages that explain what went wrong and how to fix arguments, rather than stack traces. This helps the model recover without leaking internals.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should you fine-tune rather than prompt?",
+   "a": "When you need consistent style or format, domain behaviour that prompts cannot achieve, lower latency or cost through smaller models, and have quality data. Try prompting and RAG first.",
+   "topic": "Finetune",
+   "level": "Beginner"
+  },
+  {
+   "q": "What data quality matters most for fine-tuning?",
+   "a": "Accurate, diverse, representative examples in the exact target format, deduplicated and held-out for evaluation. A few hundred excellent examples can beat thousands of noisy ones.",
+   "topic": "Finetune",
+   "level": "Mid"
+  },
+  {
+   "q": "How do preference tuning methods like DPO differ from supervised fine-tuning?",
+   "a": "SFT imitates demonstrations, while DPO optimises the model directly on preferred versus rejected response pairs. It aligns style and behaviour but needs good preference data.",
+   "topic": "Finetune",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you detect overfitting and forgetting in fine-tuning?",
+   "a": "Track validation loss and task metrics on held-out data, plus general-capability benchmarks to catch regressions. Early stopping, lower learning rates and mixed data reduce both.",
+   "topic": "Finetune",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between post-training quantisation and quantisation-aware training?",
+   "a": "Post-training quantisation converts a trained model with little or no retraining, while quantisation-aware training simulates low precision during training. The latter usually retains more quality at low bit widths.",
+   "topic": "Quant",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common quantisation formats and methods?",
+   "a": "Examples include INT8, FP8, and 4-bit schemes such as GPTQ, AWQ and GGUF variants. Support depends on hardware and serving framework, so check current documentation.",
+   "topic": "Quant",
+   "level": "Mid"
+  },
+  {
+   "q": "How does quantisation affect long-context or reasoning quality?",
+   "a": "Lower precision can degrade tasks sensitive to small numeric errors, such as long chains of reasoning or precise recall. Always evaluate the quantised model on your own tasks, not just generic benchmarks.",
+   "topic": "Quant",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is KV cache quantisation?",
+   "a": "Storing cached keys and values in lower precision to save memory and allow longer contexts or larger batches. It risks small accuracy loss that should be tested.",
+   "topic": "Quant",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is vLLM?",
+   "a": "An open-source LLM inference engine known for PagedAttention and continuous batching, delivering high throughput. Check current documentation for supported models and features.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is TGI?",
+   "a": "Text Generation Inference, an open-source serving toolkit from Hugging Face with batching, streaming and quantisation support. Check current documentation for its maintenance status and features.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prefix caching in serving engines?",
+   "a": "Reusing KV cache for shared prompt prefixes such as system prompts across requests. It reduces prefill compute and time to first token.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is tensor parallelism?",
+   "a": "Splitting each layer's weight matrices across multiple GPUs that compute in parallel and synchronise results. It lets large models fit and can lower latency, but needs fast interconnects.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do throughput and latency trade off when tuning batch size?",
+   "a": "Larger batches raise tokens per second per GPU but increase queueing and per-request latency. Choose a point that meets your latency SLO with the highest utilisation.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is prefill-decode disaggregation?",
+   "a": "Running prefill and decode on separate GPU pools so each can be scaled and optimised for its bottleneck. It improves latency consistency at the cost of KV cache transfer complexity.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you roll out a new model version in LLM serving with no downtime?",
+   "a": "Deploy the new replicas alongside the old ones and warm them up so model load time does not hit users. Shift traffic gradually with weighted routing while comparing quality, latency and error metrics. Keep the old version available for instant rollback.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is evaluating LLM applications hard?",
+   "a": "Outputs are open-ended, non-deterministic and often subjective, so simple exact-match tests are insufficient. You need curated datasets, rubrics and a mix of automated and human judgement.",
+   "topic": "Eval",
+   "level": "Beginner"
+  },
+  {
+   "q": "What biases affect LLM judges?",
+   "a": "Position bias favouring the first or last answer, verbosity bias favouring longer ones and self-preference for their own style. Randomise order and use clear rubrics to reduce them.",
+   "topic": "Eval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between offline and online evaluation of an LLM feature?",
+   "a": "Offline evaluation runs a fixed dataset through the system before release, so results are repeatable and cheap. Online evaluation uses live signals such as user feedback, task completion and A/B tests, which show real behaviour but are noisier. Mature teams use offline gates and then validate online.",
+   "topic": "Eval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a regression test for prompts?",
+   "a": "A fixed set of cases run on each prompt or model change to ensure that quality does not drop. It is run in CI with thresholds that block releases.",
+   "topic": "Eval",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you estimate whether a metric difference is significant?",
+   "a": "Use sufficient sample sizes, paired comparisons on the same cases and confidence intervals or bootstrapping. Small evaluation sets give noisy conclusions.",
+   "topic": "Eval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a jailbreak?",
+   "a": "A prompt crafted to bypass a model's safety training and elicit disallowed output. Defences combine model alignment, input and output filters and monitoring.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce hallucinations in production?",
+   "a": "Ground answers in retrieved sources, require citations, allow the model to say it does not know, constrain outputs and verify claims where stakes are high. Measure faithfulness continuously.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is output moderation and where does it fit?",
+   "a": "Classifying generated text for harmful or policy-breaking content before showing it, using a moderation model or rules. It complements, rather than replaces, safety-tuned models.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is red teaming for LLM applications?",
+   "a": "Deliberately probing the system with adversarial inputs to find safety and security failures before attackers do. Findings are turned into tests and mitigations.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can data exfiltration happen via markdown images or links in LLM output?",
+   "a": "An injected prompt can make the model emit a link or image whose URL carries secrets, which the client then fetches. Mitigate by sanitising output, restricting domains and rendering untrusted links safely.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main ways to cut LLM latency?",
+   "a": "Use smaller or faster models, shorten prompts and outputs, stream responses, cache, parallelise independent calls and reduce round trips. Measure time to first token separately.",
+   "topic": "Perf",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does output length affect latency and cost?",
+   "a": "Output tokens are generated sequentially and usually priced higher than input, so long answers dominate both. Asking for concise formats and setting max_tokens helps.",
+   "topic": "Perf",
+   "level": "Mid"
+  },
+  {
+   "q": "When is the batch API a good choice?",
+   "a": "For non-urgent, high-volume work such as classification or enrichment, where providers often offer discounts in exchange for delayed results. Not suitable for interactive paths.",
+   "topic": "Perf",
+   "level": "Mid"
+  },
+  {
+   "q": "What should a production LLM service log?",
+   "a": "Request IDs, model and prompt version, token counts, latency, cost, errors and outcome signals, with sensitive content handled under privacy rules. These support debugging and optimisation.",
+   "topic": "Prod",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle model non-determinism in production systems?",
+   "a": "Design for variability with validation, retries and idempotent downstream steps, and test with statistical rather than exact checks. Lower temperature reduces but does not eliminate variance.",
+   "topic": "Prod",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a fallback chain for LLM features?",
+   "a": "An ordered sequence such as primary model, secondary model, cached or rule-based answer and finally a graceful error. It maintains service during outages or low-confidence cases.",
+   "topic": "Prod",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you capture user feedback for improvement?",
+   "a": "Add thumbs, edits or corrections tied to the trace ID, sample low-rated cases for review and feed them into evaluation sets and fine-tuning data. Close the loop regularly.",
+   "topic": "Prod",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a semantic version for a prompt?",
+   "a": "Treating prompts as versioned artefacts with identifiers so each production response can be traced to the exact prompt text used. It enables diffing, rollback and attribution of quality changes.",
+   "topic": "Prod",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between workflow and agent patterns in application code?",
+   "a": "Workflows chain fixed steps such as prompt chaining, routing or parallelisation, while agents loop with model-chosen actions. Use the simplest pattern that meets the need.",
+   "topic": "Prod",
+   "level": "Mid"
+  },
+  {
+   "q": "How do vision-language models take image input?",
+   "a": "Images are encoded into patches or embeddings by a vision encoder and fed into the language model alongside text tokens. Image size and detail settings affect token cost.",
+   "topic": "Multimodal",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you consider when extracting data from documents with a multimodal model?",
+   "a": "Image resolution, layout complexity, validation of extracted fields against schemas, and hallucination of unreadable values. Combine with OCR or confidence checks for critical fields.",
+   "topic": "Multimodal",
+   "level": "Mid"
+  },
+  {
+   "q": "What are reasoning models and how do you prompt them differently?",
+   "a": "They spend extra tokens thinking before answering, improving multi-step tasks. Prompts should be goal-focused and concise, with controls for reasoning effort or budget, and they cost more in latency and tokens.",
+   "topic": "Reasoning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is long-term memory for LLM applications?",
+   "a": "Persisted facts and preferences stored outside the context window and retrieved when relevant. It needs policies for what to store, update, expire and let users delete.",
+   "topic": "Memory",
+   "level": "Mid"
+  }
+ ]
+}

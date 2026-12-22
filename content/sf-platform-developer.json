@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Platform Developer (Apex & SOQL) Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is Apex and how does it differ from Java?",
+   "a": "Apex is a strongly typed, object-oriented language that runs on the Salesforce multitenant platform and is compiled and executed on the server. Its syntax resembles Java but it has built-in database operations such as DML and SOQL, and it is subject to governor limits. You cannot run it outside Salesforce.",
+   "topic": "Apex Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the primitive data types in Apex and how is sObject different?",
+   "a": "Primitives include String, Integer, Long, Double, Decimal, Boolean, Date, Datetime, Time, Id and Blob. An sObject is a generic or specific record type such as Account or a custom object, with fields accessed as properties or via get and put. For example Account a = new Account(Name='Acme');",
+   "topic": "Apex Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the three collection types in Apex?",
+   "a": "List is an ordered collection allowing duplicates, Set is an unordered collection of unique elements, and Map stores key-value pairs with unique keys. Sets are useful for deduplicating Ids and Maps for quick lookup by key. A Map<Id, Account> can be built directly from a SOQL query result.",
+   "topic": "Collections",
+   "level": "Beginner"
+  },
+  {
+   "q": "Given a list of Contacts, how do you build a map of AccountId to its list of Contacts?",
+   "a": "Iterate the list and use containsKey to create the list if missing. For example: Map<Id, List<Contact>> m = new Map<Id, List<Contact>>(); for (Contact c : cons) { if (!m.containsKey(c.AccountId)) m.put(c.AccountId, new List<Contact>()); m.get(c.AccountId).add(c); } This avoids SOQL in loops.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Apex trigger and what events can it handle?",
+   "a": "A trigger is Apex code that runs before or after DML events on an object: insert, update, delete and undelete, plus before-only or after-only distinctions. Trigger context variables such as Trigger.new, Trigger.old, Trigger.newMap and Trigger.isInsert tell you what happened. Triggers run in bulk, receiving up to 200 records per chunk.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between before and after triggers?",
+   "a": "Before triggers run before the record is committed and can modify the triggering record's own fields without extra DML. After triggers run after the record is saved, so Id and system fields are available and you can modify related records. Records in Trigger.new are read-only in after triggers.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the one-trigger-per-object pattern and a basic handler structure.",
+   "a": "One trigger per object delegates to a handler class so the order of logic is controlled and the trigger itself holds no business logic. The trigger checks the context and calls handler methods such as beforeInsert or afterUpdate. This simplifies testing, ordering and bypass control.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent a trigger from running recursively?",
+   "a": "Use a static variable or a static Set of processed Ids in a helper class to track records already handled in this transaction. Avoid a plain Boolean if it can skip legitimate later records in bulk. Better, design logic that only acts on actual field changes by comparing Trigger.old and Trigger.new.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "Discuss trigger frameworks such as fflib or custom handlers and the trade-offs of adopting one.",
+   "a": "Frameworks provide structure for ordering, bypass flags, selectors and unit of work, which improves consistency and testability on large teams. The costs are boilerplate, a learning curve and risk of over-engineering small orgs. Choose based on team size and org complexity, and keep handlers thin.",
+   "topic": "Triggers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a trigger that detects field changes on update?",
+   "a": "Compare Trigger.oldMap.get(rec.Id) with the new record for the field of interest, for example if (rec.Status__c != Trigger.oldMap.get(rec.Id).Status__c). Collect only changed records for further processing. This reduces unnecessary DML and queries.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What does bulkification mean in Apex?",
+   "a": "It means writing code that handles many records at once, with no SOQL or DML inside loops, using collections instead. A trigger can receive up to 200 records per batch, and the same code may be invoked by imports or APIs. Bulk-safe code stays within governor limits.",
+   "topic": "Bulkification",
+   "level": "Beginner"
+  },
+  {
+   "q": "Fix this code: for (Contact c : Trigger.new) { Account a = [SELECT Name FROM Account WHERE Id = :c.AccountId]; }",
+   "a": "The query inside the loop executes once per record and quickly hits the SOQL limit. Collect the AccountIds into a Set, run one query, and put results in a Map: Map<Id, Account> m = new Map<Id, Account>([SELECT Name FROM Account WHERE Id IN :ids]); Then read from the map in the loop.",
+   "topic": "Bulkification",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name several per-transaction governor limits and how you check them in code.",
+   "a": "Examples are the number of SOQL queries, DML statements, rows retrieved, CPU time and heap size, and differ between synchronous and asynchronous contexts. The Limits class exposes methods like Limits.getQueries() and Limits.getLimitQueries(). Check current Salesforce documentation for the exact values.",
+   "topic": "Governor Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "A transaction hits 'Apex CPU time limit exceeded'. How do you investigate?",
+   "a": "Use debug logs with the Profiling and Apex Code levels, or Developer Console's execution overview, to see which methods consume the time. Typical culprits are nested loops, heavy string manipulation, inefficient collection scans and complex automation stacked in the same transaction. Optimise algorithms, use maps, and move work to async if appropriate.",
+   "topic": "Governor Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "A transaction fails with 'Too many DML rows' even though you insert fewer than the limit. What may be happening?",
+   "a": "The limit applies across the whole transaction, including DML performed by triggers, flows and other automation on the same save. Cascading updates, such as roll-ups and workflow field updates re-firing triggers, count too. Review the debug log for all DML events and consolidate or move parts to async.",
+   "topic": "Governor Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is SOQL and how do you write a basic query with a filter?",
+   "a": "SOQL is Salesforce Object Query Language used to read records from objects. Example: SELECT Id, Name FROM Account WHERE Industry = 'Technology' LIMIT 10. It returns a list of sObjects, and bind variables with a colon let you use Apex values in filters.",
+   "topic": "SOQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you query parent and child records in a single SOQL?",
+   "a": "For parent fields use dot notation, such as SELECT Name, Account.Name FROM Contact. For child records use a subquery with the relationship name: SELECT Name, (SELECT LastName FROM Contacts) FROM Account. The child relationship name is the plural defined on the relationship.",
+   "topic": "SOQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SOQL FOR UPDATE and a normal query?",
+   "a": "FOR UPDATE locks the selected records for the duration of the transaction so other transactions cannot modify them, preventing race conditions. It can cause lock waits and should be used sparingly on small result sets. It cannot be combined with ORDER BY in some ways, so check current Salesforce documentation.",
+   "topic": "SOQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are aggregate queries and where is HAVING used?",
+   "a": "Aggregate functions like COUNT, SUM, AVG, MIN and MAX with GROUP BY return AggregateResult objects. HAVING filters the grouped results. Example: SELECT AccountId, COUNT(Id) c FROM Contact GROUP BY AccountId HAVING COUNT(Id) > 5.",
+   "topic": "SOQL",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use a semi-join or anti-join in SOQL?",
+   "a": "A semi-join filters with IN on a subquery, such as accounts that have opportunities: WHERE Id IN (SELECT AccountId FROM Opportunity). An anti-join uses NOT IN to find accounts without them. They avoid fetching children in Apex but have restrictions on subquery structure.",
+   "topic": "SOQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a SOQL query selective and why does it matter for large objects?",
+   "a": "A selective query uses filters on indexed fields that return a small fraction of records, letting the optimiser use an index instead of a full table scan. Non-selective queries on large objects can time out or fail in triggers. Use Query Plan in Developer Console and consider custom indexes through support. Check current Salesforce documentation for selectivity thresholds.",
+   "topic": "SOQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which filter patterns commonly make a query non-selective?",
+   "a": "Leading wildcards in LIKE, negative operators like != or NOT IN, formula fields that are not indexed, and filtering on null values can defeat an index. Functions applied to the field in the filter also hurt. Rewrite filters to be positive and on indexed fields where possible.",
+   "topic": "SOQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is SOSL different from SOQL?",
+   "a": "SOSL performs text search across multiple objects and fields in one request, returning a list of lists of sObjects. SOQL queries one object with relationships and supports aggregate. Use SOSL when you do not know which object holds the term.",
+   "topic": "SOSL",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write a SOSL query to find the term 'Acme' in Account names and Contact names.",
+   "a": "FIND 'Acme' IN NAME FIELDS RETURNING Account(Id, Name), Contact(Id, Name). In Apex use List<List<SObject>> r = [FIND 'Acme' IN NAME FIELDS RETURNING Account(Id,Name), Contact(Id,Name)]; Results appear in the order of the returning clauses.",
+   "topic": "SOSL",
+   "level": "Mid"
+  },
+  {
+   "q": "What DML operations are available in Apex?",
+   "a": "Insert, update, upsert, delete, undelete and merge. They can be called as statements or as Database methods. Statements throw exceptions on error, while Database methods can allow partial success.",
+   "topic": "DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between insert and Database.insert with allOrNone false?",
+   "a": "The insert statement rolls back everything and throws a DmlException if any record fails. Database.insert(records, false) allows partial success and returns SaveResult objects you inspect for per-record errors. Use it when failures should not block valid records.",
+   "topic": "DML",
+   "level": "Mid"
+  },
+  {
+   "q": "How does upsert work and why use external IDs with it?",
+   "a": "Upsert inserts or updates depending on whether a record with the matching key exists, using Id or an external ID field. External IDs let you sync records from other systems without knowing the Salesforce Id. Ensure the external ID is unique to avoid duplicates.",
+   "topic": "DML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a savepoint and when do you use it?",
+   "a": "A savepoint marks a point in the transaction so you can roll back to it using Database.rollback. It is useful when you attempt a sequence of DML and want to undo on failure without throwing. Savepoints count against DML limits and rolling back does not reset limit counters.",
+   "topic": "DML",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the types of asynchronous Apex?",
+   "a": "Future methods, Queueable Apex, Batch Apex and Scheduled Apex. Each runs outside the user's synchronous transaction with higher limits for some resources. Choose by job size, chaining and scheduling needs.",
+   "topic": "Async Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you use Queueable instead of @future?",
+   "a": "Queueable supports non-primitive parameters, returns a job Id for monitoring and can chain jobs. @future accepts only primitives and has no direct chaining. Queueable is generally preferred for new code.",
+   "topic": "Async Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain Batch Apex: start, execute, finish, and scope size.",
+   "a": "Start returns a QueryLocator or Iterable defining records, execute processes each chunk and finish performs post-processing. The scope size sets records per chunk, with a default of 200. Each execute is a separate transaction with fresh limits, and Database.Stateful retains instance variables across chunks.",
+   "topic": "Async Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a job to process 10 million records reliably and be able to restart it?",
+   "a": "Use Batch Apex with a QueryLocator and keep each execute idempotent, tracking status on records or in a log object so failures can be retried. Tune scope size, avoid lock contention by ordering and consider Bulk API for pure data movement. Check current Salesforce documentation for concurrent batch limits and flex queue behaviour.",
+   "topic": "Async Apex",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the limits on chaining Queueable jobs and how do you avoid runaway chains?",
+   "a": "Within a running Queueable you can enqueue one child job, and depth limits apply, with stack depth tunable via AsyncOptions in current releases. Guard chains with termination conditions and counters stored on records. Check current Salesforce documentation for exact limits.",
+   "topic": "Async Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you schedule Apex?",
+   "a": "Implement the Schedulable interface with an execute method and schedule it using System.schedule with a cron expression or through the UI. Typically the scheduled class launches a Batch or Queueable job. Cron expressions use seconds, minutes, hours, day of month, month, day of week.",
+   "topic": "Async Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Platform Events and how can Apex publish and subscribe to them?",
+   "a": "Platform Events are event messages on the event bus for decoupled communication. Apex publishes with EventBus.publish and subscribes using an after insert trigger on the event object. Delivery is asynchronous and event publish behaviour options affect transaction semantics, so check current Salesforce documentation.",
+   "topic": "Async Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle exceptions in Apex?",
+   "a": "Use try, catch and finally blocks, catching specific exception types such as DmlException or QueryException before a generic Exception. Log the error and avoid swallowing it silently. LimitExceptions cannot be caught.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create and throw a custom exception?",
+   "a": "Define a class that extends Exception, such as public class OrderException extends Exception {}, and throw it with throw new OrderException('message'). Custom exceptions make intent clear and let callers catch specific cases.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AuraHandledException and when should you use it?",
+   "a": "It lets Apex methods called from Lightning components return a user-friendly message to the client, because other exceptions are masked as generic errors. You construct it with a message and call setMessage if needed, to ensure the message surfaces. Use it in methods annotated @AuraEnabled.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the requirements for deploying Apex to production regarding tests?",
+   "a": "Production deployments require sufficient code coverage across Apex, with a minimum threshold set by Salesforce, and all tests must pass. Coverage is not the goal, meaningful assertions are. Check current Salesforce documentation for exact coverage requirement.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the @isTest annotation do and what is Test.startTest/stopTest for?",
+   "a": "@isTest marks a class or method as a test and prevents it from counting against code size. Test.startTest and Test.stopTest set a fresh set of governor limits for the code under test and force asynchronous work to complete before stopTest returns. Setup data should go before startTest.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should tests not rely on org data and what is @TestSetup?",
+   "a": "Tests that depend on org data are brittle and fail in different environments. Create the data in the test, and @TestSetup creates common data once per class, which each test method then sees in a rolled-back state. This is efficient and isolated.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test code that makes HTTP callouts?",
+   "a": "Callouts are not allowed in tests, so implement HttpCalloutMock returning a prepared response and register it with Test.setMock(HttpCalloutMock.class, new MyMock()). Verify the code handles success and error status codes. For SOAP use WebServiceMock.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test a trigger or method with different user permissions?",
+   "a": "Use System.runAs(user) to run the test code as a user with a specific profile or permission set, which tests sharing and CRUD checks. Create the user in the test with a known profile and assign permission sets. Note runAs does not enforce all licence limits.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock dependencies for unit testing in Apex, for example the Stub API or interface-based injection?",
+   "a": "Define interfaces for selectors or services and inject test doubles, or use the System.StubProvider and Test.createStub to generate mocks at runtime. This isolates logic from the database for faster, focused tests. Frameworks like fflib ApexMocks provide richer verification. Check current Salesforce documentation for Stub API restrictions.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is wrong with a test that has no assertions but gets high coverage?",
+   "a": "It executes the code but proves nothing, so a regression can still pass. Coverage only measures lines run. Use System.assertEquals or Assert class methods to verify outcomes, including negative and bulk cases.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the singleton pattern and when would you use it in Apex?",
+   "a": "A singleton ensures a single instance of a class per transaction, using a private constructor and static accessor. It is used for caching configuration or expensive lookups in a transaction. Remember static state resets between transactions.",
+   "topic": "Design Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the selector, service and domain layering approach.",
+   "a": "Selectors centralise SOQL for an object, domain classes hold object-specific behaviour such as validation, and services contain business logic across objects. This separation improves reuse and testing. It is the basis of the fflib enterprise patterns.",
+   "topic": "Design Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the unit of work pattern and why does it help in Apex?",
+   "a": "A unit of work collects new, changed and deleted records during business logic and commits them at the end in the correct dependency order with a minimum number of DML statements. It reduces DML counts and keeps transaction logic consistent. fflib provides an implementation.",
+   "topic": "Design Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the strategy pattern help replace large if-else chains for different record types?",
+   "a": "Define an interface and one implementation class per variation, then select the implementation using a map or custom metadata. Adding a new case means adding a class rather than editing a long conditional. It improves testability and open-closed design.",
+   "topic": "Design Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between with sharing, without sharing and inherited sharing?",
+   "a": "With sharing enforces the running user's record sharing rules, without sharing ignores them, and inherited sharing uses the sharing of the calling class. Classes default to without sharing behaviour when unspecified in some contexts, so declare it explicitly. They do not enforce object or field permissions.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enforce CRUD and field-level security in Apex?",
+   "a": "Use WITH USER_MODE in SOQL and Database operations with AccessLevel.USER_MODE, or WITH SECURITY_ENFORCED, or Security.stripInaccessible, and the Schema describe methods. User mode is the modern approach in current releases. Check current Salesforce documentation to confirm recommended patterns.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SOQL injection and how do you prevent it?",
+   "a": "It happens when untrusted input is concatenated into a dynamic query string, letting attackers alter the query. Use static SOQL with bind variables, or String.escapeSingleQuotes when dynamic queries are unavoidable. Also validate input types.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "A utility class runs without sharing for a system process but is invoked from user-facing code. What are the risks and mitigations?",
+   "a": "A without-sharing method can expose records the user should not see if its output is returned to the user. Limit it to the narrowest operation, validate caller context, avoid returning data directly, and document why elevation is needed. Use inherited sharing for generic helpers and run permission checks separately.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Security.stripInaccessible?",
+   "a": "It removes fields or records from a list of sObjects that the user cannot access for a given access type, or throws an exception depending on use. It lets you sanitise data before returning it or before DML. It is an alternative to checking each field manually.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug Apex in Salesforce?",
+   "a": "Use debug logs with System.debug statements, view them in Developer Console or VS Code, and set trace flags for users. You can also use the Apex Replay Debugger in VS Code. Set the right log levels to avoid truncation.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "A trigger works in the UI but fails during a Data Loader load. What differences might explain it?",
+   "a": "Data Loader sends batches up to 200 records, so non-bulk-safe code that works for one record fails. Also automation may behave differently, the load user may lack permissions, or the data includes values not typical in the UI. Reproduce with a bulk test in a sandbox.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the order of execution and why does it matter for trigger developers?",
+   "a": "It determines the sequence of before triggers, validation rules, after triggers, workflow and flows, and commit. It explains why field values may differ at different stages or why changes are applied twice. Developers must account for re-fired triggers after field updates. Check current Salesforce documentation for the precise sequence.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you find which code or automation is consuming CPU time?",
+   "a": "Take a debug log with Apex Profiling and read the cumulative resource usage summary and the timeline. The Developer Console's Analysis tab and flame graphs show hot methods. Also check for flows and managed packages in the same transaction.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What are static variables and methods in Apex?",
+   "a": "Static members belong to the class rather than an instance and static variables persist for the duration of the transaction. They are used for constants, caching and recursion control. They are not shared across transactions.",
+   "topic": "Language",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an abstract class, an interface and a virtual class?",
+   "a": "An interface declares method signatures only, an abstract class can mix implemented and abstract methods, and a virtual class allows overrides but can also be instantiated. Use interfaces for contracts and abstract or virtual classes for shared behaviour. A class can implement many interfaces but extend one class.",
+   "topic": "Language",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between == and equals for Strings in Apex?",
+   "a": "In Apex == on Strings is case-insensitive, while equals is case-sensitive. For Ids, the == operator compares 15 and 18 character Ids as equal. This is a frequent source of confusion for developers from Java.",
+   "topic": "Language",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are inner classes and wrapper classes used for?",
+   "a": "Inner classes live inside an outer class and are often used as wrapper classes combining sObjects with extra data for the UI or JSON serialization. They keep related code together. Apex supports only one level of nesting.",
+   "topic": "Language",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the null-safe operator and safe navigation in Apex?",
+   "a": "The safe navigation operator ?. returns null instead of a NullPointerException if the left side is null, for example account?.Owner?.Name. The null coalescing operator ?? provides a default. Both reduce verbose null checks.",
+   "topic": "Language",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamic Apex and when would you use Schema describe?",
+   "a": "Dynamic Apex uses describe calls and dynamic SOQL to work with objects and fields unknown at compile time. Useful for generic frameworks and security checks. It costs more CPU and loses compile-time safety.",
+   "topic": "Language",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make an HTTP callout from Apex?",
+   "a": "Use the Http, HttpRequest and HttpResponse classes, set endpoint and method and call http.send. Reference a Named Credential for the endpoint and authentication, avoiding hard-coded secrets. Handle status codes and timeouts.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you expose an Apex REST service?",
+   "a": "Annotate a global class with @RestResource(urlMapping='/myservice/*') and methods with @HttpGet, @HttpPost and so on. Parse the request body, return a response object and set status codes. Secure it through profiles and OAuth and validate input.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What restrictions apply to callouts after DML in the same transaction?",
+   "a": "A callout cannot be made after uncommitted DML work in the same transaction, yielding a pending work error. Do the callout first or move it to a Queueable or future method. Check current Salesforce documentation for exact behaviour.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a resilient outbound integration from a trigger when the external service is slow or down?",
+   "a": "Do not call out synchronously from the trigger, instead enqueue a Queueable or publish a platform event and let a subscriber call out. Store request state and retry with backoff using a log object, and make the external operation idempotent. Alert on repeated failures.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you serialise and deserialise JSON in Apex?",
+   "a": "Use JSON.serialize and JSON.deserialize with Apex classes, or JSON.deserializeUntyped for maps. Make class properties match JSON keys. Use JSONGenerator or JSONParser for streaming control.",
+   "topic": "JSON",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are custom metadata types used for in Apex?",
+   "a": "They store configuration as deployable records, queried through SOQL or getInstance without counting as normal queries in some cases. Examples are mapping tables, feature flags and thresholds. They avoid hard-coding values.",
+   "topic": "Custom Metadata",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare custom settings and custom metadata types for storing configuration.",
+   "a": "Custom metadata records are deployable and metadata-based, while custom setting data must be loaded separately in each org. Hierarchy custom settings support per-user or profile overrides. Use custom metadata for static config and hierarchy settings for per-user variations.",
+   "topic": "Custom Metadata",
+   "level": "Mid"
+  },
+  {
+   "q": "What does @AuraEnabled do and what is cacheable=true?",
+   "a": "@AuraEnabled exposes an Apex method to Lightning components. cacheable=true marks it read-only for client caching and is required for use with @wire. Cacheable methods cannot perform DML.",
+   "topic": "Lightning Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can a cacheable method not make DML and how do you work around this for updates?",
+   "a": "Cacheable methods are for read-only reads that may be served from cache, so DML would violate that contract and is blocked. For updates, use a separate non-cacheable method called imperatively, followed by refreshApex or notifying the wire. Alternatively use the Lightning Data Service.",
+   "topic": "Lightning Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a SOQL for loop and assigning the query to a list for heap?",
+   "a": "A SOQL for loop retrieves records in chunks of 200 and does not hold the whole result set in memory, reducing heap usage. Assigning to a list loads all rows at once, risking heap limits. Use the for-loop form when you do not need all rows simultaneously.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you cache expensive computations in Apex?",
+   "a": "Use static variables within a transaction, and Platform Cache for cross-transaction caching, if licensed and configured. Cache keys and invalidation need care to avoid stale data. Check current Salesforce documentation for Platform Cache capacity.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What query-plan tool can you use and how do you read it?",
+   "a": "The Query Plan tool in Developer Console, once enabled, shows candidate plans with cost, cardinality and the index used. A cost under 1 suggests selective use of an index. Choose the plan with the lowest cost and consider indexing.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you share records with Apex?",
+   "a": "Insert a share record into the object's Share table, such as AccountShare, with the access level and a RowCause, for example Manual or a custom Apex sharing reason for custom objects. Apex managed sharing is preserved across owner change when using custom reasons. Requires the OWD not be Public Read/Write.",
+   "topic": "Sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe how multi-tenant caching and shared state work in Apex and why you cannot rely on static variables between requests.",
+   "a": "Each transaction runs in an isolated context so static variables are reinitialised for each request and not shared among users. Cross-request state must be persisted in the database, Platform Cache or custom metadata. Designs assuming shared in-memory state fail in production.",
+   "topic": "Platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a Trigger.new and Trigger.newMap, and when is newMap available?",
+   "a": "Trigger.new is a list of new records and Trigger.newMap is a map of Id to record. newMap is available in before update, after insert, after update and after undelete, but not in before insert since Ids do not exist yet. Use maps for efficient lookups.",
+   "topic": "Platform",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Database.QueryLocator vs an Iterable in Batch Apex?",
+   "a": "A QueryLocator returns up to a very large number of records from SOQL, bypassing the normal row limit. An Iterable lets you supply custom collections with lower scale limits. Use QueryLocator for large database-driven jobs and Iterable for custom or API-sourced data.",
+   "topic": "Platform",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between synchronous limits and asynchronous limits, and how do you decide where to place heavy processing?",
+   "a": "Async contexts such as Batch, Queueable and future have higher limits for some resources like heap and CPU time. Move heavy CPU or large processing to async, while keeping UI-critical logic sync. Check current Salesforce documentation for the exact values.",
+   "topic": "Platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Apex governor limit exceptions and can they be caught?",
+   "a": "Governor limit breaches throw System.LimitException which cannot be caught. The transaction is rolled back. Use Limits methods to check proactively and design to stay below.",
+   "topic": "Platform",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use Apex over Flow in a record-triggered scenario?",
+   "a": "Use Apex for complex logic, large volumes, advanced data structures and integrations that Flow cannot handle cleanly, or when you need better test coverage and version control. Flow is better for simple declarative automation maintained by admins. Mixing both on one object requires careful ordering.",
+   "topic": "Platform",
+   "level": "Mid"
+  },
+  {
+   "q": "How can triggers and flows on the same object conflict, and how do you manage this?",
+   "a": "Both run in the order of execution, so they may update the same field, cause recursion or multiply DML. Define clear ownership per object, use one trigger and ordered flows, and add bypass switches. Integration tests with all automation active are essential.",
+   "topic": "Platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you test bulk behaviour of a trigger?",
+   "a": "Insert 200 or more records in one DML in the test and assert on all results. Include mixed data to cover branches and verify no governor errors. This catches non-bulk-safe code.",
+   "topic": "Test Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write deterministic tests for asynchronous Apex such as Batch and Queueable?",
+   "a": "Enqueue within Test.startTest and Test.stopTest so jobs run synchronously at stopTest, then assert resulting records. For chained Queueable, only the first job runs in a test and the chained job may not, so test them separately. Verify Batch scope sizes under test limits.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What tools do developers use for Salesforce development?",
+   "a": "VS Code with Salesforce Extensions, Salesforce CLI, Developer Console, scratch orgs and sandboxes, and source control with Git. Some teams use Code Analyzer and CI pipelines. Check current Salesforce documentation for tool updates.",
+   "topic": "DevOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What areas does the Platform Developer I exam typically assess?",
+   "a": "Typical areas include developer fundamentals, process automation and logic, user interface and testing, debugging and deployment, and the data model. Exact weightings change, so check the current official exam guide. Practice with a developer org.",
+   "topic": "Certification",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you answer an exam scenario asking which tool to use for a complex calculation spanning related objects with high volume?",
+   "a": "Look for the constraint hints such as volume, complexity and need for transactional control, which usually point to Apex rather than formulas or Flow. Eliminate declarative options that cannot meet the stated limits. Then pick the async pattern if volume exceeds sync limits.",
+   "topic": "Certification",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design an error-logging framework for Apex that survives transaction rollback.",
+   "a": "Log to a custom object using platform events, because event publishing with the publish-immediately option is not rolled back with the transaction, or use a separate Queueable. Capture class, method, stack trace and record context. Be careful about limits and check current Salesforce documentation for event publish behaviour options.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "A trigger on Opportunity updates thousands of related records and sometimes fails with row lock errors. How do you redesign it?",
+   "a": "Avoid updating related records synchronously in the trigger, queue a Queueable or Batch to process them in controlled chunks ordered by parent. Reduce concurrency on skewed parents and make updates idempotent. Consider roll-up alternatives such as declarative roll-ups where applicable.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an Apex framework for feature toggles and bypassing triggers for data migration?",
+   "a": "Use a hierarchy custom setting or custom permission checked in the trigger handler to skip logic for a user or profile. Provide audit logging when toggles are used and ensure defaults are safe. Document and restrict who can change it.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle recursive trigger logic across multiple objects, such as Account updating Contact and Contact updating Account?",
+   "a": "Track processed record Ids per object in a shared static context, and prefer changes-based checks so updates only occur on real differences. Design ownership so that only one side drives the other. Add tests that assert on the number of DML statements.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Database.query and static SOQL and when is dynamic SOQL needed?",
+   "a": "Static SOQL is validated at compile time and supports bind variables safely. Database.query takes a String and is needed for dynamic fields or filters. Use Database.queryWithBinds in current releases for safer binding, and check documentation.",
+   "topic": "Language",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between delete and Database.delete, and what is an undelete?",
+   "a": "Delete moves records to the Recycle Bin, and undelete restores them from it. Database.delete permits partial success and returns DeleteResult. Hard delete bypasses the bin and is available through the Bulk API.",
+   "topic": "DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain how a single user action can exceed limits even though each piece of automation looks bulk-safe in isolation.",
+   "a": "Limits are counted per transaction across everything that runs in it, so a flow, two triggers, a managed package and a roll-up recalculation can together exceed the SOQL, DML or CPU limit. Each piece may be under its own budget but they share one pool. Diagnose with a debug log cumulative usage summary, then consolidate automation or move parts to async.",
+   "topic": "Governor Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use Platform Events or Change Data Capture instead of Queueable for decoupling work, and what are the trade-offs?",
+   "a": "Events give loose coupling, multiple subscribers and replay for external systems, while Queueable is simpler for in-org work with direct visibility. Events add eventual consistency, ordering and delivery considerations, and separate limits. Check current Salesforce documentation for allocations and delivery guarantees.",
+   "topic": "Async Apex",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you review an Apex class for security issues before a security review or release?",
+   "a": "Check sharing keywords, CRUD and field-level enforcement via user mode or stripInaccessible, dynamic SOQL for injection, hard-coded credentials, and exposed @AuraEnabled or REST methods that accept record Ids without access checks. Run Code Analyzer and manual review of any without sharing code. Verify tests cover permission-denied scenarios.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "A page that calls a cacheable Apex method is slow because the SOQL is non-selective on a large object. Walk through your fix.",
+   "a": "Check the query plan, then add a selective filter on an indexed field or request a custom index, remove unnecessary fields and sorts, and limit rows with pagination. Consider a skinny table or summarised data if still slow, via Salesforce support. Re-test with production-like data volume in a Full sandbox.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make Apex logic testable when it depends heavily on SOQL and DML?",
+   "a": "Isolate data access in selector and unit of work classes behind interfaces, then inject stubs or the Stub API in unit tests so most logic tests do not touch the database. Keep a smaller set of integration tests that use real data. This speeds up test runs and makes failures more specific.",
+   "topic": "Design Patterns",
+   "level": "Advanced"
+  }
+ ]
+}

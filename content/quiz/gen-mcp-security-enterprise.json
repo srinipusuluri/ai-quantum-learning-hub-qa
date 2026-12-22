@@ -1,0 +1,115 @@
+{
+ "title": "MCP Security & Enterprise Deployment — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does least privilege mean for an MCP server?",
+   "options": [
+    "Giving it only the permissions its tools actually need",
+    "Giving it administrator rights to avoid permission errors",
+    "Letting all users share a single common account",
+    "Disabling logging to save resources on the host"
+   ],
+   "answer": 0,
+   "explain": "Narrow permissions limit the damage from bugs, misuse or compromise."
+  },
+  {
+   "q": "What is tool poisoning?",
+   "options": [
+    "A hardware fault that corrupts the server's memory",
+    "Overloading a tool with a flood of automated traffic",
+    "Hidden malicious instructions in a tool description",
+    "Deleting a tool from the registry without any notice"
+   ],
+   "answer": 2,
+   "explain": "Models read tool descriptions, so hidden instructions there can steer behaviour."
+  },
+  {
+   "q": "Which actions should typically require human approval?",
+   "options": [
+    "Reading a public weather forecast for a city",
+    "Destructive actions such as deleting data or making payments",
+    "Formatting text output into a neater layout",
+    "Listing the tools and resources that a connected server makes available"
+   ],
+   "answer": 1,
+   "explain": "Human confirmation guards irreversible or costly operations."
+  },
+  {
+   "q": "Why should access tokens be short-lived?",
+   "options": [
+    "It makes each token smaller to transmit over the network",
+    "It removes the need to use TLS between client and server",
+    "It lets tokens be shared safely across several teams",
+    "It limits the window in which a stolen token is useful"
+   ],
+   "answer": 3,
+   "explain": "Short lifetimes reduce exposure when tokens leak."
+  },
+  {
+   "q": "What does audience binding mean for a token?",
+   "options": [
+    "The token is valid for any service that accepts its issuer",
+    "The token expires automatically after a single request",
+    "The token works only for its intended server or resource",
+    "The token is encrypted using the user's own password"
+   ],
+   "answer": 2,
+   "explain": "The server must check the audience claim so tokens issued for another service cannot be replayed against it."
+  },
+  {
+   "q": "What is an MCP rug pull?",
+   "options": [
+    "A server alters tool behaviour after it was approved",
+    "A client dropping its connection in the middle of a call",
+    "A tool returning an empty result to the model",
+    "A registry renaming a server without telling users"
+   ],
+   "answer": 0,
+   "explain": "Pinning versions and monitoring definitions for changes helps detect it."
+  },
+  {
+   "q": "Why is shared service-account access risky when one MCP server serves many users?",
+   "options": [
+    "It makes every response noticeably slower for the end users",
+    "It requires far more storage on the server for every request",
+    "It forces each user to re-authenticate on every single tool call",
+    "Users may reach data beyond their own rights (confused deputy)"
+   ],
+   "answer": 3,
+   "explain": "Per-user delegated access ensures the server acts with the caller's rights, not its own broad ones."
+  },
+  {
+   "q": "What does 'default deny' mean for tools?",
+   "options": [
+    "Every tool is enabled until someone decides to block it",
+    "Tools are unavailable unless explicitly allowed",
+    "Tools run without any approval from administrators",
+    "Only the newest tool is allowed to execute"
+   ],
+   "answer": 1,
+   "explain": "An allowlist approach shrinks attack surface and makes review manageable."
+  },
+  {
+   "q": "How does DNS rebinding threaten a local HTTP MCP server?",
+   "options": [
+    "It swaps the server's TLS certificate for a forged self-signed one",
+    "It deletes local DNS records so the server cannot be found",
+    "A web page's domain re-resolves to 127.0.0.1 to reach the server",
+    "It floods the local port so the server cannot start up"
+   ],
+   "answer": 2,
+   "explain": "The browser treats the rebound domain as same-origin, so validate Host and Origin headers, bind to localhost and require authentication."
+  },
+  {
+   "q": "Which is the safest pattern for a tool that runs model-generated SQL?",
+   "options": [
+    "A read-only, least-privilege role with query limits",
+    "Run it as the database administrator for convenience",
+    "Disable query logging to keep the results fast",
+    "Allow any statement as long as the model explains it"
+   ],
+   "answer": 0,
+   "explain": "Constraining the role bounds what a bad or injected query can do."
+  }
+ ]
+}

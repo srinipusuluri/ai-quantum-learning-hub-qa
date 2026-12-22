@@ -1,0 +1,606 @@
+{
+ "title": "Advanced SQL & Query Optimization — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "How do you compute a moving average over the previous 7 calendar days when some days are missing?",
+   "a": "ROWS-based frames would count rows, not days. Use a RANGE frame with interval support, such as `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` in PostgreSQL, or join to a calendar table filled with zeros. Check current documentation for dialect support.",
+   "topic": "Window frames",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a recursive CTE used for?",
+   "a": "It processes hierarchical or graph-like data such as org charts, category trees or generating series. It has an anchor query and a recursive member joined by UNION ALL, running until no new rows appear. Add depth limits or cycle checks for safety.",
+   "topic": "Recursive CTEs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What strategies exist for efficiently counting distinct values at massive scale?",
+   "a": "Use approximate algorithms like HyperLogLog (APPROX_COUNT_DISTINCT or similar), pre-aggregate sketches, or compute exact counts incrementally with partitioned summaries. Exact COUNT(DISTINCT) requires heavy shuffles and memory. Choose approximation when error bounds of about a percent are acceptable, and check current documentation for accuracy.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does snapshot isolation implemented via MVCC create table bloat, and how is it managed?",
+   "a": "Updates create new row versions while old ones remain for active snapshots, so dead tuples accumulate. A cleanup process such as PostgreSQL vacuum or InnoDB purge reclaims them, but long transactions delay cleanup. Tune autovacuum, avoid long transactions and monitor dead tuple ratios.",
+   "topic": "Isolation levels",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how a cost-based optimiser can go wrong with joins across many tables.",
+   "a": "Estimation errors multiply through each join, so a small underestimate early yields huge errors later and a poor join order or algorithm. Search space limits can also make the optimiser stop early. Solutions are better statistics, breaking the query into stages, or constraining join order with hints.",
+   "topic": "Execution plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can a covering index with INCLUDE columns be preferable to adding columns to the key?",
+   "a": "Included columns are stored in leaf pages only, so the key stays narrow and upper levels stay small. They avoid key lookups without affecting ordering or uniqueness. Support is in SQL Server and PostgreSQL 11+, among others.",
+   "topic": "Index design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a join algorithm and name the main three?",
+   "a": "The join algorithm is how the engine physically matches rows. The main ones are nested loop, hash join and merge join. Nested loop suits small inputs with indexed lookups, hash join suits large unsorted equi-joins, and merge join suits inputs already sorted on the join key.",
+   "topic": "Join algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the approach to online schema change on a very large table?",
+   "a": "Create a shadow table with the new schema, copy data in chunks, capture ongoing changes via triggers or logical replication, then swap names atomically. Tools such as gh-ost or pt-online-schema-change exist for MySQL, and some engines support online DDL natively. Check current documentation and test lock behaviour.",
+   "topic": "Bulk operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the effect of the clustering factor on index range scans?",
+   "a": "In Oracle terms, the clustering factor measures how well table row order matches index order. A low factor means range scans touch few table blocks, while a high one means nearly random I/O so the optimiser may prefer a full scan. Rebuilding the index will not fix it; reorganising the table does.",
+   "topic": "Index design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a full table scan and when is it acceptable?",
+   "a": "A full table scan reads every row or page of a table. It is fine for small tables or when the query needs a large fraction of rows, since sequential reads can beat random index lookups. It is a problem when a selective filter should have used an index.",
+   "topic": "Execution plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OFFSET pagination and its main drawback?",
+   "a": "OFFSET skips a number of rows before returning the page. The database still has to read and discard skipped rows, so deep pages get slower and results can shift if data changes. Keyset pagination avoids both issues.",
+   "topic": "Pagination at scale",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does EXPLAIN show compared with EXPLAIN ANALYZE?",
+   "a": "EXPLAIN shows the optimiser's chosen plan with estimated costs and row counts without running the query. EXPLAIN ANALYZE actually executes it and adds real timings and row counts, so you can compare estimates to actuals. Be careful using ANALYZE on INSERT/UPDATE/DELETE because the statement really runs; wrap it in a transaction and roll back.",
+   "topic": "Execution plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is wrong with using OR across different columns in a WHERE clause?",
+   "a": "OR across different columns often prevents a single index from serving the predicate, causing scans. Rewrite with UNION ALL of two indexed queries (watching duplicates) or rely on index merge or bitmap OR where supported. Check the plan to see what your engine does.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do statistics on a column with outliers or skew get improved?",
+   "a": "Increase the statistics target or histogram buckets for that column, create filtered statistics, and refresh after loads. Multi-column statistics help correlated columns. Parameter names differ by engine, so check current documentation.",
+   "topic": "Statistics",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a window frame like ROWS BETWEEN 2 PRECEDING AND CURRENT ROW define?",
+   "a": "It defines the set of rows relative to the current row used by the window function, here the current row and the two before it. Combined with AVG it gives a 3-row moving average. ROWS counts physical rows, unlike RANGE which uses value distance.",
+   "topic": "Window frames",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find the slowest queries in production?",
+   "a": "Use the engine's workload views: pg_stat_statements in PostgreSQL, Query Store or DMVs in SQL Server, the slow query log or performance_schema in MySQL, and AWR in Oracle. Rank by total time, not just per-call time, to find the biggest cost contributors. Then inspect plans for the top few.",
+   "topic": "Performance diagnosis",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a pivot and unpivot operation?",
+   "a": "Pivot rotates distinct row values into columns, typically with aggregation. Unpivot does the reverse, turning columns into rows. Many engines have PIVOT keywords, otherwise use conditional aggregation and UNION ALL.",
+   "topic": "Pivoting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is index bloat and how do you handle it?",
+   "a": "Frequent updates and deletes leave dead entries and half-empty pages, making indexes larger and slower. Remedies include rebuilding or reindexing, autovacuum or maintenance jobs, and adjusting fill factor. Online rebuild options differ by engine, so check current documentation.",
+   "topic": "Index design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you diagnose a query that is fast with some parameters and slow with others?",
+   "a": "Compare plans for each parameter set, looking at estimated versus actual rows to identify parameter-sensitive plan issues or skew. Test with recompile, histogram updates, or splitting logic by parameter type. Query store or plan history tools show regressions over time.",
+   "topic": "Execution plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a skip scan and when does it help?",
+   "a": "A skip scan lets an index with a low-cardinality leading column serve predicates on the second column by probing each distinct leading value. It exists in Oracle and in some other engines or versions, so check current documentation. It is useful but usually a dedicated index is still faster.",
+   "topic": "Index design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data skew and how does it affect plans?",
+   "a": "Skew means some values are far more frequent than others. A plan good for a rare value, such as an index seek, can be terrible for a frequent one, and vice versa. Histograms and parameter-sensitive plan features help, but skew can still cause unstable performance.",
+   "topic": "Statistics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cardinality and why does the optimiser care?",
+   "a": "Cardinality is the number of rows an operation produces or the count of distinct values in a column. The optimiser uses estimated cardinalities to choose join order, join algorithms and access paths. Wrong estimates are a leading cause of bad plans.",
+   "topic": "Statistics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between range and hash partitioning for time-series data?",
+   "a": "Range partitioning by date supports pruning and cheap retention by dropping old partitions. Hash partitioning spreads writes evenly but offers no time-based pruning. Many designs use range by time and optionally sub-partition by hash.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between CROSS APPLY and OUTER APPLY?",
+   "a": "CROSS APPLY behaves like an inner join to a correlated table expression and drops outer rows for which it returns nothing. OUTER APPLY behaves like a left join and keeps outer rows with NULLs. Both are in SQL Server and Oracle, while PostgreSQL uses LATERAL with LEFT JOIN ... ON TRUE.",
+   "topic": "Lateral joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deadlock and how can you read the deadlock information?",
+   "a": "Two or more sessions wait on each other's locks until the database kills one. Engines log deadlock graphs: SQL Server has the system_health Extended Event, PostgreSQL logs details with log_lock_waits and deadlock messages, and MySQL provides SHOW ENGINE INNODB STATUS. Check current documentation for your version.",
+   "topic": "Deadlocks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does a stored procedure perform differently depending on its first-call parameters?",
+   "a": "The engine compiles a plan using the first parameter values it sees, then reuses it for others, which may be poor. Mitigations include OPTIMIZE FOR hints, recompile options, splitting code paths, or updating statistics. Newer versions have adaptive features, so check current documentation.",
+   "topic": "Execution plans",
+   "level": "Mid"
+  },
+  {
+   "q": "What is implicit type conversion and why can it hurt performance?",
+   "a": "When types differ, such as comparing a VARCHAR column to a number, the engine may convert the column side for every row and abandon the index. Make literal and parameter types match the column. Plans showing CONVERT_IMPLICIT or casts on the column are a warning sign.",
+   "topic": "Sargability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the default window frame a trap for LAST_VALUE and running sums?",
+   "a": "With an ORDER BY and no explicit frame, the default is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which includes peers with equal sort values. LAST_VALUE therefore returns the current row's value, not the partition's last. Specify ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING for LAST_VALUE and use ROWS for deterministic running totals.",
+   "topic": "Window frames",
+   "level": "Mid"
+  },
+  {
+   "q": "What are shared and exclusive locks?",
+   "a": "Shared locks allow concurrent readers but block writers. Exclusive locks are taken for writes and block both readers (in lock-based isolation) and other writers. In MVCC engines readers typically do not block writers.",
+   "topic": "Locking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide when to use a materialised view versus a summary table maintained by jobs?",
+   "a": "Materialised views are declarative and may support incremental refresh, but capabilities and refresh costs vary by engine. A job-maintained summary table gives full control over incremental logic, late data and partitioning. Choose based on freshness needs, engine support and operational complexity.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you load large data volumes efficiently into an OLTP database?",
+   "a": "Use bulk loaders such as COPY in PostgreSQL, LOAD DATA in MySQL or BULK INSERT in SQL Server, rather than row-by-row inserts. Drop or defer indexes and constraints when appropriate, batch transactions, and update statistics afterwards. Check current documentation for tool specifics.",
+   "topic": "Bulk operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you provide total counts for large paginated results cheaply?",
+   "a": "Avoid exact COUNT(*) on every request. Use approximate counts from statistics, cache counts, cap the display with 'more than N', or compute counts asynchronously. Exact counts of large filtered sets are expensive.",
+   "topic": "Pagination at scale",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide column order in a composite index?",
+   "a": "Put equality predicate columns first, then the range or sort column, and ensure the order serves ORDER BY to avoid sorting. Among equality columns consider selectivity and reuse across queries. Always verify with the execution plan rather than relying on rules alone.",
+   "topic": "Index design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the impact of long-running transactions?",
+   "a": "They hold locks, block cleanup of old row versions (vacuum or undo), bloat storage and can cause replication lag. Break large changes into batches and commit frequently. Monitor for idle-in-transaction sessions.",
+   "topic": "Locking",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs of SERIALIZABLE isolation?",
+   "a": "It gives the strongest guarantee, equivalent to serial execution, but can raise abort rates or reduce concurrency. In PostgreSQL SSI detects dangerous dependencies and aborts transactions with serialization failures that applications must retry. It is worthwhile for invariants that cannot be enforced otherwise.",
+   "topic": "Isolation levels",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a closure table compare with adjacency list and nested sets for hierarchies?",
+   "a": "Adjacency lists are simple but need recursion to traverse. A closure table stores all ancestor-descendant pairs, making subtree and ancestor queries easy joins at the cost of more storage and maintenance. Nested sets give fast subtree reads but expensive updates.",
+   "topic": "Recursive CTEs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes columnar storage fast for analytics?",
+   "a": "Queries read only the needed columns, data compresses well because values in a column are similar, and vectorised processing scans quickly. Min/max metadata allows skipping blocks. It is poor for single-row updates and point lookups.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you optimise a query that joins a billion-row fact table to several dimensions?",
+   "a": "Filter the fact table early using partition and cluster keys, join to small dimensions via broadcast, select only required columns, pre-aggregate where possible and avoid unnecessary DISTINCT. Verify bytes scanned and shuffles in the query profile. Consider summary tables or materialised views for repeated patterns.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does SKIP LOCKED help build a job queue in SQL?",
+   "a": "Workers run `SELECT ... FOR UPDATE SKIP LOCKED LIMIT n` to claim jobs, skipping rows other workers have locked. This avoids contention and duplicate processing without a separate queue system. It suits moderate throughput; check current documentation for engine support.",
+   "topic": "Locking",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should you use bind variables or prepared statements for performance?",
+   "a": "They let the engine reuse a parsed and planned statement for many different parameter values, reducing parse overhead and plan cache pollution. They also protect against SQL injection. The trade-off is potential parameter-sensitive plans.",
+   "topic": "Execution plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the N+1 query problem?",
+   "a": "It occurs when code runs one query to fetch a list and then one query per item to fetch related data. This multiplies round trips and latency. Fix by joining, batching with IN, or eager loading in the ORM.",
+   "topic": "Anti-patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you implement idempotent upserts safely under concurrency in multiple engines?",
+   "a": "Use native constructs, INSERT ON CONFLICT in PostgreSQL, INSERT ... ON DUPLICATE KEY UPDATE in MySQL and MERGE (with HOLDLOCK or serializable hints) in SQL Server. MERGE has known concurrency pitfalls in some engines, so verify against current documentation. A unique constraint is the real guard.",
+   "topic": "Locking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a recursive CTE that finds all ancestors of a node and prevents infinite loops?",
+   "a": "Anchor on the starting node and recurse by joining the parent column, carrying a path array or a depth counter. Stop on `depth < 50` or if `new_id = ANY(path)` to break cycles. Some engines offer CYCLE detection clauses or MAXRECURSION options, so check current documentation.",
+   "topic": "Recursive CTEs",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does SELECT DISTINCT often indicate a bug in a query?",
+   "a": "DISTINCT can mask duplicate rows caused by an incorrect join, such as joining on a non-unique key. It adds sorting or hashing cost without fixing the root cause. Investigate the join cardinalities and use EXISTS or aggregates where needed.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the difference between ROWS, RANGE and GROUPS window frames.",
+   "a": "ROWS counts a physical number of rows from the current row. RANGE defines the frame by value distance in the ORDER BY column and includes all peer rows with equal values. GROUPS counts peer groups, and is supported in some engines such as PostgreSQL 11+ or SQLite; check current documentation.",
+   "topic": "Window frames",
+   "level": "Mid"
+  },
+  {
+   "q": "What is range, list and hash partitioning?",
+   "a": "Range partitioning places rows by value ranges, such as dates. List partitioning places rows by discrete values like region, and hash partitioning spreads rows by hash of a key for even distribution. Choose based on query filters and maintenance needs, such as dropping old date partitions.",
+   "topic": "Partitioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a scalar subquery in SELECT and why can it be a performance trap?",
+   "a": "A scalar subquery returns one value per outer row and, if correlated, may execute once per row. For large outer sets that is expensive. Rewrite as a join with aggregation or a window function.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is selectivity of a predicate?",
+   "a": "Selectivity is the fraction of rows a predicate keeps, for example 0.01 means 1 percent. Highly selective predicates make indexes valuable, while low selectivity ones often favour scans. Statistics such as histograms drive the estimate.",
+   "topic": "Statistics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you avoid deadlocks in application design?",
+   "a": "Access objects in a consistent order, keep transactions short, avoid user interaction inside a transaction, use appropriate indexes to reduce locked ranges and lower isolation where safe. Implement retry logic with backoff for deadlock victims. Monitor deadlock frequency.",
+   "topic": "Deadlocks",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you diagnose and resolve a blocking chain in production?",
+   "a": "Identify the head blocker using lock wait views, such as pg_locks and pg_stat_activity, sys.dm_tran_locks or SHOW PROCESSLIST and InnoDB status. Examine what the blocker is doing, such as an idle open transaction, and resolve by committing or terminating it. Then fix the root cause with shorter transactions, indexes and application changes.",
+   "topic": "Locking",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose a BRIN, GIN or hash index in PostgreSQL?",
+   "a": "BRIN stores summaries per block range and suits huge, naturally ordered tables such as time-series. GIN indexes composite values such as arrays, JSONB and full-text. Hash indexes handle equality only and are rarely preferred over B-tree, so check current documentation.",
+   "topic": "Index design",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can NOT IN with a subquery be both slow and wrong?",
+   "a": "It returns no rows if the subquery contains a NULL, because comparisons produce UNKNOWN. Some engines also plan it as a poor nested loop. NOT EXISTS or a left anti-join is safer and generally planned efficiently.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is lock escalation?",
+   "a": "The engine converts many fine-grained locks, such as row locks, into a coarser lock, such as a table lock, to save memory. It can unexpectedly block other sessions. Tune with batching, indexes and engine settings; details vary, so check current documentation.",
+   "topic": "Locking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is isolation level READ COMMITTED?",
+   "a": "Each statement sees only data committed before it began, so dirty reads are prevented. Two statements in one transaction may see different data, allowing non-repeatable reads. It is the default in PostgreSQL, Oracle and SQL Server.",
+   "topic": "Isolation levels",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain how you would design pagination for an infinite scroll feed with frequent inserts.",
+   "a": "Use keyset pagination on an immutable ordering such as (created_at, id), with an opaque cursor encoding the last key. New inserts do not shift pages, avoiding duplicates or skips. Back it with a composite index and cap page size.",
+   "topic": "Pagination at scale",
+   "level": "Advanced"
+  },
+  {
+   "q": "When does the optimiser choose a hash join over a merge join?",
+   "a": "Hash join builds an in-memory hash table on the smaller input and probes it with the larger, good for large unsorted equi-joins. Merge join needs both inputs sorted on the join key, so it wins when indexes already provide order or when sorting is cheap. Hash joins can spill to disk if memory is insufficient.",
+   "topic": "Join algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pivot dynamically when the column list is unknown?",
+   "a": "Standard SQL cannot build columns dynamically, so you query the distinct values first and generate the SQL string, then run it with dynamic SQL (EXECUTE or sp_executesql). Quote identifiers safely to avoid injection. Often it is better to return the tall format and pivot in the BI layer.",
+   "topic": "Pivoting",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do warehouses rely less on traditional indexes?",
+   "a": "Columnar engines scan large amounts quickly and prune data using partitions, clustering and zone maps instead of B-tree indexes. Maintaining indexes on large append-heavy tables would be costly. Tuning shifts to partition and clustering keys, data layout and reducing data scanned.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune a query that sorts a huge result?",
+   "a": "Add an index matching ORDER BY to avoid sorting, limit rows with LIMIT before sorting when possible, or sort fewer columns. Check for sort spills to disk and raise memory only if justified. Top-N queries can use a heap sort that avoids sorting everything.",
+   "topic": "Execution plans",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design indexes for a query with equality, range and ORDER BY columns?",
+   "a": "Order columns as equality first, then the ORDER BY column so the index provides sorted output, and put the range column last if sorting is not needed. A range on a column before the sort column breaks index ordering. Validate by confirming the plan has no sort step.",
+   "topic": "Index design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is index-only scan and why can it still hit the table?",
+   "a": "An index-only scan returns rows from the index without table lookups when the index covers the query. In MVCC engines like PostgreSQL it still checks the visibility map and may fetch heap pages if the page is not all-visible. Regular vacuuming improves effectiveness.",
+   "topic": "Index design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the downsides of too many partitions?",
+   "a": "Planning time rises, metadata grows, and maintenance becomes harder. Small partitions reduce scan efficiency and increase file or segment counts. Aim for partitions large enough to be meaningful and verify pruning in the plan.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use a recursive CTE to generate a calendar of dates?",
+   "a": "Anchor with the start date and recurse by adding one day until the end date: `WITH RECURSIVE d AS (SELECT DATE '2024-01-01' AS dt UNION ALL SELECT dt + 1 FROM d WHERE dt < DATE '2024-12-31') SELECT * FROM d`. Many engines have generate_series or sequence functions that are faster and cleaner.",
+   "topic": "Recursive CTEs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read a nested loop join in a plan and when is it good?",
+   "a": "The plan shows an outer input driving repeated lookups into the inner input. It is efficient when the outer side is small and the inner side has an index on the join key. It becomes a problem when the outer side is much larger than estimated, causing millions of lookups.",
+   "topic": "Join algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how the optimiser decides between index seek plus key lookup and a scan for a moderately selective predicate.",
+   "a": "It estimates the cost of random lookups per matching row against sequential scan cost, using selectivity from statistics. Above a threshold fraction of rows, often a few percent but engine-dependent, the scan wins because random lookups exceed sequential reading. Making the index covering or improving estimates changes the tipping point.",
+   "topic": "Execution plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common SQL anti-patterns you review for?",
+   "a": "Examples include SELECT *, functions on indexed columns, leading-wildcard LIKE, implicit conversions, N+1 queries, OR chains that block index use, DISTINCT used to hide bad joins and unbounded result sets. Spotting them in reviews prevents slowdowns before they reach production.",
+   "topic": "Anti-patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you compare estimated to actual row counts to find the root cause in a plan?",
+   "a": "Walk the plan bottom-up and find the first operator where the estimate diverges by orders of magnitude. That operator's predicate or join is the likely cause, such as correlated columns, stale statistics, or a function hiding selectivity. Fix there, because downstream errors are consequences.",
+   "topic": "Execution plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a LATERAL join do and give a practical use?",
+   "a": "It allows a subquery in FROM to reference columns from preceding tables, evaluated per outer row. A practical use is top-N per group, such as the three latest orders for each customer, or applying a set-returning function to each row. It is CROSS APPLY and OUTER APPLY in SQL Server.",
+   "topic": "Lateral joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SELECT FOR UPDATE used for?",
+   "a": "It locks the selected rows so other transactions cannot modify them until commit, enabling safe read-modify-write patterns. Options such as NOWAIT and SKIP LOCKED change blocking behaviour. SKIP LOCKED is useful for job queues.",
+   "topic": "Locking",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why would you build a covering index for a hot query?",
+   "a": "A covering index contains every column a query needs, so the engine answers it from the index alone without visiting the table. It is created with key columns plus INCLUDE columns in some engines. It reduces I/O but adds write and storage cost.",
+   "topic": "Index design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle skewed join keys in a warehouse?",
+   "a": "Isolate hot keys and process them separately, salt keys to spread load, filter early, or pre-aggregate before the join. Some engines provide skew-handling features, so check current documentation. Measure with the query profile to see uneven task times.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does it mean for a query plan to be non-deterministic across runs and why does it matter?",
+   "a": "Plans can change due to statistics refresh, data growth, parameter values, memory availability or version upgrades, causing sudden regressions. Plan baselines, plan guides or Query Store forced plans can stabilise critical queries. Always capture the before and after plan during incident analysis.",
+   "topic": "Execution plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you tune a recursive CTE that runs slowly on a deep hierarchy?",
+   "a": "Index the parent and child key columns, limit columns carried through recursion, and use depth limits. For frequently queried hierarchies, store precomputed paths, closure tables or nested sets. Verify each iteration processes only new rows and not duplicates.",
+   "topic": "Recursive CTEs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is adaptive query processing and what does it change?",
+   "a": "Adaptive features let the engine adjust at runtime, such as switching join type, adapting memory grants or reoptimising based on actual row counts. It helps when estimates are wrong but can add variance. Availability depends on engine and version, so check current documentation.",
+   "topic": "Execution plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a plan cache?",
+   "a": "Databases store compiled execution plans to avoid re-optimising repeated statements. Parameterised queries reuse plans, reducing CPU. The downside is a cached plan may be poor for atypical parameter values.",
+   "topic": "Execution plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between row-level and table-level locks?",
+   "a": "Row-level locks lock only affected rows and allow high concurrency, while table-level locks block the whole table. Engines may escalate row locks to table locks under heavy load, such as in SQL Server. Row locks cost more memory per lock.",
+   "topic": "Locking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a temp table and a CTE for staging intermediate results?",
+   "a": "A temp table is physically stored, can be indexed and has statistics, which helps when reused many times or when the optimiser misestimates. A CTE is a logical construct that may be inlined or materialised depending on engine. Use temp tables for large reused intermediate results.",
+   "topic": "Execution plans",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a distributed query engine execute a join across large tables?",
+   "a": "It either broadcasts the small table to all workers or shuffles both sides by join key so matching keys colocate, then joins locally. Shuffles are expensive in network and memory, so co-partitioning or clustering on the join key helps. Skewed keys can overload one worker.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is snapshot isolation and what anomaly can it still allow?",
+   "a": "Each transaction sees a consistent snapshot at its start. It prevents dirty, non-repeatable and phantom reads but permits write skew, where two transactions read overlapping data and write disjoint rows violating an invariant. SERIALIZABLE or explicit locks prevent it.",
+   "topic": "Isolation levels",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common-table-expression materialisation differences across engines?",
+   "a": "Some engines always materialise CTEs, while PostgreSQL 12+ inlines non-recursive, single-use CTEs unless MATERIALIZED is specified. Inlining lets predicates push down but repeated evaluation can occur if referenced several times. Check current documentation for your version.",
+   "topic": "Execution plans",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain gap locks and next-key locks in MySQL InnoDB.",
+   "a": "At REPEATABLE READ, InnoDB locks index record gaps as well as records to prevent phantoms for locking reads. Next-key locks combine a record lock and a gap lock before it. This can cause surprising blocking and deadlocks on inserts into a locked range, so check current documentation.",
+   "topic": "Locking",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is COUNT(*) on a huge table sometimes slow?",
+   "a": "The engine may need to scan an entire index or table to count rows, especially in MVCC engines that must check row visibility. Columnar warehouses often answer from metadata, but OLTP engines usually do not. Use approximate counts or maintained counters if exactness is not needed.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What does sargable mean?",
+   "a": "Sargable means a predicate can use an index seek (Search ARGument ABLE). Predicates on a bare column with comparison operators are sargable, while wrapping the column in a function or arithmetic usually is not. Rewrite `WHERE col + 1 = 5` as `WHERE col = 4`.",
+   "topic": "Sargability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between MVCC and lock-based concurrency?",
+   "a": "MVCC keeps multiple row versions so readers see a consistent snapshot without blocking writers, as in PostgreSQL, Oracle and InnoDB. Lock-based concurrency blocks readers and writers against each other to maintain isolation. MVCC costs extra storage and cleanup such as vacuum or purge.",
+   "topic": "Isolation levels",
+   "level": "Mid"
+  },
+  {
+   "q": "What is write skew with an example?",
+   "a": "Two on-call doctors each check that at least two are on duty and each removes themselves, leaving none. Under snapshot isolation both succeed since they update different rows. Use SERIALIZABLE isolation, a locking read of the constraint rows, or a database constraint.",
+   "topic": "Isolation levels",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between OLTP and data warehouse SQL tuning?",
+   "a": "OLTP tuning targets low-latency lookups, narrow indexes and short transactions. Warehouse tuning targets large scans, columnar storage, partition pruning, joins on big tables and minimising data shuffled. Indexes matter less in columnar warehouses, while clustering and partitioning matter more.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does ANALYZE or UPDATE STATISTICS do?",
+   "a": "It samples or scans table data to refresh the statistics used by the optimiser, including row counts, distinct counts and histograms. Stale statistics can produce poor plans after large data changes. Most engines auto-maintain them, but you may need manual runs after bulk loads; check current documentation.",
+   "topic": "Statistics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a query hint and when might you use one?",
+   "a": "A hint overrides or guides the optimiser, such as forcing an index or join type. Use sparingly as a last resort when statistics or plan choice cannot be fixed, because hints can become wrong as data changes. Syntax is vendor-specific, so check current documentation.",
+   "topic": "Execution plans",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you speed up a large batch UPDATE or DELETE?",
+   "a": "Process in chunks with a key range or LIMIT, committing between batches to limit lock time and log growth. Ensure the predicate is indexed and consider disabling nonessential triggers or indexes during bulk work. For deleting most of a table, create a new table with the rows to keep and swap.",
+   "topic": "Bulk operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a partial or filtered index?",
+   "a": "It indexes only rows matching a predicate, such as `CREATE INDEX ON orders(created_at) WHERE status = 'open'`. It is smaller, cheaper to maintain and ideal when queries target a small hot subset. Support exists in PostgreSQL and SQL Server, but not all engines.",
+   "topic": "Index design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pick between OLTP row stores and read replicas for reporting?",
+   "a": "Heavy reports on the primary compete with transactional workloads. Offloading to a read replica isolates load, but replication lag means slightly stale data, and long queries can conflict with replay on some engines. For substantial analytics, move data to a warehouse.",
+   "topic": "Warehouse vs OLTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do correlated columns lead to bad cardinality estimates?",
+   "a": "Optimisers often assume column independence, multiplying selectivities. If city and zip code are correlated, the estimate for both predicates is far too low. Fixes include extended or multi-column statistics, histograms, or query rewrites.",
+   "topic": "Statistics",
+   "level": "Mid"
+  },
+  {
+   "q": "How does partition pruning work in practice?",
+   "a": "The optimiser skips partitions that cannot satisfy the filter, so only relevant partitions are read. It requires predicates on the partition key written in a way the optimiser can evaluate, such as constants or simple ranges. Wrapping the key in a function can disable pruning.",
+   "topic": "Partitioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a keyset or seek pagination approach with composite sort keys?",
+   "a": "Include a unique tie-breaker in ORDER BY and compare tuples: `WHERE (score, id) < (:s, :i) ORDER BY score DESC, id DESC LIMIT 20`. Back it with a matching composite index so each page is an index range scan. Row-value comparison support differs, so expand it manually if needed.",
+   "topic": "Pagination at scale",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does `WHERE LOWER(email) = 'a@b.com'` often ignore an index on email?",
+   "a": "Applying a function to the column means the stored index order no longer matches the computed value. Fix by creating a functional or expression index on LOWER(email), using a case-insensitive collation, or storing a normalised column. This is a classic sargability issue.",
+   "topic": "Sargability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a composite index and what is the leftmost prefix rule?",
+   "a": "A composite index covers multiple columns in a defined order. It can efficiently serve predicates on the leading column(s), such as (a) or (a,b), but generally not on b alone. Column order should reflect equality filters first and then range or sort columns.",
+   "topic": "Index design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you implement soft deletes without hurting query performance?",
+   "a": "Add a deleted flag or timestamp and use partial indexes on the active rows so most queries stay small. Ensure unique constraints account for deletion, for example unique where deleted is null. Archive or purge old deleted rows periodically.",
+   "topic": "Index design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle an optimiser choosing a bad join order?",
+   "a": "First check statistics freshness and cardinality estimates. Then try rewriting with CTEs or temp tables to stage intermediate results, adding indexes on join keys, or using hints as a last resort. Compare estimated and actual rows at each plan node to find where estimates go wrong.",
+   "topic": "Execution plans",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is SELECT * discouraged in production queries?",
+   "a": "It reads unneeded columns, preventing covering indexes and increasing I/O and network traffic. It also breaks when schemas change and can leak sensitive columns. In columnar warehouses it directly increases bytes scanned and cost.",
+   "topic": "Anti-patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes a hash join to spill to disk and how do you fix it?",
+   "a": "The build side or memory grant exceeds available work memory, so partitions spill to temporary storage. Fix by reducing build size with filters or selecting fewer columns, correcting row estimates so memory grants are correct, or increasing work memory parameters such as work_mem. Names and defaults vary, so check current documentation.",
+   "topic": "Join algorithms",
+   "level": "Mid"
+  }
+ ]
+}

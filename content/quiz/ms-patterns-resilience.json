@@ -1,0 +1,115 @@
+{
+ "title": "Microservices Patterns: Resilience & Distributed Data — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does a circuit breaker do?",
+   "options": [
+    "Encrypts all traffic that flows between the services",
+    "Retries each failed call over and over until it finally succeeds",
+    "Fails fast on a struggling dependency to let it recover",
+    "Splits a large database into several smaller shards"
+   ],
+   "answer": 2,
+   "explain": "After enough failures it opens and fails fast, preventing cascading failure."
+  },
+  {
+   "q": "What is a compensating transaction in a saga?",
+   "options": [
+    "An action that semantically undoes an earlier step's effect",
+    "A distributed lock held across all services until the saga ends",
+    "A repeat attempt of the same step that failed earlier on",
+    "A copy of the data kept in a separate reporting store"
+   ],
+   "answer": 0,
+   "explain": "Since sagas lack distributed rollback, compensations reverse completed steps."
+  },
+  {
+   "q": "Why must consumers of a message broker usually be idempotent?",
+   "options": [
+    "Brokers guarantee exactly-once delivery to every consumer",
+    "Messages are ordered globally across all topics by default",
+    "Consumers cannot acknowledge messages once processed",
+    "Brokers commonly deliver at-least-once, so duplicates occur"
+   ],
+   "answer": 3,
+   "explain": "Redelivery after timeouts or crashes means the same message may be processed multiple times."
+  },
+  {
+   "q": "Which problem does the transactional outbox pattern solve?",
+   "options": [
+    "Encrypting event payloads before they leave the service",
+    "Updating the database and publishing an event atomically",
+    "Balancing consumers evenly across the topic partitions",
+    "Compressing large messages before they are published to topics"
+   ],
+   "answer": 1,
+   "explain": "The event is written to an outbox table in the same transaction and relayed to the broker afterwards."
+  },
+  {
+   "q": "Which retry strategy best avoids a retry storm?",
+   "options": [
+    "Exponential backoff with jitter and a retry cap",
+    "Immediate retries in a tight loop with no delay",
+    "Fixed one-second retries repeated without any limit",
+    "Retrying every request in parallel on all replicas"
+   ],
+   "answer": 0,
+   "explain": "Backoff with jitter spreads load and gives the dependency time to recover."
+  },
+  {
+   "q": "What is the purpose of a bulkhead?",
+   "options": [
+    "Speeding up serialization of the messages between services",
+    "Hiding internal service names and addresses from calling clients",
+    "Isolating resources so one bad dependency cannot drain them all",
+    "Replacing the load balancer with a smarter proxy at the edge"
+   ],
+   "answer": 2,
+   "explain": "Separate pools limit the blast radius of a slow dependency."
+  },
+  {
+   "q": "What does CQRS stand for and imply?",
+   "options": [
+    "Cached Query Result Storage: a cache layer that speeds up expensive joins",
+    "Command Query Responsibility Segregation: separate write and read models",
+    "Central Queue Retry System: a broker feature for redelivering failures",
+    "Concurrent Query Replication Strategy: a scheme for read replicas"
+   ],
+   "answer": 1,
+   "explain": "CQRS uses distinct models for updates and reads, which can be scaled and optimised independently."
+  },
+  {
+   "q": "Why is two-phase commit rarely used between microservices?",
+   "options": [
+    "It is not supported by any mainstream SQL database engine",
+    "It only works when services communicate over message queues",
+    "It cannot commit changes involving more than two rows",
+    "It couples services, holds locks and lowers availability"
+   ],
+   "answer": 3,
+   "explain": "2PC holds locks and needs a coordinator, hurting availability and autonomy."
+  },
+  {
+   "q": "An API must make a payment POST safe to retry. What is the standard technique?",
+   "options": [
+    "Switching the endpoint from POST to GET so it is safe",
+    "Disabling client timeouts so the request is never retried",
+    "A client-supplied idempotency key with a stored result",
+    "Charging again and refunding any duplicate payment later"
+   ],
+   "answer": 2,
+   "explain": "The server deduplicates by key and returns the original outcome on retries."
+  },
+  {
+   "q": "In event sourcing, what are snapshots for?",
+   "options": [
+    "Speeding up state rebuilds without replaying all events",
+    "Replacing the event log entirely with a mutable table",
+    "Encrypting the stored events with a rotating key",
+    "Allowing past events to be edited in place when needed"
+   ],
+   "answer": 0,
+   "explain": "A snapshot captures state at a point so only later events need replaying."
+  }
+ ]
+}

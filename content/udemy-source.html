@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Srini's Udemy Courses – IT &amp; AI</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#1c1d1f;--mute:#6a6f73;--line:#e3e5ea;--accent:#5624d0;
+        --live:#1e7e4f;--livebg:#e3f5ec;--draft:#8a5a00;--draftbg:#fff2d6;--unpub:#555b61;--unpubbg:#eceef1}
+  @media (prefers-color-scheme:dark){:root{--bg:#14151a;--card:#1d1f26;--ink:#eceef2;--mute:#9aa0a8;--line:#2d303a;--accent:#a78bfa;
+        --live:#6ee7a8;--livebg:#12301f;--draft:#fcd34d;--draftbg:#3a2d0a;--unpub:#b5bac1;--unpubbg:#2a2d35}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:32px 20px 8px;max-width:1100px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:28px}
+  .sub{color:var(--mute);margin:0}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:110px}
+  .stat b{display:block;font-size:22px}
+  .stat span{color:var(--mute);font-size:13px}
+  .controls{max-width:1100px;margin:14px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;background:var(--bg);padding-top:10px;padding-bottom:10px;z-index:5}
+  input[type=search]{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:15px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{max-width:1100px;margin:0 auto;padding:6px 20px 60px}
+  section{margin-top:26px}
+  h2{font-size:18px;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+  h2 small{color:var(--mute);font-weight:400;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+  .t{font-weight:600;line-height:1.35}
+  .meta{display:flex;justify-content:space-between;align-items:center}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:6px}
+  .L{color:var(--live);background:var(--livebg)}.D{color:var(--draft);background:var(--draftbg)}.U{color:var(--unpub);background:var(--unpubbg)}
+  .price{color:var(--mute);font-size:14px}
+  .empty{text-align:center;color:var(--mute);padding:40px;display:none}
+  footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Udemy Courses – IT &amp; AI</h1>
+  <p class="sub">Srini Pusuluri · instructor catalog, IT and AI courses only · as of Dec 20, 2026</p>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="controls">
+  <input type="search" id="q" placeholder="Search courses…" aria-label="Search courses">
+  <button class="chip on" data-s="all">All</button>
+  <button class="chip" data-s="L">Live</button>
+  <button class="chip" data-s="D">Draft</button>
+  <button class="chip" data-s="U">Unpublished</button>
+</div>
+<main id="list"></main>
+<p class="empty" id="empty">No courses match.</p>
+<footer>Excluded as non-IT/AI: US citizenship and civics tests, project-management/Agile certifications (PMP, CAPM, PSM, PSPO, SAFe, PMI-ACP) and the Infosys / TCS placement courses. Course bundles are not listed. Live courses are $19.99.</footer>
+
+<script>
+// status: L = live ($19.99), D = draft, U = unpublished
+const C = {
+  gen:"Generative AI, LLMs & Agents",
+  eng:"AI Engineering, Ops & Governance",
+  ml:"Machine Learning, Deep Learning & Data",
+  plat:"AI & Data Platforms",
+  claude:"Claude Courses & Certification Prep",
+  intv:"AI Career & Interview Prep",
+  stud:"AI & Tech for Students",
+  cloud:"Cloud, Monitoring & Networking Basics",
+  cert:"IT Certifications",
+  prog:"Programming",
+  qc:"Quantum Computing"
+};
+const data = [
+ // Generative AI, LLMs & Agents
+ ["Prompt Engineering - 100 Knowledge & Interview Questions","gen","L"],
+ ["LangChain, LangGraph & LangSmith - 100 Interview Q&A","gen","L"],
+ ["Vector Databases & Embeddings - 100 Interview Q&A","gen","L"],
+ ["MCP & AI Tool Integration - 100 Knowledge & Interview Q&A","gen","L"],
+ ["MCP Interview Questions: 100 Practice Questions & Answers","gen","L"],
+ ["RAG Interview Questions: 100 Practice Questions & Answers","gen","L"],
+ ["Intelligent Automation: RPA & Agentic AI Interview - 100 Q&A","gen","U"],
+ ["AI API & Integration Engineering - 100 Interview Q&A","gen","L"],
+ ["ChatGPT & OpenAI Zero to Hero: 100 Practice Questions","gen","L"],
+ ["100 AI Projects Hands-On","gen","D"],
+ // AI Engineering, Ops & Governance
+ ["MLOps - 100 Knowledge & Interview Questions","eng","L"],
+ ["LLMOps - 100 Knowledge & Interview Questions","eng","L"],
+ ["AI DevOps - 100 Knowledge & Interview Questions","eng","L"],
+ ["AI Observability - 100 Knowledge & Interview Questions","eng","L"],
+ ["AI Security - 100 Knowledge & Interview Questions","eng","L"],
+ ["AI Governance - 100 Knowledge & Interview Questions","eng","L"],
+ ["Responsible & Ethical AI - 100 Knowledge & Interview Q&A","eng","L"],
+ ["AI Testing & Evaluation - 100 Knowledge & Interview Q&A","eng","L"],
+ ["AI Testing with Selenium & Playwright - 100 Interview Q&A","eng","L"],
+ ["AI Performance & Optimization - 100 Interview Q&A","eng","L"],
+ ["AI Model Training & Fine-Tuning - 100 Interview Q&A","eng","L"],
+ ["AI Data Engineering - 100 Knowledge & Interview Questions","eng","L"],
+ // ML, DL & Data
+ ["AI Mathematics - 100 Knowledge & Interview Q&A","ml","L"],
+ ["Machine Learning Basics: 100 Practice Questions & Answers","ml","L"],
+ ["Deep Learning Basics: 100 Practice Questions & Answers","ml","L"],
+ ["Deep Learning with PyTorch Interview - 100 Q&A","ml","U"],
+ ["Computer Vision Engineer Job Interview (India) - 100 Q&A","ml","U"],
+ ["NLP, Speech & Indic Language AI Interview - 100 Q&A","ml","U"],
+ ["Recommender Systems & Personalization Interview - 100 Q&A","ml","U"],
+ ["Python AI Libraries Basics: 100 Practice Questions","ml","L"],
+ ["Data Science Basics : Spreadsheets, Charts & Stats","ml","L"],
+ ["Data Engineer Interview Sprint: 300 Sharp Practice Questions","ml","U"],
+ ["Data Architect Interview Mastery: 1000+ Practice Questions","ml","L"],
+ ["Data Scientist Interview Mastery: 1000+ Practice Questions","ml","L"],
+ ["Data Engineer Interview Mastery: 1000+ Practice Questions","ml","L"],
+ ["Data Analyst Interview Mastery: 1000+ Practice Questions","ml","L"],
+ // AI & Data Platforms
+ ["Azure AI Foundry - 100 Interview Questions & Answers","plat","L"],
+ ["Google Vertex AI - 100 Practice Questions & Answers","plat","L"],
+ ["Amazon SageMaker AI - 100 Practice Questions & Answers","plat","L"],
+ ["Amazon Bedrock - 100 Practice Questions & Answers","plat","L"],
+ ["Microsoft Copilot Studio & AI Agents Interview - 100 Q&A","plat","L"],
+ ["ServiceNow AI: Now Assist & AI Agents Interview - 100 Q&A","plat","L"],
+ ["Salesforce Agentforce Basics: 100 Practice Questions","plat","L"],
+ ["Salesforce India FDE AI Job Interview - 100 Q&A","plat","L"],
+ ["Snowflake Cortex AI & Data Engineer Interview - 100 Q&A","plat","L"],
+ ["Databricks FDE & Data+AI Engineer Interview - 100 Q&A","plat","L"],
+ ["Snowflake Basics: 100 Practice Questions for Beginners","plat","L"],
+ ["Databricks Basics: 100 Practice Questions for Beginners","plat","L"],
+ // Claude
+ ["Claude Zero to Hero: 100 Practice Questions for Beginners","claude","L"],
+ ["Claude FDE Interview QA Course","claude","L"],
+ ["Claude Certified Associate Foundations (CCAO-F) - Practice","claude","L"],
+ ["Claude Certified Developer Foundations (CCDV-F) - Practice","claude","L"],
+ ["Claude Certified Architect – Foundations (CCAR-F) - Practice","claude","L"],
+ ["Claude Certified Architect Professional (CCAP-P) - Practice","claude","L"],
+ // Interview prep
+ ["Principal AI Engineer & Architect Interview Q&A","intv","L"],
+ ["Agentic AI Engineer Job Interview (India) - 100 Q&A","intv","L"],
+ ["AI/ML Engineer Interview Mastery: 1000+ Practice Questions","intv","L"],
+ ["AI Product Manager Interview Mastery","intv","L"],
+ ["AI Security Engineer Interview Mastery","intv","L"],
+ ["AI Solution Architect Interview Questions 500+ Basic Level","intv","L"],
+ ["AI Solution Architect Interview Questions 450 Expert Level","intv","L"],
+ ["1000 AI System Design Interview Questions","intv","L"],
+ ["AI System Design Interview: 100 Practice Questions & Hints","intv","L"],
+ ["1500+ Data & AI FAANG Interview Questions","intv","L"],
+ ["Google AI/ML Interview Mastery: 360+ Practice Questions","intv","L"],
+ ["Amazon AI Interview Mastery: 360+ Practice Questions","intv","L"],
+ ["NVIDIA Interview Prep: 100 Practice Q&A for All Roles","intv","L"],
+ ["Anthropic Interview Prep: 100 Practice Q&A for All Roles","intv","L"],
+ ["OpenAI Interview Prep: 100 Practice Q&A for All Roles","intv","L"],
+ ["AI Advisor Interview Prep: 100 Practice Questions & Hints","intv","L"],
+ ["Forward Deployed Engineer (FDE) Interview Prep: 100 Q&A","intv","L"],
+ ["FAANG AI Project Manager Interview Prep - 100 Q&A","intv","L"],
+ ["FAANG AI Business Analyst Interview Prep - 100 Q&A","intv","L"],
+ // Students
+ ["AI Zero to Hero: Complete Artificial Intelligence Course","stud","D"],
+ ["AI Simplified for High Schoolers – Learn AI from Zero","stud","D"],
+ ["AI for High Schoolers: ML, Deep Learning, NLP & LLMs","stud","L"],
+ ["AI Zero to Hero for Teens: 100 Practice Questions","stud","L"],
+ ["Prompting & AI Tools for Students: ChatGPT, Claude & Gemini","stud","L"],
+ ["Python for High Schoolers: Coding Basics with Fun Projects","stud","L"],
+ ["Cybersecurity & Online Safety for Teens","stud","L"],
+ // Cloud
+ ["AWS Basic Interview Questions (120 QA): Lambda IAM EC2 S3","cloud","U"],
+ ["AWS Basics: 100 Practice Questions for Beginners","cloud","L"],
+ ["Microsoft Azure Basics: 100 Practice Questions","cloud","L"],
+ ["Google Cloud (GCP) Basics: 100 Practice Questions","cloud","L"],
+ ["Datadog Basics: 100 Practice Questions for Beginners","cloud","L"],
+ ["Elasticsearch Basics: 100 Practice Questions for Beginners","cloud","L"],
+ ["Splunk Basics: 100 Practice Questions for Beginners","cloud","L"],
+ ["How the Internet Works: Networks, Cloud & Apps Explained","cloud","L"],
+ // IT certs
+ ["CompTIA Network+ (N10-009) - 100 Practice Questions","cert","L"],
+ ["CompTIA Server+ (SK0-005) - 100 Practice Questions","cert","L"],
+ ["CompTIA Linux+ (XK0-006) - 100 Practice Questions","cert","L"],
+ ["Microsoft Azure Fundamentals AZ-900 - 100 Practice Questions","cert","L"],
+ ["Azure Administrator AZ-104 - 100 Practice Questions","cert","L"],
+ ["Azure Solutions Architect AZ-305 - 100 Practice Questions","cert","L"],
+ // Programming
+ ["Python Basics: Zero to Hero - 100 Practice Questions","prog","L"],
+ ["JavaScript Basics: Zero to Hero - 100 Practice Questions","prog","L"],
+ ["TypeScript Basics: Zero to Hero - 100 Practice Questions","prog","L"],
+ ["Node.js Basics: Zero to Hero - 100 Practice Questions","prog","L"],
+ ["SAS Programming Fundamentals - 100 Practice Questions","prog","L"],
+ // Quantum
+ ["Quantum Computing Basics - 100 Knowledge & Interview Q&A","qc","L"],
+ ["Quantum Computing Advanced - 100 Knowledge & Interview Q&A","qc","L"],
+ ["Quantum Machine Learning - 100 Knowledge & Interview Q&A","qc","L"],
+ ["Qiskit Programming - 100 Knowledge & Interview Q&A","qc","L"],
+ ["Quantum SDKs: Cirq, PennyLane, Braket & Q# - 100 Q&A","qc","L"],
+ ["Quantum Concepts for Business Professionals - 100 Q&A","qc","L"],
+ ["Quantum Computing Career & Interview Prep - 100 Q&A","qc","L"],
+ ["Quantum Hardware & Industry Landscape - 100 Q&A","qc","L"],
+ ["Enterprise Quantum Strategy & Architecture - 100 Q&A","qc","L"],
+ ["Post-Quantum Cryptography & Quantum Security - 100 Q&A","qc","L"],
+ ["Quantum Computing for Finance - 100 Interview Q&A","qc","L"],
+ ["Quantum Optimization & Logistics - 100 Interview Q&A","qc","L"],
+ ["Quantum Chemistry & Materials Science - 100 Q&A","qc","L"],
+ ["Quantum in Healthcare & Drug Discovery - 100 Q&A","qc","L"],
+ ["Quantum for Energy, Climate & Sustainability - 100 Q&A","qc","L"]
+];
+const NAME={L:"LIVE",D:"DRAFT",U:"UNPUBLISHED"};
+let status="all", term="";
+const list=document.getElementById("list");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function stats(){
+  const n=k=>data.filter(d=>d[2]===k).length;
+  document.getElementById("stats").innerHTML=
+    [["Total",data.length],["Live",n("L")],["Draft",n("D")],["Unpublished",n("U")],["Categories",Object.keys(C).length]]
+    .map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+function render(){
+  let html="",shown=0;
+  for(const k of Object.keys(C)){
+    const rows=data.filter(d=>d[1]===k&&(status==="all"||d[2]===status)&&d[0].toLowerCase().includes(term));
+    if(!rows.length) continue;
+    shown+=rows.length;
+    html+=`<section><h2>${C[k]} <small>${rows.length}</small></h2><div class="grid">`+
+      rows.map(d=>`<div class="card"><div class="t">${esc(d[0])}</div><div class="meta"><span class="badge ${d[2]}">${NAME[d[2]]}</span><span class="price">${d[2]==="L"?"$19.99":"—"}</span></div></div>`).join("")+
+      `</div></section>`;
+  }
+  list.innerHTML=html;
+  document.getElementById("empty").style.display=shown?"none":"block";
+}
+document.getElementById("q").addEventListener("input",e=>{term=e.target.value.toLowerCase().trim();render()});
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");status=b.dataset.s;render();
+}));
+stats();render();
+</script>
+</body>
+</html>

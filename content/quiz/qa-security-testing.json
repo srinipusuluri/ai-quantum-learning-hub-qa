@@ -1,0 +1,115 @@
+{
+ "title": "Security Testing for QA — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is cross-site scripting (XSS)?",
+   "options": [
+    "Forcing a user's browser to send a forged request to another site",
+    "Injecting SQL through a form field to read the backend database",
+    "Injecting malicious script that runs in other users' browsers",
+    "Intercepting traffic on an unencrypted network to read cookies"
+   ],
+   "answer": 2,
+   "explain": "XSS lets an attacker run script in the victim's browser in the context of the vulnerable site."
+  },
+  {
+   "q": "How do a vulnerability, a threat and a risk relate?",
+   "options": [
+    "A threat is the weakness in a system; a vulnerability is the attacker",
+    "A vulnerability is the likelihood of attack; risk is the weakness itself",
+    "Risk is a vulnerability that has already been exploited in production",
+    "Risk is the likelihood and impact of a threat exploiting a vulnerability"
+   ],
+   "answer": 3,
+   "explain": "A vulnerability is a weakness, a threat is something that can exploit it, and risk combines likelihood and impact."
+  },
+  {
+   "q": "Why is hiding a button in the UI not an authorization control?",
+   "options": [
+    "Users can still call the underlying API directly, so the server must check",
+    "Hidden buttons still receive keyboard focus, which screen readers expose",
+    "Hiding is safe only when combined with an obfuscated JavaScript bundle",
+    "Browsers cache hidden buttons, so they reappear after the page is reloaded"
+   ],
+   "answer": 0,
+   "explain": "Authorization must be enforced server-side on every request."
+  },
+  {
+   "q": "What is the main defence against XSS?",
+   "options": [
+    "Validating input length on the client with JavaScript",
+    "Context-aware output encoding of untrusted data",
+    "Serving every page over HTTPS with HSTS enabled",
+    "Using parameterized queries for every database call"
+   ],
+   "answer": 1,
+   "explain": "Encoding data for its output context stops it being interpreted as script; CSP adds defence in depth."
+  },
+  {
+   "q": "How would you test for username enumeration on a login page?",
+   "options": [
+    "Try the same weak password against one account until it is locked out",
+    "Check whether the login form is served over HTTPS with a valid certificate",
+    "Inspect the page source for usernames left in HTML comments by developers",
+    "Compare messages, status codes and timing for valid and invalid usernames"
+   ],
+   "answer": 3,
+   "explain": "Differences in responses reveal which usernames exist."
+  },
+  {
+   "q": "What should happen to the session identifier after a user logs in, to prevent session fixation?",
+   "options": [
+    "The old identifier should be kept",
+    "A new identifier should be issued",
+    "It should be placed in the URL",
+    "It should be shortened to save space"
+   ],
+   "answer": 1,
+   "explain": "Regenerating the session ID after authentication stops attackers from reusing a pre-set one."
+  },
+  {
+   "q": "What is path traversal?",
+   "options": [
+    "Using sequences such as ../ to reach files outside the intended directory",
+    "Following redirect chains to reach an internal service from the server",
+    "Changing a numeric record ID in the URL to view another user's data",
+    "Injecting OS commands through a filename parameter on the server"
+   ],
+   "answer": 0,
+   "explain": "Unvalidated file paths can let attackers read files like configuration or password stores."
+  },
+  {
+   "q": "How can you test whether an application is protected against CSRF?",
+   "options": [
+    "Check that the site is served over HTTPS and that cookies use the Secure flag",
+    "Send a GET request with a very large body and check that it is rejected",
+    "Replay a state-changing request from another origin without a valid token",
+    "Confirm the login form has a CAPTCHA and rate limiting on failed attempts"
+   ],
+   "answer": 2,
+   "explain": "A protected app rejects forged cross-origin requests that lack a valid token or proper SameSite handling."
+  },
+  {
+   "q": "What is blind SQL injection?",
+   "options": [
+    "Injection where the query output is shown directly in an error message",
+    "Injection that uses UNION SELECT to print extra rows in the page output",
+    "Injection where data is inferred from true/false responses or time delays",
+    "Injection performed without knowing the database vendor or table names"
+   ],
+   "answer": 2,
+   "explain": "No data is returned directly; the attacker infers it from behaviour differences."
+  },
+  {
+   "q": "How can a JWT algorithm confusion attack be prevented?",
+   "options": [
+    "The server should use whichever algorithm the token header specifies",
+    "The server should accept only a fixed, expected signing algorithm",
+    "Tokens should be encrypted with JWE so the header cannot be read",
+    "Tokens should use short expiry times so stolen ones expire quickly"
+   ],
+   "answer": 1,
+   "explain": "Trusting the header's alg field lets attackers use 'none' or swap RS256 for HS256 with the public key."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "REST API Design — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "How should REST URIs usually name resources?",
+   "options": [
+    "With verbs that describe the action being taken",
+    "With random numeric identifiers and nothing else",
+    "With file extensions such as .php appended",
+    "With plural nouns such as /orders, not verbs"
+   ],
+   "answer": 3,
+   "explain": "Resources are nouns; HTTP methods supply the verbs."
+  },
+  {
+   "q": "Which HTTP method is idempotent and used for replacing a resource?",
+   "options": [
+    "POST",
+    "PUT",
+    "PATCH",
+    "CONNECT"
+   ],
+   "answer": 1,
+   "explain": "Repeating a PUT with the same body yields the same state."
+  },
+  {
+   "q": "Which status code should a successful create usually return?",
+   "options": [
+    "204 No Content, with no extra headers",
+    "301 Moved Permanently to the new URI",
+    "201 Created, with a Location header",
+    "202 Accepted for every single request"
+   ],
+   "answer": 2,
+   "explain": "201 signals a new resource and Location points to it."
+  },
+  {
+   "q": "What does a 4xx status code tell the client, compared to 5xx?",
+   "options": [
+    "Client errors the caller should fix; 5xx are server failures",
+    "Server crashes; 5xx means the client is offline",
+    "Both mean that the network connection is down",
+    "4xx are redirects; 5xx are successful replies"
+   ],
+   "answer": 0,
+   "explain": "4xx are client errors, 5xx are server errors."
+  },
+  {
+   "q": "Why must collection endpoints be paginated?",
+   "options": [
+    "To make the resource URIs a lot shorter",
+    "To hide the total number of stored resources",
+    "To bound response size and the server work",
+    "To make every single response cacheable forever"
+   ],
+   "answer": 2,
+   "explain": "Pagination bounds response size and server work."
+  },
+  {
+   "q": "Why is offset pagination a problem on large or changing data?",
+   "options": [
+    "Deep offsets are slow and inserts cause skipped or repeated items",
+    "It cannot return more than ten items per single page",
+    "It requires the client to hold a database connection",
+    "It only works when the payload is XML"
+   ],
+   "answer": 0,
+   "explain": "Cursor or keyset pagination is more stable and efficient."
+  },
+  {
+   "q": "How does an Idempotency-Key header make POST safe to retry?",
+   "options": [
+    "It encrypts the request body while it is in transit",
+    "It forces the whole request to be sent as GET",
+    "It disables rate limiting for that client",
+    "The server stores the first result and replays it"
+   ],
+   "answer": 3,
+   "explain": "Repeats with the same key do not create duplicates."
+  },
+  {
+   "q": "What is the lost update problem and how can an API prevent it?",
+   "options": [
+    "A client loses its token mid-edit; issue longer-lived sessions for all the users",
+    "Clients overwrite each other; ETags with If-Match give optimistic concurrency",
+    "A response is lost in transit; use bigger packets",
+    "A server loses power; add more replicas"
+   ],
+   "answer": 1,
+   "explain": "If-Match fails with 412 when the resource changed since the client read it."
+  },
+  {
+   "q": "Every response is 200 with {\"success\":false}. What problem does this cause?",
+   "options": [
+    "Clients and monitoring cannot trust status codes",
+    "It makes the responses too small to parse",
+    "It forces every client to use HTTPS",
+    "It breaks the URL routing for all clients"
+   ],
+   "answer": 0,
+   "explain": "HTTP semantics are lost, so generic tools treat errors as successes."
+  },
+  {
+   "q": "A client creates a resource and immediately reads it from a replica but gets 404. What is a sound mitigation?",
+   "options": [
+    "Tell clients to retry at random until it finally works",
+    "Switch all reads to the slowest replica",
+    "Remove the 404 status code from the API",
+    "Return the created resource, or read from the primary"
+   ],
+   "answer": 3,
+   "explain": "Replication lag causes this, so avoid reading from a stale replica right after a write."
+  }
+ ]
+}

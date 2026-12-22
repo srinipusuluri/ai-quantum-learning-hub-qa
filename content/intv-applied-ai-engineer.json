@@ -1,0 +1,606 @@
+{
+ "title": "Applied AI Engineer Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "What does an applied AI engineer do?",
+   "a": "Turns models and research into working products: selecting approaches, building data and inference pipelines, integrating with applications, evaluating quality and operating systems in production.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does applied AI differ from research?",
+   "a": "Research advances methods; applied AI focuses on solving specific business problems reliably, with constraints on data, cost, latency and maintainability.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you start an applied AI project?",
+   "a": "Clarify the problem and metrics, assess data, build a simple baseline, set up evaluation and iterate toward more complex methods only if needed.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why build a baseline first?",
+   "a": "It sets a reference point, exposes data issues early and often turns out good enough, preventing needless complexity.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between classical ML and deep learning?",
+   "a": "Use classical models for small tabular data and interpretability; deep learning for unstructured data like text, images and audio or very large datasets.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you use a pre-trained model?",
+   "a": "Almost always for text, vision and speech, since fine-tuning or prompting a pre-trained model beats training from scratch with limited data.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate an applied AI system?",
+   "a": "Use task-specific metrics on a representative held-out set, error analysis by segment, human review where needed and online metrics after launch.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is error analysis?",
+   "a": "Examining failure cases to find patterns such as data gaps or ambiguous labels, guiding the most valuable improvements.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle noisy labels?",
+   "a": "Improve guidelines, review samples, use consensus labelling, robust losses and clean the most influential examples.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide how much data you need?",
+   "a": "Plot learning curves; if validation performance still improves with more data, collect more, otherwise improve features, model or labels.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data augmentation?",
+   "a": "Creating modified variants of training examples, such as flips or paraphrases, to improve generalisation.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent data leakage?",
+   "a": "Split by time, user or group appropriately, compute transformations on training data only and avoid features unavailable at prediction time.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a typical LLM application architecture?",
+   "a": "An API layer with prompt templates, retrieval, tools, guardrails and caching, plus logging, evaluation and monitoring.",
+   "topic": "LLM",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you use RAG versus fine-tuning?",
+   "a": "RAG for fresh or private knowledge with citations; fine-tuning for consistent style, format or specialised behaviour. They can be combined.",
+   "topic": "LLM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you improve RAG quality?",
+   "a": "Better chunking, hybrid search, query rewriting, reranking, metadata filters, prompt grounding and retrieval-focused evaluation.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you get reliable structured output from an LLM?",
+   "a": "Use JSON schema or tool calling, validate and retry on failure and keep prompts precise.",
+   "topic": "LLM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are embeddings used for?",
+   "a": "Semantic search, clustering, deduplication, recommendations and classification features.",
+   "topic": "LLM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose an embedding model?",
+   "a": "Test on your own retrieval data for quality, then consider dimension, latency, cost, language coverage and hosting.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate retrieval?",
+   "a": "Label relevant documents for sample queries and compute recall@k, MRR and nDCG, separate from answer-quality evaluation.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control LLM cost and latency?",
+   "a": "Right-size models, cache, shorten prompts, stream outputs, batch offline tasks and route by difficulty.",
+   "topic": "LLM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle LLM hallucinations?",
+   "a": "Grounding, citations, constrained answers, abstention, verification steps and evaluation on factuality.",
+   "topic": "LLM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt injection?",
+   "a": "Malicious instructions in user input or retrieved content that try to override the system's behaviour. Defend with isolation, permissions, filtering and approval for sensitive actions.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an AI agent safely?",
+   "a": "Scope tools narrowly, add approval gates, set step and cost limits, log all actions and test adversarially.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is function calling?",
+   "a": "The model outputs structured requests to call functions you define; your code executes them and returns results.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make agents reliable?",
+   "a": "Simple workflows over open-ended autonomy where possible, explicit state, retries with limits, validation of tool outputs and evaluation on task suites.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you serve models in production?",
+   "a": "Package in containers, expose via an API or inference server, scale with load, monitor and deploy with canaries.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is model quantisation and why use it?",
+   "a": "Lowering numeric precision to cut memory and increase speed, with minor accuracy loss.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure low latency for real-time inference?",
+   "a": "Optimised models, batching, caching features, efficient serialisation, regional deployment and timeouts with fallbacks.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store?",
+   "a": "A shared system for defining and serving features consistently for training and online inference.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version ML work?",
+   "a": "Version code with Git, data with tools such as DVC or table versions, models in a registry and track experiments with metadata.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What goes in a CI/CD pipeline for ML?",
+   "a": "Tests, data validation, training or evaluation runs, model registration, deployment with canary and automated rollback.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor an AI service?",
+   "a": "Latency, errors, cost, input and output distributions, quality metrics, feedback and drift alerts.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you retrain a model?",
+   "a": "On schedule, when drift or performance drops, or when significant new data arrives, validating before promotion.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain model predictions?",
+   "a": "Feature importance, SHAP or LIME for tabular models, saliency for images and attention or citations for text, with caution about faithfulness.",
+   "topic": "Interpretability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test fairness?",
+   "a": "Evaluate performance across groups, review error disparities and monitor after launch with documented mitigations.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle personal data?",
+   "a": "Minimise, redact, encrypt, restrict access, honour retention rules and choose compliant vendors.",
+   "topic": "Responsible AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deal with class imbalance?",
+   "a": "Resampling, class weights, proper metrics, threshold tuning and more minority data.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is transfer learning?",
+   "a": "Reusing a model trained on a large dataset as a starting point for a related task.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you tune hyperparameters efficiently?",
+   "a": "Random or Bayesian search with early stopping, guided by validation results and a limited budget.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an ensemble?",
+   "a": "Combining several models to improve accuracy and robustness, via bagging, boosting or stacking, at higher serving cost.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you collaborate with product and domain experts?",
+   "a": "Translate business problems into ML tasks, review errors with experts, agree on metrics and communicate limits clearly.",
+   "topic": "Collaboration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain AI limits to stakeholders?",
+   "a": "Use concrete examples of failure cases, error rates and mitigations, and set expectations about iteration.",
+   "topic": "Collaboration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about a time a model failed in production.",
+   "a": "Describe the issue, how you detected it, immediate mitigation, root cause, the fix and process improvements.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide when a model is good enough to ship?",
+   "a": "When it meets agreed thresholds on a representative evaluation, passes safety checks, has monitoring and fallbacks, and the benefit outweighs known risks.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a document classification system?",
+   "a": "Collect and label samples, start with TF-IDF plus a linear model as baseline, try fine-tuned transformers, evaluate per class and deploy with monitoring.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build an intelligent search for a company's documents?",
+   "a": "Ingest and chunk documents, embed and index with permissions, use hybrid retrieval with reranking, generate grounded answers with citations and evaluate with labelled queries.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you detect anomalies in sensor data?",
+   "a": "Establish baselines, use statistical or autoencoder methods, tune thresholds with domain feedback and set up alert triage.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What coding skills are tested?",
+   "a": "Python, data manipulation, algorithms, SQL and writing clean, testable code to process data and call models.",
+   "topic": "Coding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is active learning?",
+   "a": "Choosing the most informative unlabelled examples for labelling, reducing the labelling needed to reach a given quality.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up an evaluation harness for an LLM feature?",
+   "a": "Create a versioned test set, scripted runs per prompt or model, automated and judge-based scoring, and CI gates on regressions.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scope an ambiguous AI request from a stakeholder?",
+   "a": "Clarify the decision or workflow it should improve, success metrics, data available, constraints and the cost of errors. Then propose a small experiment with clear exit criteria.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you translate a business metric into a model metric?",
+   "a": "Map the business goal, such as fewer chargebacks, to a measurable proxy like recall at a precision threshold, and validate that improving it moves the business outcome. Check this with an A/B test.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between offline and online evaluation?",
+   "a": "Offline uses historical labelled data, while online measures real user outcomes via experiments. Offline results guide iteration but online results decide shipping.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between precision and recall?",
+   "a": "Weigh the cost of false positives against false negatives for the use case, for example favour recall in screening and precision in automated actions. Set the operating threshold accordingly.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is calibration and why does it matter?",
+   "a": "A calibrated model's predicted probabilities match observed frequencies, so a 0.8 score is right about 80 percent of the time. It matters when scores drive thresholds or downstream decisions.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a model with limited labels?",
+   "a": "Use cross-validation, label a stratified sample, apply weak supervision and rely on confidence intervals. Prioritise labelling the most informative or risky cases.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up an A/B test for an AI feature?",
+   "a": "Randomise users, define primary and guardrail metrics, size the sample for the expected effect, run for full cycles and check for novelty effects. Avoid peeking and stop rules that inflate false positives.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a human-in-the-loop design?",
+   "a": "Uncertain or high-risk predictions are routed to people, whose decisions also become new labels. It balances automation gain with safety and improves the model over time.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a confidence threshold and abstention policy?",
+   "a": "Pick thresholds from precision-coverage curves based on error costs, and let the system abstain or escalate below it. Revisit as the model and data change.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a cold-start problem in a recommender or search?",
+   "a": "Use content-based features, popularity priors, onboarding signals and exploration, then shift to behavioural signals as data accumulates. Measure with early-engagement metrics.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is feature engineering and when is it still valuable?",
+   "a": "It is crafting informative inputs from raw data. It remains valuable for tabular problems and when domain knowledge adds signal that models cannot learn from limited data.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle missing values?",
+   "a": "Understand why they are missing, then impute, add missingness indicators or use models that handle them natively. Fit imputers only on training data to avoid leakage.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the bias-variance tradeoff?",
+   "a": "Simple models underfit with high bias while complex ones overfit with high variance. Regularisation, more data and validation help find the balance.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you diagnose overfitting versus underfitting?",
+   "a": "Overfitting shows low training error but high validation error, while underfitting shows poor error on both. Learning curves reveal whether more data or more capacity helps.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cross-validation and when is it inappropriate?",
+   "a": "It rotates validation folds to estimate generalisation. It is inappropriate for time series or grouped data unless you use time-aware or group-aware splits.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you split data for time-dependent problems?",
+   "a": "Train on earlier periods and validate on later ones to mimic deployment, using rolling or expanding windows. Random splits leak future information.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect and handle outliers?",
+   "a": "Inspect with statistics and plots, decide whether they are errors or real signals, then cap, transform or keep them accordingly. Do not drop rare but important events.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is weak supervision?",
+   "a": "You create noisy labels through heuristics, rules or models and combine them statistically to train a model. It speeds labelling at the cost of noise that you must evaluate.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a good labelling guideline?",
+   "a": "Define classes with examples and edge cases, measure inter-annotator agreement and iterate on disagreements. Clear guidelines are the main driver of label quality.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle concept drift in practice?",
+   "a": "Monitor inputs and outcomes, schedule retraining, use recent-data weighting and keep a rollback model. Drift in labels needs fresh ground truth to confirm.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose a chunking strategy for RAG?",
+   "a": "Match chunks to document structure such as sections, keep enough context and overlap, and tune size using retrieval evaluation. Include metadata for filtering.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reranking and why add it?",
+   "a": "A cross-encoder or LLM reorders the top retrieved candidates by relevance to the query. It improves precision in the final context at modest extra latency.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hybrid search?",
+   "a": "It combines keyword and vector retrieval and merges results, often with reciprocal rank fusion. It handles both exact terms and semantic similarity.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce prompt injection risk in a RAG app?",
+   "a": "Treat retrieved text as untrusted data, separate it from instructions, restrict tool permissions, filter outputs and monitor. No technique is complete, so limit the impact of a successful attack.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate groundedness or faithfulness?",
+   "a": "Check that each claim in the answer is supported by retrieved sources, using human review or an LLM judge calibrated on samples. Track citation accuracy too.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between a hosted API model and a self-hosted model?",
+   "a": "Hosted offers quality and speed to market, while self-hosting offers control, privacy and potentially lower cost at scale but needs operations. Decide using data sensitivity, volume and team skills.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt versioning and regression testing?",
+   "a": "Prompts are stored with versions and run against a fixed eval set on each change. This catches regressions and links outcomes to specific edits.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce LLM latency in a user-facing app?",
+   "a": "Stream responses, shorten prompts, cache, use smaller models for easy steps, parallelise independent calls and precompute where possible. Measure time to first token and total time.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is semantic caching?",
+   "a": "Responses are cached by embedding similarity of queries so near-duplicate questions reuse an answer. It saves cost but risks stale or wrong matches, so set tight thresholds.",
+   "topic": "LLM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle long documents beyond the context window?",
+   "a": "Chunk and retrieve, summarise hierarchically or use map-reduce approaches, and prefer retrieval when only parts matter. Check that long-context models actually use the middle content well.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design guardrails for LLM output?",
+   "a": "Validate against schemas, run safety and policy classifiers, check for sensitive data and add fallbacks. Layer rule-based and model-based checks.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a tool-calling error handling strategy?",
+   "a": "Validate arguments, return clear error messages to the model, limit retries, use timeouts and make side-effecting tools idempotent. Log every call for debugging.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control agent cost and runaway loops?",
+   "a": "Set step and token budgets, timeouts and loop detection, and escalate to humans when stuck. Monitor cost per task.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make model serving cost-efficient?",
+   "a": "Right-size hardware, batch requests, quantise, autoscale, and route easy requests to smaller models. Measure cost per prediction against business value.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between synchronous and asynchronous inference?",
+   "a": "Synchronous returns a result in the request, while asynchronous queues work and returns later. Use async for long or bursty jobs to keep systems responsive.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is shadow mode deployment?",
+   "a": "The new model receives live traffic and its predictions are logged but not shown to users. It validates behaviour and latency safely before exposure.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up monitoring for data quality issues?",
+   "a": "Check schemas, null rates, ranges and freshness on incoming data, and alert on anomalies. Fix issues upstream with data contracts where possible.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect and mitigate bias in a dataset?",
+   "a": "Audit representation and label quality across groups, evaluate performance by slice and adjust data or thresholds as appropriate. Involve domain and legal experts for context.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is differential privacy and when would you use it?",
+   "a": "It adds calibrated noise so individual records cannot be inferred from outputs or models. It is used when strong privacy guarantees are required, at some accuracy cost.",
+   "topic": "Responsible AI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you document an AI system for governance?",
+   "a": "Maintain model cards, data sheets, risk assessments, evaluation results and change logs. This supports audit, onboarding and regulatory needs.",
+   "topic": "Responsible AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you approach explaining a model to a non-technical executive?",
+   "a": "Lead with the problem, outcome and risk in business terms, use a simple analogy and a concrete example, and be candid about uncertainty. Avoid jargon and show expected impact.",
+   "topic": "Collaboration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prioritise between model improvement and data improvement?",
+   "a": "Do error analysis to see whether failures stem from data gaps or model limits, and favour the cheaper, higher-impact lever, which is often data. Re-measure after each change.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "Tell me about a time you pushed back on an AI project.",
+   "a": "Describe a case where data, feasibility or risk did not support the plan, how you gathered evidence, proposed alternatives and what the outcome was. Show judgement and collaboration.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a chatbot for internal HR questions?",
+   "a": "Use RAG over policy documents with access control, citations, escalation to HR for sensitive topics, evaluation on real questions and logging with privacy safeguards.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a fraud detection system?",
+   "a": "Combine rules and models on engineered transaction features, handle severe class imbalance, optimise for precision-recall at business cost, add human review and monitor adversarial drift. Keep latency low.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a product recommendation system?",
+   "a": "Start with a popularity or collaborative baseline, add two-stage retrieval and ranking with embeddings, evaluate offline then online, and handle cold start and diversity.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a document extraction pipeline from invoices?",
+   "a": "Use OCR or a multimodal model for layout and fields, validate against schemas and business rules, route low-confidence cases to humans and measure field-level accuracy.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good approach for writing production-quality ML code?",
+   "a": "Modularise, add type hints and tests, use config files, log appropriately, review code and separate experimentation from production. Reproducibility and readability matter.",
+   "topic": "Coding",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you communicate uncertainty in model outputs to users?",
+   "a": "Show confidence ranges or qualitative labels, cite sources, and make it easy to verify or correct results. Avoid false precision.",
+   "topic": "Collaboration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model rollback plan?",
+   "a": "Keep the previous model and config deployable, define rollback triggers on guardrail metrics and rehearse the switch. It limits damage from a bad release.",
+   "topic": "MLOps",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "AWS Serverless & Integration Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "What is AWS Lambda and what are its main limits to be aware of?",
+   "a": "Lambda runs code in response to events without managing servers and bills by requests and duration. It has limits on execution time, memory, payload size and package size. Check current AWS documentation for exact values.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a cold start?",
+   "a": "When no warm execution environment is available Lambda must create one, download code and initialize the runtime and your init code, adding latency to that invocation. Subsequent invocations reuse the warm environment. It matters most for latency-sensitive paths and heavy runtimes.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Lambda invocation types?",
+   "a": "Synchronous (caller waits, such as API Gateway), asynchronous (event queued, such as S3 or SNS) and poll-based event source mappings (SQS, Kinesis, DynamoDB streams). Error handling and retries differ for each. Knowing this determines your retry design.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Lambda layer?",
+   "a": "A layer is a ZIP archive of libraries or runtime content that functions can share, kept separate from function code. It reduces package size and duplication. Versions are immutable and referenced by ARN.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do memory settings affect Lambda performance and cost?",
+   "a": "Memory allocation also determines proportional CPU, so more memory can finish faster and sometimes cost less overall. Tune with load tests or the Power Tuning tool. Billing is by GB-seconds.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How should a Lambda function get its configuration and secrets?",
+   "a": "Use environment variables for non-sensitive config and fetch secrets from Secrets Manager or Parameter Store, caching them outside the handler. Do not hard-code secrets. Grant read access through the execution role.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Lambda execution role versus resource-based policy?",
+   "a": "The execution role defines what the function can access, while the resource-based policy defines who can invoke the function. Both must be correct for event sources like S3 or API Gateway to work. Confusing them is a common error.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Lambda aliases and versions used for?",
+   "a": "Publishing a version creates an immutable snapshot, and an alias is a pointer to a version that can split traffic between two versions. Aliases give stable ARNs and enable canary releases with CodeDeploy. $LATEST is mutable.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the API Gateway types?",
+   "a": "REST APIs offer full features such as API keys, usage plans and request validation, HTTP APIs are cheaper and lower latency with fewer features, and WebSocket APIs support two-way communication. Choose by feature need and cost. Check current AWS documentation for differences.",
+   "topic": "API Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Lambda proxy integration?",
+   "a": "API Gateway passes the full request to Lambda as an event and expects a structured response with status code, headers and body. It simplifies setup and puts routing logic in code. Non-proxy integrations use mapping templates.",
+   "topic": "API Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you protect an API Gateway API from abuse?",
+   "a": "Use throttling and usage plans, WAF, authorization via Cognito, IAM or Lambda authorizers, and caching. Request validation blocks malformed input. Add CloudFront or Shield for DDoS.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between SQS Standard and FIFO queues?",
+   "a": "Standard offers nearly unlimited throughput with at-least-once delivery and best-effort ordering. FIFO guarantees ordering within a message group and supports exactly-once processing via deduplication, with lower throughput limits. Check current AWS documentation for limits.",
+   "topic": "SQS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the visibility timeout?",
+   "a": "After a consumer receives a message it is hidden for the visibility timeout, and if not deleted in time it becomes visible again and may be processed twice. Set it longer than the processing time. Lambda recommends a value larger than the function timeout.",
+   "topic": "SQS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dead-letter queue and why use one?",
+   "a": "A DLQ receives messages that fail processing after maxReceiveCount attempts, preventing poison messages from blocking the queue. You can alarm on its depth and redrive messages after fixing the bug. Always configure one.",
+   "topic": "SQS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is long polling?",
+   "a": "Long polling makes ReceiveMessage wait up to 20 seconds for messages, reducing empty responses and cost compared to short polling. It also lowers latency. It is the recommended default.",
+   "topic": "SQS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SNS and how does fan-out work with SQS?",
+   "a": "SNS is pub/sub where publishers send to a topic and subscribers (SQS, Lambda, HTTP, email) each get a copy. Fan-out to multiple SQS queues lets independent consumers process the same event at their own pace with durable buffering. Message filtering reduces unneeded deliveries.",
+   "topic": "SNS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the types of EventBridge event buses?",
+   "a": "Each account has a default bus that receives events from AWS services. You can create custom buses for your own applications and partner event buses for SaaS integrations. Separate buses help isolate permissions and rules between teams or domains.",
+   "topic": "EventBridge",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does EventBridge differ from SNS?",
+   "a": "EventBridge offers rich content-based filtering, schema registry, many targets, archive and replay, and SaaS integrations. SNS has higher throughput and simpler push fan-out with low latency. Choose EventBridge for routing and integration, SNS for simple high-volume fan-out.",
+   "topic": "EventBridge",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main Step Functions state types?",
+   "a": "Common states include Task for doing work, Choice for branching, Parallel for concurrent branches, Map for iterating over items, Wait for delays, Pass for passing data, and Succeed and Fail to end the workflow. Combining them with Retry and Catch builds robust flows.",
+   "topic": "Step Functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Standard and Express workflows?",
+   "a": "Standard workflows run up to a long maximum duration with exactly-once execution and full history, for long-running processes. Express workflows are for high-volume short runs with at-least-once semantics and cheaper pricing. Check current AWS documentation for limits.",
+   "topic": "Step Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS AppSync?",
+   "a": "A managed GraphQL service that connects to DynamoDB, Lambda, HTTP and other sources through resolvers, and supports real-time subscriptions and offline sync. It reduces over-fetching compared to REST. Authorization uses Cognito, IAM, API keys or OIDC.",
+   "topic": "AppSync",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Cognito user pools and identity pools?",
+   "a": "User pools are user directories that handle sign-up, sign-in and issue JWT tokens. Identity pools exchange tokens from user pools or other providers for temporary AWS credentials. Use both when users need direct access to AWS resources.",
+   "topic": "Cognito",
+   "level": "Mid"
+  },
+  {
+   "q": "What are partition key and sort key in DynamoDB?",
+   "a": "The partition key determines the physical partition via hashing, and the sort key orders items within a partition and enables range queries. Together they uniquely identify an item. Good partition key design distributes load evenly.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are DynamoDB Streams?",
+   "a": "A time-ordered log of item-level changes retained for a limited period, which can trigger Lambda functions. They enable patterns like aggregations, replication and event publishing. Check current AWS documentation for retention.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Query and Scan?",
+   "a": "Query reads items by partition key with optional sort key conditions and is efficient, while Scan reads the whole table and is expensive. Avoid scans on large tables. Use indexes to support access patterns.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are provisioned and on-demand capacity modes?",
+   "a": "Provisioned requires specifying read and write capacity with optional autoscaling and suits predictable load. On-demand scales automatically and bills per request, suiting spiky or unknown traffic. You can switch between modes with limits, so check current AWS documentation.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the benefits and downsides of serverless architectures?",
+   "a": "Benefits are no server management, automatic scaling, and pay-per-use. Downsides include cold starts, execution limits, vendor lock-in, harder local testing and observability, and cost at sustained high volume. Fit depends on the workload.",
+   "topic": "Serverless",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Serverless Application Model and why use it?",
+   "a": "SAM extends CloudFormation with shorthand for functions, APIs and tables and provides CLI for local testing and deployment. It speeds serverless development while remaining CloudFormation underneath. Alternatives include CDK and the Serverless Framework.",
+   "topic": "Serverless",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you trigger a Lambda function from an S3 upload?",
+   "a": "Configure an S3 event notification (or EventBridge) for object-created events targeting the function, and grant S3 permission to invoke it. Handle duplicates and avoid writing back to the same bucket prefix to prevent infinite loops. Large processing may be better queued via SQS.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Lambda Function URL?",
+   "a": "A built-in HTTPS endpoint for a function with optional IAM authentication, requiring no API Gateway. It is simple but lacks features like throttling plans, request validation and caching. Use for simple webhooks or internal tools.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What logging is available for Lambda by default?",
+   "a": "Output to stdout and stderr goes to CloudWatch Logs in a log group per function. Use structured JSON logs and set retention. The execution role needs permission to write logs.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does reserved concurrency do?",
+   "a": "It guarantees a function a slice of the account concurrency and also caps its maximum concurrency, protecting downstream systems and other functions. Setting it to zero effectively disables the function. Check current AWS documentation for account limits.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Lambda consume an SQS queue?",
+   "a": "An event source mapping polls the queue and invokes the function with batches of messages. On error, messages return to the queue after the visibility timeout, and eventually the DLQ. Partial batch response can report only failed items.",
+   "topic": "SQS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SNS message filtering?",
+   "a": "Subscribers can set filter policies on message attributes or payload so they only receive relevant messages. It reduces the need for separate topics and consumer-side filtering. It makes fan-out more efficient.",
+   "topic": "SNS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are stages and stage variables in API Gateway?",
+   "a": "Stages are named deployments of an API such as dev and prod, each with its own settings, throttling and logging. Stage variables act as environment-like parameters, for example to point to a Lambda alias. They help promote the same API definition across environments.",
+   "topic": "API Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tokens does a Cognito user pool issue?",
+   "a": "An ID token with user identity claims, an access token for authorizing API calls and a refresh token to obtain new tokens. API Gateway can validate them natively with a Cognito authorizer. Tokens are JWTs with configurable lifetimes.",
+   "topic": "Cognito",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a GSI versus an LSI?",
+   "a": "A global secondary index has a different partition key and sort key and its own throughput, and can be added anytime. A local secondary index shares the table partition key with a different sort key and must be created with the table. GSIs are eventually consistent.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Step Functions handle errors?",
+   "a": "States support Retry with backoff and Catch to route to fallback states, and timeouts to prevent stuck executions. This replaces custom retry code. Use specific error names for fine control.",
+   "topic": "Step Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the EventBridge Scheduler?",
+   "a": "A serverless scheduler for one-time or recurring invocations of many targets, with timezone support and large scale. It replaces cron-style EventBridge rules for many use cases. It supports retries and DLQs.",
+   "topic": "EventBridge",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce Lambda cold start latency?",
+   "a": "Reduce package size and init work, choose faster runtimes, use provisioned concurrency or SnapStart where available, and avoid unnecessary VPC overhead. Initialize SDK clients outside the handler. Measure with Init Duration in logs.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use provisioned concurrency instead of just relying on warm containers?",
+   "a": "When you need consistently low latency for user-facing paths, such as at predictable peak times, because it keeps environments initialized. It costs for the provisioned capacity continuously. Use Application Auto Scaling to schedule it.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make Lambda handlers idempotent?",
+   "a": "Use an idempotency key from the event (for example a message or request ID), store processed keys in DynamoDB with conditional writes and TTL, and return the stored result on repeats. Powertools for AWS Lambda provides an idempotency utility. This is essential because most event sources are at-least-once.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "A Lambda function inside a VPC cannot reach the internet or AWS APIs. Why and how do you fix it?",
+   "a": "VPC functions use private ENIs and have no internet path by default. Place them in private subnets with a NAT gateway or add VPC endpoints for the AWS services they need. Also check security groups and routes.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "A Lambda function is throttled during a traffic spike. How do you investigate?",
+   "a": "Check the Throttles metric and the account concurrency and reserved concurrency settings, and the burst scaling behavior of the event source. Request a concurrency limit increase, use SQS buffering and consider provisioned concurrency. Downstream limits may also cause timeouts that hold concurrency.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Lambda retry asynchronous invocations and what can you configure?",
+   "a": "Async invocations are retried up to a configurable number of times with a maximum event age, then sent to a DLQ or failure destination if set. Use destinations for success and failure routing. Handlers still need idempotency.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle partial batch failures with SQS and Lambda?",
+   "a": "Return batchItemFailures with the IDs of failed messages (enabling ReportBatchItemFailures) so only those are retried instead of the whole batch. Without it, one bad message causes the entire batch to be reprocessed. Combine with a DLQ.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain Lambda concurrency scaling with SQS and how to protect a downstream database.",
+   "a": "Lambda scales pollers up with queue depth, which can overwhelm a database. Set maximum concurrency on the event source mapping or reserved concurrency, use RDS Proxy, and tune batch size. This turns the queue into a throttle.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you package Lambda as a container image versus a zip?",
+   "a": "Container images allow larger packages and custom base images and tooling consistency with container workflows. Zip is simpler and often has faster cold starts for small functions. Choose images for big dependencies like ML libraries.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement custom authorization in API Gateway?",
+   "a": "Use a Lambda authorizer that validates a token or request parameters and returns an IAM policy, optionally cached by identity. Alternatively use Cognito or JWT authorizers on HTTP APIs. Cache results to reduce latency and cost.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "An API Gateway endpoint returns 504 for a Lambda taking 40 seconds. Why?",
+   "a": "API Gateway has an integration timeout, which is shorter than many Lambda timeouts, so it returns 504 even if the function keeps running. Check current AWS documentation for the limit. Make long work asynchronous: accept the request, queue it and return a job ID.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle CORS errors on API Gateway?",
+   "a": "Enable CORS configuration on the API and ensure preflight OPTIONS requests return the right headers. With proxy integrations your Lambda must also return the CORS headers on actual responses. Allowed origins, methods and headers must match the client request.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you version and deprecate APIs?",
+   "a": "Use stages or path-based versions with separate deployments, usage plans to track consumers, and communicate deprecation with headers and timelines. Keep backward-compatible changes within a version. Custom domain base path mappings map versions to paths.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure ordering and still scale consumers with SQS FIFO?",
+   "a": "Use message group IDs so order is preserved within each group while different groups are processed in parallel. Choose a group ID with fine enough granularity such as customer ID. Hot groups limit throughput.",
+   "topic": "SQS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a poison message that keeps failing?",
+   "a": "Set maxReceiveCount with a DLQ, alarm on DLQ depth, and inspect and fix the cause before using redrive to the source queue. Log message IDs and error details. Consider validation at ingestion to reject bad data early.",
+   "topic": "SQS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with messages larger than the SQS size limit?",
+   "a": "Store the payload in S3 and send a reference in the message, using the Extended Client Library or a custom pattern. Check current AWS documentation for the limit. Remember to handle cleanup and permissions.",
+   "topic": "SQS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you guarantee reliable delivery of SNS notifications to HTTP endpoints?",
+   "a": "SNS retries with a delivery policy, and you can configure a DLQ on subscriptions for undeliverable messages. Endpoints must be idempotent and confirm subscriptions. For high reliability fan out to SQS first.",
+   "topic": "SNS",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design event-driven communication between microservices using EventBridge?",
+   "a": "Each service publishes domain events to a bus, and other services subscribe through rules with patterns and targets such as Lambda or SQS. Use schema registry and versioned event formats, and DLQs on targets. Avoid sharing implementation details through events.",
+   "topic": "EventBridge",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are EventBridge Pipes and when do you use them?",
+   "a": "Pipes connect a source such as SQS, Kinesis or DynamoDB streams to a target with optional filtering, enrichment and transformation, with no glue code. They simplify point-to-point integrations. Use event buses for many-to-many routing.",
+   "topic": "EventBridge",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you replay events in EventBridge?",
+   "a": "Enable an archive on the bus with a filter and retention, then start a replay for a time window, which re-sends archived events to chosen rules. It helps recovery after consumer bugs. Consumers must be idempotent.",
+   "topic": "EventBridge",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you use Step Functions rather than chaining Lambdas directly?",
+   "a": "Use it when you need orchestration with retries, branching, waiting, parallelism, human approval or visibility. Lambda calling Lambda couples functions and pays for waiting time. Step Functions offers direct SDK integrations that avoid glue functions.",
+   "topic": "Step Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Map state help process large datasets?",
+   "a": "Map iterates over items in parallel with configurable concurrency, and the distributed mode can process millions of items from S3 using child executions. It enables fan-out and fan-in pipelines. Control concurrency to protect downstream services.",
+   "topic": "Step Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a human approval step in a workflow?",
+   "a": "Use the wait-for-callback task token pattern: send the token to an approver through SNS or an app, and the workflow pauses until SendTaskSuccess or Failure is called with the token. Set a timeout. This works for long waits at no compute cost.",
+   "topic": "Step Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement the saga pattern for a distributed transaction?",
+   "a": "Model each step with a compensating action and use Catch to route failures to compensation states that undo prior steps in reverse order. Make each action idempotent. This offers consistency without distributed locks.",
+   "topic": "Step Functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does AppSync authorization work and how do you restrict fields?",
+   "a": "AppSync supports several authorization modes such as Cognito, IAM, OIDC, Lambda and API key, with directives for per-field or per-type rules. You can combine modes. Use resolvers for fine-grained row-level logic.",
+   "topic": "AppSync",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you integrate social login and enterprise SSO with Cognito?",
+   "a": "Configure identity providers such as Google, Apple, SAML or OIDC on the user pool and map attributes. Users get Cognito tokens regardless of the source provider. Use the hosted UI or your own UI with the authorization code flow and PKCE.",
+   "topic": "Cognito",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add custom claims or logic during sign-in with Cognito?",
+   "a": "Use Lambda triggers such as pre token generation to add or modify claims, pre sign-up for validation, and post confirmation for provisioning. Keep triggers fast, because they block the auth flow. Failures in triggers block users.",
+   "topic": "Cognito",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a DynamoDB table for multiple access patterns?",
+   "a": "List access patterns first, then use a single-table or few-table design with composite keys and GSIs to serve them. Overload keys with prefixes for entity types. Avoid relational modeling and scans.",
+   "topic": "DynamoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a hot partition and how do you avoid it?",
+   "a": "A partition receiving disproportionate traffic gets throttled even when total capacity is sufficient. Choose high-cardinality partition keys, add write sharding with suffixes for hot keys, and use caching such as DAX. Adaptive capacity helps but is not a design substitute.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you process DynamoDB Streams reliably with Lambda?",
+   "a": "Configure batch size, retries, bisect on error, a failure destination, and max record age. Handlers must be idempotent since records can be delivered more than once and are processed in order per shard. Poison records can block a shard unless handled.",
+   "topic": "DynamoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement optimistic locking in DynamoDB?",
+   "a": "Store a version attribute and use conditional writes that succeed only if the version matches, incrementing it on update. If the condition fails, re-read and retry. This prevents lost updates without locks.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you use DynamoDB transactions and what do they cost?",
+   "a": "TransactWriteItems and TransactGetItems provide all-or-nothing operations across items, useful for things like transferring balances. They consume roughly twice the capacity of regular operations and have item limits. Use them sparingly for critical consistency.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do TTL and Streams work together to archive expired data?",
+   "a": "TTL deletes expired items in the background without consuming write capacity, and the deletion appears in the stream with a service identity marker. A Lambda consumer can archive those records to S3. Deletion timing is not exact.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle observability in a serverless application?",
+   "a": "Use structured logs with correlation IDs, X-Ray or OpenTelemetry tracing, and CloudWatch metrics such as errors, throttles, duration and iterator age. Powertools for AWS Lambda simplifies logging, metrics and tracing. Alarm on DLQ depth and queue age.",
+   "topic": "Serverless",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test serverless applications effectively?",
+   "a": "Unit test business logic separately from the handler, use SAM local or emulators for quick checks, and rely on integration tests against real deployed resources in ephemeral stacks. Mocking all cloud services hides integration issues. Contract-test events.",
+   "topic": "Serverless",
+   "level": "Mid"
+  },
+  {
+   "q": "Lambda costs are rising due to a high-volume workload. How do you evaluate alternatives?",
+   "a": "Compare cost per request at sustained throughput against containers on Fargate or EC2, considering memory tuning, Graviton, batching and duration reductions. Lambda is cheaper at spiky or low volumes, containers can win at steady high utilization. Use real usage numbers and check current AWS pricing.",
+   "topic": "Serverless",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design end-to-end idempotency for a payment API built on API Gateway, Lambda and DynamoDB.",
+   "a": "Require clients to send an idempotency key, conditionally write it to DynamoDB with the request hash and in-progress status, and return the stored response on replays. Use a TTL and handle crashes by treating expired in-progress records as retryable. Downstream calls should pass the same key.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you guarantee that a database write and an event publication happen atomically?",
+   "a": "Use the transactional outbox pattern: write the event to an outbox table in the same transaction, and a separate process (DynamoDB Streams, polling or CDC) publishes it to EventBridge or SNS. This avoids dual-write inconsistency. Consumers deduplicate by event ID.",
+   "topic": "Event-driven",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare choreography with orchestration for a multi-step order workflow.",
+   "a": "Choreography has services react to events with loose coupling but harder end-to-end visibility and debugging. Orchestration with Step Functions centralizes the flow, making it explicit, observable and easier to change, at the cost of a central coordinator. Many systems orchestrate within a domain and choreograph between domains.",
+   "topic": "Event-driven",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle event schema evolution without breaking consumers?",
+   "a": "Version events, make additive and backward-compatible changes, publish schemas in the EventBridge schema registry, and use consumer-driven contract tests. Allow consumers to ignore unknown fields. For breaking changes publish a new version in parallel and migrate gradually.",
+   "topic": "Event-driven",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug a lost message in an event-driven system?",
+   "a": "Trace through correlation IDs and X-Ray, check each hop: producer logs, bus rule metrics (matched, failed invocations), queue depth, DLQs, and consumer errors. Verify event patterns and permissions. Enable archives and DLQs everywhere to make loss visible.",
+   "topic": "Event-driven",
+   "level": "Advanced"
+  },
+  {
+   "q": "A function processing Kinesis records falls behind with rising iterator age. What are your options?",
+   "a": "Increase shard count or use parallelization factor, enable enhanced fan-out, optimize function duration, increase batch size or use bisect on error for poison records. Check for downstream throttling. Alarm on IteratorAge.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Lambda SnapStart work and what are the caveats?",
+   "a": "It snapshots the initialized execution environment and resumes new environments from it, greatly cutting startup latency for supported runtimes. Caveats include uniqueness of random values and network connections created during init, which must be re-established after restore. Check current AWS documentation for supported runtimes.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a multi-tenant serverless SaaS with tenant isolation and noisy-neighbor protection?",
+   "a": "Use per-tenant identity claims for authorization, tenant-scoped IAM or DynamoDB leading-key conditions for data isolation, and usage plans and throttling per tenant. Silo premium tenants in separate stacks or accounts and pool the rest. Add per-tenant metrics for cost attribution.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a secure, high-throughput public API with many consumers and varying quotas?",
+   "a": "Use API Gateway with usage plans and API keys for quotas, plus JWT or Lambda authorizers for identity, WAF for protection and caching. Apply per-method throttling and use CloudFront if global. Monitor 4xx and 5xx rates and latency per consumer.",
+   "topic": "API Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose AppSync over API Gateway and when would you not?",
+   "a": "AppSync fits client-driven data fetching, real-time subscriptions and offline sync with GraphQL. API Gateway fits REST or public service APIs with API management features like usage plans. GraphQL adds complexity for caching and authorization on small simple APIs.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a system that processes 10 million jobs per day with retries, backpressure and visibility into failures.",
+   "a": "Use SQS with Lambda or containers as consumers, controlled concurrency, DLQs, and exponential backoff by delaying redelivery. Alarm on queue age and DLQ depth, and store job state in DynamoDB. Add rate limiting for downstream dependencies and autoscale on queue depth.",
+   "topic": "SQS",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain exactly-once processing with SQS FIFO and why you still need idempotent consumers.",
+   "a": "FIFO deduplicates sends within a window using a deduplication ID, but consumer failures can cause redelivery after visibility timeout expiry, and side effects outside the queue are not covered. Therefore consumers still need idempotent handling. Exactly-once is a property of the end-to-end design.",
+   "topic": "SQS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a long-running workflow that runs for months, such as subscription lifecycle?",
+   "a": "Use Standard workflows with Wait states or task tokens, keeping state small and persisting business data in a database. Consider the execution history limits and use continuation or child executions when long. Design for versioning of running executions.",
+   "topic": "Step Functions",
+   "level": "Mid"
+  },
+  {
+   "q": "A Step Functions workflow shows high cost due to many state transitions. How do you reduce it?",
+   "a": "Move high-volume short workflows to Express, batch items inside a single Lambda or use distributed Map with larger batches, and use direct SDK integrations to avoid extra states. Combine trivial steps. Check current AWS pricing to model alternatives.",
+   "topic": "Step Functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a relational schema with many joins to DynamoDB?",
+   "a": "Derive access patterns from queries first, denormalize into item collections with composite keys, and add GSIs for alternate access. Handle reporting separately with exports to analytics systems. Be explicit about what you trade away: ad hoc queries and cross-entity transactions.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a global, multi-region serverless application with DynamoDB global tables?",
+   "a": "Deploy stacks in each region behind Route 53 latency routing, with global tables for replicated data. Handle conflicts by last-writer-wins awareness and region-affinity for writes, and make functions idempotent. Test regional failover.",
+   "topic": "DynamoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure a serverless application end to end?",
+   "a": "Apply least-privilege execution roles per function, validate input, authenticate at the edge with Cognito or authorizers, use WAF, encrypt data with KMS, and scan dependencies. Keep secrets out of environment variables in plain form and enable CloudTrail and logging. Limit blast radius with separate accounts per environment.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a Lambda function exceeds its configured timeout?",
+   "a": "The invocation is terminated and reported as a timeout error, and for async or event source invocations it follows the retry and DLQ behavior. Set the timeout based on observed duration plus margin. Upstream timeouts, such as API Gateway, may be shorter.",
+   "topic": "Lambda",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you share code between many Lambda functions without creating a deployment mess?",
+   "a": "Use layers for stable shared libraries or package shared code as a versioned internal library in each build. Avoid tight coupling through a single giant layer. Bundlers and monorepo tooling help keep functions small.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle database connections from Lambda to RDS at scale?",
+   "a": "Use RDS Proxy to pool and reuse connections, create the connection outside the handler to reuse it across invocations, and cap Lambda concurrency. Without pooling, spikes exhaust database connections. DynamoDB avoids this problem entirely.",
+   "topic": "Lambda",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you stream or upload large files through a serverless API?",
+   "a": "Do not pass them through API Gateway or Lambda payload limits. Return a presigned S3 URL for direct upload or download, and trigger processing via S3 events. Check current AWS documentation for payload limits.",
+   "topic": "API Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between SNS standard and FIFO topics?",
+   "a": "FIFO topics provide ordered delivery and deduplication, but can only deliver to SQS queues and have lower throughput. Standard topics provide high throughput with best-effort ordering and many protocols. Use FIFO when ordering matters across fan-out.",
+   "topic": "SNS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent a retry storm when a downstream service is failing in a serverless pipeline?",
+   "a": "Use exponential backoff with jitter, circuit breakers, limited retries and max event age, and buffer with queues with controlled concurrency. DLQs capture failures for later redrive. Alarms on error rates trigger pausing event source mappings.",
+   "topic": "Resilience",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain the Lambda execution environment lifecycle and how it affects code design.",
+   "a": "Init (runtime and your init code), Invoke (handler runs, environment may be reused), and Shutdown. Initialize clients and load config in init for reuse, avoid assuming state persists or is shared, and use /tmp carefully. Extensions may add work at shutdown.",
+   "topic": "Lambda",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a monolithic cron-and-database-polling system to an event-driven serverless design incrementally?",
+   "a": "Start by emitting events from the monolith via an outbox, build new consumers as Lambdas, route through EventBridge, and use the strangler pattern to move features over. Replace polling with streams or events and cron with EventBridge Scheduler. Run old and new paths in parallel before cutting over.",
+   "topic": "Event-driven",
+   "level": "Advanced"
+  }
+ ]
+}

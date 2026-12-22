@@ -1,0 +1,606 @@
+{
+ "title": "Quantum for Energy, Climate & Sustainability — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Why is quantum computing discussed for energy and climate applications?",
+   "a": "Many energy challenges involve either hard optimisation, such as grid scheduling, or hard quantum simulation, such as catalysts and battery chemistry. If quantum computers helped with these, small percentage gains could matter at large scale. However, no application has demonstrated practical quantum advantage, so it is a research direction.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which energy-related problems map to quantum computing most plausibly?",
+   "a": "Materials and catalyst simulation, such as batteries, solar absorbers and carbon capture sorbents, map to quantum chemistry. Grid and market optimisation map to combinatorial optimisation. Fluid and plasma simulation have more speculative mappings and need careful scrutiny.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the realistic timeline for quantum impact on energy?",
+   "a": "It is highly uncertain. Chemistry-driven impact generally depends on fault-tolerant machines, which are not available today. Present work is limited to small-scale demonstrations and resource estimation, so planning should not assume benefits.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What grid optimisation problems are candidates for quantum approaches?",
+   "a": "Unit commitment, optimal power flow, network reconfiguration, maintenance scheduling and placement of sensors or storage are all candidates. Many include discrete decisions and nonlinear constraints. Classical mixed-integer solvers are the incumbent and strong.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the unit commitment problem?",
+   "a": "It decides which generators to switch on over a time horizon and at what output, to meet demand at minimum cost under technical constraints. It is a large mixed-integer program solved daily by utilities. Quantum formulations exist for small cases.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is optimal power flow difficult to encode on quantum computers?",
+   "a": "Power flow equations are nonlinear and continuous, whereas QUBO needs binary variables and quadratic structure. Discretising and linearising leads to approximation and large variable counts. Classical convex relaxations and solvers handle real systems efficiently.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "How could quantum linear solvers apply to power systems?",
+   "a": "Power flow solutions involve large sparse linear systems, which motivated HHL-style proposals. Caveats include state preparation, conditioning, and the need to read out many values. These limit the claimed exponential speedup.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the HHL algorithm not a drop-in speedup for power flow?",
+   "a": "HHL outputs a quantum state encoding the solution, not the classical vector, and extracting all entries costs time proportional to system size. It needs efficient data loading and good conditioning. Classical iterative solvers on sparse systems are also very fast.",
+   "topic": "Grid",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of renewable variability in grid optimisation formulations?",
+   "a": "Uncertain wind and solar output lead to stochastic or robust optimisation with many scenarios, multiplying variables. Quantum approaches might help scenario sampling in theory. Practical formulations are much bigger than near-term devices handle.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "What are smart grid pilot projects with annealers like?",
+   "a": "Studies use small networks or simplified models to test quantum annealing or hybrid solvers for tasks like EV charging or reconfiguration. They are feasibility demonstrations. Results typically match but do not exceed classical solvers.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is electric vehicle charging scheduling?",
+   "a": "It assigns charging times and power levels across many vehicles to balance load, cost and constraints. It is a mixed-integer optimisation with many users. Quantum pilots exist for small fleets, and classical heuristics scale well.",
+   "topic": "Grid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the power grid reconfiguration problem?",
+   "a": "It chooses which switches to open or close in a distribution network to minimise losses while keeping the network radial and feasible. It is a combinatorial problem that can be encoded with binary switch variables. Classical methods work well on real networks.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main reasons to doubt near-term quantum advantage in grid operations?",
+   "a": "Grid problems run on tight latencies and existing solvers are well integrated, tested and trusted. Problem sizes are large and highly constrained, whereas quantum devices are small and noisy. Reliability and regulatory requirements set a high bar for adoption.",
+   "topic": "Grid",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could quantum computing help battery research?",
+   "a": "It could improve calculations of electrode material energetics, ion transport barriers and electrolyte reactions, especially where correlated transition-metal chemistry matters. Today DFT and machine learning drive materials screening. Quantum would matter where those methods are not accurate enough.",
+   "topic": "Batteries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What battery materials challenges are strongly correlated?",
+   "a": "Transition-metal oxide cathodes, such as those with nickel, cobalt or manganese, can display strongly correlated d-electron behaviour affecting voltage and stability. DFT with corrections can mis-predict some properties. These are candidate targets for high-accuracy methods.",
+   "topic": "Batteries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an electrolyte decomposition study and why is it chemically challenging?",
+   "a": "It examines how electrolyte molecules react at electrode surfaces to form interface layers such as SEI, which affect battery life. The chemistry involves bond breaking, charge transfer and complex surfaces. Accurate modelling is demanding even classically.",
+   "topic": "Batteries",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are realistic battery interface simulations beyond current quantum resource estimates?",
+   "a": "Interfaces involve periodic surfaces, solvents, many atoms and dynamics over long time scales. Even active-space reductions leave large problems, and dynamics requires many steps. The estimates for such systems are large, so check recent publications for details.",
+   "topic": "Batteries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What published demonstrations exist for battery chemistry on quantum hardware?",
+   "a": "Experiments have studied tiny models of lithium-containing molecules like LiH and lithium-oxygen fragments with few qubits. They validated workflows and showed hardware limits. They do not demonstrate advantage over classical methods.",
+   "topic": "Batteries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is intercalation energy and why is it important?",
+   "a": "It is the energy change when ions such as lithium insert into an electrode material, determining voltage. Accurate values guide material selection. DFT usually computes it but with functional-dependent errors.",
+   "topic": "Batteries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a solid-state battery electrolyte?",
+   "a": "It is a solid material that conducts ions, replacing a liquid electrolyte, potentially improving safety and energy density. Finding materials with high ionic conductivity and stability is a research target. Computation is used for screening candidates.",
+   "topic": "Batteries",
+   "level": "Beginner"
+  },
+  {
+   "q": "How could quantum computing help solar energy materials?",
+   "a": "It might help model excited states, charge transfer and defects in photovoltaic absorbers and photocatalysts. These are hard for standard DFT in some cases. As with other chemistry applications, advantage depends on future fault-tolerant machines.",
+   "topic": "Solar",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are excited-state methods and why do solar materials need them?",
+   "a": "Solar absorption promotes electrons to excited states, so predicting absorption spectra, exciton binding and recombination requires excited-state theory. Methods like TDDFT and GW-BSE approximate them with limits. Quantum algorithms for excited states are developing.",
+   "topic": "Solar",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of perovskite materials in quantum simulation discussions?",
+   "a": "Perovskite solar cells are promising and have complex defect and dynamical behaviour. Large unit cells and ionic motion make them heavy to simulate. Most work uses classical methods and machine learning, with quantum as a future option.",
+   "topic": "Solar",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is artificial photosynthesis sometimes named as a quantum computing target?",
+   "a": "Water-splitting catalysts often contain transition metals with strongly correlated electronic states, such as manganese clusters in photosystem II. Understanding them could aid catalyst design. These are demanding problems, and benefits are speculative.",
+   "topic": "Solar",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could quantum computing contribute to carbon capture?",
+   "a": "It could improve modelling of sorbent materials like metal-organic frameworks and amine chemistry, helping design materials that bind CO2 selectively. Today classical DFT and machine learning are used for screening. Quantum helps only if accuracy limits discovery.",
+   "topic": "Carbon",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are metal-organic frameworks and why are they relevant?",
+   "a": "MOFs are porous crystalline materials with tunable structure, used for gas adsorption and separation. Their binding energies for CO2 depend on subtle interactions. Large unit cells make high-accuracy calculations expensive.",
+   "topic": "Carbon",
+   "level": "Mid"
+  },
+  {
+   "q": "What chemistry challenge is involved in CO2 reduction catalysts?",
+   "a": "Catalysts must break stable bonds and steer selectivity among multiple products, often on metal surfaces with complex intermediates. Accurate energies of intermediates and barriers matter. Strong correlation can arise on some transition-metal sites.",
+   "topic": "Carbon",
+   "level": "Mid"
+  },
+  {
+   "q": "Is there evidence that quantum computing will discover better carbon capture materials?",
+   "a": "No demonstrated evidence exists. The argument is that more accurate simulations could narrow candidates, but experimental synthesis and stability testing are major bottlenecks. Classical AI-driven discovery is already progressing rapidly.",
+   "topic": "Carbon",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Haber-Bosch process and why is it an energy topic?",
+   "a": "It synthesises ammonia from nitrogen and hydrogen at high temperature and pressure and consumes a significant amount of global energy. Finding catalysts working under mild conditions could reduce energy use. This is why nitrogenase and related catalysts feature in quantum chemistry discussions.",
+   "topic": "Carbon",
+   "level": "Mid"
+  },
+  {
+   "q": "What are lifecycle considerations when evaluating new capture materials?",
+   "a": "Beyond binding energy, regeneration energy, stability, cost, manufacturing and scale-up matter. Simulation addresses only part. Environmental benefits depend on the whole system, not just a single calculation.",
+   "topic": "Carbon",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the claim about quantum computing and fusion energy?",
+   "a": "Some proposals suggest quantum algorithms could speed up plasma simulations, such as solving Vlasov or magnetohydrodynamics equations, supporting fusion reactor design. These are largely theoretical, with caveats about nonlinearity and data input and output. Treat them as long-term research ideas.",
+   "topic": "Fusion",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are nonlinear plasma equations a problem for quantum algorithms?",
+   "a": "Quantum computation is linear and unitary, so simulating nonlinear classical dynamics requires linearisation techniques such as Carleman embedding, which can have high overhead or limited validity. Dissipative nonlinear systems are especially hard. Known speedup results rely on weak nonlinearity.",
+   "topic": "Fusion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Carleman linearisation and what are its limits?",
+   "a": "It embeds a nonlinear differential equation into an infinite linear system of monomials, which is truncated for computation. It converges well only when nonlinearity is weak relative to dissipation. For turbulent plasmas this condition often fails, limiting quantum speedup claims.",
+   "topic": "Fusion",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Vlasov equation?",
+   "a": "It describes the evolution of the particle distribution function of a collisionless plasma in phase space under electromagnetic fields. It is high dimensional, so classical simulation is costly. Quantum proposals aim to exploit state-space compression.",
+   "topic": "Fusion",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must quantum plasma simulation claims address readout?",
+   "a": "A quantum simulation produces a state encoding the field, but useful outputs like transport coefficients need extraction through measurement, which can cost many repetitions. If the quantity of interest requires global information, the advantage can vanish. Output design is critical.",
+   "topic": "Fusion",
+   "level": "Advanced"
+  },
+  {
+   "q": "What other fusion-related problems might use quantum computing?",
+   "a": "Materials damage modelling for reactor walls, neutron-material interactions and optimisation of magnet designs have been proposed. These are mixes of chemistry and optimisation problems. Evidence of practical benefit is still absent.",
+   "topic": "Fusion",
+   "level": "Mid"
+  },
+  {
+   "q": "Can quantum computers improve climate models?",
+   "a": "Climate models solve nonlinear fluid dynamics at multiple scales, which is a hard fit for quantum algorithms. Potential roles include accelerating linear algebra kernels or sampling, but input and output and nonlinearity limit this. Current evidence for benefit is theoretical and weak.",
+   "topic": "Climate",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are quantum algorithms for fluid dynamics hard to realise?",
+   "a": "Navier-Stokes is nonlinear and chaotic, and quantum algorithms for it face linearisation overhead and exponential sensitivity issues. Extracting turbulence statistics requires many measurements. Resource estimates for useful sizes are very large.",
+   "topic": "Climate",
+   "level": "Advanced"
+  },
+  {
+   "q": "What parts of the climate workflow might benefit more plausibly?",
+   "a": "Optimisation tasks such as sensor placement or energy system planning, materials discovery for climate technologies and machine learning components may be more plausible than core dynamics. Even these are speculative. Classical HPC and AI remain the main tools.",
+   "topic": "Climate",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the main bottleneck in climate modelling today?",
+   "a": "Resolution and computational cost of solving multiscale physics, plus uncertainty in parameterisations of processes like clouds. Better algorithms, data and HPC address these. Quantum computing is not a mainstream solution.",
+   "topic": "Climate",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is weather forecasting with quantum machine learning?",
+   "a": "Studies explore small quantum neural networks on simplified weather data. Mature classical ML models for forecasting have shown strong performance. Quantum results remain proofs of concept.",
+   "topic": "Climate",
+   "level": "Mid"
+  },
+  {
+   "q": "How does data input limit quantum climate applications?",
+   "a": "Climate data sets are huge, and encoding them into quantum states costs time that can negate speedups. QRAM is not available. This is a general barrier for data-heavy applications.",
+   "topic": "Climate",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a quantum computing speedup in solving PDEs and a practical advantage for climate?",
+   "a": "Theoretical PDE speedups apply to specific linear problems under assumptions on input and output. Practical climate prediction relies on nonlinear coupled models, observational data assimilation and uncertainty quantification. Mapping the theory to these workflows is unresolved.",
+   "topic": "Climate",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the energy consumption of quantum computers?",
+   "a": "It varies by technology. Superconducting systems need dilution refrigerators and control electronics, while trapped-ion and neutral-atom systems need lasers and vacuum systems. Overall power draw of current machines is modest compared with large supercomputers, but check vendor data for specifics.",
+   "topic": "Energy cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the energy efficiency argument for quantum computing say?",
+   "a": "Proponents argue that if a quantum computer solves a problem much faster, it may use less total energy than a supercomputer running for a long time. The claim depends on the existence of a real speedup on a useful task. Today it is not established.",
+   "topic": "Energy cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can't the cryogenic power use be ignored?",
+   "a": "Dilution refrigerators remove heat at millikelvin temperatures with large wall-plug power per watt of cooling. As qubit counts grow, cooling and control overhead increase. Fault-tolerant machines with millions of physical qubits may need much more infrastructure.",
+   "topic": "Energy cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How should energy per solution be compared between quantum and classical systems?",
+   "a": "Measure the total energy to reach a defined solution quality including cooling, classical control, error correction and data-centre overhead. Compare with the best classical system for the same task. Without a demonstrated speedup, the comparison is largely theoretical.",
+   "topic": "Energy cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What contributes to power use in a quantum data centre?",
+   "a": "Cryogenic cooling, room-temperature control electronics, lasers or microwave generators, classical co-processors for decoding and standard facility overhead. Error-correction decoding needs fast classical compute. Estimates vary, so check current research.",
+   "topic": "Energy cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What does error correction add to energy use?",
+   "a": "It multiplies the number of physical qubits and requires continuous measurement and real-time classical decoding. This increases both cryogenic load and classical compute power. Energy models for fault-tolerant machines are an active research area.",
+   "topic": "Energy cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Can quantum computers make AI training greener?",
+   "a": "No evidence supports this today. Training large models relies on matrix operations at scale and data volumes that quantum machines cannot currently handle. Claims of green quantum AI should be scrutinised.",
+   "topic": "Energy cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is sustainability reporting for quantum computing?",
+   "a": "It involves measuring energy use, cooling water, materials and lifecycle emissions of quantum facilities and cloud runs. Standards are still developing. Transparency from vendors would help compare systems.",
+   "topic": "Energy cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What materials supply chain issues affect quantum hardware?",
+   "a": "Some technologies need helium-3 or helium-4 for cooling, rare isotopes, high-purity materials and specialised fabrication. Supply constraints and export controls can affect availability. Check current industry analyses for details.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is helium relevant to superconducting quantum computers?",
+   "a": "Dilution refrigerators use helium-3 and helium-4 to reach millikelvin temperatures. Helium-3 is scarce and sourced mainly from tritium decay and limited supply. This is a potential bottleneck for scaling cryogenic systems.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the carbon footprint of manufacturing quantum hardware?",
+   "a": "It includes cleanroom fabrication, cryogenics, vacuum components and electronics. Published lifecycle analyses are limited. Estimates should be treated cautiously until standards develop.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "How might quantum optimisation apply to energy supply chains?",
+   "a": "Examples include fuel logistics, battery recycling routes and renewable project siting. These are combinatorial problems similar to logistics benchmarks. Classical solvers remain strong, so benefits depend on future results.",
+   "topic": "Supply chain",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is wind farm layout optimisation and its quantum angle?",
+   "a": "Turbine placement to minimise wake losses is a combinatorial and nonlinear problem. QUBO formulations on discretised sites have been tried on annealers. Classical heuristics and surrogate models are effective.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "How can storage dispatch optimisation be formulated?",
+   "a": "Charge and discharge decisions over time are modelled with constraints on capacity and efficiency, often as linear or mixed-integer programs. Quantum formulations discretise decision levels as binary variables. Classical linear programming solves the typical problem efficiently.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a QUBO and why do energy researchers use it?",
+   "a": "It is a binary quadratic optimisation format accepted by annealers and QAOA. Energy problems with discrete choices can be converted into it. The conversion can inflate problem size and obscure structure.",
+   "topic": "Optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is power system state estimation and quantum relevance?",
+   "a": "State estimation infers voltages and angles from sensor data, solving nonlinear least squares problems. Quantum linear algebra proposals exist. Practical advantage is not shown due to data loading and the efficiency of classical solvers.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do energy optimisation problems often have natural continuous structure that hurts QUBO approaches?",
+   "a": "Power and flow variables are continuous, and constraints are linear or convex, which classical convex solvers handle optimally. Discretising them for QUBO adds approximation error and variable count. This means quantum approaches work only on genuinely discrete sub-problems.",
+   "topic": "Optimisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is demand response?",
+   "a": "It adjusts electricity consumption in response to price or grid signals to balance supply and demand. Scheduling many flexible loads is a large optimisation. Quantum pilots for it exist at small scale.",
+   "topic": "Optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a virtual power plant and its optimisation challenge?",
+   "a": "It aggregates distributed resources like batteries and solar to act as one plant. Coordinating thousands of assets with market bids is a large scheduling problem. Classical distributed optimisation is mature.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does the energy sector care about post-quantum cryptography?",
+   "a": "Grid control systems and smart meters have long lifetimes and run for decades, and protect critical infrastructure. If keys are broken in the future, systems could be compromised. Planning migration early is recommended.",
+   "topic": "Hardware and security",
+   "level": "Mid"
+  },
+  {
+   "q": "What challenges does migrating industrial control systems to post-quantum cryptography present?",
+   "a": "Devices have limited compute and memory, long life cycles and strict real-time constraints, and updating firmware may be difficult. Larger key sizes can affect bandwidth. Hybrid approaches and crypto-agility planning are advised.",
+   "topic": "Hardware and security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantum sensing's relevance to energy?",
+   "a": "Quantum sensors such as magnetometers and gravimeters could improve exploration, grid monitoring and leak detection. They are more mature than quantum computing in some areas. They are a separate technology from computing.",
+   "topic": "Hardware and security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is quantum key distribution's role in grid communications?",
+   "a": "QKD pilots have been run on utility fibre links to explore secure communication. It is limited by distance and specialised hardware. Many agencies recommend post-quantum cryptography for general use.",
+   "topic": "Hardware and security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the NISQ limitation for energy applications?",
+   "a": "Noisy intermediate-scale devices have too few reliable qubits and shallow depth for realistic materials or grid problems. Only toy models run today. Real applications need error correction.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a catalyst?",
+   "a": "A catalyst speeds up a chemical reaction without being consumed, by lowering the activation barrier. Many energy technologies depend on catalysts, such as electrolysers and fuel cells. Computing catalytic barriers accurately is a central chemistry challenge.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is green hydrogen and how does computation relate?",
+   "a": "Green hydrogen is produced by electrolysis powered by renewables. Efficient, cheap catalysts for water splitting are needed. Simulations help screen materials and could in theory be improved by quantum chemistry.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a fuel cell?",
+   "a": "A fuel cell converts chemical energy of a fuel such as hydrogen directly to electricity through electrochemical reactions at catalytic electrodes. Catalyst cost and durability are key issues. Modelling reaction mechanisms is a computational target.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the oxygen evolution reaction challenge?",
+   "a": "It is the sluggish half-reaction in water splitting requiring multi-step electron transfer and expensive catalysts. Mechanisms involve transition metal oxides with correlated electrons. Better understanding could guide cheaper catalysts.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is density functional theory used for in energy materials?",
+   "a": "DFT is the workhorse for computing structures, energies and electronic properties of candidate materials. It is applied in large screening campaigns. Its known limitations motivate more accurate methods.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What role does machine learning play alongside quantum for materials discovery?",
+   "a": "ML models trained on DFT data screen millions of candidates faster than first-principles methods. High-accuracy quantum references could improve training data. In the near term ML is the main accelerator.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'quantum-ready' mean for an energy company?",
+   "a": "It usually means building awareness, identifying candidate problems, training staff and running small pilots with partners. It also includes planning cryptographic migration. It does not imply deploying quantum computing in production.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would an energy company prioritise quantum use cases?",
+   "a": "Rank use cases by business value, mapping to quantum-friendly structure, availability of classical baselines and data, and expected required hardware. Favour problems with strong correlation chemistry or hard discrete optimisation. Review the portfolio regularly as technology evolves.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main myths about quantum computing and sustainability?",
+   "a": "Common myths are that it will automatically solve climate modelling, make AI free of energy cost or deliver instant new materials. Real prospects are narrower, tied to specific simulation and optimisation tasks and long-term hardware progress. Honest communication requires hedging.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is energy storage and why is it important?",
+   "a": "It holds energy for later use, enabling renewables to supply demand when generation varies. Batteries, pumped hydro and hydrogen are examples. Better materials and scheduling raise efficiency.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between research funding signals and proven value for quantum energy projects?",
+   "a": "Funding and partnership announcements show interest but not results. Value is demonstrated through peer-reviewed benchmarks and operational improvements. Readers should ask for both.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the cost of classical comparison important for energy applications?",
+   "a": "Classical computing, including GPUs and ML surrogates, is cheap and improving, so the break-even for quantum is moving. An application's benefit must exceed quantum costs and the best classical alternative. Without cost modelling, ROI claims are not credible.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is magnetic confinement and where might simulation help?",
+   "a": "Magnetic confinement holds hot plasma using magnetic fields, as in tokamaks. Simulations of turbulence and stability guide design. They are high-dimensional and classical codes already use leading supercomputers.",
+   "topic": "Fusion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a plasma?",
+   "a": "A plasma is an ionised gas of free charged particles that responds collectively to electromagnetic fields. Fusion devices heat plasma to extreme temperatures. Its simulation is a multiscale problem.",
+   "topic": "Fusion",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data assimilation and does quantum computing help?",
+   "a": "Data assimilation combines observations with model forecasts to estimate the system state, solving large optimisation problems. Quantum optimisation or linear algebra approaches have been proposed. No practical advantage has been shown.",
+   "topic": "Climate",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is uncertainty quantification a possible but unproven quantum application?",
+   "a": "Ensemble forecasting is a Monte Carlo-like task, so amplitude estimation could theoretically reduce samples. But each ensemble member needs a full nonlinear model run, which quantum computers cannot do efficiently. The speedup applies only to the statistical layer.",
+   "topic": "Climate",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is carbon accounting and does it need quantum computing?",
+   "a": "It tallies emissions across operations and supply chains, mostly a data and accounting task. It does not need quantum computing. Optimisation of emission-minimising supply chains is a different issue.",
+   "topic": "Climate",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of recycling optimisation in battery supply chains?",
+   "a": "Routing and scheduling of collection, sorting and processing is a logistics problem. Quantum optimisation could be piloted like other routing tasks. Benefits are speculative.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the ammonia synthesis catalyst problem?",
+   "a": "Industrial ammonia uses iron or ruthenium catalysts under harsh conditions. Understanding how enzymes do it at ambient conditions could inspire better catalysts. It is among the standard benchmark motivations for quantum chemistry.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What assumptions underlie published estimates for quantum resources on energy chemistry?",
+   "a": "Estimates assume a particular error-correcting code, physical error rate, gate speed and algorithm variant, plus chosen active spaces. Changing any assumption can shift qubit and runtime figures by large factors. Always read the assumptions and look for updates.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "How might a sceptic assess a quantum energy startup's claim?",
+   "a": "Ask about problem size, baseline comparisons, hardware used and peer review. Check whether the quantum part is essential or whether classical steps provide the result. Look for scaling evidence rather than single demonstrations.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the sign problem's relevance to battery cathode modelling?",
+   "a": "Strongly correlated cathode materials resemble Hubbard-like systems where quantum Monte Carlo can suffer from the sign problem. This is one argument that quantum simulation might eventually help. DFT plus U and embedding methods are the practical classical approaches today.",
+   "topic": "Batteries",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is it hard to claim a quantum calculation will predict battery lifetime?",
+   "a": "Lifetime depends on degradation mechanisms over thousands of cycles, microstructure, impurities and manufacturing, not only electronic energies. Quantum calculations at best refine one input to multi-scale models. Experiments remain essential.",
+   "topic": "Batteries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would embedding methods be used for a catalyst on a surface with quantum solvers?",
+   "a": "The reactive site and nearby atoms form a small active region treated by a high-accuracy quantum solver, while the extended surface is described by DFT. The coupling is handled through an embedding potential, for example DMET-style. Errors from partitioning and the periodic environment must be tested against larger classical calculations.",
+   "topic": "Carbon",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the energy overhead of classical decoding in fault-tolerant quantum computers?",
+   "a": "Real-time error decoding must process syndrome data fast enough to keep up with the logical clock, requiring dedicated classical hardware such as FPGAs or ASICs. As code size grows, decoder power and bandwidth become significant. Estimates are still uncertain and are being studied.",
+   "topic": "Energy cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should future analyses avoid greenwashing when promoting quantum for climate?",
+   "a": "State the exact problem, the evidence for benefit, the timeline dependent on fault tolerance, and the energy and material cost of the quantum infrastructure. Compare against classical alternatives and avoid vague claims of solving climate change. Independent review adds credibility.",
+   "topic": "Energy cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Hamiltonian simulation approach to plasma and how does it differ from fluid approaches?",
+   "a": "Some proposals map the collisionless Vlasov dynamics to a Hamiltonian evolution of an extended linear system, enabling quantum simulation techniques. This avoids nonlinearity only in specific formulations such as linearised or Koopman-von Neumann representations. The mapping can require resolution that makes the state large and the readout hard.",
+   "topic": "Fusion",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of battery storage placement as an optimisation problem?",
+   "a": "Siting and sizing storage in a network is a mixed discrete-continuous problem balancing cost and grid benefit. QUBO versions use discretised locations and sizes. Classical solvers deal well with it at current scales.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "What kinds of data would a quantum energy pilot use?",
+   "a": "Typically public or synthetic grid models, standard test networks and benchmark material datasets, to avoid sharing sensitive operational data. This allows comparison across methods. Realistic proprietary data may be used later under governance.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an annealer-based pilot in energy?",
+   "a": "It is a small-scale trial where an energy optimisation problem is formulated as QUBO and submitted to an annealing service. Its goal is learning and benchmarking. It rarely outperforms classical solvers at present.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do energy firms partner with academic and vendor groups on quantum?",
+   "a": "Quantum expertise is scarce, and collaborations share cost and risk. Partnerships help define realistic use cases and benchmarks. They also build talent pipelines.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a credible roadmap for quantum in energy look like?",
+   "a": "It has phases: near-term skill building and cryptographic planning, mid-term benchmarking of algorithms and resource estimates, and long-term deployment contingent on fault-tolerant hardware. Decision gates are tied to measurable technical milestones. It avoids committing to dates for advantage.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might lattice Boltzmann or other quantum fluid algorithms not translate to climate?",
+   "a": "Climate dynamics have extreme turbulence, many coupled processes and require long time integration where errors accumulate. Quantum fluid algorithms are demonstrated on simple geometries and regimes. Scaling to coupled Earth system models is far beyond current theory.",
+   "topic": "Climate",
+   "level": "Advanced"
+  }
+ ]
+}

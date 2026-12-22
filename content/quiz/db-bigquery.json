@@ -1,0 +1,115 @@
+{
+ "title": "Google BigQuery — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Does adding LIMIT to a query reduce the bytes billed under on-demand pricing?",
+   "options": [
+    "Yes, billing is based only on the number of rows that are returned",
+    "Yes, LIMIT always cuts the bytes billed in proportion to the rows",
+    "No, LIMIT is rejected unless a partition filter is present in the query",
+    "No, cost depends on the columns scanned, not on the rows returned"
+   ],
+   "answer": 3,
+   "explain": "On-demand billing is based on bytes read from the referenced columns, so LIMIT generally does not reduce cost (clustered tables are a partial exception); use partition filters and select fewer columns."
+  },
+  {
+   "q": "What is a slot in BigQuery?",
+   "options": [
+    "A reserved block of storage that sits inside a single dataset",
+    "A unit of compute capacity used to execute queries",
+    "A unique row identifier used inside one partition of a table",
+    "A scheduled time window reserved for loading data into tables"
+   ],
+   "answer": 1,
+   "explain": "Slots are virtual CPU and memory resources; queries use many in parallel."
+  },
+  {
+   "q": "What does the QUALIFY clause do?",
+   "options": [
+    "Declares the data type of a column when a table is created",
+    "Limits which users in the project may run that particular query",
+    "Filters rows based on the results of window functions",
+    "Selects which dataset a given table is meant to belong to"
+   ],
+   "answer": 2,
+   "explain": "QUALIFY is to window functions what HAVING is to aggregates, avoiding a subquery."
+  },
+  {
+   "q": "How do you turn each element of an ARRAY column into its own row?",
+   "options": [
+    "Use UNNEST in the FROM clause",
+    "Use GROUP BY on the array column",
+    "Use TRUNCATE on the array column",
+    "Use PARTITION BY on the array column"
+   ],
+   "answer": 0,
+   "explain": "UNNEST expands a repeated field, joining each element back to its parent row."
+  },
+  {
+   "q": "What is the main benefit of partitioning a large table by date?",
+   "options": [
+    "Each partition gets its own set of IAM permissions automatically",
+    "Partitioning removes the need to ever run SQL joins",
+    "Partitioned tables store data in row format for faster updates",
+    "Queries that filter on date scan fewer partitions and cost less"
+   ],
+   "answer": 3,
+   "explain": "Partition pruning reduces bytes scanned, lowering both cost and latency."
+  },
+  {
+   "q": "What is INFORMATION_SCHEMA used for in BigQuery?",
+   "options": [
+    "Storing a second copy of the table data to make reads faster",
+    "Querying metadata such as tables, columns and job history",
+    "Granting access roles to users who are outside the organisation",
+    "Defining the schedule on which recurring queries are to be run"
+   ],
+   "answer": 1,
+   "explain": "These views expose metadata, including JOBS views useful for finding expensive queries."
+  },
+  {
+   "q": "Does a standard logical view in BigQuery store its own data?",
+   "options": [
+    "No, it stores only the query, which runs on each use",
+    "Yes, it keeps a full snapshot of the results refreshed every hour",
+    "Yes, but it stores only the first 1 GB of the query results",
+    "No, it can be read only by the project owner"
+   ],
+   "answer": 0,
+   "explain": "Logical views are saved SQL; materialised views are the ones that cache results."
+  },
+  {
+   "q": "What does separating storage from compute allow in BigQuery?",
+   "options": [
+    "Compute only runs while a cluster has been manually started by a user",
+    "Data must be copied onto compute nodes before every single query",
+    "Storage and compute can scale independently of each other",
+    "Tables can no longer be queried at all while they are being loaded"
+   ],
+   "answer": 2,
+   "explain": "You can store large data cheaply and apply compute capacity only when needed."
+  },
+  {
+   "q": "Why use nested and repeated fields (STRUCT and ARRAY) in BigQuery?",
+   "options": [
+    "They make every column in the table indexed automatically for you",
+    "They store related data in one row, avoiding costly joins",
+    "They are required before any table data can be partitioned by date",
+    "They reduce the whole table down to one single column of text"
+   ],
+   "answer": 1,
+   "explain": "Denormalising with nested data keeps parent and child together, which suits BigQuery's columnar design."
+  },
+  {
+   "q": "Which statement trains a model directly with SQL in BigQuery ML?",
+   "options": [
+    "TRAIN TABLE",
+    "BUILD PIPELINE",
+    "ALTER MODEL LOAD",
+    "CREATE MODEL"
+   ],
+   "answer": 3,
+   "explain": "CREATE MODEL with OPTIONS(model_type=...) trains on a query result, and ML.PREDICT uses it."
+  }
+ ]
+}

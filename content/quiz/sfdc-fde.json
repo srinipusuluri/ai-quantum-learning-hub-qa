@@ -1,0 +1,115 @@
+{
+ "title": "Salesforce Forward Deployed Engineer (FDE) Interview — 200 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why does Salesforce enforce governor limits?",
+   "options": [
+    "To limit the size of Apex classes so that code stays easy to maintain",
+    "Because Salesforce licenses are priced per query and per CPU second",
+    "It is multi-tenant, so limits stop one tenant monopolizing shared resources",
+    "Because the underlying database cannot store more than a few million rows"
+   ],
+   "answer": 2,
+   "explain": "In a multi-tenant architecture shared resources must be protected, so per-transaction limits enforce fair use."
+  },
+  {
+   "q": "What is the main benefit of permission set groups?",
+   "options": [
+    "They bundle permission sets so access can be assigned by job function",
+    "They replace profiles entirely, including page layouts and login IP ranges",
+    "They automatically encrypt sensitive fields for the users assigned to them",
+    "They raise the org's daily API call limit for the users in the group"
+   ],
+   "answer": 0,
+   "explain": "Permission set groups let admins combine permission sets into manageable packages of access."
+  },
+  {
+   "q": "Which Apex approach is best for processing millions of records asynchronously in chunks?",
+   "options": [
+    "A synchronous trigger with a for loop",
+    "An @future method called once per record",
+    "An anonymous Apex block run from the console",
+    "Batch Apex"
+   ],
+   "answer": 3,
+   "explain": "Batch Apex splits large data sets into scoped chunks, each with its own governor limits."
+  },
+  {
+   "q": "Which SOQL practice most reliably avoids governor limit errors?",
+   "options": [
+    "Run a SOQL query inside the trigger loop once for each record processed",
+    "Query outside loops and bulkify code to handle collections of records",
+    "Select all fields with FIELDS(ALL) so you never need a second query",
+    "Remove WHERE clauses so a single query returns every possible record"
+   ],
+   "answer": 1,
+   "explain": "Bulkified code with queries outside loops keeps the number of queries within per-transaction limits."
+  },
+  {
+   "q": "What is the primary purpose of the Einstein Trust Layer?",
+   "options": [
+    "Speed up Apex compilation by caching generated code on trusted servers",
+    "Verify user identity with multi-factor login before any Einstein feature",
+    "Protect customer data in LLM calls with masking, zero retention and audit",
+    "Create encrypted backups of sandbox data before AI features are enabled"
+   ],
+   "answer": 2,
+   "explain": "The Trust Layer adds safeguards such as data masking and toxicity detection around generative AI calls."
+  },
+  {
+   "q": "How should an Agentforce agent respect the user's data access?",
+   "options": [
+    "The agent runs as a system integration user so it can see all records",
+    "Actions run with the user's or running context's permissions and sharing",
+    "The agent bypasses sharing rules but still respects field-level security",
+    "The model decides which records are appropriate to reveal to each user"
+   ],
+   "answer": 1,
+   "explain": "Agents should operate within the platform security model so they cannot expose data the user cannot see."
+  },
+  {
+   "q": "What is a drawback of change sets compared with source-driven deployment?",
+   "options": [
+    "They are manual, lack version control, and make repeatable releases hard",
+    "They cannot deploy Apex classes or triggers to a production org at all",
+    "They deploy automatically to production without any validation or review",
+    "They can only be used between scratch orgs, not sandboxes or production"
+   ],
+   "answer": 0,
+   "explain": "Source-driven deployment adds version control, automation and repeatable pipelines that change sets lack."
+  },
+  {
+   "q": "What is a key trade-off of zero-copy data federation in Data Cloud?",
+   "options": [
+    "It copies the source data into Data Cloud nightly and deletes the original",
+    "It guarantees faster queries than ingesting the data into Data Cloud",
+    "It removes the need for data governance because no copy is ever made",
+    "Data stays in place, but performance and availability depend on the source"
+   ],
+   "answer": 3,
+   "explain": "Zero-copy avoids duplication and movement but depends on the external source's speed and uptime."
+  },
+  {
+   "q": "Retrieval returns relevant passages but the agent's answer is still wrong. What should you investigate first?",
+   "options": [
+    "Whether the sandbox type is Full or Partial Copy for the test environment",
+    "How passages are used in the prompt: grounding, chunking and conflicts",
+    "Whether the embedding model should be replaced with a larger one first",
+    "Whether the org's API limits are throttling the retrieval requests"
+   ],
+   "answer": 1,
+   "explain": "Correct retrieval alone is insufficient; prompt grounding, chunk quality and conflicting sources can still produce wrong answers."
+  },
+  {
+   "q": "A customer wants an agent to issue refunds automatically. What is the best way to manage the risk?",
+   "options": [
+    "Allow unlimited automatic refunds from day one and review the logs monthly",
+    "Refuse to automate refunds because any agent action is too risky to allow",
+    "Use amount thresholds, human approval for large refunds, and audit logs",
+    "Let the model decide each refund using its judgment of customer sentiment"
+   ],
+   "answer": 2,
+   "explain": "Risk-based controls and human-in-the-loop for high-impact actions let you automate safely and expand gradually."
+  }
+ ]
+}

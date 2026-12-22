@@ -1,0 +1,606 @@
+{
+ "title": "Selenium WebDriver Automation — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is Selenium WebDriver?",
+   "a": "An open-source library and W3C standard API for driving real browsers programmatically. Your test code sends commands to a browser-specific driver (such as chromedriver or geckodriver), which controls the browser.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main components of the Selenium suite?",
+   "a": "Selenium WebDriver for browser automation, Selenium Grid for distributed and parallel execution, and Selenium IDE for record and playback. The old Selenium RC is deprecated and was replaced by WebDriver.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which programming languages does Selenium support officially?",
+   "a": "Java, Python, C#, Ruby, JavaScript (Node.js) and Kotlin via the Java bindings. Each binding exposes largely the same WebDriver concepts with language-specific syntax.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of a browser driver such as chromedriver?",
+   "a": "It is an executable that translates WebDriver protocol commands into native browser automation calls. Since Selenium 4.6 Selenium Manager can locate or download the matching driver automatically.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Selenium Manager?",
+   "a": "A built-in tool, bundled with Selenium 4.6 and later, that detects the installed browser and downloads a compatible driver when none is configured. It removes the need for manual driver setup or third-party driver managers; check current documentation for supported browsers.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you open a URL in Selenium?",
+   "a": "Call `driver.get(\"https://example.com\")` (Java/Python) or `driver.navigate().to(url)` in Java. `get` waits for the page load event according to the page load strategy.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between driver.close() and driver.quit()?",
+   "a": "`close()` closes only the current window or tab, while `quit()` closes all windows and ends the driver session and process. Use `quit()` in teardown to avoid leaking browser processes.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name the eight locator strategies available in Selenium.",
+   "a": "ID, name, class name, tag name, link text, partial link text, CSS selector and XPath. In Selenium 4 these are all accessed via the `By` class.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which locator is generally preferred and why?",
+   "a": "ID, when it is unique and stable, because it is fast and unambiguous. Otherwise a concise CSS selector or a dedicated test attribute like `data-testid` is the next best choice.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between findElement and findElements?",
+   "a": "`findElement` returns the first match and throws NoSuchElementException if none exists. `findElements` returns a list, which is empty when nothing matches, and does not throw.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between absolute and relative XPath?",
+   "a": "Absolute XPath starts at the root with a single slash (`/html/body/div[1]`) and breaks on any structure change. Relative XPath starts with `//` and targets elements by attributes or text, making it far more maintainable.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you locate an element with CSS selectors by id and class?",
+   "a": "Use `#loginBtn` for an id and `.primary-btn` for a class, for example `By.cssSelector(\"button.primary-btn\")`. CSS is usually faster and more readable than equivalent XPath.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use linkText versus partialLinkText?",
+   "a": "`linkText` matches the full visible text of an anchor exactly, whereas `partialLinkText` matches a substring. Both only work on `<a>` elements.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you type text into an input and click a button?",
+   "a": "Locate the element then call `sendKeys(\"text\")` and `click()`. Use `clear()` first if the field may already contain a value.",
+   "topic": "Interactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read the visible text and an attribute of an element?",
+   "a": "Use `getText()` for visible text and `getAttribute(\"value\")` (or `get_attribute`) for attributes. In newer versions `getDomProperty` and `getDomAttribute` distinguish properties from attributes.",
+   "topic": "Interactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a dropdown created with the HTML select tag?",
+   "a": "Wrap the element in the `Select` helper class and call `selectByVisibleText`, `selectByValue` or `selectByIndex`. For custom non-select dropdowns, click the trigger and then the option element.",
+   "topic": "Interactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check whether an element is displayed, enabled or selected?",
+   "a": "Use `isDisplayed()`, `isEnabled()` and `isSelected()`. Note that `isDisplayed()` on a missing element throws, so wrap it or use `findElements` to test presence.",
+   "topic": "Interactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the three kinds of waits in Selenium?",
+   "a": "Implicit wait, explicit wait (WebDriverWait with ExpectedConditions) and fluent wait. Explicit and fluent waits target specific conditions, while implicit wait applies globally to element lookups.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should Thread.sleep be avoided in tests?",
+   "a": "It waits a fixed time regardless of page state, which slows suites when too long and causes flakiness when too short. Condition-based explicit waits return as soon as the condition is met.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an implicit wait?",
+   "a": "A global timeout that tells the driver to poll for an element for up to N seconds when finding it. It applies to every `findElement` call for the session.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "Give an example of an explicit wait.",
+   "a": "`new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.visibilityOfElementLocated(By.id(\"msg\")))`. It polls until the condition is true or throws TimeoutException.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What does NoSuchElementException mean and how do you fix it?",
+   "a": "The locator matched nothing at that moment, due to a wrong locator, a timing issue, or being in another frame or window. Verify the locator, add an explicit wait, or switch to the correct frame.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes StaleElementReferenceException?",
+   "a": "The referenced element was removed or re-rendered in the DOM after you found it. Re-locate the element, or use a wait that refreshes the lookup, such as `ExpectedConditions.refreshed`.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What does ElementNotInteractableException indicate?",
+   "a": "The element exists in the DOM but cannot be interacted with, for example because it is hidden, disabled or covered. Wait for visibility or clickability, or scroll it into view.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a JavaScript alert in Selenium?",
+   "a": "Use `driver.switchTo().alert()` to get an Alert and then `accept()`, `dismiss()`, `getText()` or `sendKeys()`. Wait for the alert to be present first with `ExpectedConditions.alertIsPresent()`.",
+   "topic": "Windows",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you switch between browser windows or tabs?",
+   "a": "Get handles with `getWindowHandles()` and switch using `driver.switchTo().window(handle)`. Selenium 4 also offers `driver.switchTo().newWindow(WindowType.TAB)`.",
+   "topic": "Windows",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you work with iframes?",
+   "a": "Switch into the frame with `driver.switchTo().frame(indexOrNameOrElement)` and return with `switchTo().defaultContent()` or `parentFrame()`. Elements inside a frame are not findable until you switch.",
+   "topic": "Windows",
+   "level": "Mid"
+  },
+  {
+   "q": "What is TestNG and why is it used with Selenium?",
+   "a": "A Java test framework offering annotations, grouping, parameterization, parallel execution and reporting. Selenium itself is only a browser automation library and has no test runner.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Page Object Model do?",
+   "a": "It represents each page or component as a class that holds its locators and actions, keeping test logic separate from UI details. This reduces duplication and makes locator changes a one-place fix.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which common annotations are used in TestNG for setup and teardown?",
+   "a": "`@BeforeMethod`, `@AfterMethod`, `@BeforeClass`, `@AfterClass`, `@BeforeSuite` and `@AfterSuite` control lifecycle, with `@Test` marking tests. Use them to create and quit drivers.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the equivalent of TestNG annotations in JUnit 5?",
+   "a": "`@BeforeEach`, `@AfterEach`, `@BeforeAll`, `@AfterAll` and `@Test`, plus `@ParameterizedTest` for data-driven tests. JUnit 5 also supports extensions for custom lifecycle behavior.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run Selenium tests with pytest?",
+   "a": "Write test functions that use a `driver` fixture created with `yield` and `driver.quit()` for teardown, then run `pytest`. Fixtures handle setup and cleanup cleanly.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data-driven testing?",
+   "a": "Running the same test logic against multiple input sets sourced from files, databases or providers. In TestNG use `@DataProvider`, and in pytest use `@pytest.mark.parametrize`.",
+   "topic": "Frameworks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is headless mode and when is it useful?",
+   "a": "Running the browser without a visible UI, typically via options like `--headless=new` for Chrome. It is useful on CI servers and is usually faster, though rendering can differ slightly.",
+   "topic": "Browsers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cross-browser testing?",
+   "a": "Verifying that an application behaves correctly across different browsers, versions and operating systems. Selenium supports this by swapping the driver and options while keeping the same test code.",
+   "topic": "Browsers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you capture a screenshot on test failure?",
+   "a": "Cast the driver to `TakesScreenshot` and call `getScreenshotAs(OutputType.FILE)`, then save it from a listener or fixture on failure. Attach it to the report for diagnosis.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "Name some popular reporting tools for Selenium tests.",
+   "a": "Allure, ExtentReports, TestNG's built-in HTML report and pytest-html. They provide results, screenshots and logs in readable form.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why run Selenium tests in CI?",
+   "a": "CI gives automatic, repeatable runs on every commit in a clean environment, catching regressions early. Tools such as Jenkins, GitHub Actions and GitLab CI are commonly used.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a good automated test?",
+   "a": "It is independent, deterministic, focused on one behavior, fast, and readable with clear assertions. It should create its own data and not depend on other tests' order.",
+   "topic": "Practices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you not automate with Selenium?",
+   "a": "Highly unstable UIs, one-off exploratory checks, CAPTCHAs, and anything better tested at the API or unit level. Choose UI automation for key end-to-end user journeys.",
+   "topic": "Practices",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is XPath preferable to CSS selectors?",
+   "a": "XPath can traverse upward to parents or ancestors and match by text content, which CSS cannot do. CSS is typically simpler and faster otherwise.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write an XPath using contains and text?",
+   "a": "`//button[contains(text(),'Submit')]` or `//div[contains(@class,'alert')]`. Use `normalize-space()` to cope with extra whitespace in text.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you locate dynamic elements whose ids change each load?",
+   "a": "Use stable attributes or partial matching, such as `[id^='user_']` in CSS or `starts-with(@id,'user_')` in XPath. Better still, ask developers for stable `data-testid` attributes.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain XPath axes with an example.",
+   "a": "Axes navigate relationships, such as `ancestor::`, `following-sibling::` and `preceding-sibling::`. For example `//label[text()='Email']/following-sibling::input` finds the input next to a label.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you locate elements inside a shadow DOM?",
+   "a": "In Selenium 4 call `element.getShadowRoot()` and then `findElement` on the returned SearchContext using CSS selectors. XPath is not supported inside shadow roots; check current documentation.",
+   "topic": "Locators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are relative locators in Selenium 4?",
+   "a": "Locators like `RelativeLocator.with(By.tagName(\"input\")).above(el)` or `toLeftOf`, `below`, `near`. They find elements by their visual position relative to others.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is mixing implicit and explicit waits discouraged?",
+   "a": "Their timeouts can combine unpredictably, producing waits much longer than expected. The Selenium documentation advises against mixing them, so prefer explicit waits only.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "How does FluentWait differ from WebDriverWait?",
+   "a": "FluentWait lets you configure the polling interval, ignored exceptions and custom timeout message. WebDriverWait is a convenient FluentWait subclass with defaults and common ignored exceptions.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common ExpectedConditions you should know?",
+   "a": "`visibilityOfElementLocated`, `elementToBeClickable`, `presenceOfElementLocated`, `invisibilityOfElementLocated`, `textToBePresentInElement`, `titleContains` and `urlContains`. Choose the one matching the state you actually need.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between presence and visibility of an element?",
+   "a": "Presence means the element exists in the DOM, even if hidden, while visibility means it is displayed with non-zero size. Interactions generally need visibility or clickability.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What are page load strategies?",
+   "a": "`normal`, `eager` and `none` control when `get()` returns: after full load, after DOMContentLoaded, or immediately. Configure via browser options when full loads are slow.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "List notable new features in Selenium 4.",
+   "a": "W3C-compliant protocol by default, relative locators, new window and tab APIs, element and full-page screenshots, Chrome DevTools Protocol access, improved Grid and a bundled Selenium Manager. Check current documentation for the latest additions such as BiDi support.",
+   "topic": "Selenium4",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you take an element screenshot in Selenium 4?",
+   "a": "Call `element.getScreenshotAs(OutputType.FILE)` directly on a WebElement. This captures just that element rather than the whole page.",
+   "topic": "Selenium4",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Actions class used for?",
+   "a": "It builds complex user gestures such as hover, drag and drop, double click, right click and key chords. Chain methods and finish with `.perform()`.",
+   "topic": "Selenium4",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you hover over a menu item?",
+   "a": "Use `new Actions(driver).moveToElement(menu).perform()` and then wait for the submenu to appear before clicking it. Some menus need `pause` for animations.",
+   "topic": "Selenium4",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Chrome DevTools Protocol support in Selenium 4?",
+   "a": "The `DevTools` API in Chromium drivers lets you intercept network requests, emulate devices, geolocation and throttling, and capture console logs. It is browser-specific, so it is not portable to all browsers.",
+   "topic": "Selenium4",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is WebDriver BiDi?",
+   "a": "A bidirectional W3C protocol that lets the browser push events to the client, such as console logs and network events, across browsers. Support is evolving, so check current documentation for supported features.",
+   "topic": "Selenium4",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you execute JavaScript in Selenium and why would you?",
+   "a": "Cast the driver to `JavascriptExecutor` and call `executeScript`. It is useful for scrolling, reading values or clicking when normal interaction fails, but should not replace real user actions.",
+   "topic": "Selenium4",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Selenium Grid?",
+   "a": "A system that routes WebDriver sessions to remote nodes, enabling parallel and cross-browser, cross-OS runs. Tests connect using `RemoteWebDriver` and a hub or router URL.",
+   "topic": "Grid",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is Selenium Grid 4 architected?",
+   "a": "It has Router, Distributor, Session Map, Session Queue, Event Bus and Nodes, and can run standalone, hub-and-node or fully distributed. Docker images and Kubernetes deployments are common.",
+   "topic": "Grid",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you start a Grid in standalone mode?",
+   "a": "Run `java -jar selenium-server-<version>.jar standalone` and point `RemoteWebDriver` to `http://localhost:4444`. Use hub and node roles for multi-machine setups.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a RemoteWebDriver session?",
+   "a": "`new RemoteWebDriver(new URL(\"http://host:4444\"), options)` where options are `ChromeOptions` or similar. The Grid picks a node matching the requested capabilities.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement thread-safe parallel execution in TestNG?",
+   "a": "Store each WebDriver in a `ThreadLocal<WebDriver>` and set `parallel=\"methods\"` and `thread-count` in testng.xml. Never share a single driver across threads.",
+   "topic": "Frameworks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does PageFactory work and is it still recommended?",
+   "a": "`@FindBy` annotations with `PageFactory.initElements` lazily locate fields through proxies. It still works, but many teams prefer plain By locators and explicit methods for clarity, and the Java PageFactory is considered legacy in some docs.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What belongs in a Page Object and what does not?",
+   "a": "Locators, element interactions and page-level actions that return pages or values belong there. Assertions generally stay in the tests so page objects remain reusable.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you parameterize tests across browsers in TestNG?",
+   "a": "Use `@Parameters` or a `@DataProvider` in testng.xml to pass the browser name to a factory that builds the driver. Combined with parallel settings, this runs the matrix concurrently.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do pytest fixtures help with Selenium suites?",
+   "a": "Fixtures provide drivers with scoped setup and teardown, can be parameterized for browsers, and are shared via `conftest.py`. They keep tests free of boilerplate.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage test configuration across environments?",
+   "a": "Externalize URLs, credentials and browser settings in property files, environment variables or config classes selected at runtime. Never hard-code secrets in tests.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of flaky Selenium tests?",
+   "a": "Missing synchronization, shared state between tests, unstable locators, test data conflicts, animations and environment slowness. Diagnose by rerunning and reading failure artifacts.",
+   "topic": "Flaky",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce flakiness?",
+   "a": "Use explicit waits on real conditions, stable locators, isolated data and independent tests. Avoid sleeps and fix root causes rather than relying on retries.",
+   "topic": "Flaky",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Selenium tests in Docker?",
+   "a": "Use official `selenium/standalone-chrome` style images or a Compose file with hub and nodes, and point the tests at the container URL. Allocate sufficient shared memory to avoid browser crashes.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up Selenium in GitHub Actions?",
+   "a": "Check out code, install the language runtime and dependencies, run tests in headless mode (browsers are available on hosted runners) and upload reports and screenshots as artifacts. Use a matrix for multiple browsers.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate Selenium results with Jenkins?",
+   "a": "Publish JUnit/TestNG XML results and Allure or HTML reports using Jenkins plugins, with builds triggered by commits or schedules. Use pipeline stages for smoke and full regression.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure Chrome options for CI?",
+   "a": "Add arguments such as `--headless=new`, `--window-size=1920,1080` and `--disable-dev-shm-usage`, and possibly `--no-sandbox` in containers. Review each flag for security and necessity.",
+   "topic": "Browsers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle file uploads and downloads?",
+   "a": "For uploads send the absolute file path to an `input type=file` with `sendKeys`. For downloads set a download directory preference in browser options and wait for the file to appear.",
+   "topic": "Browsers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are cloud testing platforms such as BrowserStack or Sauce Labs used for?",
+   "a": "They provide remote browsers, OSes and real devices accessible through RemoteWebDriver with vendor capabilities. They reduce infrastructure upkeep and add videos and logs.",
+   "topic": "Browsers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you attach logs and screenshots to Allure reports?",
+   "a": "Use Allure annotations and `Allure.addAttachment` or `@Attachment` methods, called from a listener on failure. In Python use `allure.attach`.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design resilient locators?",
+   "a": "Prefer test-specific attributes, avoid long positional XPath chains and index-based selectors, and keep locators in one place. Review locators during UI changes with the dev team.",
+   "topic": "Practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle authentication efficiently in many tests?",
+   "a": "Log in once through the API or save cookies, then inject them into new sessions with `driver.manage().addCookie`. This avoids repeating slow UI logins.",
+   "topic": "Practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test a page with infinite scroll or lazy loading?",
+   "a": "Scroll with JavaScript or send PAGE_DOWN keys and explicitly wait for new items to appear, with a bounded loop. Avoid unbounded scrolling.",
+   "topic": "Practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the WebDriver protocol communicate under the hood?",
+   "a": "The client sends JSON over HTTP REST requests to the driver server, which maps them to browser actions and returns JSON responses. This W3C standardization is what makes cross-browser drivers interchangeable.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a thread-safe, scalable framework for parallel Selenium runs?",
+   "a": "Use a ThreadLocal driver manager, stateless page objects built per thread, isolated test data and a Grid or cloud backend with sufficient nodes. Add a session queue and monitor resource limits.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you intercept and mock network traffic in Selenium 4?",
+   "a": "Use the `NetworkInterceptor` class or DevTools Fetch domain in Chromium to stub responses and block requests. It is Chromium-focused, so check current documentation for cross-browser BiDi alternatives.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose a test that passes locally but fails in CI?",
+   "a": "Compare browser versions, viewport size, timing and resource limits, then analyze screenshots, videos, console logs and the network. Reproduce with the same container image locally.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of the Page Object Model versus the Screenplay pattern?",
+   "a": "POM is simple but pages can grow large and mix responsibilities, whereas Screenplay models actors, abilities and tasks for better composition at the cost of learning overhead. Choose by team size and suite complexity.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement self-healing locators and what are the risks?",
+   "a": "Store alternative attributes and fall back to them when the primary locator fails, or use tooling that does this. Risks are masking real regressions and silently clicking the wrong element, so require review of heals.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test applications with complex asynchronous UI like React or Angular?",
+   "a": "Wait on observable UI states or app-level signals rather than timing, for example network idle indicators or custom data attributes. Avoid brittle waits on framework internals.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale Selenium Grid on Kubernetes?",
+   "a": "Deploy Grid with Helm or manifests and use autoscaling such as KEDA based on the session queue length to add and remove node pods. Set resource requests and video recording sidecars carefully.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you handle multi-user or multi-session tests in one scenario?",
+   "a": "Create separate driver instances (one per user) managed explicitly, and synchronize them with waits on shared state. Make sure each is closed in teardown.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep UI tests fast at scale?",
+   "a": "Test at the lowest suitable level, create data via APIs, reuse authenticated state, run in parallel and shard by duration. Prune redundant UI checks regularly.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What strategies handle CAPTCHAs and multi-factor authentication in tests?",
+   "a": "Disable or bypass them in test environments with feature flags, use test accounts with fixed codes, or generate TOTP codes in code. Never try to defeat CAPTCHAs in production.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you do visual regression testing with Selenium?",
+   "a": "Capture screenshots and compare them with baselines using tools like Applitools, Percy or image diff libraries, masking dynamic regions. Control fonts, viewport and animations to limit noise.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test accessibility with Selenium?",
+   "a": "Inject axe-core via the `axe-selenium` bindings or JavaScript and assert on reported violations. Automated checks catch only part of issues, so combine them with manual review.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of the Session Queue and Distributor in Grid 4?",
+   "a": "The Session Queue holds incoming new-session requests, and the Distributor matches them to nodes with free slots matching the capabilities. This prevents request loss under load and allows autoscaling.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a framework that supports both UI and API checks in one test?",
+   "a": "Provide shared test context and service clients, so tests can prepare or verify state through the API while driving key flows through the UI. This cuts runtime and improves reliability.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a large Selenium suite to a different tool such as Playwright?",
+   "a": "Run both in parallel, migrate by critical flows, keep page objects as an abstraction layer and compare stability metrics. Avoid a big-bang rewrite.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage browser and driver version drift?",
+   "a": "Rely on Selenium Manager or pinned container images, and test against stable and beta channels in a scheduled job. Version drift is a top cause of sudden failures.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you secure credentials and sensitive data in Selenium tests?",
+   "a": "Inject secrets from a vault or CI secret store at runtime, mask them in logs and reports, and use dedicated test accounts. Never commit them to the repository.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure and track the health of an automation suite?",
+   "a": "Track pass rate, flake rate, execution time, failure categories and mean time to fix, and review them on dashboards. Use the data to quarantine or fix unstable tests.",
+   "topic": "Advanced",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the W3C Actions API provide beyond the older Actions methods?",
+   "a": "It models input sources (pointer, key, wheel) with timed action sequences, enabling precise multi-touch, scroll-from-origin and pauses. Selenium 4 exposes this through `ActionBuilder` and the updated `Actions` class.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  }
+ ]
+}

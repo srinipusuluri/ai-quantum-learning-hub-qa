@@ -1,0 +1,606 @@
+{
+ "title": "Amazon Redshift — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "What are the leader node and compute nodes in a Redshift cluster?",
+   "a": "The leader node receives client connections, parses SQL, builds the execution plan and coordinates work. Compute nodes store data in slices and execute the compiled plan steps in parallel, returning intermediate results to the leader for final aggregation. Queries that only touch catalog tables run on the leader alone. Adding compute nodes scales storage and parallelism.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a node slice in Redshift and why does it matter?",
+   "a": "Each compute node is divided into slices, and each slice gets a share of the node's memory and disk and processes part of the workload in parallel. Table rows are distributed across slices according to the distribution style. Skewed distribution leaves some slices doing most of the work, so the whole query waits on the slowest slice. You can inspect slice assignment with the system view STV_SLICES.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Redshift described as a columnar, massively parallel (MPP) database?",
+   "a": "It stores each column separately in blocks, so queries read only the columns they reference, which suits analytics scans and compresses well. MPP means data and processing are spread across many nodes and slices that work concurrently on one query. Together these make large aggregations fast, but single-row lookups and frequent small updates are comparatively poor. It is an OLAP engine, not an OLTP one.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between RA3 nodes and the older DC2 nodes?",
+   "a": "RA3 separates compute from storage: data lives in Redshift Managed Storage backed by S3 and hot blocks are cached on local SSD, so you size compute and storage independently. DC2 nodes bundle fixed local SSD with compute, so growing storage meant adding nodes. RA3 also enables features like data sharing. Check current documentation for which node types are still offered in your region.",
+   "topic": "Node types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Redshift Serverless and who is it for?",
+   "a": "It runs Redshift without you provisioning or managing a cluster; capacity is expressed in Redshift Processing Units (RPUs) and scales automatically with workload. You pay for compute used while queries run plus storage. It suits spiky, unpredictable or intermittent workloads and teams wanting less administration. Steady, heavy 24x7 workloads can be cheaper on provisioned clusters, so compare using current pricing.",
+   "topic": "Serverless",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the four distribution styles in Redshift?",
+   "a": "KEY places rows with the same column value on the same slice, ALL copies the whole table to every node, EVEN spreads rows round-robin, and AUTO lets Redshift choose and change the style as the table grows. Choose KEY on join columns of large tables, ALL for small slowly-changing dimensions, and EVEN when there is no clear join key. The goal is to minimise data movement during joins.",
+   "topic": "Distribution",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use DISTSTYLE ALL?",
+   "a": "Use it for small, relatively static dimension tables that are joined frequently to large fact tables, because every node holds a full copy and joins need no redistribution. It multiplies storage and slows loads and updates, so it is a bad fit for big or frequently changing tables. Example: CREATE TABLE dim_country (...) DISTSTYLE ALL;.",
+   "topic": "Distribution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a sort key and what does it do?",
+   "a": "A sort key defines the physical order in which rows are stored on disk. Redshift keeps min/max metadata per block (zone maps), so range-restricted queries on the sort key skip blocks that cannot match. Typical choices are date or timestamp columns used in WHERE filters. Choosing a poor sort key means more blocks are read per query.",
+   "topic": "Sort keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between compound and interleaved sort keys?",
+   "a": "A compound sort key sorts by the first column, then the second and so on, so it helps most when queries filter on a prefix of the key list. An interleaved key gives equal weight to each column, helping queries that filter on varied columns but is costlier to maintain and to VACUUM. Compound is the default and the usual recommendation. AUTO sort key lets Redshift choose and adjust for you.",
+   "topic": "Sort keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does Redshift use column compression encodings?",
+   "a": "Compressing columns reduces storage and the I/O needed to read blocks, which improves query speed since scans are I/O-heavy. Because each column holds one data type, encodings like AZ64, ZSTD, LZO or run-length work well. COPY can analyse data and apply encodings automatically on an empty table, and ENCODE AUTO is the default for new tables. Sort key columns are often left uncompressed (RAW) in older guidance, so check current documentation.",
+   "topic": "Compression",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you load data from S3 into Redshift?",
+   "a": "Use the COPY command, which reads files in parallel across slices using an IAM role. Example: COPY sales FROM 's3://bucket/sales/' IAM_ROLE 'arn:...' FORMAT AS PARQUET;. Splitting data into multiple files, ideally a multiple of the slice count, gives best parallelism. Avoid row-by-row INSERTs for bulk loads.",
+   "topic": "Loading",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the UNLOAD command do?",
+   "a": "UNLOAD runs a query and writes the results to S3 in parallel, in text, CSV, JSON or Parquet formats. It is used to export data to a lake, hand data to other systems or archive cold data. Example: UNLOAD ('select * from sales') TO 's3://bucket/out/' IAM_ROLE '...' PARQUET;. Options like PARTITION BY and ALLOWOVERWRITE control layout.",
+   "topic": "Loading",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a single large file a poor choice for COPY?",
+   "a": "COPY parallelises by assigning files to slices, so one big file is read by one slice while the others sit idle. Splitting into many similarly sized files, commonly 1 MB to 1 GB compressed each, lets all slices work. Compressed files such as gzip cannot be split internally, which makes the point more important. Parquet and ORC are read in parallel more naturally.",
+   "topic": "Loading",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Redshift Spectrum?",
+   "a": "Spectrum lets you query data sitting in S3 through external tables without loading it into Redshift. The scan and filter work is pushed to a separate fleet of Spectrum workers, and the results are joined with local tables. It requires an external schema, often backed by the Glue Data Catalog. It is useful for cold or very large datasets and a lakehouse pattern.",
+   "topic": "Spectrum",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create an external table for Spectrum?",
+   "a": "First create an external schema pointing at a data catalog: CREATE EXTERNAL SCHEMA spectrum FROM DATA CATALOG DATABASE 'mydb' IAM_ROLE '...';. Then CREATE EXTERNAL TABLE with columns, format and LOCATION 's3://...', or use a Glue crawler. Partition the data in S3 and register partitions so Spectrum can prune. Use columnar formats to reduce data scanned.",
+   "topic": "Spectrum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does VACUUM do in Redshift?",
+   "a": "VACUUM reclaims space from deleted or updated rows and re-sorts rows according to the sort key. Deletes and updates only mark rows as deleted, so unvacuumed tables grow and scan slowly. Variants include FULL, DELETE ONLY, SORT ONLY and REINDEX. Redshift also runs automatic vacuum in the background, so manual runs are needed less often.",
+   "topic": "Maintenance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does ANALYZE do and why is it important?",
+   "a": "ANALYZE updates table statistics such as row counts and value distribution that the query planner uses to choose join order and strategies. Stale statistics cause poor plans, for example wrong join types or bad memory allocation. Redshift runs automatic analyze, but after a big load into a table you can run ANALYZE tablename; explicitly. You can check staleness through SVV_TABLE_INFO's stats_off column.",
+   "topic": "Maintenance",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does Redshift enforce primary and foreign key constraints?",
+   "a": "No. Primary key, foreign key and unique constraints are informational only: the planner uses them as hints but does not reject violating rows. You must enforce uniqueness in your ETL logic, for example by deduplicating with staging tables. Declaring them correctly can still help query plans, but wrong declarations can yield wrong results.",
+   "topic": "Primary keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you secure data in Redshift at a basic level?",
+   "a": "Place the cluster in a VPC with security groups, avoid public access, and encrypt data at rest with KMS and in transit with SSL. Use IAM roles for S3 access instead of embedded keys, and manage database users, groups and GRANTs for least privilege. Enable audit logging to S3 or CloudWatch. Federated login through IAM or an identity provider avoids long-lived passwords.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you restrict users to certain rows or columns in Redshift?",
+   "a": "Column-level access is done with GRANT SELECT (col1, col2) ON table TO user. Row-level security uses policies created with CREATE RLS POLICY and attached to tables and roles. Dynamic data masking policies can mask values for specific roles. Check current documentation for exact syntax and supported features in your version.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is Redshift provisioned cluster pricing structured at a general level?",
+   "a": "You pay per node-hour for the chosen node type and count, plus managed storage for RA3, and you can reduce cost with reserved nodes for committed steady usage. Pause and resume lets you stop compute billing on idle clusters while keeping storage. Extra features like concurrency scaling and Spectrum have their own usage charges. Check current pricing as rates differ by region.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Redshift query editor v2?",
+   "a": "It is a browser-based SQL client in the AWS console to run queries, browse schemas, visualise results and share saved queries with a team. It works with both provisioned clusters and serverless workgroups. It is good for ad hoc work, while BI tools and applications typically connect through JDBC, ODBC or the Redshift Data API.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Redshift Data API?",
+   "a": "It allows you to run SQL on Redshift over HTTPS without managing JDBC connections or drivers. Calls are asynchronous: you submit a statement, receive an ID and poll or use events for completion. It integrates with Lambda and Step Functions for serverless pipelines. Authentication uses IAM or Secrets Manager.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do snapshots and restore work in Redshift?",
+   "a": "Redshift takes automatic incremental snapshots to S3 at regular intervals and also supports manual snapshots that you keep until deleted. You can restore a snapshot to a new cluster or namespace, and copy snapshots across regions for disaster recovery. Retention periods for automated snapshots are configurable. Restoring creates a new cluster rather than overwriting the existing one.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the SUPER data type in Redshift?",
+   "a": "SUPER stores semi-structured data such as JSON, arrays and nested objects without a fixed schema. You can navigate it with PartiQL syntax, for example SELECT payload.customer.id FROM events;. It lets you ingest JSON as-is and parse later, avoiding heavy upfront flattening. Performance is generally better when you shred frequently used attributes into columns.",
+   "topic": "Data types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read a Redshift query plan using EXPLAIN?",
+   "a": "EXPLAIN shows steps like sequential scans, hash joins and aggregates along with estimated cost and rows. Look for join labels such as DS_DIST_ALL_NONE (good, no movement) versus DS_BCAST_INNER or DS_DIST_BOTH (data redistributed, expensive). High estimated rows on a nested loop join is a red flag. Combine with SVL_QUERY_SUMMARY or the query monitoring page to see actual behaviour.",
+   "topic": "Tuning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a materialized view in Redshift?",
+   "a": "It stores the precomputed results of a query so repeated reads are fast, and can be refreshed manually with REFRESH MATERIALIZED VIEW or set to auto refresh. Redshift attempts incremental refresh for supported query shapes and falls back to full recompute otherwise. It is useful for heavy aggregations used by dashboards. Support limits exist for certain SQL constructs, so check current documentation.",
+   "topic": "Views",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is concurrency scaling?",
+   "a": "When queues build up on the main cluster, Redshift can add transient capacity automatically to process eligible read (and some write) queries. Users see consistent performance without resizing, and capacity is removed after demand drops. A portion of free credits accrues for each cluster, then usage is charged per second. Eligibility rules depend on query type and WLM configuration; check current documentation.",
+   "topic": "Concurrency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between elastic resize and classic resize?",
+   "a": "Elastic resize changes node count (and sometimes type) quickly, typically in minutes, by redistributing slices with only a brief period when connections drop. Classic resize copies data into a new cluster, the source goes read-only for the duration, and it can take hours or days for big data. Elastic is preferred for routine scaling. Limits on allowed node count changes apply, so check current documentation.",
+   "topic": "Resizing",
+   "level": "Beginner"
+  },
+  {
+   "q": "A fact table joins to two big dimensions on different keys. How do you choose the distribution?",
+   "a": "Distribute the fact table on the join key with the largest dimension, and give that dimension the same KEY so the join is collocated. For the other dimension, use DISTSTYLE ALL if it is small, otherwise accept a broadcast. Verify with EXPLAIN that the dominant joins show DS_DIST_NONE. Also check skew so the chosen key has high cardinality and even spread.",
+   "topic": "Distribution",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect and fix data skew in Redshift?",
+   "a": "Query SVV_TABLE_INFO and compare skew_rows, or count rows per slice via STV_BLOCKLIST or SVV_DISKUSAGE. A skewed table sends disproportionate work to a few slices, causing hot nodes and slow queries. Fix it by picking a higher-cardinality distribution key, using EVEN or AUTO, or adding a compound key through a derived column. Also watch for NULL-heavy keys, which all land on one slice.",
+   "topic": "Distribution",
+   "level": "Mid"
+  },
+  {
+   "q": "What does DISTSTYLE AUTO do and what are the caveats?",
+   "a": "Redshift starts a small table as ALL and may switch to EVEN or KEY as it grows, based on observed workload via automatic table optimization. It reduces manual tuning and keeps adapting as access patterns change. The caveats are that changes occur in the background, so plans can shift unexpectedly, and expert-tuned keys may still beat it for critical workloads. Review decisions in SVV_ALTER_TABLE_RECOMMENDATIONS.",
+   "topic": "Distribution",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a sort key not improve query performance?",
+   "a": "Zone maps only help when the filter predicate is on a leading sort key column and the data is actually well sorted. If tables are unsorted because of heavy loads without vacuum, or if the filter wraps the column in a function, block skipping fails. A high-cardinality leading column in a compound key can also make later columns useless. Check unsorted percentage in SVV_TABLE_INFO and the scanned versus returned rows.",
+   "topic": "Sort keys",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you load data to keep a table well sorted?",
+   "a": "Load in sort key order where possible, such as appending time-ordered data, so new rows land at the end already sorted. Loading into a staging table, sorting and then inserting in bulk also helps. For truncate-and-reload, a single large COPY yields a fully sorted table. Avoid many tiny loads, which create unsorted regions needing VACUUM.",
+   "topic": "Sort keys",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement an upsert (merge) in Redshift?",
+   "a": "Redshift now supports the MERGE statement, so you can do MERGE INTO target USING staging ON target.id = staging.id WHEN MATCHED THEN UPDATE ... WHEN NOT MATCHED THEN INSERT ..., but check current documentation for version support. The classic pattern is loading to a staging table, deleting matching keys from the target and inserting all staged rows in one transaction. Since constraints are not enforced, deduplicate the staging data first.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "What COPY options help with bad data and troubleshooting?",
+   "a": "MAXERROR allows a number of bad rows before failing, and the STL_LOAD_ERRORS and SYS_LOAD_ERROR_DETAIL views show the file, line and reason. NOLOAD validates files without loading, and options like TRUNCATECOLUMNS, ACCEPTINVCHARS, DATEFORMAT and EMPTYASNULL handle common data issues. A manifest file lists exactly which files to load and avoids missing or duplicate files. Always check the load error views after unexpected row counts.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "How does COPY handle automatic ingestion with auto-copy from S3?",
+   "a": "Auto-copy uses a COPY JOB that watches an S3 prefix and loads new files automatically as they arrive, without an external scheduler. It tracks already-loaded files to avoid duplicates. This is handy for continuous file-drop ingestion patterns. Check current documentation for supported options and region availability.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Redshift streaming ingestion?",
+   "a": "It lets Redshift read directly from Kinesis Data Streams or Amazon MSK into a materialized view with low latency, avoiding staging in S3 first. You create an external schema referencing the stream and a materialized view that is refreshed automatically or on demand. It suits near-real-time dashboards. Transformation logic is typically pushed into the materialized view or downstream processing.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain automatic WLM versus manual WLM.",
+   "a": "Automatic WLM lets Redshift manage queues, concurrency and memory per query, using machine learning to size and prioritise, and supports query priorities. Manual WLM requires you to define queues, concurrency slots and memory percentages, giving predictable allocation but needing constant tuning. Most teams use automatic with queue priorities and QMR rules. Manual may still be used for strict isolation of known workloads.",
+   "topic": "WLM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are query monitoring rules (QMR)?",
+   "a": "QMR rules watch metrics such as query execution time, rows returned, nested loop join row count or CPU usage and take an action when thresholds are exceeded: log, hop to another queue, or abort. They protect the cluster from runaway queries. For example, abort any query in the ad hoc queue that exceeds 10 minutes. They are defined as part of the WLM configuration.",
+   "topic": "WLM",
+   "level": "Mid"
+  },
+  {
+   "q": "Short queries are stuck behind long ones. What can you do?",
+   "a": "Enable short query acceleration or use automatic WLM with higher priority for interactive queues. Separate workloads into queues by user group or query group, and use QMR to move long-runners to a slower queue. Concurrency scaling can absorb bursts. Also look for the long queries themselves and tune them.",
+   "topic": "WLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make Spectrum queries cheaper and faster?",
+   "a": "Store data as partitioned Parquet or ORC so Spectrum scans fewer bytes and only needed columns. Filter on partition columns to enable partition pruning and avoid many tiny files. Compress data and push predicates down. Because Spectrum cost is per data scanned, validate with SVL_S3QUERY_SUMMARY to see bytes scanned.",
+   "topic": "Spectrum",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you load data into Redshift instead of querying it with Spectrum?",
+   "a": "Load data that is queried frequently, joined heavily or needs low latency, because local columnar storage with tuned keys beats remote scanning. Keep colder, infrequently accessed or enormous data in S3 for Spectrum. A common hybrid is recent months local and history external, unified by a view. The decision balances query speed against storage and scan cost.",
+   "topic": "Spectrum",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a materialized view not refresh incrementally?",
+   "a": "Incremental refresh only works for supported query constructs; things like certain outer joins, window functions or non-deterministic functions force a full recompute. You can check refresh type in STL_MV_STATE or SVL_MV_REFRESH_STATUS. If it falls back to full recompute, consider simplifying the definition or splitting it into layered views. Check current documentation for the supported SQL surface.",
+   "topic": "Materialized views",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Redshift data sharing work?",
+   "a": "A producer cluster creates a datashare containing schemas, tables or views and grants it to consumer clusters, workgroups or AWS accounts. Consumers query the live data through a database created from the share, with no copying or ETL. Reads are consistent with committed producer data, and consumer compute is separate, isolating workloads. It requires RA3 or serverless; check current documentation for write support and cross-region rules.",
+   "topic": "Data sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "What use cases suit data sharing versus copying with UNLOAD/COPY?",
+   "a": "Data sharing fits workload isolation (BI on one cluster, ETL on another), cross-team data products and dev/test access to production data without duplication. UNLOAD and COPY still make sense when you need a physical snapshot, to feed other systems or to move across restricted boundaries. Sharing avoids stale copies and pipeline maintenance. Governance is handled through grants on the share.",
+   "topic": "Data sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "A query shows a nested loop join in EXPLAIN. What do you do?",
+   "a": "Nested loops usually come from a missing or non-equality join condition, producing a Cartesian-like operation that is very costly. Add the proper join predicate, rewrite the logic with equi-join conditions, or pre-filter inputs. Confirm with SVL_QUERY_SUMMARY and the alert table STL_ALERT_EVENT_LOG. QMR can be set to abort nested loop heavy queries.",
+   "topic": "Query tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the slowest and most expensive queries?",
+   "a": "Query system views such as SYS_QUERY_HISTORY, SVL_QLOG or STL_QUERY with elapsed time, and join to SYS_QUERY_DETAIL or SVL_QUERY_SUMMARY for step-level data. The console query monitoring graphs show queue time versus execution time. Look at queue time to decide whether the problem is WLM or the query itself. Check current documentation for the SYS views that apply to your deployment.",
+   "topic": "Query tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common causes of queries spilling to disk?",
+   "a": "Not enough memory per slot or large intermediate results from hash joins or sorts force steps to write to disk. High concurrency with small memory slices makes it worse. Fixes include reducing data early with filters, better distribution to avoid redistribution, increasing memory allocation via WLM and avoiding SELECT *. You can see disk-based steps in SVL_QUERY_SUMMARY.",
+   "topic": "Query tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the result cache work and when does it not apply?",
+   "a": "Redshift caches results of identical queries so repeat executions return instantly from the leader node. The cache is invalidated if the underlying data changes, and it is skipped for queries using non-deterministic functions like GETDATE, external tables in some cases or when the user lacks privileges. It is helpful for dashboards refreshed frequently. You can disable it with the enable_result_cache_for_session setting when benchmarking.",
+   "topic": "Query tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is SELECT * discouraged on Redshift?",
+   "a": "In a columnar store every extra column read costs I/O, so selecting all columns reads far more blocks than needed. It also inflates network transfer and memory use for intermediate results. Naming only required columns lets the engine skip unused column blocks. It also protects queries from schema changes.",
+   "topic": "Query tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pick or change column encodings?",
+   "a": "Use ENCODE AUTO so Redshift selects and adjusts encodings, or run ANALYZE COMPRESSION to get recommendations and then rebuild the table with CREATE TABLE AS or ALTER TABLE ALTER COLUMN ENCODE. AZ64 works well for numeric and date types, and ZSTD for varchar columns. Test with representative data and compare size and query time. Avoid over-engineering, as AUTO is usually adequate.",
+   "topic": "Compression",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide between VACUUM FULL, VACUUM SORT ONLY and DELETE ONLY?",
+   "a": "FULL both reclaims space and re-sorts, SORT ONLY just re-sorts if you do not delete much, and DELETE ONLY reclaims space after many deletes without spending time sorting. Use SVV_TABLE_INFO to see unsorted percentage and size. Also consider VACUUM BOOST for speed at the cost of resources, and schedule off-peak. Auto vacuum covers most routine cases.",
+   "topic": "Maintenance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are table design advisor and automatic table optimization (ATO)?",
+   "a": "With AUTO distribution and sort keys, ATO observes query patterns and applies better keys in the background with minimal impact. The advisor view SVV_ALTER_TABLE_RECOMMENDATIONS shows suggestions and what was applied. This reduces manual tuning on changing workloads. Still review critical tables, as ATO needs enough query history to act.",
+   "topic": "Maintenance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you grant S3 access to Redshift safely for COPY and Spectrum?",
+   "a": "Create an IAM role with a trust policy for the Redshift service and a permissions policy limited to the needed buckets and prefixes, then associate it with the cluster or workgroup. Use it in COPY with IAM_ROLE rather than access keys. For Spectrum with Glue, include Glue permissions. Role chaining can reach cross-account buckets, and Lake Formation can add finer governance.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up federated access or SSO to Redshift?",
+   "a": "Use an identity provider through IAM identity federation or IAM Identity Center so users sign in with corporate credentials and map to database roles. Temporary credentials are issued via GetClusterCredentials or equivalent and expire automatically. This avoids managing local passwords and centralises offboarding. Roles in Redshift are then granted privileges as usual.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What does enhanced VPC routing do?",
+   "a": "It forces COPY and UNLOAD traffic between Redshift and S3 to go through your VPC rather than the public internet, so you can use security groups, VPC endpoints, NACLs and flow logs. It helps meet compliance requirements. You must provide a path such as an S3 gateway endpoint or NAT for it to work. Without that path loads fail.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you automate cluster pause and resume to save cost?",
+   "a": "For provisioned clusters, schedule pause and resume actions with the console scheduler, EventBridge or CLI calls, e.g. aws redshift pause-cluster. Compute billing stops while paused, but storage continues. Plan around ETL windows and BI usage. Serverless handles this natively by scaling to zero when idle.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor Redshift health and performance?",
+   "a": "Use CloudWatch metrics such as CPU, disk space, database connections and WLM queue length, plus the console query monitoring and system tables or SYS views. Set alarms on percentage disk used and long queue times. Enable audit logs and user activity logging for security. Performance insights into top queries guide tuning efforts.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Redshift federated query?",
+   "a": "Federated query lets Redshift query live data in RDS or Aurora PostgreSQL and MySQL directly through an external schema, joining it with local tables. It avoids building ETL for operational data needed occasionally. Performance depends on the remote database, and pushdown of filters reduces data moved. Use it for lightweight enrichment, not heavy scans of production OLTP.",
+   "topic": "Federated",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a zero-ETL integration with Redshift?",
+   "a": "It continuously replicates data from supported sources such as Aurora or DynamoDB into Redshift automatically, so you can analyse operational data in near real time without building pipelines. Setup is done between source and target, and changes are applied incrementally. Trade-offs are limited transformation control and source-specific restrictions. Check current documentation for supported sources and limitations.",
+   "topic": "Zero-ETL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Redshift ML?",
+   "a": "Redshift ML lets you create, train and use models with SQL through CREATE MODEL, delegating training to SageMaker Autopilot behind the scenes. After training, you call a generated SQL function to run predictions inside queries. It democratises ML for analysts working in SQL. Large or complex modelling still belongs in a proper ML platform.",
+   "topic": "Redshift ML",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Redshift handle transactions and concurrency?",
+   "a": "Redshift supports ACID transactions with serializable isolation by default, using snapshot isolation-like behaviour for reads so readers do not block writers. Concurrent writes to the same table can cause serializable isolation errors, requiring a retry. Each commit is relatively costly because it is cluster-wide, so batch statements into fewer transactions. Avoid long-running idle transactions that hold resources.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are many small INSERT statements slow in Redshift?",
+   "a": "Each commit is expensive because it involves coordination across the cluster, and small inserts create many tiny blocks and unsorted regions. Use multi-row INSERT, or better, stage the data in S3 and COPY in bulk. Batching also reduces vacuum work. For continuous trickle ingestion consider streaming ingestion or auto-copy.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate a table design from a traditional database to Redshift?",
+   "a": "Start by re-evaluating keys: pick distribution keys from join patterns, sort keys from filter patterns, and drop indexes since Redshift has none. Convert data types with the Schema Conversion Tool or DMS, and adapt stored procedures and unsupported constructs. Load via S3 and COPY, then ANALYZE and validate row counts and aggregates. Run workloads in parallel before cutover.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between concurrency scaling and a bigger cluster?",
+   "a": "Concurrency scaling adds temporary clusters for bursts of concurrent queries and is billed for usage after free credits, which is cost-efficient for spiky read load. A bigger cluster adds always-on capacity, speeding up each query and improving storage. Use concurrency scaling for queue buildup and resize for consistently heavy individual queries. They can be combined.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "How is Redshift managed storage different from local storage?",
+   "a": "With RA3, data is persisted to S3-backed managed storage, and frequently accessed blocks are cached on local SSD automatically. This means you can scale compute without paying for unused storage and vice versa. Cold blocks fetched from S3 may have slightly higher latency on first access. Billing for storage is per GB-month in addition to compute.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you write stored procedures in Redshift?",
+   "a": "Yes, using PL/pgSQL based procedures created with CREATE PROCEDURE and called with CALL. They support control flow, cursors and dynamic SQL, and are commonly used for ETL orchestration inside the warehouse. Procedures can manage transactions with COMMIT inside. Limits exist compared with PostgreSQL, so verify features in current documentation.",
+   "topic": "Stored procedures",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe how you would redesign a table where a join on a skewed key causes one slice to be the bottleneck.",
+   "a": "First confirm skew with slice-level row counts and the step-level query summary showing one slice taking disproportionate time. Options include changing the DISTKEY to a more uniform column, switching to EVEN with a broadcasted small side, or salting the skewed key by adding a random suffix and joining on key plus salt. For extreme hot keys, isolate them and process separately via UNION ALL. Re-measure to verify balanced slice times.",
+   "topic": "Distribution",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you analyse a query that has high redistribution cost from DS_DIST_BOTH?",
+   "a": "DS_DIST_BOTH means both inputs are redistributed, usually because neither table is distributed on the join key. Align them by setting the same DISTKEY on the join column of the largest tables, or make the smaller one DISTSTYLE ALL. If multiple queries use different join keys, choose the key for the most frequent or most expensive joins, or materialise a copy with another distribution. Validate by comparing EXPLAIN plans and runtime before and after.",
+   "topic": "Query tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Redshift compile and cache queries and what are the implications?",
+   "a": "The leader generates a plan and compiles segments into machine code that runs on compute nodes. Compiled segments are cached, so repeated query shapes skip compilation and run faster, whereas first runs of new shapes see a delay. Modern versions use a compilation service to reduce this effect. When benchmarking, run queries twice to separate compile time from execution time.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a workload management strategy for ETL, BI dashboards and data scientists on one cluster.",
+   "a": "Use automatic WLM with separate queues by user group: high priority for dashboards, normal for ETL and lower for ad hoc exploration. Add QMR rules to abort or hop runaway queries and enable short query acceleration. Turn on concurrency scaling for the dashboard queue to absorb peaks. If contention persists, split workloads across clusters using data sharing so ETL compute is isolated.",
+   "topic": "WLM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a hub-and-spoke architecture with data sharing across business units?",
+   "a": "A central producer cluster hosts curated data and publishes datashares per domain, with each business unit consuming through its own serverless workgroup or cluster, paying for its own compute. Use AWS Data Exchange or cross-account sharing with grants and Lake Formation for governance. Row and column controls are applied on views in the share. Monitor access with audit logs and handle schema changes with versioned views.",
+   "topic": "Data sharing",
+   "level": "Advanced"
+  },
+  {
+   "q": "A cluster is 90 percent full on disk and queries are failing. What is your plan?",
+   "a": "Immediately free space by dropping or truncating unneeded tables and checking for temp tables or queries spilling intermediates. Run VACUUM DELETE ONLY on large bloated tables and check for tables with bad encodings or skewed distribution consuming disproportionate space. Longer term, move to RA3, offload cold data via UNLOAD to S3 and Spectrum, or resize. Add CloudWatch alarms at 70-80 percent to prevent recurrence.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain the difference between a query that is queue-bound and one that is compute-bound, and how you diagnose each.",
+   "a": "Compare queue time to execution time in system views like SYS_QUERY_HISTORY: large queue time means WLM slots or concurrency are the bottleneck, while large execution time means the plan or data layout is the issue. For queue-bound cases tune WLM, add concurrency scaling or reduce concurrency per slot. For compute-bound, examine EXPLAIN, redistribution, skew, spills and scans. Treating the wrong one wastes effort and money.",
+   "topic": "Query tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control cost and performance on Redshift Serverless?",
+   "a": "Set a base RPU capacity that reflects your typical load and a maximum RPU limit, plus usage limits that alert or stop on thresholds. Use price-performance targets if available, and monitor RPU-hours consumed. Tune queries and table design the same as provisioned because inefficient queries burn more RPUs. Check current documentation for how base capacity and AI-driven scaling options are billed.",
+   "topic": "Serverless",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a lakehouse architecture using Redshift, Spectrum and Iceberg or similar table formats?",
+   "a": "Keep raw and cold data in S3 in open formats such as Parquet or Iceberg, catalogued in Glue, and let Redshift query them via external schemas, while hot curated marts live in local tables. Iceberg adds ACID, schema evolution and time travel and can be shared with engines like Athena and Spark. Use materialized views over external tables for performance. Check current documentation for supported Iceberg operations from Redshift.",
+   "topic": "Spectrum",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the pitfalls when migrating a 100 TB Teradata or Oracle warehouse to Redshift?",
+   "a": "Procedural code, proprietary SQL and implicit behaviours differ and need conversion, so use SCT and assess complexity early. Performance depends on redesigning distribution and sort keys rather than copying indexes and partitions. Data transfer needs planning, for instance Snowball or Direct Connect, plus CDC with DMS for cutover. Validate with row counts, checksums and parallel runs, and expect tuning rounds before parity.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do serializable isolation violations occur in Redshift and how do you mitigate them?",
+   "a": "When two concurrent transactions read and write overlapping data in a way that cannot be ordered serially, one fails with a serializable isolation violation error. This commonly occurs with concurrent upserts into the same table. Mitigate by serialising writers, locking explicitly with LOCK, loading into separate staging tables and applying changes in a single controlled job, and retrying on error. Keep transactions short.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you use system tables to find tables needing redesign?",
+   "a": "Query SVV_TABLE_INFO for tables with high unsorted percent, stale stats, high skew_rows, DISTSTYLE EVEN with frequent joins, or large size. Combine with query logs to see which tables are scanned and joined most, using SYS_QUERY_DETAIL or STL_SCAN. Prioritise tables where redistribution steps show up in plans. Apply changes with ALTER TABLE ... ALTER DISTKEY/SORTKEY in place where supported.",
+   "topic": "Query tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design fine-grained governance in Redshift together with Lake Formation or IAM Identity Center?",
+   "a": "Use IAM Identity Center for users and groups mapped to Redshift roles, then grant schema, table, column and row-level policies via roles. Lake Formation can govern shared lake and Spectrum data, enforcing permissions across engines. Masking policies protect PII for non-privileged roles. Log access with audit logging and review regularly. Check current documentation for integration capabilities.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an ELT framework in Redshift that is idempotent and restartable?",
+   "a": "Land files in S3 with immutable paths and use a load control table that records file names, batch IDs and status. COPY into staging, deduplicate, then MERGE or delete-insert into target within a transaction so reruns do not duplicate. Use manifests to reload exactly the same files. Orchestrate with Step Functions or Airflow with retry and alerting.",
+   "topic": "Data loading",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Redshift's AQUA or similar hardware-level acceleration affect design?",
+   "a": "Acceleration layers aim to push filtering and aggregation closer to storage to reduce data movement for scan-heavy queries. Features like this change over time and may be automatic or deprecated for newer node types. As a designer you should not rely on them but on solid keys, encodings and compression. Check current documentation for what applies to your node type.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you do a zero-downtime upgrade or maintenance for a critical Redshift warehouse?",
+   "a": "Use maintenance windows and maintenance tracks to control when patches apply, and Multi-AZ deployments if available for resilience, which check current documentation. For big changes, restore a snapshot to a new cluster, apply and test changes, then switch endpoints using DNS or relocation. Keep ETL idempotent so you can replay missed loads. Communicate windows to consumers.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe an approach to reduce Redshift spend by 30 percent without hurting users.",
+   "a": "Measure first: find idle clusters, rarely used tables and expensive queries. Move cold data to S3 with Spectrum, convert steady capacity to reserved nodes, pause dev clusters on schedule, and right-size using utilisation metrics. Consider serverless for spiky workloads, and fix inefficient queries and materialise heavy aggregations. Re-measure and set alarms and usage limits.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose Redshift over alternatives such as Snowflake, BigQuery or Athena?",
+   "a": "Redshift fits teams deep in AWS wanting tight integration with S3, IAM, Glue and Kinesis, predictable provisioned pricing and tunable performance. Athena suits ad hoc, serverless lake queries with low volume; BigQuery and Snowflake offer different operational and pricing models and multi-cloud options. The decision depends on workload patterns, skills, governance and cost, so benchmark with representative queries. Check current pricing and features for each.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you create a table with a distribution key and sort key in Redshift?",
+   "a": "Specify them in the DDL: CREATE TABLE sales (sale_id BIGINT, cust_id INT, sale_date DATE, amount DECIMAL(12,2)) DISTKEY(cust_id) SORTKEY(sale_date);. If you omit them, defaults are AUTO. You can later change them with ALTER TABLE ... ALTER DISTKEY or ALTER SORTKEY in many cases. Pick keys from real join and filter patterns.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "When are temporary tables useful in Redshift ETL?",
+   "a": "Temp tables hold intermediate results for the session and are dropped automatically at its end, making them handy for staging and multi-step transformations. Create them with CREATE TEMP TABLE ... or CTAS, specifying DISTKEY and SORTKEY to match later joins. They avoid polluting the catalog and reduce vacuum needs. Remember they consume cluster disk while alive.",
+   "topic": "Temp tables",
+   "level": "Mid"
+  },
+  {
+   "q": "How is CREATE TABLE AS different from INSERT INTO SELECT, and when do you use a deep copy?",
+   "a": "CTAS creates a new table from a query with chosen keys and encodings and is fast and fully sorted. INSERT INTO SELECT appends to an existing table. A deep copy (CTAS into a new table, drop the old and rename) is a quick alternative to VACUUM for heavily unsorted or bloated tables. Ensure no writes happen during the swap and re-grant privileges.",
+   "topic": "CTAS",
+   "level": "Mid"
+  },
+  {
+   "q": "What are late-binding views and why use them?",
+   "a": "Created with WITH NO SCHEMA BINDING, they are not tied to the underlying objects, so you can drop and recreate the base tables without dropping the view. They are required for views over external Spectrum tables. The drawback is errors surface at query time instead of creation time. They are useful in ELT patterns that swap tables.",
+   "topic": "Late binding",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find out who is running what on the cluster right now?",
+   "a": "Query STV_RECENTS or SYS_QUERY_HISTORY for running statements, and STV_INFLIGHT, STV_WLM_QUERY_STATE for queue state. You can cancel with CANCEL pid; or terminate a session with SELECT pg_terminate_backend(pid);. Join to user tables to identify users. Locks can be examined through STV_LOCKS or SVV_TRANSACTIONS.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "A DDL statement hangs on a table. How do you troubleshoot it?",
+   "a": "Check for open transactions and locks with SVV_TRANSACTIONS and STV_LOCKS, since DDL needs an exclusive lock and waits for readers or writers to finish. Identify the blocking PID, and commit, cancel or terminate it if appropriate. Idle-in-transaction sessions are a common cause. Prevent recurrence by keeping transactions short and closing them in clients.",
+   "topic": "Locks",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you export large partitioned data from Redshift for use by Athena or Spark?",
+   "a": "Use UNLOAD with PARQUET and PARTITION BY (col) to write a Hive-style partitioned folder structure to S3. Control file size with MAXFILESIZE and use a manifest if downstream needs it. Encrypt with KMS and write to the lake prefix cataloged in Glue. This gives a efficient columnar layout for other engines.",
+   "topic": "Unload",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you troubleshoot a regression where a stable query suddenly became 10 times slower?",
+   "a": "Compare current and past plans via EXPLAIN and query history, checking for stale stats, changed table sizes, new skew or high unsorted percentages after loads. Look for queueing, spilling, concurrent heavy workloads or a changed WLM or concurrency scaling setting. Run ANALYZE and VACUUM if needed, and consider whether a cluster maintenance or version change happened. Fix root cause, then add monitoring with QMR or alarms.",
+   "topic": "Query tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you model a large wide fact table with many query patterns on Redshift?",
+   "a": "Choose a distribution key that matches the most expensive join and sort by the most common filter, usually time. For other patterns create aggregate tables or materialized views with different keys rather than forcing one table to serve everything. Use encodings carefully and consider splitting rarely used columns into a side table. Use data sharing or Spectrum for cold history.",
+   "topic": "Data modelling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle slowly changing dimensions Type 2 efficiently at scale in Redshift?",
+   "a": "Land changes in a staging table, then in one transaction expire current rows with an UPDATE (or MERGE) setting end_date and is_current false for changed keys, and insert new versions. Hash attribute columns to detect change cheaply, and distribute both tables on the business key so work is collocated. Vacuum and analyze afterwards. Idempotency is ensured by keying on batch ID.",
+   "topic": "Loading",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how Redshift's MVCC-like snapshot model affects long-running reads and vacuum.",
+   "a": "Each transaction sees a consistent snapshot, so old row versions must be retained while any open transaction could still need them. Long-running or forgotten transactions prevent VACUUM from reclaiming deleted rows fully and can keep tables bloated. Monitor open transactions with SVV_TRANSACTIONS and set timeouts via WLM or statement_timeout. This is why idle sessions are dangerous.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe an end-to-end secure ingestion path from on-premises to Redshift for regulated data.",
+   "a": "Transfer over Direct Connect or VPN to S3 with SSE-KMS and bucket policies, and use VPC endpoints so traffic stays off the internet. Redshift in private subnets uses enhanced VPC routing and a scoped IAM role to COPY, with KMS-encrypted cluster, audit logging and CloudTrail. Mask or tokenise sensitive fields before or during load and apply column and row policies. Retain evidence with immutable logs.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare provisioned RA3, Serverless and a Spectrum-only approach for an analytics platform with variable usage.",
+   "a": "Provisioned RA3 gives predictable cost for steady heavy loads and tunable WLM, Serverless removes capacity planning and fits spiky or departmental demand, and Spectrum-only minimises warehouse cost but with slower, scan-based queries. Many designs mix them: serverless workgroups per team over shared data via data sharing, with cold data in S3. Decide using load profile, SLAs and a cost model built from current pricing. Benchmark before committing.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What techniques exist to make a very large aggregation dashboard return in under a second on Redshift?",
+   "a": "Precompute aggregates in materialized views or summary tables at the grain the dashboard needs, refreshed incrementally. Use result caching, short query acceleration and sort keys aligned with filters, and put dashboards in a high-priority queue with concurrency scaling. Reduce columns and data volume with proper encodings. If still insufficient, add an extract or cache layer in the BI tool.",
+   "topic": "Performance",
+   "level": "Advanced"
+  }
+ ]
+}

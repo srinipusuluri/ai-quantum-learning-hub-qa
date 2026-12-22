@@ -1,0 +1,115 @@
+{
+ "title": "Redis — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which Redis data structure is the most natural fit for a leaderboard ranked by score?",
+   "options": [
+    "List",
+    "Set",
+    "Sorted set",
+    "Hash"
+   ],
+   "answer": 2,
+   "explain": "Sorted sets keep members ordered by score, giving fast rank and range queries."
+  },
+  {
+   "q": "Which command pattern safely sets a key only if it does not exist, with an expiry, in one atomic step?",
+   "options": [
+    "SET key value NX EX 30",
+    "SETNX followed by EXPIRE",
+    "GET then SET with TTL",
+    "APPEND key value EX 30"
+   ],
+   "answer": 0,
+   "explain": "SET with NX and EX is atomic, so there is no window where the key exists without a TTL."
+  },
+  {
+   "q": "Why is KEYS * discouraged on a production instance?",
+   "options": [
+    "It permanently deletes any expired keys it finds while scanning",
+    "It forces a full snapshot of the dataset to disk before it returns",
+    "It pauses replication to all replicas until the command has finished",
+    "It blocks the single-threaded server while scanning every key"
+   ],
+   "answer": 3,
+   "explain": "KEYS is O(N) and blocks other commands; SCAN iterates incrementally instead."
+  },
+  {
+   "q": "What does the allkeys-lru eviction policy do once maxmemory is reached?",
+   "options": [
+    "Rejects every write command with an error until memory is freed again",
+    "Evicts the approximately least recently used keys from all keys",
+    "Evicts only keys that have a TTL set, picking the least recently used",
+    "Evicts the largest keys first until usage drops below maxmemory"
+   ],
+   "answer": 1,
+   "explain": "allkeys-lru considers all keys and removes approximately least recently used ones to make room."
+  },
+  {
+   "q": "What is the main trade-off of AOF compared with RDB snapshots?",
+   "options": [
+    "AOF cannot be replicated, so replicas must always load RDB snapshots",
+    "AOF can lose less data but produces larger files and slower restarts",
+    "AOF loses more data on a crash but restarts faster than RDB loading",
+    "AOF files are always smaller than RDB snapshots of the same dataset"
+   ],
+   "answer": 1,
+   "explain": "AOF logs each write for finer durability, at the cost of file size and replay time."
+  },
+  {
+   "q": "In Redis Cluster, what do hash tags such as {user1} in key names allow?",
+   "options": [
+    "Encrypting the key names while they travel on the wire",
+    "Expiring a whole group of related keys at once",
+    "Replicating the tagged key to every node in the cluster",
+    "Forcing related keys into the same hash slot"
+   ],
+   "answer": 3,
+   "explain": "Only the text inside braces is hashed, so keys sharing it land in one slot and support multi-key operations."
+  },
+  {
+   "q": "Why can a distributed lock built with SET NX EX still be unsafe on its own?",
+   "options": [
+    "A client may pause past the TTL and act while another holds the lock",
+    "NX does not stop two clients from both setting the key at the same time",
+    "EX makes the key permanent unless the client deletes it explicitly",
+    "Redis rejects SET NX when more than one client is connected to it"
+   ],
+   "answer": 0,
+   "explain": "Expiry can occur during a long pause; fencing tokens let the protected resource reject stale holders."
+  },
+  {
+   "q": "What is a cache stampede?",
+   "options": [
+    "The cache runs out of client connections during a traffic spike",
+    "Keys are evicted all at once when maxmemory is reached on a primary",
+    "Many requests recompute the same expired entry at the same moment",
+    "Replicas fall far behind the primary during a burst of heavy writes"
+   ],
+   "answer": 2,
+   "explain": "When a hot key expires, concurrent misses hit the backend together; locks or jittered TTLs mitigate it."
+  },
+  {
+   "q": "How do Redis Streams consumer groups differ from Pub/Sub?",
+   "options": [
+    "Messages are delivered only to one random subscriber and then dropped",
+    "They require a separate Redis instance for each consumer",
+    "They cannot be read again after delivery",
+    "Messages persist and are tracked per group with acknowledgement"
+   ],
+   "answer": 3,
+   "explain": "Streams store entries and keep a pending list per group, so unacknowledged messages can be reclaimed."
+  },
+  {
+   "q": "What can cause lost acknowledged writes during a Redis Cluster failover?",
+   "options": [
+    "Replication is asynchronous, so a promoted replica may lack recent writes",
+    "Failover always reloads data from the last RDB file, dropping newer writes",
+    "Clients keep caching old slot maps, so their writes go to the wrong node",
+    "Masters wait for every replica to confirm, so slow replicas drop writes"
+   ],
+   "answer": 0,
+   "explain": "The master acknowledges before replicas receive the write, so a failure in that window loses data."
+  }
+ ]
+}

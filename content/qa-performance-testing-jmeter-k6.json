@@ -1,0 +1,606 @@
+{
+ "title": "Performance Testing: JMeter & k6 — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is performance testing and why is it done?",
+   "a": "It evaluates how a system behaves in terms of speed, stability, scalability and resource use under expected and extreme load. It uncovers bottlenecks and validates SLAs before real users are affected.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is load testing?",
+   "a": "Load testing applies the expected (and slightly above expected) number of users or requests to verify the system meets response-time and error targets. It answers 'does it handle normal peak traffic?'.",
+   "topic": "Test types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is stress testing?",
+   "a": "Stress testing pushes load beyond capacity to find the breaking point and see how the system fails and recovers. It shows whether failure is graceful and what resource saturates first.",
+   "topic": "Test types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is soak (endurance) testing?",
+   "a": "Running a moderate, steady load for hours or days to expose leaks (memory, connections, file handles), degradation and scheduled-job problems. Metrics should stay flat over time.",
+   "topic": "Test types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is spike testing?",
+   "a": "Applying a sudden, sharp increase and drop in load, e.g. a flash sale, to see if the system scales and recovers quickly. Autoscaling, queues and rate limits are often exposed here.",
+   "topic": "Test types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is scalability testing?",
+   "a": "It measures how performance changes as resources or load scale up or out, to find the capacity curve and where adding hardware stops helping. Results guide capacity planning.",
+   "topic": "Test types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between response time and latency?",
+   "a": "Latency is the delay before a response begins (network and processing wait); response time is the total time from request sent to complete response received. Tools differ slightly in naming, so check the tool's definitions.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is throughput?",
+   "a": "The number of requests or transactions the system processes per unit of time, such as requests per second. It is read together with response time and error rate to understand capacity.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use percentiles (p90, p95, p99) rather than average response time?",
+   "a": "Averages hide slow outliers, but users experience the tail. p95 means 95% of requests were faster than that value; p99 highlights worst-case behavior. Report medians and percentiles, not just means.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is concurrent users vs virtual users vs requests per second?",
+   "a": "Virtual users are simulated clients running scripts; concurrent users are those active at once; RPS is the rate of requests. They're related by think time and response time, so choose a load model deliberately.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is think time?",
+   "a": "A pause between user actions that simulates reading or deciding time. Without it, tests generate unrealistically high request rates per virtual user.",
+   "topic": "Workload model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ramp-up?",
+   "a": "Gradually increasing virtual users over a period to avoid shocking the system and to see performance at various load levels. Typical test shapes are ramp-up, steady state and ramp-down.",
+   "topic": "Workload model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a baseline in performance testing?",
+   "a": "A reference measurement of current performance under a defined load, used to compare after changes. Without a baseline you can't tell if a build regressed.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common performance bottlenecks?",
+   "a": "CPU saturation, memory leaks or GC pauses, slow database queries and locks, connection pool exhaustion, network bandwidth, thread limits, and inefficient code or third-party calls.",
+   "topic": "Bottlenecks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache JMeter?",
+   "a": "An open-source Java application for load and functional testing of web apps, APIs, databases, message queues and more. It has a GUI for building plans and a CLI mode for execution.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main elements of a JMeter test plan?",
+   "a": "Thread Group(s), Samplers, Logic controllers, Config elements, Timers, Pre/Post processors, Assertions and Listeners. The test plan is a tree saved as a `.jmx` file.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Thread Group in JMeter?",
+   "a": "It defines the virtual users: number of threads, ramp-up period and loop count or duration. Each thread executes the plan's samplers independently.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Sampler in JMeter?",
+   "a": "A sampler sends a request to a server and records the response, e.g. HTTP Request, JDBC Request, JMS or FTP. Each sampler result is one sample in the results.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Listeners and why should you limit them?",
+   "a": "Listeners display or save results (View Results Tree, Aggregate Report, Summary Report). GUI listeners consume memory and CPU, so use minimal listeners and write results to a file for load runs.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Assertions in JMeter?",
+   "a": "They validate responses, e.g. Response Assertion for text/status, JSON Assertion, Duration Assertion. A failed assertion marks the sample as failed, so error rate reflects functional correctness under load.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Timers in JMeter?",
+   "a": "Timers add delays between samplers, such as Constant Timer, Uniform Random Timer and Gaussian Random Timer, to simulate think time. They apply to all samplers in their scope.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run JMeter in non-GUI mode?",
+   "a": "`jmeter -n -t plan.jmx -l results.jtl -e -o report/` runs headless, logs results and generates an HTML dashboard. GUI mode is for building and debugging only, not for load runs.",
+   "topic": "JMeter CLI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Config Elements such as HTTP Request Defaults and CSV Data Set Config?",
+   "a": "HTTP Request Defaults set server/port/protocol shared by samplers, and CSV Data Set Config feeds per-thread data (users, IDs) from a file. They reduce duplication and make tests data-driven.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the HTTP Cookie Manager and HTTP Header Manager?",
+   "a": "Cookie Manager stores and sends cookies automatically like a browser to maintain sessions. Header Manager adds headers such as `Content-Type` and `Authorization` to requests.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is k6?",
+   "a": "k6 is an open-source load testing tool where tests are written in JavaScript and executed by a Go runtime. It's CLI-first, developer-friendly and integrates with CI and Grafana ecosystem.",
+   "topic": "k6",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a minimal k6 script look like?",
+   "a": "`import http from 'k6/http'; import { sleep } from 'k6'; export default function(){ http.get('https://test.k6.io'); sleep(1); }` and run it with `k6 run script.js`.",
+   "topic": "k6",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are VUs and iterations in k6?",
+   "a": "VUs are virtual users, each running the default function in a loop; an iteration is one execution of that function. Use `--vus 10 --duration 30s` or the `options` object.",
+   "topic": "k6",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are k6 checks and thresholds?",
+   "a": "Checks are assertions that record pass/fail but don't stop the test, e.g. `check(res,{ 'status 200': r=>r.status===200 })`. Thresholds are pass/fail criteria on metrics, like `http_req_duration: ['p(95)<500']`, and fail the run if breached.",
+   "topic": "k6",
+   "level": "Beginner"
+  },
+  {
+   "q": "What built-in metrics does k6 report?",
+   "a": "`http_reqs`, `http_req_duration`, `http_req_failed`, `iterations`, `vus`, `data_sent/received`, plus timing breakdowns like `http_req_waiting` (TTFB). Custom metrics (Counter, Trend, Rate, Gauge) can be added.",
+   "topic": "k6",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the k6 test lifecycle?",
+   "a": "Stages: init (top-level code, once per VU), `setup()` once, the default function per VU iteration, then `teardown()` once. Use setup for shared data like auth tokens.",
+   "topic": "k6",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a performance test and a functional test?",
+   "a": "Functional tests check if features work correctly for one user; performance tests check speed, scalability and stability under many concurrent users. They use different environments, data volumes and metrics.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must the test environment resemble production?",
+   "a": "Results only predict production behavior if hardware, config, data volume, network topology and third-party integrations are comparable. If it's smaller, extrapolate cautiously and document limits.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the typical steps of a performance testing process?",
+   "a": "Define goals/SLAs, model the workload, prepare environment and data, script and validate, execute tests, monitor, analyze and report, then tune and retest. It's iterative.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are good non-functional requirements examples?",
+   "a": "'95% of search requests complete under 800 ms at 500 RPS with error rate below 0.5%' is measurable. Vague targets like 'fast' can't be tested; define load, percentile and acceptable errors.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you model a realistic workload?",
+   "a": "Use production analytics or logs to get the user journey mix, peak concurrency, request rates and data sizes, then script weighted scenarios with realistic think times. A wrong mix leads to misleading results.",
+   "topic": "Workload model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Little's Law and how is it used?",
+   "a": "L = λ × W: concurrent users in the system equal throughput times average time in system. Use it to estimate VUs needed: users = target RPS × (response time + think time).",
+   "topic": "Workload model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is correlation in JMeter?",
+   "a": "Extracting dynamic values (session IDs, CSRF tokens) from one response and reusing them in later requests. Use a JSON/Regex/CSS Extractor to store `${token}` and reference it in subsequent samplers.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parameterization in JMeter and how is it done?",
+   "a": "Replacing hard-coded inputs with variables from CSV Data Set Config, functions like `${__Random(1,100)}` or User Defined Variables. Set sharing mode and recycle behavior so threads don't reuse the same unique data.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you record a JMeter script?",
+   "a": "Use the HTTP(S) Test Script Recorder with a proxy, or import from a browser's HAR/Blazemeter recorder. Then clean the recorded plan: remove static noise, correlate and parameterize, and add assertions.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "Difference between the JSON Extractor and JSON Path Assertion?",
+   "a": "The extractor pulls a value into a variable (`$.data.id`) for later use, while the assertion verifies that a path or value exists. Often both are used on login responses.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read aggregate report columns in JMeter?",
+   "a": "It shows samples, average, median, 90/95/99% lines, min/max, error %, throughput and KB/sec per sampler. The percentile lines are the key SLA metrics, while average and max add context.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Logic Controllers such as If, Loop, Transaction and Throughput Controller?",
+   "a": "They control execution flow: If runs a branch conditionally, Loop repeats samplers, Transaction Controller groups steps into one reported business transaction, and Throughput Controller sends a percentage of iterations through a path.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Transaction Controller used for?",
+   "a": "It groups multiple samplers into a single transaction so you get a total time per business step like 'Checkout'. Enable 'Generate parent sample' to report the group only, and be aware timers inside inflate its time.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Constant Timer and Constant Throughput Timer?",
+   "a": "Constant Timer adds a fixed delay per request, so throughput depends on response time. Constant Throughput Timer tries to pace samples to a target per minute, giving more control over RPS, though it paces per-thread plan sampling and needs enough threads.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Concurrency Thread Group or Ultimate Thread Group?",
+   "a": "Plugin thread groups from JMeter Plugins that allow flexible load shapes: a target concurrency with steps, holds and ramp-down. They suit staged tests better than the basic Thread Group.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure JMeter properties and pass values from the CLI?",
+   "a": "Use `-Jusers=50` and read it in the plan with `${__P(users,10)}`. This allows the same `.jmx` to run with different load in CI without editing the file.",
+   "topic": "JMeter CLI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune JMeter's heap for large tests?",
+   "a": "Set JVM options with the `HEAP` environment variable or in `jmeter` script, e.g. `HEAP='-Xms1g -Xmx4g'`. Also reduce listeners, avoid saving response data, and use non-GUI mode to prevent the load generator becoming the bottleneck.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do distributed testing in JMeter?",
+   "a": "Set up controller and worker (formerly master/slave) nodes with RMI, then start with `jmeter -n -t plan.jmx -R host1,host2`. Each worker runs the full thread count, so total load is threads × workers; secure RMI/SSL setup per current documentation.",
+   "topic": "JMeter",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create k6 stages for ramp-up?",
+   "a": "`export const options = { stages:[{duration:'2m',target:100},{duration:'5m',target:100},{duration:'1m',target:0}] };` ramps up, holds and ramps down.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "What are k6 scenarios and executors?",
+   "a": "Scenarios define independent workloads in `options.scenarios`, each with an executor such as `constant-vus`, `ramping-vus`, `constant-arrival-rate`, `ramping-arrival-rate` or `per-vu-iterations`. They allow mixing workload types and startTimes in a single test.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between closed and open workload models in k6?",
+   "a": "Closed models (VU-based executors) start a new iteration only after the previous completes, so slow responses reduce the request rate. Open models (arrival-rate executors) start iterations at a fixed rate regardless of response time, better mimicking independent users.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define thresholds that fail a CI run?",
+   "a": "`thresholds:{ http_req_failed:['rate<0.01'], http_req_duration:['p(95)<500','p(99)<1000'] }`. If a threshold is breached, k6 exits with a non-zero code, failing the pipeline. Use `abortOnFail` to stop early.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you parameterize data in k6?",
+   "a": "Load files with `SharedArray` and `open()` in the init stage, e.g. `const users = new SharedArray('u', ()=>JSON.parse(open('./users.json')))`, then pick by `__VU` or random. SharedArray avoids duplicating data per VU in memory.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle auth tokens and correlation in k6?",
+   "a": "Extract from a response with `res.json('token')` or regex, then set `headers:{ Authorization: `Bearer ${token}` }`. Get a token in `setup()` for shared use or per-VU in the default function when tokens are user-specific.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you group requests and tag metrics in k6?",
+   "a": "Use `group('checkout', ()=>{...})` for logical blocks and `tags:{ name:'GetProduct' }` on requests to avoid high-cardinality URLs in metrics. Thresholds can filter on tags like `http_req_duration{name:GetProduct}`.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you output k6 results to external systems?",
+   "a": "Use `--out` for JSON, CSV, InfluxDB, Prometheus remote write, Datadog and others, or stream to Grafana Cloud k6; outputs vary by version so check current documentation. Dashboards in Grafana show live trends.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the k6 handleSummary function?",
+   "a": "An exported function that receives the end-of-test data and returns a map of outputs, e.g. writing `summary.json` or an HTML report. It customizes reporting without external tools.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "What is k6 browser or xk6 extensions?",
+   "a": "k6 browser module enables browser-level tests with Chromium for frontend metrics (Web Vitals), and xk6 builds custom k6 binaries with extensions (e.g. Kafka, SQL). Check current documentation for module status.",
+   "topic": "k6",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare JMeter and k6.",
+   "a": "JMeter is GUI-driven with a huge protocol/plugin ecosystem but heavier on resources and XML plans. k6 is code-first, lightweight (Go), great for version control and CI, with fewer protocols out of the box. Choose by team skills and protocol needs.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate JMeter in CI/CD?",
+   "a": "Run `jmeter -n` from the pipeline (e.g. Jenkins, GitHub Actions or Maven/Taurus), parse the JTL for error rate and percentiles, fail on SLA breaches and publish the HTML report as an artifact. Use property overrides for environment URLs.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate k6 in GitHub Actions?",
+   "a": "Use `grafana/setup-k6-action` and `grafana/run-k6-action` or run `k6 run`. Thresholds determine pass/fail; upload summary output or send metrics to a backend. Run quick smoke loads on PRs and heavier tests nightly.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Taurus (bzt)?",
+   "a": "A wrapper that runs JMeter, k6, Gatling and others from simple YAML configs, adds pass/fail criteria and reporting, and eases CI integration. Check current documentation for tool-specific support.",
+   "topic": "Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What server-side metrics should you monitor during a test?",
+   "a": "CPU, memory, GC, disk I/O, network, thread and connection pool usage, DB slow queries/locks, queue depth, and application metrics. Correlate them with client-side response times to locate the bottleneck.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a smoke, average-load and breakpoint test?",
+   "a": "A smoke test uses minimal load to verify the script and system work. Average-load validates typical traffic; a breakpoint test increases load progressively until failure to find maximum capacity. k6 documentation uses this terminology.",
+   "topic": "Test types",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you identify whether the bottleneck is the application, DB or network?",
+   "a": "Compare response time breakdowns (connect, TTFB, download), look at server CPU/memory, DB query timing and pool waits, and run isolated tests (e.g. a DB-only workload). Distributed tracing and APM tools help follow a slow request across tiers.",
+   "topic": "Bottlenecks",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a rising response time with flat throughput typically indicate?",
+   "a": "The system has saturated: requests are queuing, so adding load only increases latency. Look at the limiting resource such as thread pool, DB connection pool, CPU or a lock.",
+   "topic": "Analysis",
+   "level": "Mid"
+  },
+  {
+   "q": "What indicates a memory leak in a soak test?",
+   "a": "Heap or process memory grows steadily across the run without returning after GC, with response times degrading and eventual OOM or restarts. Capture heap dumps and compare snapshots.",
+   "topic": "Analysis",
+   "level": "Mid"
+  },
+  {
+   "q": "What are caching effects in load tests and how do you avoid misleading results?",
+   "a": "Repeating the same request or data hits warm caches, so results look better than reality. Use varied parameter data, include cold-start runs and decide deliberately whether CDN and cache hits are in scope.",
+   "topic": "Test design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is warm-up and why include it?",
+   "a": "An initial period lets JIT compilation, caches, connection pools and autoscalers reach steady state. Exclude it from the measured window or report it separately.",
+   "topic": "Test design",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you treat errors during a load test?",
+   "a": "Track error rate by type: HTTP 5xx, timeouts, connection resets, assertion failures. Always validate response content, since fast 200s that carry error pages inflate throughput misleadingly.",
+   "topic": "Analysis",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test third-party dependencies under load?",
+   "a": "Stub or virtualize them (WireMock, mock servers) to avoid hitting real services or incurring cost, and inject realistic latency and error rates. Include real calls only with a vendor's written permission and sandbox.",
+   "topic": "Test design",
+   "level": "Mid"
+  },
+  {
+   "q": "What reporting would you give stakeholders after a performance test?",
+   "a": "A summary of goals vs results (percentiles, throughput, errors), graphs over time, bottlenecks found with evidence, environment and workload details, risks and recommendations, plus comparison to the baseline. Keep a technical appendix.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the JMeter HTML dashboard show?",
+   "a": "Generated with `-e -o`, it includes APDEX, request summary, statistics table with percentiles, response time over time, throughput, active threads and error breakdown charts. It's built from the JTL results.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is APDEX?",
+   "a": "Application Performance Index: a score from 0 to 1 based on satisfied (under threshold T), tolerating (T to 4T) and frustrated requests. JMeter uses default thresholds that you can adjust in config.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common mistakes when running load tests from a laptop?",
+   "a": "The generator's CPU, memory or network can become the bottleneck, wifi adds noise, and GUI mode skews results. Use dedicated, monitored load generators close to the target and check generator CPU stays below about 70-80%.",
+   "topic": "Test design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is coordinated omission and why does it matter?",
+   "a": "It's a measurement bias where the load generator waits for slow responses and therefore doesn't record the requests that should have been sent during the stall, understating latency. Open-model (arrival-rate) tests and corrected recording help avoid it.",
+   "topic": "Analysis",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you determine the maximum sustainable throughput of a system?",
+   "a": "Run stepped load increases (or an arrival-rate ramp), find the highest rate where p95/p99 and error rate stay within SLO, and confirm with a steady hold at that rate. The knee in the latency curve marks saturation.",
+   "topic": "Capacity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you estimate the number of virtual users for a target of 1,000 RPS with 2s response and 3s think time?",
+   "a": "Using Little's Law, each user does one request per 5 s (0.2 RPS), so you need about 1,000 / 0.2 = 5,000 VUs, a closed-model estimate. An open model with `constant-arrival-rate` at 1,000 RPS would avoid this approximation.",
+   "topic": "Capacity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a performance test strategy for microservices?",
+   "a": "Test critical user journeys end to end and each service in isolation with stubs, monitor with distributed tracing, validate autoscaling and circuit breakers, test dependency failure with fault injection, and set per-service SLOs. Include contract-aware data and shared infra limits such as DB and broker.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you shift performance testing left?",
+   "a": "Run small, quick k6 or JMeter smoke/threshold tests on PRs, track key metrics per build, test components with local stubs, and keep larger scale tests in a staging pipeline. Add budgets that fail builds on regression.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you detect performance regressions between builds reliably?",
+   "a": "Run the same scripted load on a stable environment, compare percentiles and throughput with a baseline using statistical tolerance (several runs, not one), and alert beyond a defined delta. Noisy environments need more repetitions.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the impact of garbage collection on latency and how would you diagnose it?",
+   "a": "Long GC pauses create latency spikes visible in p99 and max. Enable GC logging or use JFR/async-profiler, check pause frequency and heap sizing, and correlate spikes with GC events. Tune allocation, heap and collector per current JVM documentation.",
+   "topic": "Bottlenecks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do database connection pools cause performance bottlenecks?",
+   "a": "If pool size is smaller than concurrent demand, threads wait for connections and latency rises while the DB looks idle; if it's too large, the DB suffers context switching and lock contention. Size using measured query time and concurrency, and monitor wait time.",
+   "topic": "Bottlenecks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you load test an API protected by rate limiting or WAF?",
+   "a": "Coordinate with the owners, use a dedicated allowlisted test environment or relaxed limits, and verify throttling behavior itself (429 handling, Retry-After). Never run high-volume tests against shared or production systems without approval.",
+   "topic": "Test design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are considerations for testing in production or with synthetic traffic?",
+   "a": "Use controlled low-risk load, tagged test accounts and data, feature flags, kill switches, monitoring and an agreed window. Ensure no real-user impact, fake side effects (payments, emails) and clean-up of data.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you correlate k6 or JMeter results with APM traces?",
+   "a": "Pass a test ID header or trace header on each request, tag metrics by scenario and build, and filter traces in the APM tool by that ID. This links slow client-side samples to the exact backend spans.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test WebSocket or streaming workloads?",
+   "a": "k6 has `k6/ws` and JMeter uses plugins for WebSocket. Measure connection time, message round trip, concurrent connections and server memory per connection, and model message rate and connection lifetime realistically.",
+   "topic": "Protocols",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you validate autoscaling behavior with load tests?",
+   "a": "Ramp or spike load and monitor scale-out latency, instance count, queue depth and response times during scaling; verify scale-in doesn't drop requests. Tune thresholds and cooldowns accordingly.",
+   "topic": "Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you load test a login endpoint that uses captchas or MFA?",
+   "a": "Disable or bypass those controls in a test environment with a feature flag or test tokens, or pre-generate valid sessions/tokens and load test downstream APIs. Test the controls separately to keep load realistic yet safe.",
+   "topic": "Test design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a performance budget?",
+   "a": "A set of limits (page weight, API p95, Web Vitals) that builds must stay within and that fail CI when exceeded. It makes performance an ongoing requirement rather than a one-time test.",
+   "topic": "Strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between front-end and back-end performance testing?",
+   "a": "Front-end focuses on browser metrics (LCP, CLS, INP, load time) measured with Lighthouse or WebPageTest; back-end focuses on server response, throughput and resource use under load with tools like JMeter and k6. A complete strategy covers both.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when the ramp-up period in a JMeter Thread Group is set to 0?",
+   "a": "All threads start at the same moment, creating a sudden spike. Use a realistic ramp such as users/second so the system isn't hit with an artificial thundering herd, unless you intend a spike test.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of a load generator and how many do you need?",
+   "a": "It's the machine running the virtual users. Use enough generators so none exceeds ~70-80% CPU or network capacity, and place them in regions that match user geography when latency matters.",
+   "topic": "Infrastructure",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install JMeter and k6?",
+   "a": "JMeter: install Java, download the binary archive and run `bin/jmeter`. k6: install with a package manager (e.g. `brew install k6`) or Docker image `grafana/k6`. Check current documentation for version requirements.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What file formats are used for JMeter results?",
+   "a": "JTL files in CSV or XML format record sample results, from which dashboards and custom analysis are generated. CSV is lighter and preferred for large runs.",
+   "topic": "JMeter",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can percentiles from different load generators not simply be averaged?",
+   "a": "Percentiles are not additive: the average of two p95 values is not the p95 of the combined data. Merge raw samples or histograms (e.g. HdrHistogram, or the JTL files) and compute percentiles on the combined set.",
+   "topic": "Metrics",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you investigate a latency spike that appears only at p99 and only every few minutes?",
+   "a": "Correlate the timestamps with GC pauses, cron jobs, cache expiry, autoscaling events, connection recycling and DNS or TLS renegotiation. Use traces of the slowest requests and server metrics at fine resolution to find the periodic cause.",
+   "topic": "Analysis",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does connection reuse and TLS handshake cost affect load test results?",
+   "a": "If each iteration opens new connections, handshake time inflates response times and burns CPU on both ends, unlike real browsers that reuse keep-alive connections. Configure the tool to reuse connections where users would, and measure connect and TLS times separately (e.g. k6 `http_req_connecting`, `http_req_tls_handshaking`).",
+   "topic": "Test design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would you check if throughput plateaus while server CPU and DB are both idle?",
+   "a": "Suspect the load generator (CPU, sockets, threads), a client-side connection or thread limit, a server thread/connection pool cap, a rate limiter or a downstream dependency. Check generator health first, then queueing in load balancers and app pools.",
+   "topic": "Bottlenecks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between response time and service time in queueing terms?",
+   "a": "Service time is how long the server takes to process a request once it starts; response time includes queue wait as well. Near saturation, wait time grows nonlinearly, which is why latency spikes sharply as utilization approaches 100%.",
+   "topic": "Concepts",
+   "level": "Mid"
+  }
+ ]
+}

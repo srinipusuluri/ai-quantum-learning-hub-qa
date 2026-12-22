@@ -1,0 +1,115 @@
+{
+ "title": "API Testing with Postman & REST Assured — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which HTTP method is both safe and idempotent?",
+   "options": [
+    "GET",
+    "POST",
+    "PATCH",
+    "DELETE"
+   ],
+   "answer": 0,
+   "explain": "GET only reads data so it does not change server state and repeated calls have the same effect. DELETE is idempotent but not safe."
+  },
+  {
+   "q": "What does an HTTP 404 status code indicate?",
+   "options": [
+    "The server crashed with an internal error",
+    "The client is not authenticated",
+    "The request was successful but has no body",
+    "The requested resource was not found"
+   ],
+   "answer": 3,
+   "explain": "404 is a client error meaning the server cannot find the resource at the requested URL."
+  },
+  {
+   "q": "Which status code class indicates a server-side error?",
+   "options": [
+    "2xx",
+    "5xx",
+    "3xx",
+    "4xx"
+   ],
+   "answer": 1,
+   "explain": "5xx codes such as 500 and 503 mean the server failed to fulfil an apparently valid request."
+  },
+  {
+   "q": "In Postman, what is a pre-request script used for?",
+   "options": [
+    "Validating the response body against a schema once the response arrives",
+    "Running JavaScript before the request is sent, e.g. to set variables",
+    "Exporting the collection and environment to a JSON file before sharing",
+    "Scheduling the collection to run on a timer through a Postman monitor"
+   ],
+   "answer": 1,
+   "explain": "Pre-request scripts execute before sending, useful for dynamic data and auth setup; tests scripts run after the response."
+  },
+  {
+   "q": "What is the recommended way to pass an auth token from a login request to later requests in Postman?",
+   "options": [
+    "Copy it from the login response and paste it into each request's Authorization tab",
+    "Hardcode it as a string constant in the collection's pre-request script",
+    "Put it in the request URL path so the server reads it on each endpoint call",
+    "Save it to a variable in the login test script and reference it as {{token}}"
+   ],
+   "answer": 3,
+   "explain": "pm.environment.set in the login test script lets later requests use {{token}} dynamically."
+  },
+  {
+   "q": "Which REST Assured style is used to assert the status code?",
+   "options": [
+    "given().when().get(url).then().statusCode(200)",
+    "given().get(url).assertThat().status().isEqualTo(200)",
+    "Response.check(get(url)).statusIs(200).then()",
+    "given().statusCode(200).when().get(url).then()"
+   ],
+   "answer": 0,
+   "explain": "REST Assured uses the given/when/then pattern, with statusCode() in the then section for assertions."
+  },
+  {
+   "q": "What is contract testing intended to verify?",
+   "options": [
+    "That the UI renders identically across browsers and screen sizes",
+    "That the database schema matches the migration scripts in every environment",
+    "That a provider and its consumers agree on the request and response format",
+    "That the service meets the latency targets written into its signed SLA contract"
+   ],
+   "answer": 2,
+   "explain": "Contract tests, for example Pact, catch breaking interface changes between services without full end-to-end environments."
+  },
+  {
+   "q": "Which is a good negative test for a create-user POST endpoint?",
+   "options": [
+    "Send a valid payload and expect 201 Created with a Location header",
+    "Call the endpoint with GET and expect 200 with the list of users",
+    "Send a valid payload and assert only that the response time is fast",
+    "Omit a required field and expect a 400-level validation error"
+   ],
+   "answer": 3,
+   "explain": "Negative tests probe invalid input, missing fields, wrong types and duplicates to verify clear error handling."
+  },
+  {
+   "q": "What does the OWASP API Security risk 'Broken Object Level Authorization' describe?",
+   "options": [
+    "Users accessing other users' objects by changing an ID in the request",
+    "Users calling admin-only functions because role checks are missing",
+    "Clients setting fields like isAdmin through mass assignment in the body",
+    "Tokens that never expire, letting old sessions keep accessing objects"
+   ],
+   "answer": 0,
+   "explain": "BOLA happens when the API does not verify that the caller owns the object referenced by an ID, allowing data of others to be read or changed."
+  },
+  {
+   "q": "How would an API test help uncover SSRF?",
+   "options": [
+    "Send an oversized payload to see whether the server runs out of memory",
+    "Inject a script tag into a field and check whether it executes in the browser",
+    "Pass an internal address in a URL parameter and see if the server fetches it",
+    "Replay an expired token to check whether the server still accepts it"
+   ],
+   "answer": 2,
+   "explain": "SSRF lets an attacker make the server request internal resources; tests supply internal URLs such as localhost or metadata endpoints to the server-fetched parameter."
+  }
+ ]
+}

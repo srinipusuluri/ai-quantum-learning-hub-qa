@@ -1,0 +1,115 @@
+{
+ "title": "Playwright Test Automation — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does Playwright's auto-waiting do before performing a click?",
+   "options": [
+    "Waits a fixed timeout from the config before every action, even when the element is ready",
+    "Retries the whole test from the start whenever the element is not found",
+    "Waits until the element is attached, visible, stable and enabled",
+    "Polls the network until all pending requests finish, then clicks at once"
+   ],
+   "answer": 2,
+   "explain": "Playwright runs actionability checks and waits for them to pass before acting, removing the need for manual sleeps."
+  },
+  {
+   "q": "Which locator style does Playwright recommend as the most resilient to UI changes?",
+   "options": [
+    "User-facing locators such as getByRole and getByLabel",
+    "Absolute XPath expressions copied from DevTools",
+    "CSS selectors built from nth-child chains",
+    "Locators based on auto-generated class names"
+   ],
+   "answer": 0,
+   "explain": "getByRole and similar user-facing locators mirror how users and assistive tech see the page, so they survive markup refactors."
+  },
+  {
+   "q": "What is the purpose of the `projects` setting in playwright.config?",
+   "options": [
+    "To split one repository into workspaces, each with its own package.json file",
+    "To list the npm packages and browser binaries each test file needs installed",
+    "To tag tests as smoke or regression so the CLI can filter them by name",
+    "To run the same tests under different configurations such as browsers or devices"
+   ],
+   "answer": 3,
+   "explain": "Projects let one suite run against chromium, firefox, webkit, mobile emulation and so on with per-project options."
+  },
+  {
+   "q": "How do you take a screenshot of the full scrollable page in Playwright?",
+   "options": [
+    "Call page.pdf() and convert the first page of the PDF into an image",
+    "Call page.screenshot with the fullPage option set to true",
+    "Call locator('body').screenshot() with the scroll option enabled",
+    "Call page.screenshot after scrolling the page to the bottom first"
+   ],
+   "answer": 1,
+   "explain": "page.screenshot({ fullPage: true }) captures the entire scrollable page rather than just the viewport."
+  },
+  {
+   "q": "What happens when a locator matches more than one element and you call click on it?",
+   "options": [
+    "The first matching element in DOM order is clicked",
+    "Playwright throws a strict mode violation error and the action fails",
+    "Every matching element is clicked one after another",
+    "The last matching element is clicked, as jQuery would do"
+   ],
+   "answer": 1,
+   "explain": "Locators are strict by default for single-element actions, so ambiguity raises an error instead of guessing."
+  },
+  {
+   "q": "What does page.evaluate allow you to do?",
+   "options": [
+    "Evaluate assertions after the test and return a pass or fail result to the reporter",
+    "Run a Node.js function on the test runner with direct access to the page's live DOM objects",
+    "Measure the page's Core Web Vitals and return them as a performance score",
+    "Run JavaScript inside the browser page context and return a serializable result"
+   ],
+   "answer": 3,
+   "explain": "page.evaluate executes a function in the page, so it can read DOM or window values and return JSON-serializable data."
+  },
+  {
+   "q": "How do you reuse a logged-in state across many tests without logging in each time?",
+   "options": [
+    "Save storageState after login once and load it in later contexts",
+    "Copy the session cookie by hand into a beforeEach hook in every test file",
+    "Launch the browser with a flag that disables authentication checks",
+    "Keep one page open for the whole run and share it between all tests"
+   ],
+   "answer": 0,
+   "explain": "storageState persists cookies and local storage so new isolated contexts start already authenticated."
+  },
+  {
+   "q": "What is the main use of route.fetch() inside a page.route handler?",
+   "options": [
+    "Cancel the request and return a network error to the page",
+    "Send the request again from a separate browser context for comparison",
+    "Fetch the real response so you can modify it before fulfilling",
+    "Record the request and its response into a HAR file for later replay"
+   ],
+   "answer": 2,
+   "explain": "route.fetch() performs the actual request, letting you alter the real response and pass it on with route.fulfill."
+  },
+  {
+   "q": "Why does Playwright give each test its own browser context by default?",
+   "options": [
+    "Because a single browser process can only host one page at a time",
+    "So tests run one after another in a single worker, which is safer",
+    "So all tests can share localStorage and login state across the entire suite run",
+    "To isolate cookies, storage and sessions so tests do not affect each other"
+   ],
+   "answer": 3,
+   "explain": "Contexts are cheap, incognito-like profiles, giving full isolation without launching a new browser per test."
+  },
+  {
+   "q": "Which approach best prevents trace files from consuming excessive CI storage?",
+   "options": [
+    "Record traces only on first retry or on failure and retain them selectively",
+    "Record a trace for every test but compress them with gzip before uploading them",
+    "Turn off the HTML reporter and keep only the console list reporter output",
+    "Commit traces to the application repository so CI never has to store them"
+   ],
+   "answer": 0,
+   "explain": "Options like trace: 'on-first-retry' capture evidence only when it is useful, keeping artifacts small."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Azure DevOps & Pipelines — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the basic top-level structure of an Azure Pipelines YAML file?",
+   "options": [
+    "Triggers, a pool, then stages, jobs and steps",
+    "A flat list of shell scripts with no hierarchy",
+    "A set of Terraform modules with provider blocks",
+    "A single JSON array that contains only variables"
+   ],
+   "answer": 0,
+   "explain": "Pipelines define triggers, a pool, and stages containing jobs containing steps."
+  },
+  {
+   "q": "What is an agent pool?",
+   "options": [
+    "A saved set of work item queries for a team",
+    "A group of agents that can run pipeline jobs",
+    "A collection of branch policies for a repository",
+    "A bundle of feed views for package promotion"
+   ],
+   "answer": 1,
+   "explain": "Jobs target a pool and any available agent in it runs the job."
+  },
+  {
+   "q": "How do you require manual approval before deploying to production?",
+   "options": [
+    "Add a comment in the YAML header",
+    "Rename the stage to production",
+    "Add approval checks on the environment",
+    "Disable the pipeline trigger permanently"
+   ],
+   "answer": 2,
+   "explain": "Environment checks, such as approvals, gate deployment jobs targeting that environment."
+  },
+  {
+   "q": "Which are the four DORA metrics?",
+   "options": [
+    "Deployment frequency, build duration, test pass rate, uptime percentage",
+    "Build count, code coverage, open bug count, story points done",
+    "Sprint velocity, burndown, agent queue depth, test case count",
+    "Deployment frequency, lead time, failure rate, restore time"
+   ],
+   "answer": 3,
+   "explain": "DORA tracks delivery throughput and stability with those four measures."
+  },
+  {
+   "q": "How do you run a pipeline on a schedule in YAML?",
+   "options": [
+    "Add a trigger block with a timer: value set to nightly",
+    "Define a schedules block using a cron expression",
+    "Ask a teammate to press run each night manually",
+    "Create a variable group that is named schedule"
+   ],
+   "answer": 1,
+   "explain": "The schedules keyword with cron syntax triggers runs at set times."
+  },
+  {
+   "q": "What is the difference between compile-time and runtime variable syntax?",
+   "options": [
+    "${{ }} expands at runtime; $(var) at compile time",
+    "Both expand only after the pipeline run finishes",
+    "$(var) expands at runtime; ${{ }} at compile time",
+    "They differ only in letter case, not behavior"
+   ],
+   "answer": 2,
+   "explain": "Template expressions ${{ }} resolve when YAML is compiled; macro $(var) resolves at runtime."
+  },
+  {
+   "q": "What do upstream sources do in Azure Artifacts?",
+   "options": [
+    "Publish feed packages automatically out to public registries",
+    "Mirror Git repositories into the work item board",
+    "Delete older package versions on a fixed schedule",
+    "Let a feed pull and cache packages from public sources"
+   ],
+   "answer": 3,
+   "explain": "Upstream sources proxy and cache packages from sources like npmjs or NuGet.org."
+  },
+  {
+   "q": "Why pin GitHub Actions to a full commit SHA?",
+   "options": [
+    "A tag can be moved, but a SHA is immutable",
+    "SHAs make the action run faster",
+    "It lets the action skip permissions checks",
+    "It removes the need for secrets"
+   ],
+   "answer": 0,
+   "explain": "Pinning to a SHA prevents a compromised or changed tag from altering your workflow."
+  },
+  {
+   "q": "How do you design promotion across environments with immutable artifacts?",
+   "options": [
+    "Rebuild from source separately for every environment",
+    "Copy files between servers by hand at each stage",
+    "Build once, then deploy the same artifact to each stage",
+    "Patch the binary again after each deployment step"
+   ],
+   "answer": 2,
+   "explain": "Building once guarantees the tested artifact is what reaches production."
+  },
+  {
+   "q": "What is a good way to automate rollback after failed health checks?",
+   "options": [
+    "Wait for users to report the outage in a ticket",
+    "Run post-deploy checks and redeploy the last good build",
+    "Re-run the failed deployment job until health checks finally pass",
+    "Disable monitoring so that alerts stop firing"
+   ],
+   "answer": 1,
+   "explain": "Automated verification followed by redeploying the previous artifact limits impact."
+  }
+ ]
+}

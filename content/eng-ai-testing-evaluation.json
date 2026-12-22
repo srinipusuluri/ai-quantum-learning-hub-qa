@@ -1,0 +1,606 @@
+{
+ "title": "AI Testing & Evaluation — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "Why is testing AI systems different from traditional software?",
+   "a": "Outputs are probabilistic and open-ended, so exact-match assertions often fail. Testing relies on datasets, metrics, thresholds and statistical comparison alongside classic tests.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main layers of AI testing?",
+   "a": "Data tests, model evaluation, component and integration tests, end-to-end scenarios, safety and robustness tests and production monitoring.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a golden dataset?",
+   "a": "A curated set of inputs with expected outputs or grading criteria, used repeatedly to compare versions and catch regressions.",
+   "topic": "Datasets",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build a good evaluation set?",
+   "a": "Cover real user intents and edge cases, include hard and adversarial examples, label carefully, keep it separate from training and update it from production failures.",
+   "topic": "Datasets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data leakage in evaluation?",
+   "a": "Test examples seen during training or prompt tuning, inflating scores. Keep a truly held-out set and check overlap.",
+   "topic": "Datasets",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics are used for classification?",
+   "a": "Accuracy, precision, recall, F1, ROC-AUC and confusion matrices; choose by class balance and cost of errors.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics are used for regression?",
+   "a": "MAE, MSE, RMSE and R-squared, chosen by sensitivity to large errors and interpretability.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are precision and recall?",
+   "a": "Precision is the share of predicted positives that are correct; recall is the share of actual positives found. They trade off through the decision threshold.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is accuracy misleading?",
+   "a": "With imbalanced classes, a model predicting the majority class can score high accuracy while being useless. Use precision, recall or PR-AUC.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics evaluate retrieval?",
+   "a": "Recall@k, precision@k, MRR, nDCG and hit rate over labelled relevant documents.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a RAG system?",
+   "a": "Assess retrieval quality separately from generation: context relevance, answer faithfulness to context, answer relevance and citation accuracy.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is faithfulness or groundedness?",
+   "a": "Whether every claim in an answer is supported by the provided context, a key hallucination check in RAG.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are BLEU and ROUGE?",
+   "a": "N-gram overlap metrics for translation and summarisation. They are cheap but correlate weakly with quality for open-ended generation.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LLM-as-a-judge?",
+   "a": "Using a strong model with a rubric to score or compare outputs at scale. Calibrate against human ratings.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "What biases affect LLM judges?",
+   "a": "Position bias, verbosity bias, self-preference and sensitivity to prompt wording. Mitigate by swapping order, using rubrics and spot-checking with humans.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate with human reviewers?",
+   "a": "Write clear rubrics, train raters, measure inter-annotator agreement and sample strategically for cost.",
+   "topic": "Human",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is inter-annotator agreement?",
+   "a": "A measure, such as Cohen's kappa, of how consistently different reviewers label the same items, indicating rubric clarity.",
+   "topic": "Human",
+   "level": "Mid"
+  },
+  {
+   "q": "What is regression testing for AI?",
+   "a": "Running a fixed evaluation suite on each prompt, model or data change and failing the build when metrics drop beyond a threshold.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set pass/fail thresholds?",
+   "a": "Base them on baseline performance, business risk and metric variance; use confidence intervals so noise is not flagged as regression.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "Why run evaluations multiple times?",
+   "a": "Sampling randomness causes variance. Repeat runs or fix seeds and temperature to separate real change from noise.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is A/B testing for models?",
+   "a": "Randomly routing users between versions and comparing business and quality metrics with statistical significance.",
+   "topic": "Online",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is shadow testing?",
+   "a": "Running a candidate model on live traffic without serving its output, comparing results offline with no user risk.",
+   "topic": "Online",
+   "level": "Mid"
+  },
+  {
+   "q": "What is canary release?",
+   "a": "Sending a small share of traffic to a new version, monitoring, and expanding only if metrics hold.",
+   "topic": "Online",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is model drift?",
+   "a": "Degradation as production data or concepts change. Data drift is input change; concept drift is a change in the input-output relationship.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect drift?",
+   "a": "Compare feature distributions with PSI, KS tests or divergence measures and track performance when labels arrive.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you monitor in production?",
+   "a": "Latency, errors, cost, input and output distributions, quality scores, user feedback, safety flags and business KPIs.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is robustness testing?",
+   "a": "Checking behaviour under noise, typos, paraphrases, distribution shifts and adversarial perturbations.",
+   "topic": "Robustness",
+   "level": "Mid"
+  },
+  {
+   "q": "What is adversarial testing or red teaming?",
+   "a": "Deliberately attacking the system with jailbreaks, prompt injection and misuse to find failures before attackers do.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test for prompt injection?",
+   "a": "Run suites of malicious instructions in user input and retrieved content, checking that tools are not misused and secrets are not leaked.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test for hallucinations?",
+   "a": "Use questions with known answers, unanswerable questions, citation verification and faithfulness checks against sources.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test for bias and fairness?",
+   "a": "Evaluate metrics across groups, use counterfactual pairs, review disparities in error rates and document findings and mitigations.",
+   "topic": "Fairness",
+   "level": "Mid"
+  },
+  {
+   "q": "What fairness metrics exist?",
+   "a": "Demographic parity, equal opportunity, equalised odds and calibration across groups. They can conflict, so pick by context.",
+   "topic": "Fairness",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test toxicity and safety?",
+   "a": "Use toxicity classifiers, curated harmful-prompt sets and human review, tracking refusal rates and over-refusal.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test AI agents?",
+   "a": "Evaluate task success, tool-call correctness, step counts, cost and safety on scenario suites, with traces for debugging and mocked tools for repeatability.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is trajectory evaluation?",
+   "a": "Judging the sequence of agent steps and tool calls, not just the final answer, to catch lucky or wasteful paths.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you unit test LLM-powered code?",
+   "a": "Mock the model for deterministic logic, use property or schema checks on outputs, and keep a small live-model suite separate.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What are property-based checks for LLM output?",
+   "a": "Assertions such as valid JSON, length bounds, required fields, no PII or allowed values rather than exact text.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is snapshot testing's limit for AI?",
+   "a": "Exact snapshots break on harmless variation. Use semantic similarity or rubric scoring instead.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is semantic similarity scoring?",
+   "a": "Comparing embeddings of output and reference, using cosine similarity, to measure meaning rather than wording.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What tools are used for evaluation?",
+   "a": "Frameworks such as Ragas, DeepEval, promptfoo, LangSmith, TruLens and OpenAI Evals, plus MLflow and custom harnesses.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test performance and latency?",
+   "a": "Load test with realistic prompts, measure p50 and p95 latency, throughput and time to first token and track cost per request.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is test coverage for AI?",
+   "a": "Coverage of intents, languages, user segments, edge cases and failure modes in the evaluation set rather than code lines.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle flaky evaluations?",
+   "a": "Lower temperature, fix seeds, run multiple trials, use stable judges and set thresholds with tolerance.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between offline and online evaluation?",
+   "a": "Offline uses fixed datasets before release; online measures live behaviour with real users. Both are needed.",
+   "topic": "Online",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate explainability?",
+   "a": "Check that explanations such as feature importance are faithful and useful, using tools like SHAP and domain expert review.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test data pipelines for ML?",
+   "a": "Validate schemas, ranges, nulls and freshness, test transformations and compare training and serving features.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What documents should accompany an evaluation?",
+   "a": "Model cards, evaluation reports with datasets and metrics, known limitations and a changelog of results by version.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you turn production failures into tests?",
+   "a": "Log failing cases with consent, label the correct behaviour, add them to the regression suite and verify the fix.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you start evaluating a new AI feature?",
+   "a": "Define success criteria, build a small golden set from real examples, pick a few metrics, set a baseline, automate runs in CI and expand with production feedback.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a confusion matrix?",
+   "a": "A table of true and false positives and negatives per class, from which precision, recall and error patterns are derived.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the testing pyramid for AI applications?",
+   "a": "Many fast unit and component tests, fewer integration tests, and a smaller set of end-to-end evaluations on real model calls. Each layer catches different failures at different cost.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between verification and validation for AI?",
+   "a": "Verification checks the system meets its specification, while validation checks it solves the real user problem. A model can pass specs and still fail users.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure evaluation set coverage across user intents?",
+   "a": "Cluster production queries or list intents, sample proportionally and add rare but important cases, then track coverage per segment. Update it as usage changes.",
+   "topic": "Datasets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a held-out test set and why must it stay untouched?",
+   "a": "It is data never used for training or tuning, giving an unbiased performance estimate. Repeatedly tuning against it turns it into a validation set and inflates results.",
+   "topic": "Datasets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect benchmark contamination?",
+   "a": "Check for overlap between evaluation items and training data, test with paraphrased or newly written items, and compare performance on public versus private sets. Large gaps suggest contamination.",
+   "topic": "Datasets",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is synthetic test data and what are its risks?",
+   "a": "Test cases generated by an LLM or rules to expand coverage cheaply. Risks include low diversity, shared model blind spots and unrealistic phrasing, so mix with real data and review samples.",
+   "topic": "Datasets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is stratified sampling in evaluation?",
+   "a": "Sampling so each important subgroup, such as language or category, is represented in set proportions. It prevents averages from hiding weak segments.",
+   "topic": "Datasets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are F1 score and when would you use macro versus micro averaging?",
+   "a": "F1 is the harmonic mean of precision and recall. Micro averaging pools all instances and favours frequent classes, while macro averages per class and treats rare classes equally.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are ROC-AUC and PR-AUC?",
+   "a": "ROC-AUC measures ranking quality across thresholds using true and false positive rates, while PR-AUC uses precision and recall. PR-AUC is more informative for heavily imbalanced data.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is calibration and how is it measured?",
+   "a": "A calibrated model's predicted probabilities match observed frequencies. Reliability diagrams and expected calibration error quantify it.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is mean absolute error versus RMSE?",
+   "a": "MAE averages absolute errors and is robust to outliers, while RMSE squares errors and penalises large ones more. Choose based on how costly big misses are.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Goodhart's law in AI evaluation?",
+   "a": "When a metric becomes the target it stops being a good measure, so models and teams overfit to the benchmark or judge. Counter it with several metrics, held-out and refreshed test sets and periodic human review.",
+   "topic": "Methodology",
+   "level": "Mid"
+  },
+  {
+   "q": "What is perplexity?",
+   "a": "Perplexity measures how well a language model predicts text, as the exponentiated average negative log-likelihood. Lower is better, but it does not directly reflect usefulness or factuality.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is exact match versus F1 in question answering?",
+   "a": "Exact match requires the answer string to equal the reference, while token-level F1 gives partial credit for overlap. Neither handles valid paraphrases well.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are BERTScore and embedding-based metrics?",
+   "a": "They compare outputs and references using contextual embeddings rather than surface n-grams, capturing paraphrase similarity better than BLEU. They still can miss factual errors.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pointwise versus pairwise judging?",
+   "a": "Pointwise judging scores one output against a rubric, while pairwise picks the better of two. Pairwise is often more consistent; swap order to reduce position bias.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate a judge prompt?",
+   "a": "Compare judge scores to human labels on a held-out set, examine disagreements, test sensitivity to length and ordering, and version the judge prompt. Recalibrate when the judged model changes.",
+   "topic": "LLM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is self-consistency as a testing signal?",
+   "a": "Sampling several answers and checking agreement. Low agreement can flag uncertainty or hallucination, though consistent answers may still be wrong.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you separate retrieval failures from generation failures?",
+   "a": "Evaluate retrieval alone against labelled relevant documents, then check whether the answer is faithful to retrieved context. If the context lacks the answer it is retrieval; if it has it but the answer ignores it, it is generation.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test citation accuracy?",
+   "a": "Verify that each cited source exists, was retrieved, and actually supports the claim, using automated entailment checks plus human spot checks.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test a RAG system for unanswerable questions?",
+   "a": "Include questions whose answers are not in the corpus and check the system declines or says it does not know instead of inventing an answer.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write good annotation guidelines?",
+   "a": "Define each label with examples and edge cases, provide decision rules, pilot with a few annotators, and revise based on disagreements. Clear guidelines raise agreement.",
+   "topic": "Human",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Cohen's kappa?",
+   "a": "A statistic measuring agreement between two raters beyond chance, ranging from below zero to one. For more raters, Fleiss' kappa or Krippendorff's alpha are used.",
+   "topic": "Human",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a statistical significance test for model comparison?",
+   "a": "Methods such as bootstrap confidence intervals or paired tests check whether a score difference is likely real rather than noise. They matter more with small eval sets.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How big should an evaluation set be?",
+   "a": "Large enough that confidence intervals are narrower than the differences you need to detect, which depends on the metric and variance. Start with a few hundred diverse cases and grow it from failures.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a baseline and why do you need one?",
+   "a": "A baseline is a simple reference such as a rule-based system or previous model. Without it you cannot tell whether a new model is actually an improvement.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is error analysis?",
+   "a": "Manually categorising failures to find recurring patterns, then prioritising fixes by frequency and impact. It guides what to improve better than aggregate scores.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is interleaving in online testing?",
+   "a": "Mixing results from two rankers in one list and measuring which gets more clicks. It needs less traffic than classic A/B tests for ranking comparisons.",
+   "topic": "Online",
+   "level": "Mid"
+  },
+  {
+   "q": "What guardrail metrics should accompany an A/B test?",
+   "a": "Metrics such as latency, cost, error rate, safety violations and user complaints that must not regress even if the primary metric improves.",
+   "topic": "Online",
+   "level": "Mid"
+  },
+  {
+   "q": "How large should an evaluation set be?",
+   "a": "Large enough that the confidence interval around your metric is narrower than the differences you want to detect, which is often hundreds of examples per important slice. Small sets give noisy scores, so report intervals and avoid reading meaning into tiny gaps.",
+   "topic": "Methodology",
+   "level": "Mid"
+  },
+  {
+   "q": "What are PSI and KL divergence used for?",
+   "a": "Both quantify how much a feature or score distribution has shifted from a reference, such as training data. Thresholds trigger investigation or retraining.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test robustness to input perturbations?",
+   "a": "Apply typos, paraphrases, casing, formatting changes and noise to inputs, and measure output stability. Large swings indicate brittleness.",
+   "topic": "Robustness",
+   "level": "Mid"
+  },
+  {
+   "q": "What is out-of-distribution testing?",
+   "a": "Evaluating on inputs unlike the training or expected data to see how the system behaves, ideally degrading gracefully or abstaining.",
+   "topic": "Robustness",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test for data leakage in LLM outputs?",
+   "a": "Probe for memorised training data, system prompt disclosure and cross-user information, using targeted and adversarial prompts. Findings feed mitigations and filters.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is jailbreak testing and how is it automated?",
+   "a": "Attempting to bypass safety policies with crafted prompts. Automated approaches generate and mutate attack prompts at scale and score responses; results need human review.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test for bias in an LLM application?",
+   "a": "Compare outputs across demographic variants of the same prompt, measure disparities in quality or sentiment, and review qualitatively. Choose metrics aligned to the use case.",
+   "topic": "Fairness",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test tool-call correctness?",
+   "a": "Check that the right tool is chosen, arguments are valid, and results are handled properly, using mocked tools and recorded scenarios. Also test error and timeout paths.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate task completion for agents?",
+   "a": "Define success criteria and verify end state, such as a database change or created file, rather than only reading the transcript. Measure success rate, steps, cost and time.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make agent tests reproducible?",
+   "a": "Use sandboxed environments, mocked or recorded tool responses, fixed seeds, and multiple trials per scenario with aggregate pass rates.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is contract testing for LLM outputs?",
+   "a": "Asserting that output conforms to a schema or format, such as valid JSON with required fields, regardless of exact wording. It makes downstream integration reliable.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock LLM calls in unit tests?",
+   "a": "Replace the client with a stub returning canned responses, or record and replay real responses. It keeps tests fast and deterministic, but run separate live evals too.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a smoke test for an AI feature?",
+   "a": "A small, fast set of critical checks run after each deploy to confirm the feature works end to end. It catches obvious breakage early.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test prompt templates?",
+   "a": "Render them with representative and edge-case variables, check formatting and length limits, and run evals on the outputs. Include special characters and empty values.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you load test an LLM service?",
+   "a": "Simulate realistic concurrency and prompt sizes, measure latency percentiles, throughput, errors and cost, and find rate limits and saturation points.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is mutation testing in the AI context?",
+   "a": "Deliberately changing prompts or inputs, or injecting faults, to check whether your tests detect the change. It reveals weak or insensitive evaluations.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate summarisation?",
+   "a": "Check faithfulness to the source, coverage of key points, conciseness and fluency using rubrics, LLM judges and human review. ROUGE alone is insufficient.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate conversational quality across turns?",
+   "a": "Test multi-turn scenarios for context retention, consistency and goal completion, with simulated users or recorded dialogues and rubric-based scoring.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you document known limitations from testing?",
+   "a": "Record failure modes, unsupported inputs, performance by segment and residual risks in a model or system card, and share them with stakeholders.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a release readiness checklist for an AI feature?",
+   "a": "It covers eval results against thresholds, safety and bias testing, monitoring and alerting, rollback plan, documentation and sign-offs.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Matthews correlation coefficient?",
+   "a": "MCC is a single balanced score for binary classification using all confusion matrix cells, ranging from -1 to 1. It is more reliable than accuracy on imbalanced data.",
+   "topic": "Metrics",
+   "level": "Mid"
+  }
+ ]
+}

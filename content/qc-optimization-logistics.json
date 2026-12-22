@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Optimization & Logistics — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Which optimisation problems are the main focus of quantum optimisation research?",
+   "a": "Researchers focus on combinatorial problems such as MaxCut, travelling salesman, vehicle routing, scheduling, graph colouring and portfolio selection. These are often NP-hard, so no quantum algorithm is expected to solve them exactly in polynomial time. The realistic hope is better heuristics or modest polynomial speedups, which remain unproven in practice.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can quantum computers solve NP-hard problems efficiently?",
+   "a": "No evidence suggests they can solve NP-hard problems in polynomial time in the worst case, and most researchers believe BQP does not contain NP-complete problems. Quantum algorithms like Grover give at most a quadratic speedup for unstructured search. Practical gains, if any, would come from heuristics on specific instances.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a QUBO problem?",
+   "a": "Quadratic unconstrained binary optimisation asks for a binary vector x minimising x^T Q x. Many combinatorial problems can be rewritten in this form. It is the standard input format for quantum annealers and a convenient starting point for QAOA.",
+   "topic": "QUBO and Ising",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Ising model in optimisation?",
+   "a": "It is a model of spins s_i in {+1,-1} with energy sum J_ij s_i s_j + sum h_i s_i. Finding its ground state is NP-hard in general graphs. Optimisation problems are mapped to Ising Hamiltonians so that low energy corresponds to good solutions.",
+   "topic": "QUBO and Ising",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you convert between QUBO and Ising forms?",
+   "a": "Substitute x_i = (1 + s_i)/2 or (1 - z_i)/2 depending on the sign convention, which turns quadratic binary terms into spin products plus linear and constant terms. The constant offset does not affect the minimiser. The conversion is exact, so a problem can be moved between annealers and gate-based Hamiltonians.",
+   "topic": "QUBO and Ising",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you encode the MaxCut problem as an Ising Hamiltonian?",
+   "a": "For graph edges (i,j), the cost is sum over edges of (1 - Z_i Z_j)/2, which counts cut edges, so maximising cut means minimising sum Z_i Z_j. Each vertex is one qubit and its Z eigenvalue represents which partition it belongs to. MaxCut is a standard QAOA benchmark because the mapping is direct.",
+   "topic": "QUBO and Ising",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle equality constraints in a QUBO?",
+   "a": "Add a penalty term P*(sum a_i x_i - b)^2 that is zero only when the constraint holds. Choose P large enough that violating the constraint never pays but not so large that it overwhelms the objective. This expansion introduces dense couplings, which affects hardware embedding.",
+   "topic": "QUBO and Ising",
+   "level": "Mid"
+  },
+  {
+   "q": "How are inequality constraints handled in QUBO formulations?",
+   "a": "Introduce slack variables, often binary encoded, to turn the inequality into an equality and then penalise it. For example sum a_i x_i <= b becomes sum a_i x_i + s = b with s expressed in binary. This adds extra variables and thus qubits, increasing problem size.",
+   "topic": "QUBO and Ising",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is penalty weight selection a practical difficulty?",
+   "a": "Too small a weight lets the solver return infeasible solutions, while too large a weight compresses the effective energy gap for the true objective and exceeds the control precision of analogue hardware. The effect is a rugged landscape in which heuristics perform worse. Practitioners tune weights empirically or use bounds derived from the objective, and results are sensitive to this choice.",
+   "topic": "QUBO and Ising",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the precision limit of hardware couplings affect problem encoding?",
+   "a": "Annealers realise couplings with finite analogue precision and noise, so very large ratios between the largest and smallest coefficients get distorted. Large penalty terms exacerbate this. Problems may need coefficient rescaling or reformulation to keep the energy scale within the hardware range.",
+   "topic": "QUBO and Ising",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does quantum annealing work?",
+   "a": "The system starts in the ground state of an easy transverse-field Hamiltonian and is slowly evolved toward the problem Hamiltonian. If the evolution is slow enough, the adiabatic theorem says it stays in the ground state, which encodes the solution. In real devices, noise, finite temperature and finite anneal times mean the output is a distribution over low-energy states.",
+   "topic": "Annealing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the adiabatic theorem's relevance and the role of the spectral gap?",
+   "a": "Adiabatic evolution succeeds if the sweep is slow compared with the inverse square of the minimum energy gap between the ground state and first excited state. Hard problems can have exponentially small gaps, requiring exponentially long times. This is why annealing is not expected to solve NP-hard problems efficiently in general.",
+   "topic": "Annealing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is minor embedding?",
+   "a": "Hardware qubit graphs are sparse, so a logical variable with many couplings is represented by a chain of physical qubits strongly coupled together. Embedding finds such chains for a problem graph on the hardware graph. Long chains consume qubits and can break, which reduces the effective capacity for dense problems.",
+   "topic": "Annealing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a chain break and how is it handled?",
+   "a": "A chain break occurs when physical qubits in a chain end in different states, so the logical variable value is ambiguous. Common remedies are stronger chain coupling, majority-vote resolution and post-processing with classical local search. Increasing chain strength can in turn reduce the effective resolution for the problem terms.",
+   "topic": "Annealing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between quantum annealing and simulated annealing?",
+   "a": "Simulated annealing is a classical algorithm that uses thermal fluctuations to escape local minima, while quantum annealing uses quantum fluctuations such as tunnelling. Whether quantum annealing offers a scaling advantage on practical problems is debated. Studies have shown advantages on some specially constructed instances but classical algorithms are highly competitive generally.",
+   "topic": "Annealing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is diabatic or non-adiabatic annealing?",
+   "a": "It refers to fast sweeps and non-adiabatic dynamics that can exploit excited-state transitions to reach the ground state, or just sample low-energy states. Experiments on spin glass dynamics use this regime. It is a research topic with claims requiring careful comparison with classical dynamics.",
+   "topic": "Annealing",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the claim of quantum advantage in simulating spin-glass dynamics on annealers mean and how should it be read?",
+   "a": "Published work reported that an annealer simulated quantum dynamics of certain magnetic materials faster than some classical methods. These are physics simulations, not general optimisation, and classical approaches such as tensor network methods have since been proposed to challenge such claims. They should be read as demonstrations on a narrow task, and check current literature for the state of the debate.",
+   "topic": "Annealing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might an annealer give different results run to run?",
+   "a": "The process is stochastic because of thermal and quantum noise, so each anneal returns a sample. Users take many reads and pick the lowest-energy sample or analyse the distribution. Parameters such as anneal time, chain strength and embedding all change the outcome.",
+   "topic": "Annealing",
+   "level": "Mid"
+  },
+  {
+   "q": "How is QAOA applied to combinatorial optimisation problems?",
+   "a": "The Quantum Approximate Optimisation Algorithm prepares a state by alternating p layers of a cost-Hamiltonian evolution and a mixer evolution with tunable angles. A classical optimiser tunes the angles to minimise the expected cost. It is a hybrid, gate-based algorithm designed for NISQ devices.",
+   "topic": "Gate-based",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the QAOA mixer and cost unitaries?",
+   "a": "The cost unitary is exp(-i gamma H_C) which imprints phases proportional to solution cost. The mixer unitary exp(-i beta H_B), usually with H_B = sum X_i, moves amplitude between bitstrings. Alternating them builds interference that favours low-cost bitstrings.",
+   "topic": "Gate-based",
+   "level": "Mid"
+  },
+  {
+   "q": "How is QAOA related to quantum annealing?",
+   "a": "QAOA can be seen as a Trotterised discretisation of the adiabatic path with variational angles instead of a fixed schedule. As p goes to infinity with suitable angles it can reproduce adiabatic evolution. At small p it can behave differently and is not guaranteed to follow the annealing path.",
+   "topic": "Gate-based",
+   "level": "Mid"
+  },
+  {
+   "q": "What are known theoretical results on QAOA performance?",
+   "a": "For MaxCut on 3-regular graphs, p=1 QAOA has a proven approximation ratio bound above a trivial level but below the best classical algorithms such as Goemans-Williamson. Some results show that low-depth QAOA is limited by locality, for example on certain graph problems. Higher depth may do better, and it is an open question whether QAOA can beat classical algorithms in practice.",
+   "topic": "Gate-based",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the parameter concentration phenomenon in QAOA?",
+   "a": "For certain problem families, optimal angles for different instances of similar structure turn out to be close to each other. This allows transferring parameters from small instances, reducing the optimisation cost. It is empirical and theoretical for some classes, but not universal.",
+   "topic": "Gate-based",
+   "level": "Advanced"
+  },
+  {
+   "q": "What challenges limit QAOA on current hardware?",
+   "a": "Noise accumulates with circuit depth, particularly from two-qubit gates needed to implement the cost terms. Limited connectivity requires SWAP overhead after transpilation. Classical parameter optimisation is also difficult due to noisy cost evaluations and barren plateau-like landscapes.",
+   "topic": "Gate-based",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the CVaR objective in QAOA?",
+   "a": "Instead of the mean energy, CVaR-QAOA optimises the average of the best alpha fraction of sampled outcomes. Since the goal is to find one good bitstring, focusing on the best tail of samples can speed convergence. It is a heuristic modification shown to help in some benchmarks.",
+   "topic": "Gate-based",
+   "level": "Mid"
+  },
+  {
+   "q": "What is warm-start QAOA?",
+   "a": "Warm-start QAOA initialises the circuit using a classical solution, such as a relaxed continuous solution, instead of the uniform superposition, and adjusts the mixer accordingly. It can improve performance guarantees at low depth in some cases. Its benefit over simply using the classical solution is the subject of debate.",
+   "topic": "Gate-based",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a constraint-preserving mixer?",
+   "a": "It is a mixer whose evolution keeps the state inside the feasible subspace, such as an XY mixer preserving the Hamming weight, or mixers for permutations in TSP. This avoids penalty terms and wasted sampling on infeasible states. The cost is more complex, deeper circuits.",
+   "topic": "Gate-based",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Grover adaptive search relate to optimisation?",
+   "a": "It repeatedly uses Grover search with a threshold oracle that marks solutions better than the current best, lowering the threshold iteratively. It provides a quadratic speedup in oracle calls over brute-force search. It needs fault-tolerant hardware and a reversible implementation of the cost function.",
+   "topic": "Gate-based",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between annealing and gate-based approaches to optimisation?",
+   "a": "Annealers are analogue, restricted to Ising or QUBO form, and currently have thousands of qubits. Gate-based machines offer universal programmability and error-correction pathways but have fewer, noisier qubits. Which offers better optimisation performance is unresolved, and check current vendor documentation for capacities.",
+   "topic": "Gate-based",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the vehicle routing problem?",
+   "a": "It asks for the least-cost set of routes for a fleet of vehicles serving a set of customers from one or more depots, subject to constraints such as capacity and time windows. It generalises the travelling salesman problem and is NP-hard. It is a central logistics benchmark for quantum optimisation.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the travelling salesman problem?",
+   "a": "The TSP seeks the shortest tour that visits each city exactly once and returns to the start. It is NP-hard, but classical solvers like Concorde solve instances with thousands of cities optimally. This high bar makes quantum claims for TSP challenging.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you formulate TSP as a QUBO?",
+   "a": "Use binary variables x_{i,t} meaning city i is visited at position t. Add penalties ensuring each city appears once and each position holds one city, plus distance terms between consecutive positions. This needs n^2 variables for n cities, which grows fast.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is TSP a poor showcase of quantum advantage?",
+   "a": "The QUBO encoding uses n^2 qubits and heavy penalties, which yields a small feasible fraction of the space. Classical exact and heuristic solvers like Concorde and LKH handle very large instances. Quantum devices currently manage only tiny instances, so no advantage is shown.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "How can decomposition help solve large VRP instances with quantum hardware?",
+   "a": "Cluster customers into small groups, solve each routing subproblem with a quantum or hybrid solver, and combine results with classical logic. This fits the limited qubits of current devices. The quality then depends strongly on the classical decomposition, so ablation against classical-only solving of the subproblems is needed.",
+   "topic": "Routing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What extra constraints make real-world routing harder than textbook TSP?",
+   "a": "Time windows, vehicle capacities, heterogeneous fleets, driver rules, dynamic orders, traffic and pick-up and delivery precedence all add constraints. Each complicates QUBO encoding with more penalties and variables. Commercial classical solvers handle these with mature heuristics.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between static and dynamic routing and why does it matter for quantum solvers?",
+   "a": "Static routing plans all routes in advance, while dynamic routing updates as orders and traffic change in real time. Dynamic settings need fast low-latency solves, while quantum cloud access has queue and communication overhead. This is a barrier to using current quantum services for real-time dispatch.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is job-shop scheduling?",
+   "a": "It assigns jobs, each made of ordered operations, to machines to minimise makespan or similar measures with no overlap on machines. It is NP-hard and common in manufacturing. QUBO formulations use time-indexed binary variables, which scale poorly with horizon length.",
+   "topic": "Scheduling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is a time-indexed scheduling problem encoded in a QUBO?",
+   "a": "A binary variable x_{j,t} indicates that job j starts at time t. Penalties enforce that each job starts once and machine capacity is not exceeded, and the objective penalises completion time. Qubit count scales with jobs times time slots, so fine time resolution quickly overwhelms hardware.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the nurse rostering or workforce scheduling problem and its quantum relevance?",
+   "a": "It assigns staff to shifts subject to coverage, skill and rest constraints. It is combinatorial with many constraints, making it a candidate for QUBO or hybrid solvers. Classical constraint programming and integer programming solve realistic instances effectively, so quantum value is unproven.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do heavily constrained problems tend to perform poorly as QUBOs?",
+   "a": "Penalty encoding of many constraints makes the feasible region a tiny fraction of the search space and creates deep local minima. Annealers and QAOA then return infeasible samples most of the time. Native constraint handling in classical solvers is far more efficient here.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is airline gate or crew assignment and how does it relate to quantum optimisation?",
+   "a": "These are assignment and set-partitioning type problems of large scale, with high commercial value. They have been used as pilot applications with quantum or hybrid solvers. Classical mixed-integer programming with column generation is highly developed, so any quantum approach must beat that.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What supply chain problems have been proposed for quantum optimisation?",
+   "a": "Examples are network design, inventory allocation, warehouse layout, loading and bin packing, and production scheduling. They often involve discrete decisions and many constraints. Pilot studies exist, but published evidence of advantage over classical solvers is limited.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the bin packing problem?",
+   "a": "It asks how to place items of various sizes into the fewest fixed-capacity bins. It is NP-hard, and relevant to container loading and cloud scheduling. QUBO formulations need variables for each item-bin pair and penalties for capacity.",
+   "topic": "Supply chain",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is facility location formulated for quantum solvers?",
+   "a": "Binary variables select which facilities to open and assign customers to them, minimising fixed plus transportation costs. Capacity and assignment constraints are penalised in the QUBO. Practical models have many variables and continuous flows, so hybrid decomposition is usually necessary.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "How do uncertainty and stochastic demand affect quantum optimisation formulations?",
+   "a": "Stochastic programming creates many scenarios, multiplying variables and constraints in the formulation. Quantum approaches for sampling or two-stage problems are mostly theoretical. Classical stochastic programming and robust optimisation are mature, so claims of quantum benefit need rigorous testing.",
+   "topic": "Supply chain",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are traffic flow optimisation demos that use quantum annealers?",
+   "a": "Companies have demonstrated route assignment for fleets or buses on small networks using annealing hybrids. These show feasibility for small instances, not superiority to classical routing software. They are pilots and evaluations should consider solution quality, time, and cost against baselines.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do classical baselines matter in quantum optimisation research?",
+   "a": "Many classical heuristics and exact solvers are extremely strong, so comparing against a weak or untuned baseline overstates quantum performance. A credible claim needs the best classical solver tuned with equal effort on the same instances. Without it, the result cannot support advantage.",
+   "topic": "Baselines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What classical solvers should quantum optimisation be benchmarked against?",
+   "a": "Commercial and open-source MIP solvers, constraint programming, local search such as tabu or simulated annealing, specialised heuristics like LKH for routing, and GPU-based or digital annealers. The solver should be given the native problem formulation, not just the QUBO. Using QUBO for classical solvers may handicap them unfairly.",
+   "topic": "Baselines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time-to-solution and why is it used in benchmarking?",
+   "a": "Time-to-solution is the expected time to hit the optimum with a given probability, accounting for repeated runs. It accounts for success probability per run as well as runtime. It is standard in annealing benchmarks, though it requires known or best-known optima.",
+   "topic": "Baselines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between scaling advantage and constant-factor speedup?",
+   "a": "A scaling advantage means the quantum runtime grows more slowly with problem size, which would eventually win. A constant-factor speedup could be matched by faster classical hardware and may vanish. Benchmarks must test several sizes to distinguish them, and claims of speedup at one size are weak evidence.",
+   "topic": "Baselines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What pitfalls appear in benchmarking quantum optimisers?",
+   "a": "Typical problems include untuned or non-state-of-the-art baselines, small or easy instances, ignoring queueing and embedding time, tuning quantum parameters per instance while fixing classical ones, and reporting only the best run. Comparison should include end-to-end time, instance diversity, and statistical reporting. Independent reproduction helps credibility.",
+   "topic": "Baselines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are random instance families like Sherrington-Kirkpatrick used for?",
+   "a": "They are synthetic spin-glass problems with random couplings used to test solvers' scaling behaviour. They give controlled difficulty but may not reflect real logistics structure. Good practice includes both synthetic and industry-derived instances.",
+   "topic": "Baselines",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is optimality gap an important metric?",
+   "a": "It measures how far the solution cost is from the optimal or best-known bound, normalised. Business users care about solution quality within a given time. Reporting the gap alongside runtime allows fair comparison.",
+   "topic": "Baselines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of problem hardness and instance structure in quantum optimisation?",
+   "a": "Worst-case hardness does not mean typical instances are hard, and many industry instances have structure that classical heuristics exploit well. Quantum methods must be tested on instances that are hard for classical solvers to be meaningful. Phase transitions and critical constraint density tend to produce hard instances.",
+   "topic": "Baselines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hybrid quantum-classical solver?",
+   "a": "It combines classical decomposition, heuristics and a quantum subroutine, with the quantum device handling subproblems or sampling. Vendors provide services that automate this for large problems. Because classical parts do much of the work, careful ablation is needed to credit any quantum contribution.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is QAOA-in-QAOA or divide and conquer for large graphs?",
+   "a": "These methods partition a large graph into subgraphs solved by small QAOA instances and then merge them with a higher-level problem. They reduce qubit requirements so large instances can be approached on small devices. Approximation quality depends on the partitioning and the merging scheme.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum-inspired or digital annealer and how does it compare?",
+   "a": "These are classical hardware or algorithms, such as FPGA-based digital annealers or simulated bifurcation machines, designed to solve QUBO or Ising problems fast using massively parallel updates. They support dense connectivity, avoiding embedding overhead. They are strong competitors and serve as realistic baselines for annealers.",
+   "topic": "Hybrid",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are tensor-network or classical methods that challenge QAOA claims?",
+   "a": "Classical simulation techniques such as tensor networks and approximate simulators can reproduce low-depth QAOA on many instances, and other classical algorithms can compute the same optimum. This removes the basis for claims of advantage at those sizes. It shows why verification on classically hard regimes is necessary.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a quantum sample be used as a seed for classical local search?",
+   "a": "Low-energy quantum samples provide starting points that a classical local search refines into better solutions. This is common in annealer workflows as post-processing. The classical refinement often does much of the final improvement, which should be recognised in analysis.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What does variational mean in hybrid quantum optimisation?",
+   "a": "A parameterised quantum circuit is evaluated on the device, and a classical optimiser updates the parameters based on measured cost. The loop repeats until convergence. It is used in QAOA and VQE and suffers from noise and barren plateaus.",
+   "topic": "Hybrid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What qubit counts do optimisation devices offer?",
+   "a": "Annealing systems offer thousands of qubits with limited connectivity, while gate-based machines offer fewer but with higher gate flexibility. Numbers change rapidly, so check current vendor documentation. Raw qubit counts are not a good measure of problem size solvable because of connectivity and noise.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does connectivity affect solving dense optimisation problems?",
+   "a": "Sparse hardware graphs need SWAP gates or chains to realise couplings for dense problems, increasing depth or qubit use. Dense QUBOs like portfolio problems are therefore harder to run than sparse graph problems. Architectures with higher native connectivity, such as trapped ions, reduce this overhead.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the effect of noise on QAOA solution quality?",
+   "a": "Noise degrades the state towards a maximally mixed state, flattening the cost distribution and reducing the probability of sampling good solutions. At sufficient depth, results can be no better than random sampling. This limits useful p on current devices.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of error mitigation in quantum optimisation experiments?",
+   "a": "Mitigation methods such as readout correction and extrapolation improve estimates of cost expectation values, but sampling-based optimisation needs good bitstrings, not just accurate averages. Some mitigation does not improve the quality of the sampled bitstrings. Its benefit for optimisation is therefore more limited than for observable estimation.",
+   "topic": "Hardware",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Rydberg atom arrays and how do they relate to optimisation?",
+   "a": "Neutral atom arrays can natively encode maximum independent set problems on unit-disk graphs through the Rydberg blockade. This offers hardware-native optimisation without penalty encoding for suitable graphs. Experiments show promising results on small instances, but claims of advantage are still debated, so check the current literature.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the limitations of native encodings like maximum independent set on neutral atoms?",
+   "a": "They apply to graphs that match the geometry, such as unit-disk graphs, whereas general problems need embedding that can enlarge them. Classical algorithms for unit-disk MIS can be efficient in some regimes. Thus general logistics problems do not map directly.",
+   "topic": "Hardware",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the quadratic speedup from Grover for optimisation and why is it limited?",
+   "a": "Grover reduces brute-force search from N to about sqrt(N) oracle calls. Practical classical heuristics often outperform brute force by much more than quadratically on structured problems. Fault-tolerant overheads also eat into a quadratic gain, so advantage is not assured.",
+   "topic": "Theory",
+   "level": "Mid"
+  },
+  {
+   "q": "Is there a known exponential quantum speedup for optimisation?",
+   "a": "There are no widely accepted exponential speedups for general combinatorial optimisation. A recent line of theory, such as decoded quantum interferometry, proposes speedups for certain structured problems under specific assumptions. These are theoretical and need fault-tolerant machines, so treat them as research results.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the quantum approximate counting or Max-k-SAT hardness say about limits?",
+   "a": "Hardness of approximation results show that even classical approximation of some problems is NP-hard beyond certain ratios. If quantum algorithms could beat these ratios in general it would imply unlikely complexity collapses. So realistic goals are better heuristics or constants, not exact solutions.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between exact optimisation and approximation ratio?",
+   "a": "Exact optimisation requires the true best solution, while an approximation ratio guarantees solutions within a fixed fraction of optimal. QAOA analyses often report ratios for MaxCut. Industry users typically want good enough solutions fast, so practical performance matters more than worst-case ratios.",
+   "topic": "Theory",
+   "level": "Mid"
+  },
+  {
+   "q": "When might a business consider a quantum optimisation pilot?",
+   "a": "When it faces a hard combinatorial problem where current solvers are too slow or poor at relevant scale, and when it wants to build skills early. The pilot should be low cost with clear metrics and baselines. Expect learning outcomes rather than immediate production benefits.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What steps would you take to scope a quantum optimisation project?",
+   "a": "Define the business objective and constraints, assess whether the problem is large and hard enough that classical solvers struggle, and formulate it as a QUBO or other native form. Run strong classical baselines first, then test hybrid or quantum solvers on scaled-down and full instances. Report results honestly including failures.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What tools are used for formulating and running quantum optimisation problems?",
+   "a": "Libraries such as Qiskit Optimization, D-Wave Ocean, PennyLane and cloud vendor SDKs let you model problems and convert to QUBO or Ising forms. Some provide hybrid solver services. APIs change often, so check current documentation.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hybrid solver service in cloud platforms?",
+   "a": "It is a managed service that accepts large problems, applies classical heuristics and calls quantum hardware for parts. Users submit a model and a time limit and receive solutions. Performance claims should be validated against classical solvers on the same inputs.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you check solution feasibility for returned samples?",
+   "a": "Decode each sampled bitstring back into the original variables and verify every constraint in the original model, not just the QUBO energy. Compute the true objective and discard or repair infeasible solutions. Reporting the feasible fraction is an informative quality metric.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a low QUBO energy still mean a bad business solution?",
+   "a": "Penalty relaxations may allow slightly infeasible solutions to have lower energy than feasible ones, or the objective scaling may not reflect business cost. Decoded solutions might violate real-world rules. Always evaluate decoded solutions with the true objective and constraints.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of problem size in current quantum optimisation experiments?",
+   "a": "Demonstrations use tens to a few hundred variables for gate-based approaches and more for annealers, which classical solvers often handle in milliseconds. Real industrial problems are larger and more constrained. Scaling beyond toy sizes is the main challenge.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the importance of parameter tuning for annealers?",
+   "a": "Anneal time, chain strength, pause schedules and reverse annealing options can strongly affect results. Without tuning, results may be poor and conclusions unfair. A fair benchmark tunes classical heuristics with equal effort.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is reverse annealing?",
+   "a": "It begins from a classical candidate solution, partially increases the transverse field to explore nearby states, and then re-anneals. It is used to refine a known solution locally. It is a hybrid technique that depends on the quality of the starting solution.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What logistics problems are most often used in pilots?",
+   "a": "Fleet routing, container terminal and port scheduling, warehouse picking, and parcel delivery planning appear frequently. They have clear commercial value and discrete structure. The pilots are usually small scale and used to build capability.",
+   "topic": "Logistics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you assess the value of reducing a routing cost by one percent?",
+   "a": "Estimate annual operating spend on fuel, labour and vehicles and multiply by the achieved gain, then subtract costs of quantum access and integration. Compare against what better classical tuning or data could provide. Often the gain from improved forecasting or data quality exceeds optimiser differences.",
+   "topic": "Logistics",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is data quality important for optimisation pilots?",
+   "a": "Optimisers rely on accurate distance, demand and time estimates, and errors propagate to solutions. Improvements from quantum solvers may be small compared with errors in inputs. Good pilots establish data pipelines first.",
+   "topic": "Logistics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the maximum independent set problem and why is it relevant to logistics?",
+   "a": "It asks for the largest set of vertices with no two adjacent, relevant to conflict-free scheduling and resource assignment. It is NP-hard and is a native fit for Rydberg atom hardware. Direct use in logistics depends on conflict graphs being mappable to supported geometries.",
+   "topic": "Logistics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the graph colouring problem and how does it relate to scheduling?",
+   "a": "It assigns colours to vertices so adjacent vertices differ, using minimal colours, and models timetabling and frequency assignment. It can be encoded in QUBO with variables per vertex-colour pair. Classical heuristics like DSATUR are strong competitors.",
+   "topic": "Logistics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the barren plateau problem for optimisation circuits?",
+   "a": "For sufficiently expressive or deep random parameterised circuits, gradient variance decays exponentially with qubit count, making optimisation intractable. It can also be induced by noise and by global cost functions. Structured ansatze like QAOA avoid some but not all cases.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the overlap gap property and why does it matter for QAOA?",
+   "a": "It is a structural property of solution spaces of some random problems in which near-optimal solutions are clustered with gaps between clusters. It has been used to prove that algorithms with certain locality, including low-depth QAOA, cannot reach optimal values on some instances. It limits what low-depth local algorithms can achieve.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does hardness of local Hamiltonian problems relate to optimisation?",
+   "a": "Finding ground states of general local Hamiltonians is QMA-hard in the quantum case and NP-hard for classical Ising. So no efficient general algorithm is expected, quantum or classical. Quantum approaches aim at heuristic gains on special structure.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between sampling and optimisation tasks for quantum devices?",
+   "a": "Sampling tasks like random circuit sampling produce a distribution hard for classical devices to reproduce, while optimisation requires finding one good solution. Evidence of advantage exists mainly for sampling tasks without direct business use. Transferring that advantage to useful optimisation is unproven.",
+   "topic": "Theory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the honest summary of quantum optimisation's maturity today?",
+   "a": "It is exploratory. Research prototypes and pilots exist, with small-scale demonstrations and ongoing theoretical work. Strong classical competition means practical advantage has not been demonstrated, so claims should be examined carefully.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is hybrid quantum-classical workflow latency and why does it matter?",
+   "a": "Variational algorithms need many iterations, each involving circuit submission, queueing and readout, which can take significant wall-clock time on cloud hardware. This overhead may dominate runtime for small problems. Techniques like sessions or batched execution reduce but do not remove it.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a spin glass?",
+   "a": "A spin glass is a disordered magnetic system with competing interactions and many local energy minima, making ground states hard to find. Ising spin glasses are canonical hard optimisation benchmarks. Annealing research often uses them as test cases.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is quantum tunnelling's supposed advantage in annealing?",
+   "a": "Quantum tunnelling lets the system pass through narrow, tall energy barriers that thermal hopping would struggle to cross. It could help on landscapes with tall thin barriers. On many landscapes with wide barriers, classical thermal methods do equally well.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you present quantum optimisation results to avoid overclaiming?",
+   "a": "State problem sizes, the classical baselines and tuning, measured wall-clock including overheads, success metrics and variance across instances. Separate hardware results from simulation and avoid extrapolating to larger sizes without evidence. Acknowledge limits and say that no general advantage is established.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a heuristic and an exact algorithm?",
+   "a": "An exact algorithm guarantees an optimal solution, though possibly after long runtime, while a heuristic aims for good solutions without guarantee. Annealing and QAOA are heuristics. In industry, high-quality heuristic answers are usually acceptable.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do logistics firms care about optimisation?",
+   "a": "Small percentage gains in routing, loading and scheduling translate into large cost and emission savings at scale. This is why even uncertain technologies get attention. It also explains the competitive classical solver market that quantum must beat.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the effect of embedding overhead on effective problem size?",
+   "a": "A fully connected problem of n variables needs roughly n^2 physical qubits on sparse hardware in the worst case, so a device with thousands of qubits may host only a limited number of dense variables. Sparse problems fare better. Always report both logical and physical qubit counts.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the first thing to do when someone proposes a quantum solution to a logistics problem?",
+   "a": "Ask for the problem size, constraints and what the current classical solver achieves, and then see whether the problem is actually hard. Many problems are solved well by existing tools. This framing prevents spending on quantum where it is not needed.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a good pilot success criterion look like?",
+   "a": "Define measurable targets such as solution quality at a fixed time budget or cost per solve versus the incumbent solver. Include reproducibility and integration effort. Also record learning and capability outcomes, since advantage may not be achieved.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Can quantum speedups for optimisation be expected through quantum Monte Carlo or sampling of Gibbs distributions?",
+   "a": "Quantum algorithms for preparing Gibbs states and speeding up simulated annealing-style sampling give polynomial speedups under assumptions on mixing. Classical methods like parallel tempering are strong. These results are theoretical and require fault-tolerant devices.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a combinatorial explosion?",
+   "a": "It is the rapid growth of the number of possible configurations as variables increase, for example 2^n for n binary variables. It makes brute-force search infeasible even for moderate sizes. It motivates heuristics and possibly quantum methods.",
+   "topic": "Overview",
+   "level": "Beginner"
+  }
+ ]
+}

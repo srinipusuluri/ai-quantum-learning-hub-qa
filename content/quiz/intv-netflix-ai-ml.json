@@ -1,0 +1,115 @@
+{
+ "title": "Netflix AI/ML Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does matrix factorisation do in a recommender system?",
+   "options": [
+    "Clusters users into groups by their demographic attributes",
+    "Learns user and item vectors whose dot product fits ratings",
+    "Ranks items by popularity within each genre and each region",
+    "Builds a graph linking items that are often watched together"
+   ],
+   "answer": 1,
+   "explain": "Latent factors for users and items capture preferences, and their dot product predicts affinity."
+  },
+  {
+   "q": "What is a two-tower model?",
+   "options": [
+    "Two identical models whose predictions are averaged together",
+    "A model trained in two phases, first pretraining then fine-tuning",
+    "A cascade where a second model reranks the first model's output",
+    "Separate user and item encoders mapped into a shared space"
+   ],
+   "answer": 3,
+   "explain": "Independent towers let item embeddings be precomputed and searched with approximate nearest neighbour lookup."
+  },
+  {
+   "q": "What is the explore-exploit trade-off?",
+   "options": [
+    "Choosing between batch and streaming pipelines for features",
+    "Balancing training time against inference latency for a model",
+    "Balancing known good items against trying uncertain ones",
+    "Trading model accuracy for lower storage and serving costs"
+   ],
+   "answer": 2,
+   "explain": "Pure exploitation can lock in stale knowledge, while exploration gathers information at some short-term cost."
+  },
+  {
+   "q": "Why is click-through rate alone an insufficient objective for a streaming recommender?",
+   "options": [
+    "Clicks can reflect catchy artwork, not satisfaction or viewing",
+    "Clicks are too sparse in streaming logs to train any useful model",
+    "CTR cannot be measured per user, only across the whole service",
+    "CTR tends to be identical across variants, so tests come out flat"
+   ],
+   "answer": 0,
+   "explain": "Optimising clicks can hurt long-term satisfaction, so engagement quality and retention metrics matter too."
+  },
+  {
+   "q": "What is interleaving in online experimentation?",
+   "options": [
+    "Mixing two rankers' results in one list shown to each user",
+    "Alternating the model version every hour for all users at once",
+    "Splitting users into two groups that each see only one ranker",
+    "Randomly shuffling training labels to test for overfitting"
+   ],
+   "answer": 0,
+   "explain": "Interleaving is highly sensitive because each user sees both rankers, needing far fewer samples than a classic A/B test."
+  },
+  {
+   "q": "What is the purpose of negative sampling when training on implicit feedback?",
+   "options": [
+    "Removing inactive users who have never watched anything",
+    "Duplicating positive examples to balance the label counts",
+    "Using sampled unwatched items as negatives",
+    "Down-weighting popular items so that niche titles get shown"
+   ],
+   "answer": 2,
+   "explain": "Implicit data only has positives, so sampled unobserved items serve as negatives for efficient training."
+  },
+  {
+   "q": "What does CUPED do in A/B testing?",
+   "options": [
+    "Removes outlier users from both groups to stabilise metrics",
+    "Allows many metrics to be tested without multiple-comparison issues",
+    "Stops experiments early once the results reach significance",
+    "Uses pre-experiment data as a covariate to reduce metric variance"
+   ],
+   "answer": 3,
+   "explain": "Adjusting by a correlated pre-period metric reduces noise, shortening the time needed to detect an effect."
+  },
+  {
+   "q": "What is counterfactual (off-policy) evaluation used for?",
+   "options": [
+    "Evaluating a model on its own training data before release",
+    "Estimating a new policy's value from another policy's logs",
+    "Running a new policy on live traffic for a short trial period",
+    "Comparing two policies by their offline training loss values"
+   ],
+   "answer": 1,
+   "explain": "Techniques like inverse propensity weighting allow offline estimates of a new policy before live testing."
+  },
+  {
+   "q": "What is the difference between precision@k and recall@k?",
+   "options": [
+    "Precision@k: share of top k that is relevant; recall@k: share of relevant items found in top k",
+    "Precision@k: share of relevant items found in top k; recall@k: share of top k that is relevant",
+    "Precision@k counts all items shown; recall@k counts only the first",
+    "Precision@k measures ranking order; recall@k ignores the top k"
+   ],
+   "answer": 0,
+   "explain": "Precision@k looks at list purity; recall@k looks at coverage of the relevant set."
+  },
+  {
+   "q": "Why is statistical significance different from practical significance?",
+   "options": [
+    "Practical significance is just a stricter p-value threshold",
+    "Statistical significance implies the effect is large enough to matter",
+    "A tiny effect can be significant with big samples yet not matter",
+    "Practical significance only applies when samples are small"
+   ],
+   "answer": 2,
+   "explain": "With big samples even trivial lifts yield low p-values, so effect size and cost-benefit must also be judged."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Redis — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "Why can fork latency cause problems with persistence?",
+   "a": "Forking a process with a large memory footprint copies page tables and can pause the main thread for tens or hundreds of milliseconds, particularly on virtualised hosts. Copy-on-write also inflates memory during snapshots. Mitigate by keeping instance sizes moderate and leaving memory headroom.",
+   "topic": "Persistence",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the default Redis port and how do you connect with the CLI?",
+   "a": "The default port is 6379. Use redis-cli -h host -p 6379 -a password, then commands like PING, which returns PONG. In production prefer ACL usernames and TLS flags rather than command-line passwords.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between GET on a missing key and EXISTS?",
+   "a": "GET returns nil for a missing key, so a nil reply can mean missing but cannot distinguish an empty string from absence in some clients. EXISTS returns the count of the given keys that exist, 1 or 0 for a single key. Use EXISTS when only presence matters.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SETEX, SET with EX and PERSIST?",
+   "a": "SETEX is the older command to set a value with TTL, and SET with EX supersedes it with extra options like NX, XX and GET. PERSIST removes an existing TTL so the key lives forever. Writing a key with plain SET clears any existing TTL, a common surprise.",
+   "topic": "Data structures",
+   "level": "Mid"
+  },
+  {
+   "q": "What attack vectors exist against exposed Redis instances?",
+   "a": "Unauthenticated Redis can be abused via CONFIG SET dir and dbfilename to write files, such as SSH keys or cron jobs, or to load malicious modules. Mitigate with network isolation, ACLs, disabling or renaming dangerous commands, TLS and running as a non-privileged user. Keep versions patched.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does LPUSH versus RPUSH do and what are LRANGE indexes?",
+   "a": "LPUSH inserts at the head of a list and RPUSH at the tail. LRANGE key 0 -1 returns the whole list, with negative indexes counting from the end. Both pushes are O(1), but LRANGE over a huge list is O(N).",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is KEYS * discouraged in production and what is the alternative?",
+   "a": "KEYS scans the entire keyspace in a single blocking call, which stalls the single-threaded server on large datasets. Use SCAN with a cursor and COUNT hint to iterate incrementally. SCAN may return duplicates, so clients must tolerate them.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the cluster bus and how does gossip detect failures?",
+   "a": "Nodes talk over a second TCP port (client port plus 10000) using a binary gossip protocol. Nodes mark others PFAIL after node timeout, and a majority of primaries reporting it promotes the state to FAIL. Large clusters increase gossip traffic, so check current documentation for scale guidance.",
+   "topic": "Cluster",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between SAVE, BGSAVE and BGREWRITEAOF?",
+   "a": "SAVE blocks the server while writing an RDB, BGSAVE forks to snapshot in the background, and BGREWRITEAOF forks to compact the append-only file. Only one of these child operations should run at a time, and Redis schedules them to avoid overlap. Production uses the background variants.",
+   "topic": "Persistence",
+   "level": "Mid"
+  },
+  {
+   "q": "Name the core Redis data types and one use for each.",
+   "a": "Strings for counters and cached values, hashes for objects, lists for queues, sets for unique members like tags, sorted sets for leaderboards, bitmaps and HyperLogLog for compact analytics, geospatial indexes for location lookups and streams for event logs. Choosing the right structure is central to good Redis design.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does INCR do and why is it useful?",
+   "a": "INCR atomically increments an integer string value by one, creating it as 0 if missing. It is used for counters, rate limits and id generation without race conditions. INCRBY and INCRBYFLOAT handle other step sizes.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Redis and why is it fast?",
+   "a": "Redis is an in-memory data structure store used as a cache, database, message broker and queue. It is fast because data lives in RAM, operations are simple and executed on a single main thread without lock contention, and it uses efficient encodings and an event loop with I/O multiplexing. Persistence is optional and done asynchronously.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should you store web sessions in Redis?",
+   "a": "Store session data as a hash or serialised string keyed by session id, with a TTL refreshed on activity. Enable persistence or replicas if losing sessions is unacceptable. Keep payloads small and secure the session id.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle slow subscribers and client output buffers?",
+   "a": "Each client has an output buffer limit, configured by client-output-buffer-limit for pubsub and replica classes. A subscriber that cannot keep up gets disconnected once limits are hit, protecting memory. Use streams with consumer groups for consumers that need backpressure.",
+   "topic": "Pub/Sub",
+   "level": "Advanced"
+  },
+  {
+   "q": "Is Redis single-threaded?",
+   "a": "Command execution runs on one main thread, which makes each command atomic and simple. Since Redis 6, I/O reading and writing can use threads, and background threads handle tasks like lazy freeing and fsync. Scaling beyond one core is done by running multiple instances via Cluster.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are hash tags in Redis Cluster?",
+   "a": "If a key contains braces, only the part inside the first braces is hashed, so {user:1}:cart and {user:1}:profile land in the same slot. This allows multi-key operations, transactions and scripts across related keys. Overusing one tag creates hot slots.",
+   "topic": "Cluster",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the TYPE and OBJECT ENCODING command tell you?",
+   "a": "TYPE returns the logical type of a key, such as string, hash or zset. OBJECT ENCODING reveals the internal representation, such as listpack, hashtable, skiplist or int, which explains memory behaviour. Small collections use compact encodings until thresholds are exceeded.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the replication backlog and PSYNC?",
+   "a": "The primary keeps a circular backlog of recent commands. If a replica reconnects and its offset is still in the backlog, PSYNC does a partial resynchronisation; otherwise a full sync with RDB transfer is needed. Sizing the backlog avoids expensive full syncs after short disconnects.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a multi-region Redis setup?",
+   "a": "Native Redis replication is single-primary, so cross-region options include read replicas in remote regions, or vendor features offering active-active with conflict-free data types. Check current documentation of your vendor or edition. Consider latency, conflict resolution and failover behaviour.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use latency monitoring and what are common latency sources?",
+   "a": "Enable latency-monitor-threshold and use LATENCY LATEST, LATENCY DOCTOR and intrinsic latency tests. Typical sources are fork, slow commands, swap, AOF fsync with disk contention, expiry bursts and network or transparent huge pages. Disable THP and avoid swapping.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How many Sentinels do you need and why?",
+   "a": "At least three, placed on independent failure domains, so a majority can still agree if one fails. Two Sentinels cannot reach a majority when one is lost. Quorum config decides objective down detection while majority elects the leader.",
+   "topic": "Sentinel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you store a user object in Redis?",
+   "a": "Use a hash: HSET user:1 name \"Asha\" age 30, then HGETALL user:1 or HGET user:1 name. Hashes avoid serialising the whole object for partial updates and are memory efficient for small objects. Alternatively store JSON as a string or use the JSON module if available.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you investigate memory usage in Redis?",
+   "a": "Use INFO memory, MEMORY USAGE key, MEMORY DOCTOR and redis-cli --bigkeys or --memkeys. Check fragmentation ratio, used_memory versus RSS, and eviction counts. Choosing compact encodings and short key names helps at scale.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "How does WATCH implement optimistic locking?",
+   "a": "WATCH marks keys to monitor before MULTI. If any watched key is modified by another client before EXEC, the transaction aborts and returns nil, and the client retries. It is useful for check-and-set logic without blocking others.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when Redis reaches maxmemory?",
+   "a": "It applies the configured maxmemory-policy. With noeviction it returns errors on writes that need more memory; with others such as allkeys-lru it evicts keys to make room. Set maxmemory explicitly so Redis does not exhaust the host.",
+   "topic": "Eviction",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Redis Cluster distribute data?",
+   "a": "The keyspace is split into 16384 hash slots, computed as CRC16(key) mod 16384, and each primary owns a range of slots. Clients get redirected via MOVED and ASK replies or use cluster-aware clients. Each primary can have replicas for failover.",
+   "topic": "Cluster",
+   "level": "Mid"
+  },
+  {
+   "q": "What are RDB and AOF persistence?",
+   "a": "RDB takes point-in-time snapshots to a compact file at intervals, so restarts are fast but recent writes between snapshots can be lost. AOF logs every write command and replays on restart, with fsync policies of always, everysec or no. Many deployments enable both, or AOF with RDB preamble.",
+   "topic": "Persistence",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you choose between RDB, AOF and no persistence?",
+   "a": "Use no persistence for pure caches where data can be rebuilt. Use RDB for fast restarts and tolerable loss of minutes, and AOF with everysec when you need under a second or so of potential loss. Use both for best recovery options, and remember replication is not a backup.",
+   "topic": "Persistence",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Redis Pub/Sub?",
+   "a": "Publishers send messages to channels with PUBLISH and subscribers receive them via SUBSCRIBE in real time. It is fire-and-forget with no persistence, so offline subscribers miss messages. Use streams when you need durability and consumer groups.",
+   "topic": "Pub/Sub",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the durability guarantees if both replication and AOF everysec are used?",
+   "a": "You can lose up to roughly a second of writes on a single node crash, and more on failover if the replica had not received recent commands. Acknowledgements are not tied to disk or replica writes unless WAIT or WAITAOF is used. Check current documentation for WAITAOF availability.",
+   "topic": "Persistence",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are fencing tokens and why do locks need them?",
+   "a": "A fencing token is a monotonically increasing number issued with each lock acquisition, which the protected resource checks and rejects if older. It protects against a client paused beyond its TTL still writing after another client has the lock. Redis alone does not enforce this at the resource.",
+   "topic": "Distributed locks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do listpack and ziplist encodings affect memory and performance?",
+   "a": "Small hashes, lists, sets and sorted sets use compact contiguous encodings that save memory but have O(N) access, so thresholds like hash-max-listpack-entries govern the switch to hash tables. Tuning thresholds trades memory against CPU. Ziplist was superseded by listpack in recent versions.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Streams differ from Pub/Sub and Lists as queues?",
+   "a": "Pub/Sub is transient and offers no replay. Lists give simple queues but no consumer groups or per-message acknowledgement. Streams persist messages, support replay by id, consumer groups and pending lists, so they suit reliable event processing.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement rate limiting with Redis?",
+   "a": "A fixed window uses INCR with EXPIRE per user and window. A sliding window uses a sorted set of request timestamps, trimming old ones with ZREMRANGEBYSCORE and counting with ZCARD. Wrap the steps in Lua so they are atomic.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "What does min-replicas-to-write do?",
+   "a": "It makes the primary refuse writes if fewer than N replicas are connected with lag under a configured number of seconds. It limits the window of loss in partitions at the cost of availability. It does not make replication synchronous.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain exactly-once versus at-least-once processing with streams.",
+   "a": "Consumer groups give at-least-once delivery: a message is redelivered if not acknowledged. To approach exactly-once effects, make handlers idempotent using the entry id as a dedupe key stored atomically with the result. True exactly-once across systems needs transactional outbox style designs.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how Redis Cluster performs failover and what can lose writes.",
+   "a": "Replicas of a failed primary detect it via gossip and failure reports from a majority of primaries, then one is elected and takes over the slots. Writes acknowledged by the old primary but not replicated are lost due to asynchronous replication. Partitions with a minority of primaries stop accepting writes after node timeout.",
+   "topic": "Cluster",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Redis decide how many expired keys to remove actively?",
+   "a": "Ten times per second it samples a number of keys with TTLs, deletes the expired ones, and repeats if more than about a quarter were expired, with time limits. This keeps memory from filling with dead keys without blocking. Lazy expiry on access covers the rest.",
+   "topic": "Expiry",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find slow commands?",
+   "a": "Use SLOWLOG GET to see commands exceeding slowlog-log-slower-than microseconds, and the LATENCY tools for event spikes. Typical culprits are O(N) commands on big collections, KEYS, large Lua scripts and fork stalls. Fix by changing the data model or access pattern.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the difference between LRU and LFU eviction in Redis.",
+   "a": "LRU evicts the least recently accessed key, using an approximated algorithm that samples a few keys. LFU evicts the least frequently used, using a counter with decay, which protects hot keys from being evicted by one-off scans. LFU often performs better on skewed access patterns.",
+   "topic": "Eviction",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common Redis use cases?",
+   "a": "Caching, session storage, rate limiting, leaderboards, queues and job streams, pub/sub notifications, real-time counters and distributed locks. It is less suited as a primary store for large datasets that exceed memory or need complex queries.",
+   "topic": "Use cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose TTL values and keys for a cache?",
+   "a": "Set TTLs from data volatility and tolerance for staleness, add jitter, and namespace keys with versions or prefixes like app:v2:user:123. Versioned keys allow bulk invalidation by bumping the version. Keep key names consistent and compact.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a cache stampede and how do you prevent it?",
+   "a": "When a popular key expires, many requests miss at once and hammer the database. Prevent it with request coalescing or a lock so one caller recomputes, TTL jitter, stale-while-revalidate with a soft expiry, or proactive refresh. Probabilistic early expiration is another approach.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a leaderboard?",
+   "a": "Use a sorted set with ZADD or ZINCRBY for scores, ZREVRANGE for the top N, and ZREVRANK for a player's position. All operations are logarithmic, handling millions of members. Shard by game or season for scale.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the AOF rewrite and why is it needed?",
+   "a": "The AOF grows with every write, so Redis forks a child to write a minimal set of commands that recreates the current dataset, then swaps files. In modern versions it uses a multi-part AOF with a base RDB-format file and incremental files. It can be triggered automatically by size growth thresholds.",
+   "topic": "Persistence",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between write-through and write-behind caching?",
+   "a": "Write-through writes to the cache and the database synchronously, keeping them consistent at the cost of write latency. Write-behind writes to the cache and persists to the database asynchronously, improving latency but risking loss and complexity. Redis alone does not implement either; the application or a tool does.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Bloom filters in Redis?",
+   "a": "A Bloom filter, available via the Redis Stack/Bloom module in some distributions, tests set membership using little memory with possible false positives but no false negatives. It guards against cache penetration. Check current documentation for module availability on your platform.",
+   "topic": "Data structures",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Redis lists and how do you use them as a queue?",
+   "a": "Lists are ordered collections of strings implemented as linked lists of compact nodes. A queue uses LPUSH to enqueue and RPOP to dequeue, or BRPOP to block until an item arrives. For reliable processing consider reliable-queue patterns with LMOVE or use streams.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do pipelining and transactions differ?",
+   "a": "Pipelining batches many commands in one network round trip to cut latency, without atomicity. MULTI/EXEC guarantees atomic execution and may also be pipelined. They address different problems.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do cluster-aware clients handle MOVED and ASK redirects?",
+   "a": "MOVED means the slot permanently lives on another node, so the client updates its slot map and retries. ASK is a one-time redirect during migration, requiring an ASKING command before retry, without updating the map. Good clients cache the slot table and refresh on topology changes.",
+   "topic": "Cluster",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read from replicas safely?",
+   "a": "Replication is asynchronous, so replica reads may be stale, which is acceptable for caches and non-critical data. Avoid read-your-write assumptions across primary and replica. Use WAIT to require acknowledgement from a number of replicas for important writes, knowing it does not make it fully synchronous.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What are geospatial commands in Redis?",
+   "a": "GEOADD stores longitude and latitude in a sorted set, and GEOSEARCH finds members within a radius or box, with GEODIST for distances. It is useful for nearby searches. Accuracy is good for most use cases but not survey-grade.",
+   "topic": "Data structures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Redis ACLs work?",
+   "a": "ACL SETUSER creates users with command, key pattern and channel permissions, e.g. ACL SETUSER app on >pass ~app:* +get +set. This enforces least privilege and replaces the single shared password. Use ACL LIST and persist via an ACL file.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between DEL and UNLINK?",
+   "a": "DEL frees memory synchronously and can block on large keys. UNLINK removes the key from the keyspace immediately and reclaims memory in a background thread. Prefer UNLINK for big values.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the LFU counter work and how can you tune it?",
+   "a": "LFU stores an 8-bit logarithmic frequency counter in the object header, incremented probabilistically per access with lfu-log-factor controlling saturation. The counter decays over time via lfu-decay-time. Tuning these changes how quickly keys become cold.",
+   "topic": "Eviction",
+   "level": "Advanced"
+  },
+  {
+   "q": "Write the safe release of a distributed lock in Redis.",
+   "a": "Release only if the value matches your token, using a script: if redis.call(\"get\",KEYS[1])==ARGV[1] then return redis.call(\"del\",KEYS[1]) else return 0 end. This prevents deleting a lock acquired by another client after yours expired. Acquire with SET key token NX PX ttl.",
+   "topic": "Lua",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep cache and database consistent?",
+   "a": "Typically update the database then delete the cached key, accepting a short window of staleness, and use TTLs as a safety net. Stronger consistency needs versioning, change data capture to invalidate, or locks around critical paths. Perfect consistency between two systems without transactions is not achievable cheaply.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "How does resharding work in Redis Cluster?",
+   "a": "Slots are migrated between primaries online using CLUSTER SETSLOT and MIGRATE, or redis-cli --cluster reshard. During migration, keys can answer with ASK redirects for slots in transit. It consumes network and CPU, and large keys make migration slow.",
+   "topic": "Cluster",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you recover from corrupted AOF and what is aof-use-rdb-preamble?",
+   "a": "Use redis-check-aof --fix to truncate to the last valid command. The RDB preamble option writes the base AOF in RDB format for faster loading, then appends commands. Always copy the files before repairing and test restores.",
+   "topic": "Persistence",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement client-side caching with Redis?",
+   "a": "Redis supports server-assisted client-side caching using RESP3 tracking: the server notifies clients when tracked keys change so local caches are invalidated. It reduces network round trips for hot keys. Modes include default tracking and broadcasting, and it uses server memory for tracking tables.",
+   "topic": "Caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the limitations of Pub/Sub in a Redis Cluster?",
+   "a": "Classic PUBLISH is broadcast to all nodes in the cluster, which does not scale for heavy traffic. Redis 7 introduced sharded Pub/Sub (SSUBSCRIBE, SPUBLISH) that keeps messages within a shard. Check current documentation for the behaviour in your version.",
+   "topic": "Pub/Sub",
+   "level": "Mid"
+  },
+  {
+   "q": "What is memory fragmentation ratio?",
+   "a": "It is RSS divided by used memory. A ratio well above 1.5 suggests fragmentation, while below 1 indicates swapping, which is dangerous for latency. Active defragmentation or a restart with a failover can help.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What are cache penetration and cache avalanche?",
+   "a": "Penetration is repeated requests for non-existent keys that always miss and hit the database, handled by caching null results briefly or a Bloom filter. Avalanche is many keys expiring at the same time, handled by randomising TTLs and staggering warm-up. Both protect the backing store.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use Lua scripts or functions in Redis?",
+   "a": "A script runs atomically on the server, combining reads and writes without round trips or race conditions, e.g. compare-and-delete for locks or rate limiters. Use EVAL or EVALSHA with KEYS and ARGV so keys are declared. Long scripts block the server, so keep them short. Redis 7 adds Functions as a managed alternative.",
+   "topic": "Lua",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Redis over a relational database or the reverse?",
+   "a": "Choose Redis for low-latency access, caching, ephemeral state and simple structures, and a relational database for durable relational data, complex queries and strong constraints. Redis often complements a database rather than replacing it. Memory cost and durability needs drive the decision.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Redis replication work?",
+   "a": "A replica connects to a primary, receives an initial RDB snapshot, then streams the command stream asynchronously. Replicas are read-only by default and can serve reads, with possible staleness. Replication is asynchronous, so failover can lose recent writes.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a rate limiter that is accurate across a Redis Cluster?",
+   "a": "Keep all keys for one limiter in the same slot with hash tags and implement the sliding window or token bucket in a Lua script so check and update are atomic. Handle clock differences by using Redis time inside the script. Add fail-open or fail-closed behaviour when Redis is unavailable.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are expired keys handled on replicas and in persistence?",
+   "a": "Replicas do not expire keys independently; the primary sends DEL commands when keys expire. RDB skips expired keys at load on primaries, and AOF records expirations as DEL. Reads on replicas may still return logically expired keys in some cases, depending on version.",
+   "topic": "Expiry",
+   "level": "Mid"
+  },
+  {
+   "q": "How do MULTI and EXEC work?",
+   "a": "MULTI starts queuing commands, and EXEC executes them atomically and in order without interleaving from other clients. Redis does not roll back on runtime errors, only on syntax errors detected at queue time. WATCH adds optimistic locking.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the SET command with NX and EX options do?",
+   "a": "SET key value NX EX 30 sets the key only if it does not exist and gives it a 30-second TTL, atomically. It is the basis of simple distributed locks and idempotency keys. Using separate SETNX and EXPIRE calls is not atomic and should be avoided.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does HSCAN, SSCAN and ZSCAN differ from the full-read commands?",
+   "a": "They iterate large hashes, sets and sorted sets incrementally with a cursor, avoiding blocking reads like HGETALL or SMEMBERS on big collections. They may return a member multiple times and give no snapshot guarantee. Use them for maintenance on big keys.",
+   "topic": "Data structures",
+   "level": "Mid"
+  },
+  {
+   "q": "How does I/O threading in Redis 6 and later change performance?",
+   "a": "I/O threads parallelise socket reads and writes and protocol parsing, while command execution stays on the main thread. It helps when network I/O is the bottleneck, often with large payloads or many connections. Enable and benchmark it, since gains depend on workload.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What problems occur when copy-on-write interacts with transparent huge pages?",
+   "a": "With THP enabled, a single modified byte can force copying a 2 MB page during fork, inflating memory and latency during snapshots. Redis logs a warning and recommends disabling THP. Also set vm.overcommit_memory=1 so forks do not fail.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might a Redis Cluster have uneven load even with equal slot counts?",
+   "a": "Slots balance count, not traffic or size, so hot keys, big keys or hash-tag clustering concentrate load on a node. Detect with per-node metrics and key analysis, then re-key, split big structures or move slots. Replicas can absorb reads for hot slots.",
+   "topic": "Cluster",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does BGSAVE do?",
+   "a": "BGSAVE forks a child process that writes an RDB snapshot while the parent continues serving clients. The fork uses copy-on-write, so memory can grow under heavy writes. SAVE does the same synchronously and blocks, so avoid it in production.",
+   "topic": "Persistence",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name the common eviction policies.",
+   "a": "noeviction, allkeys-lru, allkeys-lfu, allkeys-random, volatile-lru, volatile-lfu, volatile-random and volatile-ttl. The allkeys variants consider all keys, while volatile ones only consider keys with TTLs. allkeys-lru is typical for pure caches.",
+   "topic": "Eviction",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain how large Lua scripts or O(N) commands affect other clients.",
+   "a": "The main thread executes one command or script at a time, so a long operation blocks everyone and can trigger timeouts or failovers. Redis permits only limited interaction while a script runs beyond busy-script limits. Keep scripts bounded and use SCAN-style iteration for big jobs.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement a reliable job queue on Redis?",
+   "a": "Use Streams with consumer groups and XACK, or lists with LMOVE to a processing list and removal on completion. Add visibility timeouts via XAUTOCLAIM or a sweeper, retries and a dead-letter stream. Libraries such as BullMQ or Sidekiq implement these patterns.",
+   "topic": "Use cases",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hot key and how can it be mitigated?",
+   "a": "A hot key receives a disproportionate share of traffic, overloading a single node or slot in a cluster. Mitigate with local in-process caching, replicating the key into several suffixed copies and picking randomly, or reading from replicas. Detect with MONITOR sparingly or --hotkeys under LFU.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you reduce memory for millions of small objects?",
+   "a": "Use hashes with bucketing so many small entries share one key within listpack thresholds, shorten key names, pick compact encodings, compress values client-side and set TTLs. Also consider MEMORY USAGE sampling and appropriate eviction. Verify the savings with real data.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does Redis not roll back a failed command inside MULTI?",
+   "a": "Redis chose simplicity and speed: commands that fail at runtime, such as wrong type operations, do not undo previously executed commands in the transaction. Errors found at queue time abort the whole EXEC. Application code must validate and design for this, perhaps with Lua scripts.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does Redis use approximate LRU?",
+   "a": "Tracking exact LRU needs extra memory and linked-list updates on every access. Redis samples maxmemory-samples keys, default 5, and evicts the best candidate among them. Raising samples improves accuracy at some CPU cost.",
+   "topic": "Eviction",
+   "level": "Mid"
+  },
+  {
+   "q": "What are bitmaps used for?",
+   "a": "Bitmaps are strings treated as bit arrays, manipulated with SETBIT, GETBIT and BITCOUNT. They give very compact flags per id, such as daily active user tracking, where bit offset equals user id. BITOP combines bitmaps for cohort analysis.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a big key problem and how do you address it?",
+   "a": "A single huge value, such as a list with millions of items, makes some commands slow and blocks the single thread, and deleting it causes latency spikes. It also unbalances cluster shards. Split into smaller keys, use UNLINK, avoid O(N) commands on it, and scan for them with --bigkeys.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is MONITOR dangerous in production?",
+   "a": "It streams every command processed to the client, which adds heavy overhead and can degrade throughput significantly. It also exposes sensitive data in the stream. Use it briefly on a test or use slowlog and latency monitoring instead.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Which AOF fsync option is the common default and why?",
+   "a": "appendfsync everysec fsyncs once per second, trading at most about a second of data loss for good performance. always is safest but slow, while no leaves flushing to the OS and risks more loss. Pick based on your durability needs.",
+   "topic": "Persistence",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are sorted sets and what are they good for?",
+   "a": "A sorted set keeps unique members each with a numeric score, ordered by score. Commands include ZADD, ZRANGE, ZREVRANGE and ZRANK. Typical uses are leaderboards, rate-limiting windows and priority scheduling.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Redis hashes' advantages over many separate string keys?",
+   "a": "Hashes group fields under one key, reducing per-key overhead and enabling atomic multi-field commands like HMGET and HINCRBY. Small hashes are encoded compactly. They also make deleting or expiring an object a single operation.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is a single-instance SET NX PX lock safe? What is Redlock and its criticism?",
+   "a": "A single-node lock is fine for efficiency use cases but fails under failover because a replica may not have the lock. Redlock acquires locks on a majority of independent instances with time bounds. Critics argue it depends on clock and pause assumptions, so for correctness-critical mutual exclusion use fencing tokens or a consensus system.",
+   "topic": "Distributed locks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is HyperLogLog?",
+   "a": "HyperLogLog is a probabilistic structure that estimates the cardinality of a set using about 12 KB regardless of size, with roughly 0.81 percent standard error. Commands are PFADD, PFCOUNT and PFMERGE. It suits unique visitor counts when exactness is not needed.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you trim streams and handle the pending entries list?",
+   "a": "XADD with MAXLEN or MINID, or XTRIM, caps size, optionally approximately with ~ for efficiency. The pending entries list tracks delivered but unacknowledged messages; XPENDING and XAUTOCLAIM reclaim stuck ones from dead consumers. Ensure idempotent processing since redelivery is possible.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Redis Sentinel do?",
+   "a": "Sentinel monitors primaries and replicas, notifies on failure, and performs automatic failover by promoting a replica, then updates clients via discovery. A quorum of Sentinels agrees the primary is down, and a majority authorises failover. It provides high availability but not sharding.",
+   "topic": "Sentinel",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cache-aside pattern?",
+   "a": "The application checks Redis first, and on a miss reads from the database, then writes the value into Redis with a TTL. Writes update the database and invalidate or update the cache. It is simple and widely used but needs care to avoid stale data and stampedes.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes full resyncs and how do you avoid replication storms?",
+   "a": "Full resyncs occur when a replica's offset is outside the backlog or the replication id changed. Many replicas syncing at once force repeated forks and heavy bandwidth. Size repl-backlog adequately, stagger restarts, and use diskless replication where appropriate.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does key expiration work in Redis?",
+   "a": "You set TTLs with EXPIRE, PEXPIRE or SET ... EX. Redis removes expired keys lazily when accessed and actively with periodic sampling of keys that have TTLs. TTL returns the remaining seconds, -1 for no expiry and -2 for a missing key.",
+   "topic": "Expiry",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a set and a list in Redis?",
+   "a": "A list keeps order and allows duplicates, with O(1) push and pop at the ends. A set is unordered with unique members and fast membership tests via SISMEMBER, plus set operations like SINTER and SUNION. Choose by whether order or uniqueness matters.",
+   "topic": "Data structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do sorted set operations like ZRANGEBYSCORE and ZUNIONSTORE work?",
+   "a": "ZRANGEBYSCORE (or ZRANGE ... BYSCORE) returns members within a score range, in O(log N + M). ZUNIONSTORE and ZINTERSTORE combine several sorted sets with weights and aggregation like SUM or MAX into a destination key. They are useful for merged rankings but cost grows with set size.",
+   "topic": "Data structures",
+   "level": "Mid"
+  },
+  {
+   "q": "What limitations does Redis Cluster have compared with a single node?",
+   "a": "Multi-key operations require all keys to be in the same slot, only database 0 is supported, and transactions and scripts are limited to one slot. Resharding needs slot migration. Design keys with hash tags where you need atomic multi-key logic.",
+   "topic": "Cluster",
+   "level": "Mid"
+  },
+  {
+   "q": "What are basic security practices for Redis?",
+   "a": "Do not expose it to the public internet, bind to private interfaces, enable ACLs and passwords, and use TLS where supported. Rename or restrict dangerous commands like FLUSHALL and CONFIG via ACL rules. Keep protected mode on.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Redis Streams and how do consumer groups work?",
+   "a": "Streams are append-only logs with entries added via XADD and read via XREAD. Consumer groups (XGROUP CREATE, XREADGROUP) let multiple consumers share the workload, track pending entries and acknowledge with XACK. Unacknowledged messages can be reclaimed using XAUTOCLAIM, giving at-least-once delivery.",
+   "topic": "Streams",
+   "level": "Mid"
+  }
+ ]
+}

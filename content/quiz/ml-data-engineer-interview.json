@@ -1,0 +1,115 @@
+{
+ "title": "Data Engineer Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a data lakehouse?",
+   "options": [
+    "Lake storage with warehouse-like table management",
+    "A warehouse that copies all its data into a separate lake",
+    "A data lake with a BI dashboard layer placed on top of it",
+    "A cluster of operational databases replicated for analytics"
+   ],
+   "answer": 0,
+   "explain": "Lakehouses add ACID tables and governance on open lake storage."
+  },
+  {
+   "q": "What problem does Change Data Capture (CDC) solve?",
+   "options": [
+    "Detecting schema drift and blocking pipelines when columns change",
+    "Capturing row-level inserts, updates and deletes from a source",
+    "Comparing full nightly snapshots to rebuild every target table",
+    "Validating that loaded data matches its source row counts"
+   ],
+   "answer": 1,
+   "explain": "CDC captures row-level changes, avoiding repeated full extracts."
+  },
+  {
+   "q": "What is the small files problem?",
+   "options": [
+    "Small files cannot be compressed with columnar codecs",
+    "Small files lose schema information when they are written",
+    "Many tiny files add metadata overhead and slow reads",
+    "Too few files limit parallelism on large clusters"
+   ],
+   "answer": 2,
+   "explain": "Compacting into larger files improves distributed query performance."
+  },
+  {
+   "q": "What is Apache Airflow primarily used for?",
+   "options": [
+    "Streaming events between services in real time",
+    "Storing large tables in a columnar file format",
+    "Running distributed SQL transformations itself",
+    "Orchestrating and scheduling workflow DAGs"
+   ],
+   "answer": 3,
+   "explain": "Airflow defines tasks and dependencies as DAGs with scheduling and retries."
+  },
+  {
+   "q": "What does a surrogate key provide?",
+   "options": [
+    "A business key such as an email that users recognise",
+    "A system-generated ID independent of business data",
+    "A composite key made of all columns in the table",
+    "A key that links a fact row to its source system file"
+   ],
+   "answer": 1,
+   "explain": "Surrogate keys remain stable when business keys change."
+  },
+  {
+   "q": "What does SQL MERGE (upsert) do?",
+   "options": [
+    "Combines two tables into one by appending all their rows",
+    "Joins two tables and returns only the matching rows",
+    "Inserts or updates rows depending on a match condition",
+    "Merges two partitions and drops duplicate rows by key"
+   ],
+   "answer": 2,
+   "explain": "MERGE conditionally inserts, updates or deletes in one statement."
+  },
+  {
+   "q": "What is the medallion architecture?",
+   "options": [
+    "Three redundant clusters in separate regions for resilience",
+    "A tiered storage policy moving old data to cheaper classes",
+    "A ranking of data sources by business value and cost",
+    "Bronze, silver and gold layers of rising quality"
+   ],
+   "answer": 3,
+   "explain": "Raw data moves through cleaned and curated layers."
+  },
+  {
+   "q": "What is backpressure in a streaming system?",
+   "options": [
+    "Slowing producers when consumers cannot keep up",
+    "Replaying old events after a consumer restarts",
+    "Pushing messages to consumers instead of polling",
+    "Dropping late events once a watermark passes"
+   ],
+   "answer": 0,
+   "explain": "Backpressure prevents overload and unbounded buffering."
+  },
+  {
+   "q": "What is a safe approach to incremental loading?",
+   "options": [
+    "Truncate the target and reload the full table on every run",
+    "Append all rows changed today and skip deduplication",
+    "Use a high watermark and idempotent writes for new rows",
+    "Delete matching target rows first, then insert without a key"
+   ],
+   "answer": 2,
+   "explain": "Watermarks plus idempotent writes allow safe retries without duplicates."
+  },
+  {
+   "q": "Why do data contracts matter?",
+   "options": [
+    "They replace the need for data quality tests in every pipeline",
+    "They set schema and quality expectations between teams",
+    "They grant consumers write access to source systems",
+    "They set the SLA for compute cluster uptime and cost"
+   ],
+   "answer": 1,
+   "explain": "Contracts surface breaking changes early and clarify ownership."
+  }
+ ]
+}

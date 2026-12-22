@@ -1,0 +1,115 @@
+{
+ "title": "Quantum Error Correction & Fault Tolerance — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a syndrome in quantum error correction?",
+   "options": [
+    "The full quantum state of the data qubits read out after each round",
+    "A random label the compiler assigns to each physical qubit on the chip",
+    "Stabilizer check outcomes that reveal errors but not the logical state",
+    "The final measured answer of the algorithm after decoding is applied"
+   ],
+   "answer": 2,
+   "explain": "Syndromes are collected from ancilla measurements and are used by decoders to infer likely errors."
+  },
+  {
+   "q": "How does the 3-qubit bit-flip code protect a qubit?",
+   "options": [
+    "It encodes into three qubits and uses parity checks to fix one X error",
+    "It clones the unknown state into three copies and compares them later",
+    "It measures each qubit directly and takes a majority vote on the results",
+    "It corrects any single-qubit error, including phase flips, on its own"
+   ],
+   "answer": 0,
+   "explain": "The code encodes a|000>+b|111> and parity measurements locate one flipped qubit without collapsing the state."
+  },
+  {
+   "q": "How does the 3-qubit phase-flip code relate to the bit-flip code?",
+   "options": [
+    "It is an unrelated code that needs nine qubits to correct a phase flip",
+    "It is the bit-flip code in the Hadamard basis, turning Z errors into X",
+    "It corrects bit flips as well, but only when two extra ancillas are added",
+    "It is the bit-flip code run twice in a row to correct both error types"
+   ],
+   "answer": 1,
+   "explain": "Applying Hadamards maps phase flips to bit flips so the same structure corrects Z errors."
+  },
+  {
+   "q": "What does break-even mean in error correction?",
+   "options": [
+    "The device has equal numbers of data qubits and ancilla qubits in use",
+    "The physical error rate exactly equals the threshold of the chosen code",
+    "The decoder runs exactly as fast as the hardware's syndrome cycle time",
+    "The logical qubit outperforms the best physical qubit used to build it"
+   ],
+   "answer": 3,
+   "explain": "Break-even marks when encoding gives a net benefit over unencoded physical qubits."
+  },
+  {
+   "q": "How does logical error rate typically scale with code distance below threshold?",
+   "options": [
+    "It decreases exponentially as distance increases",
+    "It stays roughly constant once the threshold has been crossed",
+    "It decreases only linearly as distance increases",
+    "It increases exponentially because more qubits mean more errors"
+   ],
+   "answer": 0,
+   "explain": "Below threshold, larger distance suppresses logical errors exponentially, at the cost of more qubits."
+  },
+  {
+   "q": "Why is mid-circuit measurement and reset needed for error correction?",
+   "options": [
+    "So the final answer can be measured just once at the very end of the circuit",
+    "So the logical qubit can be collapsed deliberately between each round",
+    "Ancillas are measured and reused every round without disturbing the data",
+    "So gates can run faster by skipping the idle periods between layers"
+   ],
+   "answer": 2,
+   "explain": "Syndrome extraction runs round after round, so fast measurement and reset of ancillas are essential."
+  },
+  {
+   "q": "What is the role of lattice surgery in fault-tolerant computation?",
+   "options": [
+    "It cools the chip's crystal lattice structure to suppress thermal excitations",
+    "It does logical operations by merging and splitting surface code patches",
+    "It removes defective qubits from the lattice by rerouting the couplers",
+    "It applies T gates transversally on every patch of the surface code"
+   ],
+   "answer": 1,
+   "explain": "Lattice surgery implements logical multi-qubit measurements and gates with only local operations on a 2D layout."
+  },
+  {
+   "q": "What are magic states used for?",
+   "options": [
+    "Calibrating the microwave pulses that drive single-qubit rotations",
+    "Speeding up syndrome measurement by preparing ancillas in advance",
+    "Encoding classical bits into qubits before an algorithm begins",
+    "Implementing non-Clifford gates like T via injection and distillation"
+   ],
+   "answer": 3,
+   "explain": "Clifford operations alone are not universal, so noisy magic states are distilled to enable T gates."
+  },
+  {
+   "q": "Why can threshold values differ between papers?",
+   "options": [
+    "Physical constants differ slightly between the labs running experiments",
+    "Each journal sets its own accepted threshold value for publication",
+    "Noise models, decoders and circuit schedules differ between studies",
+    "The surface code has no real threshold, so values are only estimates"
+   ],
+   "answer": 2,
+   "explain": "A threshold depends on the code, decoder and the noise model assumed, so numbers are not directly comparable."
+  },
+  {
+   "q": "What does the GKP encoding do?",
+   "options": [
+    "It uses three physical transmon qubits to correct single bit flips",
+    "It encodes a qubit in an oscillator to correct small displacement errors",
+    "It replaces syndrome measurement entirely with purely classical feedback control",
+    "It encodes qubits into non-Abelian anyons in a topological material"
+   ],
+   "answer": 1,
+   "explain": "Gottesman-Kitaev-Preskill codes protect against small shifts in position and momentum of a bosonic mode."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Chemistry & Materials Science — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Why is quantum chemistry considered a natural application of quantum computing?",
+   "a": "Molecules are quantum systems, and exactly describing their electrons requires a state space that grows exponentially with the number of orbitals. Classical exact methods become infeasible beyond small systems, while a quantum computer can in principle represent the state with a number of qubits that grows linearly. This is the original motivation from Feynman's idea of simulating quantum systems with quantum machines.",
+   "topic": "Motivation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the electronic structure problem?",
+   "a": "It is the task of finding the energy and wavefunction of electrons in a molecule or material, given fixed nuclei, usually by solving the time-independent Schrodinger equation under the Born-Oppenheimer approximation. The ground-state energy determines properties like bond energies and reaction barriers. Exact solutions are intractable beyond tiny systems, so approximations are used.",
+   "topic": "Motivation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Born-Oppenheimer approximation?",
+   "a": "It assumes nuclei are much heavier than electrons and so can be treated as fixed while solving for the electronic wavefunction. The electronic energy then becomes a function of nuclear positions, forming a potential energy surface. It underpins nearly all practical quantum chemistry calculations.",
+   "topic": "Motivation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What accuracy is needed in quantum chemistry for useful predictions?",
+   "a": "Chemical accuracy is usually defined as about 1 kcal/mol (around 1.6 milliHartree) in energy errors, because reaction rates depend exponentially on energy differences. Achieving this for strongly correlated systems is hard classically. Quantum algorithms aim to reach this target for problems where classical methods fail.",
+   "topic": "Motivation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the second-quantised molecular Hamiltonian look like?",
+   "a": "It is written as H = sum h_pq a_p^dagger a_q + (1/2) sum h_pqrs a_p^dagger a_q^dagger a_r a_s, with one-electron and two-electron integrals computed from a chosen basis set. The operators create and annihilate electrons in spin orbitals. The number of two-electron terms scales roughly as N^4 in the number of orbitals.",
+   "topic": "Hamiltonians",
+   "level": "Mid"
+  },
+  {
+   "q": "What are one- and two-electron integrals?",
+   "a": "One-electron integrals capture kinetic energy and nuclear attraction for each orbital, and two-electron integrals capture Coulomb repulsion between pairs of orbitals. They are computed classically with a chosen basis set, then fed into the qubit Hamiltonian. The two-electron integrals dominate the cost.",
+   "topic": "Hamiltonians",
+   "level": "Mid"
+  },
+  {
+   "q": "What role does the basis set play?",
+   "a": "It defines the single-particle orbitals used to expand the wavefunction, such as STO-3G or larger correlation-consistent sets. Minimal bases need few qubits but have limited accuracy, while larger bases approach the complete-basis limit at higher cost. Qubit count equals the number of spin orbitals in the standard mapping.",
+   "topic": "Hamiltonians",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Jordan-Wigner transformation?",
+   "a": "It maps fermionic operators to qubit Pauli strings by storing the occupation of each spin orbital in one qubit and attaching a string of Z operators to enforce antisymmetry. The result is a qubit Hamiltonian with local-looking terms that may have long Z strings. It is simple but can create high-weight Pauli terms.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Bravyi-Kitaev transformation differ from Jordan-Wigner?",
+   "a": "Bravyi-Kitaev stores partial parity and occupation information in a tree-like structure, reducing the operator weight to roughly logarithmic in the number of qubits. This can shorten circuits compared with the linear weight of Jordan-Wigner Z strings. Which is better depends on the circuit and hardware connectivity.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the parity mapping and why can it help with qubit reduction?",
+   "a": "The parity mapping stores cumulative parity in each qubit, making the total-number and spin-parity symmetries appear as single-qubit operators. Those qubits can then be removed through tapering. It reduces the qubit count by two for typical molecular problems.",
+   "topic": "Mappings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is qubit tapering?",
+   "a": "It exploits symmetries of the Hamiltonian, such as particle number parity and spin parity, to fix certain qubits to known values and remove them. Z2 symmetries are found by analysing which Pauli operators commute with all terms. It saves qubits without approximation if the correct symmetry sector is chosen.",
+   "topic": "Mappings",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does fermionic antisymmetry need special handling on qubits?",
+   "a": "Fermionic operators anticommute, but qubit operators on different qubits commute. Mappings insert Pauli strings that restore the anticommutation relations. This leads to extra gates and non-local interactions in the qubit Hamiltonian.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "How many qubits does a molecule need in the standard mapping?",
+   "a": "Typically one qubit per spin orbital, so the count is twice the number of spatial orbitals in the active space. For example, H2 in a minimal basis has four spin orbitals and thus four qubits before symmetry reduction. Tapering can reduce this to two.",
+   "topic": "Mappings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an active space approximation?",
+   "a": "It selects a subset of orbitals and electrons expected to be most important for correlation, treating the rest as frozen core or empty virtual orbitals. The quantum computation is done only on the active space, reducing qubit needs. Choosing it poorly can lose important physics.",
+   "topic": "Active space",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose an active space for a transition metal complex?",
+   "a": "Common approaches use the metal d orbitals and relevant ligand orbitals, informed by chemical intuition, natural orbital occupations from a cheap calculation, or automated selection tools. The active-space size needed for accuracy can still exceed classical CASSCF limits. Errors from truncation need to be quantified.",
+   "topic": "Active space",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are frozen core orbitals?",
+   "a": "Core orbitals are low-energy and tightly bound, and change little in chemistry, so they are kept doubly occupied. Freezing them lowers qubit count with a small accuracy loss. It is a standard approximation in both classical and quantum workflows.",
+   "topic": "Active space",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the downfolding or embedding approach?",
+   "a": "Embedding methods treat a small, strongly correlated region with a high-accuracy solver such as a quantum algorithm and the surroundings with a cheaper method like DFT. Examples include DMET and QM/MM-style schemes. This reduces the quantum problem size, with accuracy depending on the quality of the coupling.",
+   "topic": "Active space",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Hartree-Fock?",
+   "a": "It approximates the many-electron wavefunction as a single Slater determinant and optimises orbitals in a mean-field way. It is cheap but misses electron correlation. It is often used as the starting state for quantum algorithms and as a reference.",
+   "topic": "Classical methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is density functional theory?",
+   "a": "DFT calculates properties from the electron density using an approximate exchange-correlation functional. It is cheap enough for large systems and widely used in materials and catalysis. Its accuracy depends on the functional, and it can fail for strongly correlated systems.",
+   "topic": "Classical methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is electron correlation?",
+   "a": "It is the part of electron interaction energy beyond the mean-field Hartree-Fock description. Dynamic correlation arises from instantaneous electron avoidance, and static or strong correlation arises when several configurations contribute comparably. Static correlation is where quantum computers are most hoped to help.",
+   "topic": "Classical methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are coupled cluster methods and why is CCSD(T) called the gold standard?",
+   "a": "Coupled cluster expands the wavefunction with exponentiated excitation operators. CCSD(T) includes singles, doubles and a perturbative triples correction and gives high accuracy for weakly correlated molecules. It fails for strongly correlated systems and scales steeply with system size.",
+   "topic": "Classical methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is full configuration interaction?",
+   "a": "FCI expands the wavefunction in all possible determinants in the basis and gives the exact answer within that basis. The number of determinants grows combinatorially with orbitals and electrons. It is used as a benchmark for small systems and as the target a quantum computer would approximate.",
+   "topic": "Classical methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What are DMRG and selected CI and why are they strong classical baselines?",
+   "a": "The density matrix renormalisation group handles strongly correlated systems with limited entanglement efficiently, and selected CI methods capture the important determinants adaptively. Both have pushed exact-ish treatments to active spaces of dozens of orbitals. Quantum advantage claims must be compared with such methods.",
+   "topic": "Classical methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are quantum Monte Carlo methods in chemistry?",
+   "a": "Methods like diffusion Monte Carlo stochastically sample the wavefunction and can reach high accuracy at moderate scaling, but suffer from the fermion sign problem in general. They provide strong baselines for some systems. Their reliability depends on trial wavefunctions.",
+   "topic": "Classical methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "Where does DFT fail, motivating quantum approaches?",
+   "a": "DFT struggles with strongly correlated systems such as some transition metal complexes, bond breaking and certain magnetic materials, because available functionals approximate exchange and correlation. Errors can be unpredictable. These are the systems pitched as targets for quantum algorithms.",
+   "topic": "Classical methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of machine learning potentials in chemistry?",
+   "a": "Trained on quantum chemistry data, they predict energies and forces much faster, enabling large-scale molecular dynamics. They add a competing classical route for many tasks. They depend on the training data quality, and need accurate reference data possibly from future quantum calculations.",
+   "topic": "Classical methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the variational quantum eigensolver?",
+   "a": "VQE prepares a parameterised trial state on a quantum computer, measures the energy expectation of the Hamiltonian, and uses a classical optimiser to minimise it. By the variational principle, the result upper bounds the ground-state energy. It is designed for noisy near-term devices.",
+   "topic": "VQE",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does VQE need many measurements?",
+   "a": "The Hamiltonian is a sum of many Pauli terms, and each needs expectation estimation from repeated shots. The number of terms grows as N^4 in the number of orbitals, and precision targets like chemical accuracy need many samples. Grouping commuting terms reduces but does not remove the cost.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the UCCSD ansatz?",
+   "a": "Unitary coupled cluster with singles and doubles is a chemically motivated ansatz applying exponentials of anti-Hermitian excitation operators to a Hartree-Fock reference. It is accurate for weakly correlated molecules. Its circuits are deep because of many excitation terms and Trotterisation.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hardware-efficient ansatz and its trade-off?",
+   "a": "It uses layers of native single-qubit rotations and entangling gates chosen for the device, giving shallow circuits. It ignores chemical structure and may break particle-number symmetry. It is prone to barren plateaus and may need many parameters.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ADAPT-VQE?",
+   "a": "ADAPT-VQE builds the ansatz iteratively by selecting from an operator pool the excitation with the largest energy gradient at each step. It yields compact, problem-tailored circuits and avoids some optimisation problems. The cost is many gradient measurements during selection.",
+   "topic": "VQE",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main scaling challenges for VQE?",
+   "a": "Challenges include measurement cost, noisy cost landscapes, local minima, barren plateaus and circuit depth for larger molecules. Studies indicate that reaching chemical accuracy for classically hard systems may need resources beyond current devices. Whether VQE can outperform classical methods at useful scale is unproven.",
+   "topic": "VQE",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are expectation values of the Hamiltonian grouped for efficient measurement?",
+   "a": "Pauli terms that commute qubit-wise or fully can be measured simultaneously in the same basis, reducing circuit executions. Techniques include graph colouring of commutation graphs and classical shadows. Savings depend on the Hamiltonian structure.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common classical optimisers for VQE?",
+   "a": "Gradient-free methods such as COBYLA and Nelder-Mead, simultaneous perturbation methods like SPSA, and gradient-based ones like Adam or L-BFGS using parameter-shift gradients. Noisy evaluations favour robust optimisers like SPSA. Choice affects convergence and measurement cost.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the parameter-shift rule?",
+   "a": "For gates generated by Pauli operators, the gradient of an expectation value with respect to the angle can be computed exactly by evaluating the circuit at two shifted angles and differencing. This allows hardware gradient evaluation without finite-difference approximation. It doubles circuit evaluations per parameter.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "Can VQE give energies below the true ground state?",
+   "a": "In an ideal noiseless setting, the variational principle forbids this since the energy is an upper bound. With finite shot noise or hardware noise, estimated values can fluctuate below the exact energy, which is not meaningful. Noise-induced bias should be mitigated and error bars reported.",
+   "topic": "VQE",
+   "level": "Advanced"
+  },
+  {
+   "q": "What was the first demonstration of VQE on hardware?",
+   "a": "Early demonstrations computed the ground-state energy of small molecules like H2 and HeH+ on photonic and superconducting devices. They validated the approach on tiny systems that classical computers solve trivially. Since then, larger but still small molecules have been tried, so check the literature for details.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What molecules have been simulated on quantum hardware?",
+   "a": "Experiments have typically used H2, LiH, BeH2 and small hydrogen chains with few qubits, and some larger systems with significant error mitigation. These are within easy reach of classical methods. They serve as proof of principle rather than evidence of advantage.",
+   "topic": "VQE",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum phase estimation used for in chemistry?",
+   "a": "QPE reads out the eigenvalue energy of the Hamiltonian by applying controlled time evolution and an inverse quantum Fourier transform to a trial state. With a good initial state it yields the ground-state energy to high precision. It needs deep circuits and thus fault tolerance.",
+   "topic": "Phase estimation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the initial state overlap matter in QPE?",
+   "a": "The probability of obtaining the ground-state energy equals the squared overlap between the input state and the true ground state. Poor overlap means many repetitions are needed. For strongly correlated systems, preparing a state with good overlap is itself a challenge.",
+   "topic": "Phase estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the orthogonality catastrophe concern?",
+   "a": "As system size grows, the overlap of a simple reference state with the true ground state can shrink exponentially, undermining QPE efficiency. Better state preparation methods, such as adiabatic or ansatz-based preparation, are needed. This is one of the debated caveats for quantum chemistry advantage claims.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is Hamiltonian time evolution implemented for QPE?",
+   "a": "The evolution e^{-iHt} is approximated by Trotter-Suzuki product formulas, or by more advanced methods such as qubitisation and linear combinations of unitaries. Qubitisation gives better asymptotic scaling in precision. Resource requirements depend strongly on the method.",
+   "topic": "Phase estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is qubitisation and why is it significant?",
+   "a": "Qubitisation encodes the Hamiltonian into a walk operator whose eigenvalues are related to the energies, using block-encoding by linear combinations of unitaries. It achieves query complexity scaling linearly in 1/epsilon and in the Hamiltonian's 1-norm. It has become the basis for many resource estimates for chemistry.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do tensor hypercontraction and double factorisation do?",
+   "a": "These techniques compress the two-electron integral tensor into low-rank factorised forms, shrinking the number of terms and the gate cost for block-encodings. They reduced estimated T-gate counts for molecules like FeMoco substantially. Estimates still require fault-tolerant machines.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are T gates and why are they counted in resource estimates?",
+   "a": "In many error-correcting codes, Clifford gates are cheap but T gates require expensive magic state distillation. T-count therefore dominates the cost of fault-tolerant algorithms. Resource estimates report T or Toffoli counts plus logical qubits.",
+   "topic": "Phase estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "What do resource estimates say about FeMoco?",
+   "a": "FeMoco, the iron-molybdenum cofactor of nitrogenase, is a standard benchmark for fault-tolerant chemistry; published estimates have reported needing on the order of thousands of logical qubits and very large Toffoli counts. Improvements in algorithms have lowered earlier numbers. Check recent papers for current figures since they change.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is nitrogenase a poster child for quantum chemistry?",
+   "a": "Nitrogenase fixes nitrogen under mild conditions and its FeMo cofactor features strongly correlated iron-sulphur clusters that are hard for DFT and other classical methods. Understanding it could inform cheaper fertiliser production. It remains uncertain whether quantum methods will ultimately beat the best classical approaches there.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is iterative or Bayesian phase estimation?",
+   "a": "These variants use a single control qubit and multiple rounds with classical post-processing, reducing qubit count and circuit width. They trade qubits for more runs. They are useful for early fault-tolerant devices.",
+   "topic": "Phase estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is early fault-tolerant chemistry?",
+   "a": "It refers to algorithms designed for machines with limited logical qubits and shallow logical depth, such as using Heisenberg-limited estimation with fewer ancillas or randomised methods. They aim to bridge the gap between NISQ and fully fault-tolerant devices. They need quality hardware that is not yet available.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between ground state and dynamics simulation?",
+   "a": "Ground state problems find the lowest energy state, while dynamics simulate time evolution of a quantum system. Dynamics is a natural fit for quantum computers since evolution e^{-iHt} is a quantum operation. Some of the clearest theoretical advantages involve dynamics.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Trotterisation?",
+   "a": "It approximates e^{-i(A+B)t} by alternating short evolutions under A and B, with error depending on step size and commutator terms. Higher-order formulas lower error at a cost of more gates. It is the basic technique for Hamiltonian simulation.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the sign problem and why does it motivate quantum computers?",
+   "a": "In quantum Monte Carlo for fermions and frustrated systems, positive and negative contributions cancel, requiring exponential sampling to maintain precision. Quantum computers avoid it because they represent amplitudes directly. It is a core reason certain materials models are hard classically.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are model Hamiltonians like Hubbard used for?",
+   "a": "The Fermi-Hubbard model captures electron hopping and on-site repulsion, a minimal model for high-temperature superconductivity and correlated materials. It is a popular benchmark for quantum simulators. Even small lattices are challenging classically in certain regimes.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are analog quantum simulators?",
+   "a": "They use controllable quantum systems, such as cold atoms in optical lattices, to emulate another quantum system's Hamiltonian directly. They can simulate large systems for specific models without full gate control. They are limited to the models they can realise and have limited error correction.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the term 'classically hard regime' mean in simulation demonstrations?",
+   "a": "It means parameters at which known classical algorithms like tensor networks or Monte Carlo cannot produce accurate results with reasonable resources. Some demonstrations claim to reach it but classical groups often respond with improved algorithms. The claim should be treated as provisional and checked against recent work.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are materials science problems interesting for quantum computing?",
+   "a": "Properties like superconductivity, magnetism and catalytic activity depend on strongly correlated electrons that classical approximations capture poorly. Better predictions could speed discovery. The complexity is high, requiring periodic boundary conditions and large unit cells.",
+   "topic": "Materials",
+   "level": "Mid"
+  },
+  {
+   "q": "What additional challenges arise in solid-state versus molecular quantum simulation?",
+   "a": "Solids need periodic boundary conditions, many k-points and large basis sets, so the effective problem size is large. Methods like embedding and Wannier orbital downfolding reduce the problem. Resource estimates for realistic solids are large and rapidly evolving.",
+   "topic": "Materials",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could quantum computers help in battery research?",
+   "a": "They might improve calculations of electrolyte decomposition, electrode intercalation energies and reaction pathways involving strongly correlated transition metals. Current research uses DFT with known errors. Quantum computing would only help where DFT's accuracy limits discovery, and demonstrations are small.",
+   "topic": "Materials",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of catalysts in quantum chemistry applications?",
+   "a": "Catalysis depends on subtle energy differences of reaction intermediates, often on transition metal centres where correlation is strong. Better accuracy could guide catalyst design for processes like nitrogen fixation or CO2 reduction. It is a flagship long-term target, requiring fault-tolerant devices.",
+   "topic": "Materials",
+   "level": "Mid"
+  },
+  {
+   "q": "What is high-temperature superconductivity's connection to quantum simulation?",
+   "a": "Models like the Hubbard model are believed to capture mechanisms of cuprate superconductors but their phase diagram is not fully resolved classically. Quantum simulators could probe them. Success would be scientific insight more than direct product design.",
+   "topic": "Materials",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a potential energy surface?",
+   "a": "It is the electronic energy as a function of nuclear coordinates, used to find stable structures, transition states and reaction paths. Computing many points is costly, so efficient evaluation is important. Quantum algorithms provide energies at each geometry.",
+   "topic": "Materials",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does noise limit chemistry calculations on NISQ devices?",
+   "a": "Noise biases energy estimates and shrinks signal, and chemical accuracy demands errors of about a milliHartree. Deep circuits accumulate errors, so most hardware chemistry uses few qubits and shallow ansatzes with mitigation. Scaling to useful molecules is beyond today's devices.",
+   "topic": "Error and noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What error mitigation techniques are used in VQE experiments?",
+   "a": "Zero-noise extrapolation, probabilistic error cancellation, readout error mitigation, symmetry verification and post-selection. Symmetry checks discard results violating particle number or spin. These add overhead and do not fully replace error correction.",
+   "topic": "Error and noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What is symmetry verification?",
+   "a": "It measures conserved quantities such as electron number during the computation and discards or corrects runs that violate them, since those indicate errors. It improves accuracy at the cost of post-selection overhead. It is particularly suited to chemistry Hamiltonians.",
+   "topic": "Error and noise",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are logical qubit counts for chemistry still large?",
+   "a": "Algorithms need ancillas for block-encoding and arithmetic plus qubits for the system. Each logical qubit needs many physical qubits for error correction. The physical totals reported in resource estimates are well beyond current devices, so check current papers for assumptions.",
+   "topic": "Error and noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What software tools exist for quantum chemistry on quantum computers?",
+   "a": "Libraries such as Qiskit Nature, PennyLane's quantum chemistry module, OpenFermion and Tequila, with classical engines like PySCF providing integrals. APIs change quickly. Check current documentation.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does PySCF do in a quantum chemistry workflow?",
+   "a": "It is a classical chemistry package that computes integrals, Hartree-Fock orbitals and reference energies. Its outputs supply the Hamiltonian coefficients for quantum algorithms and classical benchmarks. Using it enables comparison with CCSD or FCI.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you verify a VQE result on a small molecule?",
+   "a": "Compare with classical FCI or high-level coupled cluster in the same basis and active space. Also check energy error against chemical accuracy and examine the spin and particle number. Report shot noise and the effect of mitigation.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the hydrogen molecule benchmark and why is it used?",
+   "a": "H2 in a minimal basis reduces to a two-qubit problem after tapering, making it the standard first test of VQE pipelines. Its dissociation curve is known exactly. It tests the whole pipeline without approaching the difficulty of real applications.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a typical end-to-end quantum chemistry workflow look like?",
+   "a": "Define molecule and geometry, choose basis set and active space, compute integrals classically, map to qubits with reduction, select algorithm and ansatz, run on simulator or hardware, then post-process and compare with classical baselines. Each stage affects accuracy. Reproducibility requires logging all choices.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Why start with simulators when learning quantum chemistry?",
+   "a": "Simulators give noiseless results for small systems and allow debugging. They scale poorly beyond a few dozen qubits. They help verify correctness before hardware runs.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is geometry optimisation handled with quantum energies?",
+   "a": "Energies at several geometries are computed and used to approximate gradients or fit surfaces, or gradients are measured directly. This multiplies measurement cost. It is therefore rarely done on hardware beyond small systems.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the importance of measuring forces and properties beyond energy?",
+   "a": "Many applications need forces, dipoles or response properties, not only energies. These require measuring additional observables such as reduced density matrices, increasing cost. Efficient estimators for these are an active research topic.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are reduced density matrices and why measure them?",
+   "a": "One- and two-particle reduced density matrices summarise the electron distribution and allow computing energy and properties from the state. Measuring them from a quantum state needs many circuit executions. They also feed embedding and orbital optimisation methods.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is orbital optimisation in quantum algorithms?",
+   "a": "It variationally rotates the orbitals along with the quantum state parameters, improving accuracy for a small active space. Methods such as orbital-optimised VQE reduce the needed qubits. It adds classical optimisation overhead.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Is quantum chemistry already giving practical advantage?",
+   "a": "Not yet. Current experiments reproduce results classical computers obtain easily, and the best case for advantage is strongly correlated systems on future fault-tolerant machines. Expectations should be framed as research potential with uncertain timelines.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the main argument sceptics make about quantum advantage in chemistry?",
+   "a": "They argue that classical methods like DFT, DMRG and coupled cluster are accurate enough for most practical molecules, so the set of problems where quantum computers help may be narrow. Also, loading ground states and the overhead of fault tolerance may erode speedups. Proponents counter that key catalysts and materials lie in the hard regime.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the debate about whether ground states can be prepared efficiently?",
+   "a": "Finding ground states of general Hamiltonians is QMA-hard, so no algorithm guarantees efficient preparation for all systems. For chemistry, evidence is needed that good initial states with large overlap can be prepared for real molecules. This is an open question affecting QPE claims.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What time scale is typical for fault-tolerant chemistry runs in published estimates?",
+   "a": "Estimates for large catalysts have been quoted in terms of days or more of runtime on assumed hardware with certain gate speeds and error rates. They vary widely with assumptions. Check the latest resource estimation papers.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between ab initio and semi-empirical methods?",
+   "a": "Ab initio methods compute from first principles using the Schrodinger equation with no experimental parameters, while semi-empirical methods use fitted parameters to be faster. Quantum computers target high-accuracy ab initio problems. Semi-empirical methods serve for large systems where cost matters.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a wavefunction?",
+   "a": "It is a mathematical description of a quantum state, from which probabilities of measurement outcomes follow. For molecules, it depends on all electron coordinates. Its complexity is what makes exact computation hard.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Pauli exclusion principle's relevance to the qubit encoding?",
+   "a": "No two electrons can occupy the same spin orbital, so each spin orbital has occupation 0 or 1, which maps to one qubit. Antisymmetry requires special mappings to impose. Number-conserving ansatzes preserve the right sector.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the quantum computational chemistry resource tradeoff between VQE and QPE?",
+   "a": "VQE uses shallow circuits and many repeated measurements and optimisation steps, and is suitable for noisy devices but with uncertain accuracy and scaling. QPE needs deep coherent circuits and error correction but offers provable precision scaling. Many researchers expect fault-tolerant methods to be required for real advantage.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Slater determinants?",
+   "a": "They are antisymmetrised products of single-particle orbitals that satisfy the exclusion principle. Hartree-Fock uses one determinant, and CI methods use linear combinations. In qubit encoding they are computational basis states with fixed occupation.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are bond-breaking reactions hard for single-reference methods?",
+   "a": "As bonds stretch, multiple electronic configurations become similarly important, producing strong static correlation. Single-determinant methods like Hartree-Fock and low-order coupled cluster fail. Multi-reference methods or quantum algorithms are needed.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of spin symmetry in molecular simulations?",
+   "a": "Total spin and its projection are conserved quantities in the non-relativistic Hamiltonian. Respecting them reduces the Hilbert space and avoids spurious states. Spin-adapted ansatzes and penalties enforce this in quantum circuits.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "How does relativistic effects treatment add complexity?",
+   "a": "Heavy elements need spin-orbit coupling and relativistic corrections, leading to four-component or effective core potentials Hamiltonians with more terms. This increases qubits and gate counts. Few quantum algorithm studies have addressed this fully.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What kinds of properties would industry want from quantum chemistry?",
+   "a": "Reaction energies and barriers, binding energies, spectra and stability of candidate molecules and materials. Accurate predictions would reduce experimental cycles. The business case depends on where classical methods are inadequate.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the first-quantised approach to chemistry simulation?",
+   "a": "It represents the wavefunction on a real-space grid with antisymmetrisation, where qubit count scales logarithmically with grid points per particle. For certain regimes it offers better scaling in basis size than second quantisation. It is less developed for practical molecules.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Lieb-Robinson bound's relevance to simulation?",
+   "a": "It limits how fast information spreads in local quantum systems, giving a theoretical basis for efficient simulation algorithms using local structure. It yields gate-count bounds for time evolution of lattice models. Chemistry Hamiltonians are non-local, so results apply mainly to lattice models.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a transition state and why is it hard to compute?",
+   "a": "It is the highest-energy point along a reaction path, determining the barrier and rate. Bond breaking and forming give it strong correlation. Accurate barriers need chemical accuracy and multi-reference treatment.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is exact classical simulation of 50 or so orbitals considered infeasible?",
+   "a": "The FCI space grows combinatorially, with the number of determinants far exceeding any classical memory for 50 orbitals with many electrons. Approximate methods like DMRG can handle some such systems with low entanglement. The exact general problem remains out of reach.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a molecular orbital?",
+   "a": "A molecular orbital is a one-electron wavefunction spread over the whole molecule, usually built as a combination of atomic orbitals. Electrons fill orbitals according to the Pauli principle. Quantum algorithms work with the occupation of these orbitals as qubits.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a spin orbital?",
+   "a": "It is a spatial orbital combined with a spin state, up or down. Each spin orbital can hold at most one electron. The standard qubit encoding assigns one qubit to each spin orbital.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the ground state energy tell a chemist?",
+   "a": "It is the lowest energy of the electronic system for a fixed geometry. Differences between ground-state energies give reaction energies, binding energies and barriers. Accurate values are therefore the main output of chemistry simulations.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the variational principle?",
+   "a": "It states that the energy expectation of any trial state is at least the true ground-state energy. This allows minimising over parameters to approach the ground state from above. It is the foundation of VQE.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dissociation curve?",
+   "a": "It plots molecular energy against the distance between atoms as a bond stretches. It tests methods in the strongly correlated regime where simple approximations fail. H2 and N2 are common test cases.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which elements and molecules are typical first targets for hardware demonstrations?",
+   "a": "Light systems like hydrogen, lithium hydride and beryllium hydride are used because they need few qubits. They are not hard for classical methods. They test hardware and software pipelines.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is nitrogen fixation important in chemistry research?",
+   "a": "The industrial Haber-Bosch process uses high temperature and pressure and consumes a notable share of global energy. Understanding enzymatic nitrogen fixation might suggest cheaper catalysts. This motivates quantum chemistry interest in nitrogenase.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Pauli string?",
+   "a": "It is a tensor product of Pauli operators I, X, Y, Z acting on different qubits, such as Z0 X1 Y2. Qubit Hamiltonians are written as weighted sums of Pauli strings. Each string's expectation is measured separately or in commuting groups.",
+   "topic": "Overview",
+   "level": "Beginner"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Claude API & Prompting Mastery — 100 Questions",
+ "category": "Claude & Anthropic",
+ "questions": [
+  {
+   "q": "What fields does a minimal Messages API request need?",
+   "a": "A request needs `model`, `max_tokens` and a `messages` array of role/content turns. `system`, `temperature`, `tools` and similar fields are optional.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the Messages API response `content` come back as a list instead of a string?",
+   "a": "A reply can mix several content blocks such as `text`, `thinking` and `tool_use`. Your code should iterate over the blocks and handle each `type` rather than assume `content[0]` is text.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is the Messages API stateful?",
+   "a": "No. Each request is independent, so you must resend the full conversation history (user and assistant turns) every time you want Claude to remember earlier turns.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `usage` object in a response report?",
+   "a": "It reports `input_tokens` and `output_tokens` (plus cache read/creation counts when caching is used). You use it for cost tracking, budgeting and debugging prompt size.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the response `id` field useful for?",
+   "a": "It uniquely identifies the message, which is helpful for logging, support tickets and correlating traces. It is not something you send back in later requests.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can two consecutive user messages be sent in the `messages` array?",
+   "a": "The API merges consecutive same-role turns into one, but clearer practice is to alternate roles or combine content blocks in one user turn. Check current Anthropic documentation for exact role-ordering rules.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a content block?",
+   "a": "A content block is a typed unit inside a message, such as `text`, `image`, `document`, `tool_use` or `tool_result`. A user message's `content` can be a plain string or an array of blocks.",
+   "topic": "Content blocks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you send an image and a question in one user message?",
+   "a": "Make `content` an array with an `image` block (base64 or URL source) and a `text` block holding the question. Putting the image before the text generally works well.",
+   "topic": "Content blocks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a `tool_use` block and a `tool_result` block?",
+   "a": "`tool_use` appears in Claude's assistant turn and carries an `id`, tool `name` and `input`. `tool_result` goes in your next user turn, references that `tool_use_id`, and carries the output.",
+   "topic": "Content blocks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens if a `tool_result` has a `tool_use_id` that does not match any prior `tool_use`?",
+   "a": "The API rejects the request with a validation error because every result must correspond to a tool call in the previous assistant turn. You must also return results for all tool calls from that turn.",
+   "topic": "Content blocks",
+   "level": "Mid"
+  },
+  {
+   "q": "What belongs in a system prompt versus a user message?",
+   "a": "The system prompt holds durable context: role, tone, rules, output format and constraints. The user message holds the specific task or data for this turn.",
+   "topic": "System prompts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pass a system prompt in the Messages API?",
+   "a": "Use the top-level `system` parameter, as a string or an array of text blocks. There is no `system` role inside the `messages` array.",
+   "topic": "System prompts",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why might you give the system prompt as an array of blocks?",
+   "a": "Blocks let you attach `cache_control` to a stable part of the system prompt, so the large unchanging instructions are cached while a small dynamic part varies.",
+   "topic": "System prompts",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop a system prompt from becoming a bloated rule dump?",
+   "a": "Keep rules prioritised, explain the why behind important ones, remove contradictions, and test changes against an eval set. Long lists of NEVER/ALWAYS rules often cause over-triggering and confusion.",
+   "topic": "System prompts",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you make a system prompt resistant to being overridden by user text?",
+   "a": "Separate trusted instructions from untrusted data with clear tags, state that content inside data tags is not instructions, and enforce critical limits in application code. Prompt wording alone is not a security boundary.",
+   "topic": "System prompts",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why wrap different inputs in XML tags like `<document>` and `<instructions>`?",
+   "a": "Tags give unambiguous boundaries, so Claude does not confuse your data with your instructions. They also let you refer to a section by name in the prompt.",
+   "topic": "XML structuring",
+   "level": "Beginner"
+  },
+  {
+   "q": "Are there required XML tag names for Claude?",
+   "a": "No. Choose descriptive, consistent names such as `<contract>` or `<examples>`, and reference them by the same names in your instructions.",
+   "topic": "XML structuring",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get output you can parse reliably using XML?",
+   "a": "Ask Claude to put the answer in specific tags like `<answer>` and reasoning in `<analysis>`, then extract with a regex or XML parser. This also lets you discard the reasoning section.",
+   "topic": "XML structuring",
+   "level": "Mid"
+  },
+  {
+   "q": "How should multiple documents be organised in one prompt?",
+   "a": "Wrap each in a `<document>` tag with child tags such as `<source>` and `<document_content>`, ideally indexed. Place long documents near the top and the question at the end.",
+   "topic": "XML structuring",
+   "level": "Mid"
+  },
+  {
+   "q": "How many examples should you include in a few-shot prompt?",
+   "a": "Typically three to five varied examples work well, but test it. More examples help consistency while costing tokens, so measure the benefit on your eval set.",
+   "topic": "Few-shot",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should few-shot examples be diverse?",
+   "a": "If all examples look alike, Claude may overfit to surface patterns such as length or phrasing. Covering edge cases and different categories teaches the underlying rule.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid Claude copying example content verbatim?",
+   "a": "Tell it the examples illustrate format and reasoning only, vary the example content, and wrap them in `<examples>` tags so they are clearly distinct from the real input.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you provide few-shot examples as fake conversation turns?",
+   "a": "Yes. Alternating user/assistant messages that show ideal behaviour work, but ensure the examples are consistent with your system prompt, and consider tags if the format must be exact.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "When are examples worse than a clear instruction?",
+   "a": "When the task has a strict rule that examples only imply, or when examples bias output toward their length or topic. Test an instruction-only variant against the example variant on an eval set.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enable extended thinking in the API?",
+   "a": "Pass the `thinking` parameter with an enabled type and a token budget, subject to current model support. Check current Anthropic documentation for the exact parameter shape for your model.",
+   "topic": "Extended thinking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does thinking content appear in the response?",
+   "a": "As `thinking` blocks before the final `text` block. Treat them as diagnostic and do not rely on their exact format or show them to end users without consideration.",
+   "topic": "Extended thinking",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why might extended thinking be a poor fit for a simple lookup task?",
+   "a": "It adds latency and output-token cost without improving trivial answers. Reserve it for multi-step reasoning, maths, planning and complex coding.",
+   "topic": "Extended thinking",
+   "level": "Mid"
+  },
+  {
+   "q": "What must you preserve when using extended thinking with tool use across turns?",
+   "a": "When continuing after a tool call, pass back the assistant turn's thinking blocks unmodified, as the API expects them in the tool loop. Check current Anthropic documentation for the exact requirements.",
+   "topic": "Extended thinking",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does a larger thinking budget always improve answers?",
+   "a": "No. Gains taper off and cost and latency rise, so tune the budget on an eval set per task rather than maximising it.",
+   "topic": "Extended thinking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What three things does a tool definition contain?",
+   "a": "A `name`, a `description` that explains when and how to use it, and an `input_schema` in JSON Schema describing parameters.",
+   "topic": "Tool use",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does Claude execute the tool itself in client-side tool use?",
+   "a": "No. Claude only emits a request with arguments, and your code runs the function and returns the result. Server-side tools such as web search are run by Anthropic instead.",
+   "topic": "Tool use",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the tool description the most important field?",
+   "a": "Claude decides whether and how to call a tool mostly from its description. Say what it does, when to use it, when not to, and what each parameter means.",
+   "topic": "Tool use",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent a tool call with missing required arguments?",
+   "a": "Mark required fields in the schema, describe them clearly, and validate server-side. If still missing, return an error result asking Claude to request the info from the user.",
+   "topic": "Tool use",
+   "level": "Mid"
+  },
+  {
+   "q": "How should a tool result be formatted for best use by Claude?",
+   "a": "Return concise, relevant, well-labelled text or JSON, trimmed of noise and with human-readable identifiers. Huge raw dumps waste context and hurt accuracy.",
+   "topic": "Tool use",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `disable_parallel_tool_use` control?",
+   "a": "It limits Claude to at most one tool call per turn when set with `tool_choice`. Use it when calls are order-dependent or your executor is not concurrency-safe.",
+   "topic": "Tool use",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a tool set so Claude picks the right one among many?",
+   "a": "Make tools distinct with non-overlapping descriptions, use consistent naming, consolidate near-duplicates, and consider tool search or dynamic loading when the list grows. Evaluate selection accuracy explicitly.",
+   "topic": "Tool use",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the risk of passing Claude-generated tool arguments directly into SQL or shell commands?",
+   "a": "Arguments may be influenced by untrusted content, which makes injection possible. Use parameterised queries, allowlists, least-privilege credentials and validation.",
+   "topic": "Tool use",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the simplest way to get JSON from Claude without special features?",
+   "a": "Ask for JSON only, define the schema in the prompt, give an example and parse it with validation. Check current Anthropic documentation for built-in structured output features.",
+   "topic": "Structured outputs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can tool use produce structured output?",
+   "a": "Define a tool whose `input_schema` is your target schema and use `tool_choice` to force it. The tool's `input` is then the structured data, without ever executing a function.",
+   "topic": "Structured outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should you validate model JSON even with a strict prompt?",
+   "a": "The output can still be truncated by `max_tokens`, or contain wrong types or invalid values. Validate against a schema and retry or repair on failure.",
+   "topic": "Structured outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce JSON truncation failures?",
+   "a": "Set a sufficient `max_tokens`, keep output compact, and check `stop_reason` for `max_tokens` before parsing. If truncated, retry with higher limits or split the task.",
+   "topic": "Structured outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle a validation failure on a structured response in production?",
+   "a": "Return the specific validation error to Claude in a follow-up turn and ask for a corrected object, with a bounded retry count. Log failures for eval and fall back to a safe path.",
+   "topic": "Structured outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you request a streamed response?",
+   "a": "Set `stream` to true (or use an SDK streaming helper) and consume the server-sent events as they arrive. This lets a UI show text as it is generated.",
+   "topic": "Streaming",
+   "level": "Beginner"
+  },
+  {
+   "q": "What event types make up a streamed message?",
+   "a": "Roughly `message_start`, then per-block `content_block_start`, `content_block_delta` and `content_block_stop`, then `message_delta` and `message_stop`. Check current Anthropic documentation for the full list.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How is a streamed tool call's input delivered?",
+   "a": "As partial JSON string deltas that you accumulate and parse only after the block stops. Do not try to parse incomplete fragments.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is streaming advised for long outputs?",
+   "a": "It avoids long idle HTTP connections and request timeouts, and improves perceived latency. SDKs may require streaming for very large `max_tokens` values.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle an error that occurs mid-stream?",
+   "a": "The HTTP status may already be 200, so errors arrive as events in the stream. Keep partial output, detect the error event, and retry or resume with application logic.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does prompt caching do?",
+   "a": "It lets the API reuse the processed prefix of a prompt across requests, so repeated large prefixes are cheaper and faster. You mark cache breakpoints with `cache_control`.",
+   "topic": "Prompt caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What must be identical for a cache hit?",
+   "a": "The prefix up to the breakpoint, including tools, system and earlier messages, must match exactly. Any change before the breakpoint invalidates the cache from that point.",
+   "topic": "Prompt caching",
+   "level": "Mid"
+  },
+  {
+   "q": "In what order is the prompt cached?",
+   "a": "The prefix is built in order of tools, then system, then messages. Putting stable content first and variable content last maximises hits.",
+   "topic": "Prompt caching",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you verify caching is working?",
+   "a": "Check `cache_creation_input_tokens` and `cache_read_input_tokens` in `usage`. A healthy hit shows large read counts on subsequent calls.",
+   "topic": "Prompt caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the economic trade-offs of caching?",
+   "a": "Writing a cache entry costs more than normal input, while reads cost much less, and entries expire after a time-to-live. It pays off only with enough reuse; check current Anthropic documentation for prices and TTL options.",
+   "topic": "Prompt caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you cache a growing multi-turn conversation?",
+   "a": "Move a breakpoint to the latest turn each request so the previous conversation prefix is read from cache and only the new turn is processed. Mind the per-request breakpoint limit.",
+   "topic": "Prompt caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is the Message Batches API appropriate?",
+   "a": "For large, non-urgent workloads like bulk classification or evals where a delayed result is fine. It is typically cheaper than real-time calls; check current Anthropic documentation for discounts and limits.",
+   "topic": "Batch",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you match batch results to your inputs?",
+   "a": "Give each request a unique `custom_id`. Results can return in any order, so you join on that ID.",
+   "topic": "Batch",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you do about failed items in a batch?",
+   "a": "Inspect each result's type (succeeded, errored, canceled, expired), then resubmit just the failures in a new batch after fixing the cause.",
+   "topic": "Batch",
+   "level": "Mid"
+  },
+  {
+   "q": "How do batches and caching combine?",
+   "a": "You can use caching inside batch requests, though hits are best-effort because requests run asynchronously. Sharing an identical prefix and keeping it warm helps; check current documentation for guidance.",
+   "topic": "Batch",
+   "level": "Advanced"
+  },
+  {
+   "q": "What image input methods does the API support?",
+   "a": "Base64-encoded data and URL references, plus uploaded file references where available. Check current Anthropic documentation for supported formats and size limits.",
+   "topic": "Vision & PDF",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you improve accuracy when reading charts or screenshots?",
+   "a": "Use clear, high-resolution images, crop to the relevant region, and ask specific questions. Ask Claude to transcribe values before analysing them.",
+   "topic": "Vision & PDF",
+   "level": "Mid"
+  },
+  {
+   "q": "How does PDF support differ from pasting extracted text?",
+   "a": "A PDF `document` input lets Claude see page content including layout, tables and figures, not just text. This often beats plain text extraction for visually rich documents but uses more tokens.",
+   "topic": "Vision & PDF",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might image-heavy requests be expensive?",
+   "a": "Images consume input tokens based on their size, and PDFs combine text and per-page image tokens. Resize images and only send needed pages.",
+   "topic": "Vision & PDF",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you pre-process a PDF yourself instead of sending it whole?",
+   "a": "When it is very long, scanned poorly, or only a few pages matter. Splitting, OCR and page selection cut tokens and increase precision.",
+   "topic": "Vision & PDF",
+   "level": "Advanced"
+  },
+  {
+   "q": "What problem do citations solve?",
+   "a": "They let Claude point to the exact passages in your supplied documents that support a claim, so answers are verifiable and traceable.",
+   "topic": "Citations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enable citations on a document?",
+   "a": "Provide the document as a `document` block with citations enabled in its settings. Responses then contain text blocks with citation entries; check current Anthropic documentation for the exact shape.",
+   "topic": "Citations",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are API citations preferable to asking Claude to quote sources in the prompt?",
+   "a": "They are produced as structured pointers into the provided source and are designed to reference real text, reducing fabricated quotes. Prompt-based quoting must still be verified.",
+   "topic": "Citations",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you render citations in a UI?",
+   "a": "Map each citation's document index and location to your stored document, show footnotes or hover cards, and link to the highlighted span. Keep your document IDs stable between request and display.",
+   "topic": "Citations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a token-counting endpoint let you decide before spending money on a request?",
+   "a": "To estimate cost, stay within the context window, and choose how to truncate. A token counting endpoint lets you check without generating a response.",
+   "topic": "Token counting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can't you count tokens accurately with a word count?",
+   "a": "Tokenisation depends on the model's vocabulary, so code, numbers and non-English text can use far more tokens per word. Use the official counting endpoint or the returned `usage`.",
+   "topic": "Token counting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What contributes to input tokens besides your visible text?",
+   "a": "System prompt, tool definitions, prior turns, images, documents and message formatting overhead. Tool schemas in particular can be large.",
+   "topic": "Token counting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does an HTTP 429 from the API mean?",
+   "a": "You exceeded a rate limit (requests, input tokens or output tokens per minute). Back off and retry, honouring any `retry-after` header.",
+   "topic": "Rate limits and errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do 4xx errors differ from 5xx and overloaded errors in retry policy?",
+   "a": "Most 4xx errors (bad request, auth) will not succeed on retry and need a fix. 429, 5xx and overloaded responses are transient and should be retried with backoff.",
+   "topic": "Rate limits and errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use rate limit response headers?",
+   "a": "They tell you remaining quota and reset times, so a client can slow down proactively instead of hitting 429s. Check current Anthropic documentation for header names.",
+   "topic": "Rate limits and errors",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a client that stays within token-per-minute limits at scale?",
+   "a": "Use a shared token-bucket limiter based on estimated tokens, queue and prioritise requests, add jittered backoff, and spread traffic across time with batch for non-urgent work.",
+   "topic": "Rate limits and errors",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why add jitter to exponential backoff?",
+   "a": "Without jitter, many clients retry simultaneously and produce synchronised load spikes. Randomising delays spreads retries out.",
+   "topic": "Rate limits and errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the first step to evaluate a prompt scientifically?",
+   "a": "Define success criteria and build a representative test set with expected outputs or rubrics. Then compare prompt versions on the same set.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main grading methods for LLM outputs?",
+   "a": "Code-based exact or schema checks, human review, and LLM-based grading against a rubric. Use code grading when possible, as it is fastest and most reliable.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make an LLM grader more reliable?",
+   "a": "Give a detailed rubric, ask for reasoning before a verdict, use a constrained output like a score or pass/fail, and calibrate against human labels.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an eval set contamination or overfitting problem for prompts?",
+   "a": "If you iterate prompts against the same small set, you tune to it and lose generalisation. Hold out a separate test set and add new real failures over time.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you run A/B evaluation on a prompt change in production?",
+   "a": "Shadow or split traffic, log inputs and outputs, grade with automated and human metrics, and check both quality and cost/latency before rollout, with a rollback path.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which two token types drive API cost?",
+   "a": "Input tokens and output tokens, priced differently per model. Output tokens generally cost more; check current Anthropic documentation for prices.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name three levers that reduce cost without changing the task.",
+   "a": "Prompt caching for repeated prefixes, batching for non-urgent work, and using a smaller model where quality is sufficient. Trimming prompts and capping `max_tokens` also help.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do tool-heavy agent loops get expensive?",
+   "a": "Each iteration resends the growing history and tool definitions as input. Caching, trimming old tool results and limiting steps keep costs under control.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you attribute cost per feature or customer?",
+   "a": "Log `usage` per request with metadata tags (feature, tenant, model), aggregate by tag, and compute cost with the current price table. Set budgets and alerts per tag.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should you never trust model output as safe to render or execute blindly?",
+   "a": "Output may include injected content, malformed markup or unsafe code. Escape before rendering as HTML, and sandbox or review before executing.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should you handle personal data sent to the API?",
+   "a": "Minimise what you send by redacting or tokenising identifiers that the task does not need. Apply access controls and avoid logging sensitive prompts unnecessarily. Review current documentation for data retention and privacy terms, and align with your legal and compliance requirements.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce the blast radius of a tool-using assistant?",
+   "a": "Apply least privilege, restrict tools per task, require confirmation for destructive or external actions, and log everything. Assume injection can happen.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you layer safety controls around a customer-facing Claude application?",
+   "a": "Combine input screening, a strong system prompt, output moderation, tool permission scoping, rate limits, audit logs and human escalation. Test with red-team prompts regularly.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set the randomness of Claude's output?",
+   "a": "Use `temperature`, where lower values make output more deterministic and higher values more varied. Even at 0, outputs are not guaranteed identical.",
+   "topic": "Messages API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `stop_reason` of `refusal` or similar safety-related values imply for your code?",
+   "a": "Your app should treat it as a distinct outcome, show a graceful message and not retry blindly. Check current Anthropic documentation for the current list of stop reasons.",
+   "topic": "Messages API",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the benefit of asking Claude to think before answering inside tags?",
+   "a": "It gives space for step-by-step reasoning that improves accuracy on hard tasks, and you can strip the reasoning from the final output. Extended thinking is an alternative.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle ambiguous user requests in a prompt?",
+   "a": "Tell Claude when to ask a clarifying question versus proceed with stated assumptions, and define the format. Test with deliberately ambiguous inputs.",
+   "topic": "Prompting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is prefill and what is its main use?",
+   "a": "Starting the assistant turn with partial text, such as `{`, to steer format or skip preamble. Check current Anthropic documentation, as support may vary by model.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce sycophancy or unwarranted agreement in responses?",
+   "a": "Ask for critical review explicitly, define criteria, require evidence for claims and include examples of correctly pushing back. Evaluate on cases where the user is wrong.",
+   "topic": "Prompting",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should you put the question after a long document?",
+   "a": "Placing queries at the end of long context generally improves response quality. Put the document first, tagged, and the instruction last.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you use a prompt to make classification outputs consistent?",
+   "a": "Define labels with definitions, supply examples per label, restrict output to a fixed set, and parse strictly. Add an 'unknown' label for out-of-scope cases.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a prompt-versioning workflow?",
+   "a": "Store prompts in source control with IDs, tie each to eval results and model version, release behind flags, and log prompt version with every call for debugging.",
+   "topic": "Prompting",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why pin a specific model version in production?",
+   "a": "Aliases can move to newer snapshots, which may alter behaviour. Pinning gives repeatable results until you deliberately test and upgrade; check current Anthropic documentation for model names and lifecycle.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when input plus output exceeds the context window?",
+   "a": "The API returns an error or limits output, so you must trim history, summarise or retrieve selectively. Check current Anthropic documentation for each model's window.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage a long-running conversation within the context window?",
+   "a": "Summarise old turns, drop stale tool results, keep key facts in a structured memory block and cache the stable prefix. Verify summaries retain critical details.",
+   "topic": "Context",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure an app that must work across multiple models or providers?",
+   "a": "Put an abstraction layer around calls, keep prompts model-specific where needed, standardise logging, and run the same eval suite across targets. Beware features that differ between providers.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  }
+ ]
+}

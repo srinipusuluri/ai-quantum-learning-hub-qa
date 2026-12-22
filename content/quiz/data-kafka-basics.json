@@ -1,0 +1,115 @@
+{
+ "title": "Apache Kafka Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Apache Kafka primarily used for?",
+   "options": [
+    "A relational database engine optimized for joins across large transactional tables",
+    "A distributed platform for publishing, storing and processing event streams",
+    "A distributed cache that keeps key-value data in memory for low-latency reads",
+    "A workflow scheduler that runs batch jobs defined as directed acyclic graphs"
+   ],
+   "answer": 1,
+   "explain": "Kafka stores durable, ordered logs of events and lets many consumers read them independently."
+  },
+  {
+   "q": "What is a partition in Kafka?",
+   "options": [
+    "A copy of a topic on another broker that takes over if the leader fails",
+    "An ordered, append-only log that is the unit of parallelism within a topic",
+    "A named group of consumers that share the work of reading a topic",
+    "A logical namespace that groups related topics, similar to a database schema"
+   ],
+   "answer": 1,
+   "explain": "Topics are split into partitions, which are distributed across brokers and consumed in parallel."
+  },
+  {
+   "q": "What is the purpose of a record key in a producer?",
+   "options": [
+    "It selects which consumer group is allowed to receive the record",
+    "It must be unique per record, so the broker can reject duplicate messages",
+    "It sets how long the record is retained before it is deleted",
+    "It picks the partition, so records with the same key keep their order"
+   ],
+   "answer": 3,
+   "explain": "By default the key is hashed to select a partition, preserving per-key ordering."
+  },
+  {
+   "q": "Where are consumer group offsets stored in modern Kafka?",
+   "options": [
+    "In an internal topic named __consumer_offsets",
+    "In ZooKeeper znodes under each consumer group",
+    "In a local file on each consumer's disk",
+    "In the record headers of the last consumed message"
+   ],
+   "answer": 0,
+   "explain": "Kafka commits offsets to the __consumer_offsets topic so consumers can resume where they left off."
+  },
+  {
+   "q": "What is consumer lag?",
+   "options": [
+    "The network round-trip time between a consumer and the leader of its partition",
+    "The time a record waits in the producer's buffer before being sent",
+    "The gap between a partition's latest offset and the group's committed offset",
+    "The delay between a follower replica and the leader in milliseconds"
+   ],
+   "answer": 2,
+   "explain": "Growing lag means consumers are falling behind producers."
+  },
+  {
+   "q": "What does enable.idempotence=true provide for a producer?",
+   "options": [
+    "Exactly-once processing across topics and consumers with no other settings",
+    "Automatic creation of any topic the producer writes to that does not exist",
+    "Ordering of records across all partitions of a topic",
+    "Protection against duplicate writes from retries within a partition"
+   ],
+   "answer": 3,
+   "explain": "The broker de-duplicates retried batches using producer ID and sequence numbers."
+  },
+  {
+   "q": "What does log compaction do?",
+   "options": [
+    "Keeps at least the latest record for each key and removes older ones per key",
+    "Deletes every record older than the topic's retention.ms setting",
+    "Compresses older log segments with the topic's compression codec to save disk space",
+    "Merges small partitions into larger ones to reduce the partition count"
+   ],
+   "answer": 0,
+   "explain": "Compacted topics act like a changelog or table where the last value per key is preserved."
+  },
+  {
+   "q": "Can you reduce the number of partitions of an existing topic?",
+   "options": [
+    "Yes, with kafka-topics --alter --partitions at any time",
+    "Yes, but only while all consumers of the topic are stopped",
+    "No, partitions can be increased but not decreased",
+    "Only if the topic uses log compaction instead of deletion"
+   ],
+   "answer": 2,
+   "explain": "Kafka does not support shrinking partitions; you must create a new topic and migrate data."
+  },
+  {
+   "q": "What is the difference between listeners and advertised.listeners?",
+   "options": [
+    "listeners are what the broker binds to; advertised.listeners are the addresses given to clients",
+    "listeners are for client traffic, while advertised.listeners are used only for inter-broker replication",
+    "advertised.listeners are the addresses the broker binds to, while listeners are shared via metadata",
+    "They are aliases, and advertised.listeners overrides listeners when both are set"
+   ],
+   "answer": 0,
+   "explain": "Misconfigured advertised.listeners is a common reason clients can connect to bootstrap but fail afterward, especially in containers."
+  },
+  {
+   "q": "A partition's ISR is shrinking. What does this suggest?",
+   "options": [
+    "Consumers are reading faster than producers write, so the log is draining",
+    "Log compaction is running, which pauses replication on compacted partitions",
+    "Consumer lag has grown, so the broker removes replicas to free up network bandwidth",
+    "Followers are falling behind the leader, e.g. due to slow disks or network issues"
+   ],
+   "answer": 3,
+   "explain": "Replicas that cannot keep up are removed from the in-sync replica set, reducing durability margins."
+  }
+ ]
+}

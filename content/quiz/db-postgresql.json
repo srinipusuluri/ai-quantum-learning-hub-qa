@@ -1,0 +1,115 @@
+{
+ "title": "PostgreSQL — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What are dead tuples in PostgreSQL?",
+   "options": [
+    "Rows that violate a table constraint and are therefore rejected",
+    "Rows that are stored in a corrupted page of the table file",
+    "Old row versions left by updates or deletes that VACUUM later reclaims",
+    "Temporary rows created during a sort that are discarded once the query ends"
+   ],
+   "answer": 2,
+   "explain": "MVCC keeps old versions for concurrent readers; once no transaction needs them they are dead and removable."
+  },
+  {
+   "q": "When is a GIN index a good choice?",
+   "options": [
+    "For ordering rows by a single timestamp column, as used in range scans on time",
+    "For enforcing uniqueness on the primary key column of a table",
+    "For tiny tables that always fit entirely inside one data page",
+    "For searching inside composite values such as arrays, jsonb and full-text"
+   ],
+   "answer": 3,
+   "explain": "GIN is an inverted index mapping elements to rows, ideal for containment queries."
+  },
+  {
+   "q": "What does INSERT ... ON CONFLICT do?",
+   "options": [
+    "Rolls back every statement in the whole transaction when a conflict occurs",
+    "Handles unique violations by doing nothing or updating the existing row",
+    "Copies the conflicting row into a conflict log table by default",
+    "Locks the whole table until the conflict has been fully resolved"
+   ],
+   "answer": 1,
+   "explain": "It provides upsert behaviour, using DO NOTHING or DO UPDATE."
+  },
+  {
+   "q": "How do you build an index without blocking writes on the table?",
+   "options": [
+    "CREATE INDEX CONCURRENTLY",
+    "CREATE UNLOGGED INDEX WITH NOLOCK",
+    "CREATE INDEX WITH NOWAIT ON ONLY",
+    "CREATE INDEX ONLINE_ONLY BACKGROUND"
+   ],
+   "answer": 0,
+   "explain": "CONCURRENTLY avoids long write locks, at the cost of more work and a possible invalid index on failure."
+  },
+  {
+   "q": "What is PostgreSQL's default transaction isolation level?",
+   "options": [
+    "Serializable",
+    "Read Uncommitted",
+    "Read Committed",
+    "Repeatable Read"
+   ],
+   "answer": 2,
+   "explain": "Each statement sees data committed before it began; PostgreSQL treats Read Uncommitted the same as Read Committed."
+  },
+  {
+   "q": "Why use a pooler like PgBouncer?",
+   "options": [
+    "To encrypt all of the traffic passing between the client applications and the server",
+    "To reuse a few backend connections for many clients, cutting per-connection cost",
+    "To rewrite client queries automatically so that they use indexes",
+    "To replicate all of the data over to a standby server instance"
+   ],
+   "answer": 1,
+   "explain": "Each PostgreSQL connection is a separate process, so thousands of direct connections are costly."
+  },
+  {
+   "q": "What is needed for point-in-time recovery (PITR)?",
+   "options": [
+    "Only a nightly logical dump of the database taken with pg_dump",
+    "A hot standby server that is kept running but never promoted",
+    "Only a snapshot of the current contents of the data directory",
+    "A base backup plus continuously archived WAL files"
+   ],
+   "answer": 3,
+   "explain": "Restoring the base backup and replaying WAL up to a chosen moment recovers the database to that time."
+  },
+  {
+   "q": "What risk does an inactive replication slot carry?",
+   "options": [
+    "It makes the server retain WAL files, which can fill the disk",
+    "It silently drops committed transactions from the write-ahead log",
+    "It blocks every read query that runs on the primary server",
+    "It forces the server to restart itself automatically each hour"
+   ],
+   "answer": 0,
+   "explain": "Slots guarantee needed WAL is kept; a stalled consumer causes unbounded WAL growth."
+  },
+  {
+   "q": "What is a HOT (heap-only tuple) update?",
+   "options": [
+    "An update that bypasses the MVCC versioning mechanism entirely",
+    "An update that avoids new index entries when no indexed column changes",
+    "An update that is always run first on the busiest table",
+    "An update that is replicated to standbys before it has committed"
+   ],
+   "answer": 1,
+   "explain": "If the new version fits on the same page and no indexed column changed, indexes need not be touched."
+  },
+  {
+   "q": "How is row-level security enabled for a table?",
+   "options": [
+    "Set a default of the current user name on a column",
+    "Add a separate CHECK constraint to every column of the table",
+    "Enable it on the table and define policies with CREATE POLICY",
+    "Revoke SELECT privileges from the public schema and nothing else"
+   ],
+   "answer": 2,
+   "explain": "Policies define which rows each role may see or change once RLS is enabled."
+  }
+ ]
+}

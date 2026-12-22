@@ -1,0 +1,606 @@
+{
+ "title": "MySQL — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "What are the main storage engines in MySQL?",
+   "a": "InnoDB is the default engine with ACID transactions, row-level locking, foreign keys and crash recovery. MyISAM is an older non-transactional engine with table-level locking. Others include MEMORY for in-memory tables and ARCHIVE or CSV for special cases. Almost all modern workloads should use InnoDB.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the differences between InnoDB and MyISAM?",
+   "a": "InnoDB supports transactions, row-level locks, foreign keys and crash-safe recovery, while MyISAM has none of those and uses table-level locking. MyISAM tables can corrupt after a crash and need repair. InnoDB uses a buffer pool and clustered indexes. MyISAM was once chosen for read-heavy simplicity but is now rarely recommended.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between CHAR and VARCHAR?",
+   "a": "CHAR is fixed length and pads shorter values with spaces, suiting short fixed-size codes. VARCHAR stores variable-length data plus a one or two byte length prefix, using only the space needed. VARCHAR is usually preferred for most strings. Length limits are in characters, bounded by the row size limit.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find the current database, tables and table structure in the MySQL client?",
+   "a": "SELECT DATABASE(); shows the current database, SHOW DATABASES; lists all, USE name; switches, SHOW TABLES; lists tables and DESCRIBE table; or SHOW CREATE TABLE table; shows structure. SHOW INDEX FROM table; lists indexes. These are everyday commands for exploration.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an index and how does it help in MySQL?",
+   "a": "An index is a data structure, typically a B+tree in InnoDB, that lets MySQL find rows without scanning the whole table. It speeds lookups, joins, sorting and grouping but slows writes and uses space. Example: CREATE INDEX idx_email ON users(email);. Index the columns used in WHERE, JOIN and ORDER BY.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the clustered index in InnoDB?",
+   "a": "InnoDB stores table rows in the leaf pages of the primary key B+tree, so the primary key is the clustered index and determines physical row order. If no primary key exists, InnoDB uses the first unique non-null index or a hidden row ID. Secondary indexes store the primary key value as the pointer to the row. This makes primary key lookups very fast.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should InnoDB primary keys be short and monotonic?",
+   "a": "Every secondary index entry contains the primary key, so a long key bloats all indexes. Random keys such as UUIDv4 cause page splits and fragmentation as inserts land all over the clustered index. Auto-increment or time-ordered IDs append at the end efficiently. If UUIDs are needed, use ordered variants or store them as BINARY(16).",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a composite index and what is the leftmost prefix rule?",
+   "a": "A composite index covers several columns in order, e.g. INDEX (country, city, created_at). Queries can use it when they filter on a leftmost prefix such as country or country plus city, but not on city alone. Column order should reflect equality conditions first, then range or sort. Good ordering reduces the number of indexes needed.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a covering index?",
+   "a": "A covering index contains all columns a query needs so MySQL answers it from the index alone without reading table rows; EXPLAIN shows Using index in Extra. In InnoDB secondary indexes automatically include the primary key columns. This avoids extra lookups and speeds reads. The tradeoff is larger indexes and slower writes.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the ACID properties?",
+   "a": "Atomicity means a transaction is all or nothing, Consistency means it moves the database between valid states, Isolation means concurrent transactions do not interfere improperly, and Durability means committed data survives crashes. InnoDB implements them with undo logs, the redo log, locking and MVCC. MyISAM does not provide them. Use START TRANSACTION, COMMIT and ROLLBACK to control it.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the isolation levels in MySQL and the default?",
+   "a": "READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ (default for InnoDB) and SERIALIZABLE. Higher levels prevent more anomalies like dirty reads, non-repeatable reads and phantoms at the cost of concurrency. InnoDB's REPEATABLE READ uses next-key locking to also avoid most phantoms. Set per session with SET TRANSACTION ISOLATION LEVEL.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does autocommit do in MySQL?",
+   "a": "With autocommit on, which is the default, every statement is committed immediately as its own transaction. Starting an explicit transaction with START TRANSACTION or BEGIN suspends this until COMMIT or ROLLBACK. Turning it off with SET autocommit=0 requires explicit commits. Bulk loads are faster inside a single transaction.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between shared and exclusive locks in InnoDB?",
+   "a": "A shared (S) lock lets a transaction read a row and allows other S locks but blocks writers; an exclusive (X) lock is needed to update or delete and blocks other S and X locks. SELECT ... FOR SHARE takes S locks and SELECT ... FOR UPDATE takes X locks. Plain consistent reads use snapshots with no locks. Lock waits time out per innodb_lock_wait_timeout.",
+   "topic": "Locking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a deadlock in MySQL and how is it handled?",
+   "a": "A deadlock occurs when transactions wait on each other's locks in a cycle. InnoDB detects it automatically and rolls back one transaction, which receives error 1213. Applications should retry. Reduce them by accessing rows in a consistent order and keeping transactions short; see SHOW ENGINE INNODB STATUS for the latest deadlock.",
+   "topic": "Locking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MySQL replication?",
+   "a": "It copies data changes from a source server to one or more replicas, using the binary log on the source and relay logs on replicas. A replica's I/O thread fetches events and its SQL thread applies them. It is used for read scaling, backups, failover and analytics. By default it is asynchronous.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the binary log (binlog)?",
+   "a": "The binlog records data-changing statements or row changes in order, and is used for replication and point-in-time recovery. Formats are STATEMENT, ROW and MIXED, with ROW generally safest for correctness. View it with mysqlbinlog. Enable with log_bin and manage retention through binlog expiry settings.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are GTIDs?",
+   "a": "Global Transaction Identifiers give each transaction a unique ID across the topology, formatted as server_uuid:number. They simplify failover and replica setup because replicas track which transactions they have applied rather than file and position. Enable with gtid_mode=ON and enforce_gtid_consistency. They are the modern recommended approach.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does EXPLAIN show in MySQL?",
+   "a": "EXPLAIN displays how MySQL plans to execute a query: for each table the access type, possible and chosen keys, estimated rows and extra information. Important columns are type (const, ref, range, index, ALL), key, rows and Extra such as Using filesort or Using temporary. Prefer ref or range to ALL. EXPLAIN ANALYZE in recent versions also runs the query and reports actual timings.",
+   "topic": "Optimiser",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does type = ALL mean in EXPLAIN and is it always bad?",
+   "a": "It means a full table scan. On a large table with a selective filter it is a sign of a missing or unusable index. On a small table or when most rows are needed, a scan may be fastest. Context decides, so compare estimated rows with the table size.",
+   "topic": "Optimiser",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does using a function on an indexed column prevent index use?",
+   "a": "A condition like WHERE YEAR(created_at) = 2024 forces MySQL to compute the function for every row, so it cannot use the index on created_at. Rewrite as WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'. Similarly, comparing a string column to a number causes implicit conversion and a scan. Keep the column bare on one side of the comparison.",
+   "topic": "Optimiser",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between utf8 and utf8mb4 in MySQL?",
+   "a": "MySQL's legacy utf8 (utf8mb3) stores only up to three bytes per character and cannot hold emojis and some rare characters. utf8mb4 is true UTF-8 with up to four bytes and should be used for all new work. Newer versions default to utf8mb4. Choose a collation such as utf8mb4_0900_ai_ci or utf8mb4_unicode_ci, and check current documentation for defaults.",
+   "topic": "Character sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a collation?",
+   "a": "A collation defines how strings are compared and sorted for a character set, including case and accent sensitivity; names ending _ci are case-insensitive and _bin compare bytes. It affects comparisons, ORDER BY, unique constraints and index use. Mismatched collations in joins can cause errors or prevent index use. Set at server, database, table or column level.",
+   "topic": "Character sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between mysqldump and physical backups?",
+   "a": "mysqldump creates a logical backup as SQL statements, portable and easy to restore across versions, but slow for big datasets. Physical backups copy data files, using tools like Percona XtraBackup or MySQL Enterprise Backup, and are much faster to take and restore. Combine either with binary logs for point-in-time recovery. Use --single-transaction with InnoDB for consistent dumps without locking.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you take a consistent backup of an InnoDB database with mysqldump?",
+   "a": "Use mysqldump --single-transaction --routines --triggers --events dbname > dump.sql, which starts a consistent-snapshot transaction rather than locking tables. Add --master-data or --source-data to record the binlog position for replication setup. Restore with mysql < dump.sql. Test restores regularly.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DELETE, TRUNCATE and DROP?",
+   "a": "DELETE removes selected rows, can use WHERE and is transactional and logged row by row. TRUNCATE removes all rows quickly by recreating the table, resets AUTO_INCREMENT and is DDL that commits implicitly. DROP removes the table structure entirely. Choose by whether you need the table and a rollback.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between INNER JOIN, LEFT JOIN and RIGHT JOIN?",
+   "a": "INNER JOIN returns only rows matching in both tables, LEFT JOIN returns all rows from the left table with NULLs where no match exists, and RIGHT JOIN is the mirror. MySQL lacks FULL OUTER JOIN, which is emulated with a UNION of left and right joins. Joins rely on indexes on the join columns for performance.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does AUTO_INCREMENT work and does it reuse values?",
+   "a": "AUTO_INCREMENT generates the next integer for a column when you insert NULL or omit it, and the column must be indexed, typically as a primary key. Values are not reused after deletes or rolled back inserts, so gaps are normal. In older versions the counter could reset after a restart if the last row was deleted. Use BIGINT for large tables to avoid overflow.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are stored procedures, functions, triggers and views in MySQL?",
+   "a": "Stored procedures are saved routines called with CALL, functions return a value usable in SQL, triggers fire automatically before or after INSERT, UPDATE or DELETE, and views are saved queries presented as virtual tables. They centralise logic but can hide cost and complicate version control. Use them thoughtfully.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does SHOW PROCESSLIST do?",
+   "a": "It lists current connections and what each is executing, with the user, host, state and time. Use SHOW FULL PROCESSLIST to see full query text, and KILL id; to terminate a runaway query. The performance_schema and information_schema.PROCESSLIST provide the same data in tables. It is a first step when the server is slow.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the slow query log?",
+   "a": "It records statements that exceed long_query_time, helping find queries to optimise. Enable with slow_query_log=ON and set a threshold such as 1 second; log_queries_not_using_indexes adds unindexed queries. Analyse with mysqldumpslow or pt-query-digest. It is the starting point of tuning.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the common high availability options for MySQL?",
+   "a": "Source-replica replication with manual or tool-managed failover, MySQL InnoDB Cluster using Group Replication with MySQL Router and Shell, and Galera-based clusters such as Percona XtraDB Cluster or MariaDB Galera. Managed services like RDS, Aurora MySQL and Cloud SQL handle failover for you. Choose based on consistency needs and operational skill.",
+   "topic": "HA",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does MVCC work in InnoDB?",
+   "a": "InnoDB keeps older row versions in undo logs, and each transaction reads from a consistent snapshot (read view) built from transaction IDs stored in rows. Consistent reads therefore do not take locks and do not block writers. Under REPEATABLE READ the view is created at the first read; under READ COMMITTED a new view per statement. Long transactions keep undo history from being purged.",
+   "topic": "InnoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the InnoDB buffer pool and how do you size it?",
+   "a": "The buffer pool caches data and index pages in memory and is the most important InnoDB setting, innodb_buffer_pool_size. On a dedicated database server a common starting point is 60 to 75 percent of RAM, then adjust by checking hit ratio and free pages. Multiple buffer pool instances reduce contention. Monitor with SHOW ENGINE INNODB STATUS.",
+   "topic": "InnoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the redo log and undo log?",
+   "a": "The redo log records changes for crash recovery and durability: committed changes not yet flushed to data files can be replayed after a crash. The undo log stores previous row versions for rollback and MVCC. Their behaviour is shaped by innodb_flush_log_at_trx_commit and the redo log size settings. Check current documentation as redo configuration changed in recent versions.",
+   "topic": "InnoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain innodb_flush_log_at_trx_commit.",
+   "a": "Value 1 flushes the redo log to disk at every commit and gives full ACID durability; 2 writes to the OS cache each commit and flushes about each second, risking up to a second of transactions on OS crash; 0 flushes about each second and can lose a second on a mysqld crash. Value 1 is the safe default. Relaxing it trades safety for write throughput. Combine with sync_binlog=1 for replication safety.",
+   "topic": "InnoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide the column order in a composite index?",
+   "a": "Put columns used with equality predicates first, then the column used for range filtering, and then those needed for ordering or covering. Within equal choices, consider selectivity and how many queries share the prefix. Example: WHERE tenant_id = ? AND status = ? AND created_at > ? suits (tenant_id, status, created_at). Validate with EXPLAIN against real queries.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are invisible indexes and descending indexes?",
+   "a": "Invisible indexes in MySQL 8 are maintained but ignored by the optimiser, so you can test dropping an index safely and make it visible again instantly. Descending indexes store keys in reverse order and help queries with mixed ASC/DESC ordering. Both are version-dependent features, so check current documentation. They support safer index management.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are prefix indexes and when are they used?",
+   "a": "A prefix index indexes only the first N characters of a string column, e.g. INDEX (url(50)), reducing size for long text or BLOB columns, which require a prefix. The trade-off is lower selectivity and that they cannot be used as covering indexes. Choose N by testing the distinctness of prefixes. Functional or hash column indexes are alternatives.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you identify unused or duplicate indexes?",
+   "a": "In MySQL, the sys schema provides views like sys.schema_unused_indexes and sys.schema_redundant_indexes built on performance_schema statistics. Usage statistics reset on restart, so observe over a representative period. Test by making indexes invisible before dropping. Fewer indexes mean faster writes and less memory.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you interpret Using filesort and Using temporary in EXPLAIN?",
+   "a": "Using filesort means MySQL sorts rows in memory or on disk because no index supplies the order; Using temporary means an internal temporary table is created for grouping or distinct operations. Both can be expensive on large sets. Add an index matching the ORDER BY or GROUP BY columns, reduce rows earlier, or raise limits cautiously. Not always avoidable for small results.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "What are optimiser hints and index hints?",
+   "a": "Hints let you steer the optimiser when it chooses a poor plan: index hints like USE INDEX, FORCE INDEX and IGNORE INDEX, and optimiser hints in comments such as /*+ JOIN_ORDER(...) */ in MySQL 8. They should be a last resort after fixing statistics and indexes, because they can become wrong as data changes. Use ANALYZE TABLE to refresh statistics first.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the most expensive queries using the performance schema?",
+   "a": "Query performance_schema.events_statements_summary_by_digest ordered by SUM_TIMER_WAIT, or use sys.statements_with_runtimes_in_95th_percentile and sys.statement_analysis. These aggregate normalised queries with counts, latency and rows examined. Compare rows examined to rows sent to spot missing indexes. Check the version's availability and enable instruments as needed.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between EXPLAIN and EXPLAIN ANALYZE?",
+   "a": "EXPLAIN shows the estimated plan without executing, while EXPLAIN ANALYZE (MySQL 8.0.18 and later) executes the query and shows actual row counts, timings and loops in a tree format. Comparing estimated and actual rows reveals bad statistics. Be careful running it on heavy or write statements. Check current documentation for supported statements.",
+   "topic": "Optimiser",
+   "level": "Mid"
+  },
+  {
+   "q": "What anomalies occur under REPEATABLE READ in MySQL and what are gap locks?",
+   "a": "InnoDB's REPEATABLE READ gives consistent snapshot reads, and for locking reads it uses next-key locks (record plus the gap before it) to prevent phantoms. Gap locks can block inserts into ranges and cause surprising lock waits and deadlocks. Using READ COMMITTED reduces gap locking at the cost of allowing phantoms. Choose it for high-concurrency insert workloads.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find who is blocking whom in InnoDB?",
+   "a": "In MySQL 8 query performance_schema.data_lock_waits and data_locks, or the sys.innodb_lock_waits view which shows blocking and waiting queries together. SHOW ENGINE INNODB STATUS gives lock info and the latest deadlock. Then KILL the blocking connection if necessary. Reduce occurrences with short transactions and proper indexes.",
+   "topic": "Locking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is metadata locking and why can an ALTER TABLE hang?",
+   "a": "Any statement accessing a table takes a metadata lock held until the transaction ends, and DDL needs an exclusive one. A long-running or idle open transaction that touched the table blocks the ALTER, and then new queries queue behind the waiting ALTER, causing an outage-like pile-up. Check performance_schema.metadata_locks and kill the holder. Use online DDL or tools such as gh-ost or pt-online-schema-change.",
+   "topic": "Locking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is online DDL in InnoDB?",
+   "a": "Many ALTER TABLE operations support ALGORITHM=INPLACE or INSTANT and LOCK=NONE, allowing concurrent reads and writes while the change happens, for example adding an index or, in recent versions, adding a column instantly. Not all changes qualify, such as some column type changes. Specify the algorithm and lock explicitly so MySQL errors instead of silently taking a heavy lock. Check current documentation for the operation matrix.",
+   "topic": "DDL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between asynchronous, semi-synchronous and group replication?",
+   "a": "Asynchronous replication commits on the source without waiting for replicas, risking data loss on failover. Semi-sync waits for at least one replica to acknowledge receipt before completing the commit, reducing loss risk. Group Replication uses a consensus protocol with certification, supporting single-primary or multi-primary modes with automatic failover. Higher guarantees mean higher latency.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot replication lag?",
+   "a": "Check SHOW REPLICA STATUS (or SHOW SLAVE STATUS in older versions) for Seconds_Behind_Source and thread states. Causes include large transactions, a single-threaded applier, slow replica hardware, missing indexes on replica tables or heavy reads on the replica. Enable parallel replication with replica_parallel_workers and LOGICAL_CLOCK, use row format with primary keys, and break up big batches. Monitor with heartbeat tools like pt-heartbeat.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a replica hits a duplicate key or missing row error?",
+   "a": "The SQL thread stops with an error, and replication halts until fixed. With GTIDs you can skip a transaction by injecting an empty one at that GTID, but the data divergence must be understood and corrected, for example with pt-table-checksum and pt-table-sync. Blindly skipping errors hides inconsistencies. Prevent by making replicas read_only.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between statement-based and row-based binary logging?",
+   "a": "Statement-based logs the SQL text, which is compact but can produce different results on replicas with non-deterministic functions. Row-based logs actual row changes, which is deterministic and safest but larger for bulk updates. Mixed switches automatically. Row format is the default in modern versions and required by many tools such as Debezium.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How does partitioning work in MySQL?",
+   "a": "Tables can be partitioned by RANGE, LIST, HASH or KEY on a column, splitting storage into separate partitions the optimiser can prune when filters use the partition key. Typical use is time-based RANGE partitions for easy retention by dropping a partition. Every unique key, including the primary key, must include the partitioning column, and foreign keys are not supported on partitioned InnoDB tables. Benefits depend on query patterns.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "When is partitioning not helpful in MySQL?",
+   "a": "When queries do not filter on the partition key, MySQL must scan every partition, and many partitions add overhead. It does not replace good indexing. Restrictions on unique keys and foreign keys can be limiting. Consider it mainly for maintenance such as archival and for very large tables.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems arise from mixed collations or charsets?",
+   "a": "Comparing columns with different collations raises illegal-mix errors or forces conversion that blocks index use. Converting utf8 to utf8mb4 can break index length limits on older row formats. Implicit conversions inflate queries and cause subtle sorting differences. Standardise at database level and ensure the client connection charset matches with SET NAMES.",
+   "topic": "Character sets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform point-in-time recovery in MySQL?",
+   "a": "Restore the latest full backup, then replay binary logs up to just before the failure using mysqlbinlog --start-position or --stop-datetime piped into mysql. You need binary logging enabled and retained since the backup. Practise the process and note GTID handling. Tools like XtraBackup combined with binlog streaming make it routine.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Percona XtraBackup work?",
+   "a": "It copies InnoDB data files while the server runs and simultaneously records the redo log changes made during the copy, then a prepare step applies the redo log to make the backup consistent. It supports incremental backups and compression, and backups are physical so restores are fast. It does not lock InnoDB tables for most of the process. Check current documentation for compatibility with your MySQL version.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune MySQL for a write-heavy workload?",
+   "a": "Use InnoDB with a large buffer pool, size the redo log adequately, batch inserts and use multi-row statements or LOAD DATA, and keep indexes minimal. Tune innodb_flush_log_at_trx_commit and sync_binlog only with durability implications understood. Use fast SSD storage and appropriate io_capacity settings. Reduce hot rows and contention with partitioning or sharding if needed.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is connection pooling and why is max_connections not the only knob?",
+   "a": "Opening connections is expensive and each consumes memory, so applications should pool connections and keep concurrency near what the server can process. Raising max_connections only moves the queue into the server and risks memory exhaustion. Use a pool or a proxy like ProxySQL, and set thread cache and wait_timeout sensibly. Monitor Threads_connected and Threads_running.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ProxySQL and what does it offer?",
+   "a": "ProxySQL is a MySQL-aware proxy that does connection pooling, query routing (read/write split), query caching rules, failover awareness and traffic mirroring. Applications connect to it as if to MySQL. It helps scale reads and perform seamless failovers. It adds an extra hop and component to operate.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimise pagination with large OFFSET values?",
+   "a": "OFFSET N makes MySQL read and discard N rows, so deep pages get slow. Use keyset (seek) pagination: WHERE id > :last_id ORDER BY id LIMIT 20, which uses the index to jump directly. For non-unique sort columns include a tiebreaker. A deferred join on the primary keys is a fallback.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are generated columns and JSON support in MySQL?",
+   "a": "Generated columns compute values from other columns, virtual or stored, and can be indexed, which is the standard way to index a JSON attribute. The JSON type validates and stores documents with functions like JSON_EXTRACT and the -> and ->> operators. Multi-valued indexes in newer versions index JSON arrays. Check current documentation for exact version support.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CTEs and window functions in MySQL and from which version are they available?",
+   "a": "MySQL 8.0 introduced common table expressions including recursive ones and window functions such as ROW_NUMBER, RANK and LAG. They enable cleaner analytics queries that previously needed self-joins or variables. Older versions such as 5.7 lack them. Check your server version before relying on them.",
+   "topic": "Features",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage users and privileges securely in MySQL?",
+   "a": "Create dedicated accounts with CREATE USER 'app'@'10.0.%' IDENTIFIED BY '...'; and grant only needed privileges, e.g. GRANT SELECT, INSERT ON shop.* TO 'app'@'10.0.%';. Use roles in MySQL 8 to group privileges, enforce TLS, and use caching_sha2_password authentication. Remove anonymous users and avoid wildcards for hosts. Rotate passwords and audit regularly.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SQL injection and how do you prevent it in MySQL applications?",
+   "a": "It is an attack where unsanitised input alters a query's structure. Prevent it with parameterised queries or prepared statements, never string concatenation, plus least-privilege database accounts and input validation. Prepared statements are supported through client libraries or PREPARE/EXECUTE. Also avoid exposing detailed error messages.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the implicit conversion pitfall with string columns compared to numbers?",
+   "a": "When a VARCHAR column such as phone is compared to a number, MySQL casts the column values to numbers for each row, so the index is not used and strings like '123abc' compare unexpectedly. Always compare with matching types: WHERE phone = '9876543210'. EXPLAIN reveals a full scan. Similar issues happen with mismatched collations.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is SELECT COUNT(*) slow on large InnoDB tables?",
+   "a": "InnoDB uses MVCC, so it cannot keep a single exact row count and must scan an index to count visible rows for the transaction. MyISAM stored an exact count, which is why old advice differs. Use a smaller secondary index, maintain counter tables, cache approximate counts or use EXPLAIN estimates for UI. Filters make counts cheaper through indexes.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a long-running transaction hurt MySQL?",
+   "a": "It holds locks and metadata locks, prevents purge of undo records which makes the history list grow and slows reads, and can cause replication delays when replayed. Idle transactions left open by applications are common. Monitor information_schema.innodb_trx for old trx_started values and set timeouts. Keep transactions short and commit promptly.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain InnoDB page structure, the change buffer and the doublewrite buffer.",
+   "a": "Data is stored in 16 KB pages in B+tree structures. The change buffer defers secondary index updates for pages not in memory and merges them later, speeding random writes. The doublewrite buffer writes pages to a separate area before their final location so torn pages after a crash can be repaired. Together they improve performance and crash safety, with versions evolving the details, so check current documentation.",
+   "topic": "InnoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does crash recovery work in InnoDB?",
+   "a": "On startup InnoDB replays the redo log from the last checkpoint to bring data pages up to date, then uses the undo log to roll back transactions that had not committed. Doublewrite data repairs partially written pages. In a replicated setup, XA coordination between binlog and redo log ensures consistency using two-phase commit. Settings like innodb_flush_log_at_trx_commit=1 and sync_binlog=1 give the strongest guarantees.",
+   "topic": "InnoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the MySQL optimiser choose join order, and how do you fix poor choices?",
+   "a": "It estimates cost using index statistics and row estimates, exploring join orders with a greedy and heuristic search. Poor statistics, skewed data or correlated predicates produce wrong choices. Fix by running ANALYZE TABLE, adding histograms in MySQL 8 with ANALYZE TABLE ... UPDATE HISTOGRAM, creating better composite indexes, rewriting the query or applying hints like STRAIGHT_JOIN as a last resort. Confirm with EXPLAIN ANALYZE.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are histograms in MySQL 8 and when do they help?",
+   "a": "Histograms capture the distribution of values in a non-indexed column so the optimiser can better estimate the selectivity of filters, improving join order and access choices. Create them with ANALYZE TABLE t UPDATE HISTOGRAM ON col WITH 100 BUCKETS;. They help when columns are skewed and not indexed, but they are not auto-updated. Check current documentation.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a failover strategy for source-replica MySQL with minimal data loss.",
+   "a": "Use GTID replication with semi-sync or group replication, plus an orchestrator such as Orchestrator, MySQL Router or a managed service to detect failure and promote the most up-to-date replica. Ensure replicas are read_only, repoint other replicas and reconfigure application endpoints via DNS, a VIP or ProxySQL. Fence the old primary to avoid split-brain and later rebuild it. Rehearse failovers and measure RPO and RTO.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare Group Replication, InnoDB Cluster and Galera for high availability.",
+   "a": "Group Replication is MySQL's native Paxos-based synchronous-style replication with certification, InnoDB Cluster packages it with MySQL Shell and Router for management and routing. Galera, used in Percona XtraDB Cluster and MariaDB, is a mature synchronous multi-master approach using write-set replication. All limit large transactions and can suffer flow control stalls from slow nodes. Choose by vendor ecosystem, features and operational experience, and check current documentation for limits.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you shard a MySQL database and what are the trade-offs?",
+   "a": "Choose a shard key that distributes load and keeps most transactions within one shard, such as tenant or user ID, then route requests via application logic, a proxy or a system like Vitess. Trade-offs include loss of cross-shard joins and transactions, resharding complexity, and global unique ID generation. Exhaust read replicas, caching and archiving first. Vitess or managed distributed databases reduce operational burden.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle a table with 2 billion rows and growing quickly in MySQL?",
+   "a": "Review the access patterns and archive or partition by time so old data leaves the hot set, shrink row size with proper types, and keep only needed indexes. Use online schema change tools for alterations since direct ALTER would be risky, and run backups from replicas. If growth continues, shard or move analytics to a warehouse. Capacity plan buffer pool versus working set.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do gh-ost and pt-online-schema-change perform schema changes and how do they differ?",
+   "a": "Both create a shadow table with the new schema, copy rows in chunks, keep it in sync and swap it in with an atomic rename. pt-osc uses triggers on the original table for ongoing changes, while gh-ost reads the binary log instead, avoiding triggers and giving more control such as throttling and pausing. gh-ost generally has less impact on busy primaries. Both need care with foreign keys and replication lag.",
+   "topic": "DDL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you troubleshoot a sudden spike of Threads_running and slow responses?",
+   "a": "Check SHOW FULL PROCESSLIST or performance_schema for many identical queries, lock waits, metadata lock pile-ups or a plan change after statistics update. Look at disk, CPU and buffer pool metrics, and recent deploys or traffic changes. Kill offending queries, add or fix indexes and throttle clients with ProxySQL. After stabilising, do root cause analysis with the slow log and digest tables.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the key InnoDB parameters you would tune for a large OLTP server, and how do you approach tuning?",
+   "a": "Typical ones are innodb_buffer_pool_size, redo log capacity, innodb_io_capacity, innodb_flush_method, innodb_flush_log_at_trx_commit and max_connections. Start from workload measurements rather than copying configs: hit ratio, page flush rates, wait events and I/O latency. Change one setting at a time and benchmark. Many defaults changed across versions, so check current documentation.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can the Performance Schema and sys schema be used for systematic diagnosis?",
+   "a": "Performance Schema instruments statements, waits, stages, locks and memory, and the sys schema offers readable views like statement_analysis, schema_table_statistics, io_global_by_file_by_bytes and innodb_lock_waits. Use them to identify top queries, hot tables, I/O hotspots and lock contention without external tools. Overhead is manageable but depends on enabled instruments. Combine with slow log data.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how InnoDB gap locks and next-key locks can cause deadlocks and how to reduce them.",
+   "a": "Under REPEATABLE READ, range scans on indexes lock the scanned records and gaps, so two transactions inserting into the same gap after taking gap locks can deadlock. Reduce by using READ COMMITTED where acceptable, ensuring queries use selective indexes so fewer ranges lock, keeping transactions short and ordering operations consistently. Inspect with SHOW ENGINE INNODB STATUS or enabling innodb_print_all_deadlocks. Always include retry logic.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you secure a production MySQL deployment?",
+   "a": "Enforce TLS, strong authentication, least-privilege roles and host restrictions, and keep the server off public networks. Enable audit logging, encrypt data at rest using InnoDB tablespace encryption with a key management service, and secure backups. Patch regularly, disable local infile and remove default accounts. Monitor failed logins and unusual queries.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a large MySQL database to a new version or cloud with minimal downtime?",
+   "a": "Build the target as a replica of the source using a physical backup restore or logical dump, then replicate until caught up (GTID or binlog positions), validate data with checksums and test application compatibility including SQL mode and charset changes. Cut over by stopping writes briefly, verifying zero lag, promoting the target and repointing the apps. Keep a reverse replication path for rollback. Use tools like DMS or gh-ost for assisted paths.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose between MySQL and PostgreSQL for a new project?",
+   "a": "MySQL is simple to operate, widely hosted and strong for read-heavy OLTP with mature replication tooling; PostgreSQL offers richer SQL features, extensibility, advanced types and stronger standards compliance, which suits complex queries and varied workloads. Both are excellent and many differences have narrowed. Decide by team skills, required features such as JSONB, PostGIS or specific HA tooling, managed-service support and ecosystem. Prototype with real workloads where it matters.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What common design mistakes lead to MySQL performance trouble in production?",
+   "a": "Typical issues are missing or wrong indexes, random UUID primary keys, SELECT * everywhere, large transactions, N+1 query patterns, deep OFFSET pagination, using the wrong collation or types, and unbounded connections. Others are running reports on the primary and ignoring replication lag in read-after-write paths. Measure with the slow log, fix at schema and query level, and add monitoring and limits.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between WHERE and HAVING?",
+   "a": "WHERE filters rows before grouping and cannot use aggregate functions, while HAVING filters groups after aggregation. Example: SELECT dept, COUNT(*) c FROM emp WHERE active=1 GROUP BY dept HAVING c > 5;. Filtering early with WHERE is cheaper. MySQL permits referencing select aliases in HAVING.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write an upsert in MySQL?",
+   "a": "Use INSERT ... ON DUPLICATE KEY UPDATE: INSERT INTO t(id, cnt) VALUES (1,1) ON DUPLICATE KEY UPDATE cnt = cnt + 1;. REPLACE INTO deletes and reinserts the row, which can trigger side effects and change auto-increment values. INSERT IGNORE skips conflicts but also hides some other errors. Prefer the ON DUPLICATE KEY form.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SQL_MODE and why does it matter?",
+   "a": "sql_mode controls how strictly MySQL validates data and syntax, for example ONLY_FULL_GROUP_BY and STRICT_TRANS_TABLES. In non-strict mode invalid values may be silently truncated or coerced, hiding bugs. Modern defaults are strict. Different modes between environments cause migration surprises, so align them.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between INT, BIGINT, DECIMAL and FLOAT for values?",
+   "a": "Use the smallest integer type that fits the range, BIGINT for IDs that may exceed about 2 billion, and DECIMAL for exact values such as money. FLOAT and DOUBLE are approximate and unsuitable for currency. Use DATETIME or TIMESTAMP appropriately, remembering TIMESTAMP is stored in UTC with a limited range. Proper types save memory and index space.",
+   "topic": "Data types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between DATETIME and TIMESTAMP?",
+   "a": "TIMESTAMP stores UTC-converted values and displays them in the session time zone, with a limited range ending in 2038 for older versions, so check current documentation. DATETIME stores the literal value without time zone conversion and has a wider range. Use TIMESTAMP for event times needing time zone conversion and DATETIME for fixed local values. Be explicit about time zones in applications.",
+   "topic": "Data types",
+   "level": "Mid"
+  },
+  {
+   "q": "How do foreign keys behave in InnoDB and what are their costs?",
+   "a": "They enforce referential integrity with ON DELETE and ON UPDATE actions such as CASCADE, SET NULL and RESTRICT, and require indexes on the referencing columns. They add locking and checking overhead on writes and can complicate sharding and bulk loads. Some large-scale systems skip them and enforce in the application. Choose based on integrity needs and scale.",
+   "topic": "Foreign keys",
+   "level": "Mid"
+  },
+  {
+   "q": "What do ANALYZE TABLE and OPTIMIZE TABLE do?",
+   "a": "ANALYZE TABLE refreshes index statistics used by the optimiser. OPTIMIZE TABLE rebuilds an InnoDB table and its indexes to reclaim space and reduce fragmentation, which is effectively an ALTER and can be heavy on big tables. Run them after large deletes or when plans look off. Use online tools for very large tables.",
+   "topic": "Maintenance",
+   "level": "Mid"
+  },
+  {
+   "q": "Which metrics do you monitor on a MySQL server?",
+   "a": "Track Threads_connected and Threads_running, queries per second, slow queries, buffer pool hit rate and free pages, replication lag, disk and I/O latency, InnoDB row lock waits, temporary tables on disk and history list length. Tools include Percona Monitoring and Management, Prometheus with mysqld_exporter, and cloud monitors. Alert on trends and saturation.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you safely kill a long-running query or transaction?",
+   "a": "Identify it via SHOW PROCESSLIST or information_schema.innodb_trx, then run KILL QUERY id; to stop the statement or KILL id; to close the connection. Rolling back a huge transaction can take a long time, so killing is not instant relief. Set max_execution_time for SELECTs and timeouts to avoid recurrence. Find and fix the application cause.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how a secondary index lookup works in InnoDB and the cost of a bookmark lookup.",
+   "a": "A secondary index leaf holds the indexed columns plus the primary key, so a lookup first finds the primary key in the secondary index and then traverses the clustered index to fetch the full row. This double lookup costs random I/O when many rows match, so the optimiser may prefer a scan. Covering indexes avoid the second step. It also explains why wide primary keys inflate secondary indexes.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the semijoin, derived-table merge and index condition pushdown optimisations?",
+   "a": "Semijoin transforms IN or EXISTS subqueries into join-like strategies, derived table merging flattens subqueries in FROM so indexes can be used, and index condition pushdown evaluates part of the WHERE on index entries before fetching rows. These reduce row lookups and temporary tables. They show in EXPLAIN as Using index condition or Materialize. Behaviour is version-dependent and controllable via optimizer_switch.",
+   "topic": "Optimiser",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does multi-threaded replication preserve consistency, and what are its limits?",
+   "a": "Replicas apply transactions in parallel, either by schema or by LOGICAL_CLOCK which uses commit-parallelism information from the source, with replica_preserve_commit_order keeping the commit order the same. WRITESET-based dependency tracking improves parallelism. Limits include hot rows and large transactions that serialise. Tune worker counts and verify gains by measuring lag.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design MySQL disaster recovery across regions?",
+   "a": "Maintain an asynchronous cross-region replica using GTIDs, take regular backups copied across regions with PITR through retained binlogs, and define RPO and RTO. Failover steps include promoting the replica, repointing applications through DNS or traffic managers, and rebuilding the old region later. Managed options like Aurora Global Database or cloud cross-region replicas simplify this. Run game days to validate.",
+   "topic": "HA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the differences between MySQL 5.7 and 8.0 that affect application and operations design?",
+   "a": "MySQL 8.0 added window functions and CTEs, a transactional data dictionary, atomic DDL, instant ADD COLUMN, invisible and descending indexes, histograms, roles and a new default authentication plugin and charset defaults. Some features such as the query cache were removed. Upgrading needs compatibility testing for SQL mode, authentication clients and reserved words. Check current documentation for support lifecycles and later release changes.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you investigate and fix a query doing a full scan on a 500 million row table that must return in milliseconds?",
+   "a": "Check EXPLAIN for the access type and rows, then create an index matching the equality and range predicates in the right order, ideally covering. Eliminate functions on columns and implicit conversions, and use keyset pagination if applicable. Validate with EXPLAIN ANALYZE, add the index online with INPLACE and monitor replica lag. If selectivity remains poor, consider precomputed summaries or partitioning.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for idempotent, safe retries of transactions in MySQL applications?",
+   "a": "Use unique constraints or idempotency keys with INSERT ... ON DUPLICATE KEY or INSERT IGNORE patterns, so repeated requests do not duplicate effects. Retry on deadlock (1213) and lock wait timeout (1205) with backoff and fresh transactions. Keep transactions small and operations deterministic. For multi-step workflows record state in a table to resume.",
+   "topic": "Design",
+   "level": "Advanced"
+  }
+ ]
+}

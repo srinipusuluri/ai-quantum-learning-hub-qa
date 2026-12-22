@@ -1,0 +1,606 @@
+{
+ "title": "SQL for Data & Analytics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What does SELECT do in SQL?",
+   "a": "SELECT specifies which columns or expressions a query returns from one or more tables. For example, `SELECT name, salary FROM employees` returns only those two columns.",
+   "topic": "SELECT/WHERE",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SELECT * and naming columns?",
+   "a": "`SELECT *` returns every column, which can waste I/O and break code when the schema changes. Naming columns is clearer, cheaper and lets covering indexes be used.",
+   "topic": "SELECT/WHERE",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the WHERE clause work?",
+   "a": "WHERE filters rows before grouping, keeping only rows for which the condition evaluates to TRUE. Rows evaluating to FALSE or NULL are discarded.",
+   "topic": "SELECT/WHERE",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you remove duplicate rows from a result?",
+   "a": "Use `SELECT DISTINCT` to return unique combinations of the selected columns. It applies to the whole row of selected columns, not just the first column.",
+   "topic": "SELECT/WHERE",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does ORDER BY do and what is the default direction?",
+   "a": "ORDER BY sorts the result set by one or more expressions, ascending (ASC) by default. Add DESC for descending order; without ORDER BY, row order is not guaranteed.",
+   "topic": "SELECT/WHERE",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you limit the number of rows returned?",
+   "a": "Use `LIMIT n` in PostgreSQL, MySQL and SQLite, `TOP n` in SQL Server, or `FETCH FIRST n ROWS ONLY` in standard SQL. Pair it with ORDER BY for deterministic results.",
+   "topic": "SELECT/WHERE",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the logical order of execution of a SQL query?",
+   "a": "Logically: FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, then LIMIT. This explains why aliases defined in SELECT are not visible in WHERE.",
+   "topic": "SELECT/WHERE",
+   "level": "Mid"
+  },
+  {
+   "q": "What does an INNER JOIN return?",
+   "a": "It returns only rows with matching keys in both tables according to the ON condition. Unmatched rows from either side are excluded.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between LEFT JOIN and INNER JOIN?",
+   "a": "LEFT JOIN keeps all rows from the left table and fills right-side columns with NULL when there is no match. INNER JOIN drops unmatched left rows.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a FULL OUTER JOIN?",
+   "a": "It returns all rows from both tables, matching where possible and filling NULLs on the side with no match. Some databases such as MySQL do not support it directly.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a self join and when is it used?",
+   "a": "A self join joins a table to itself using aliases, for example to match employees to their managers via `manager_id`. It is used for hierarchical or comparative data in a single table.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between ON and WHERE in a join?",
+   "a": "ON defines how rows are matched, while WHERE filters the joined result. With outer joins, putting a right-table filter in WHERE can turn it into an inner join, while in ON it preserves unmatched left rows.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find rows in one table with no match in another?",
+   "a": "Use `LEFT JOIN ... WHERE right.key IS NULL`, or `NOT EXISTS`. This anti-join pattern finds, for example, customers with no orders.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "Name the common aggregate functions.",
+   "a": "COUNT, SUM, AVG, MIN and MAX are the standard aggregates. They collapse many rows into a single value per group.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does GROUP BY do?",
+   "a": "GROUP BY partitions rows into groups sharing the same values in the listed columns, so aggregates are computed per group. Non-aggregated selected columns must appear in GROUP BY.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between WHERE and HAVING?",
+   "a": "WHERE filters individual rows before grouping, while HAVING filters groups after aggregation. For example `HAVING COUNT(*) > 5` keeps groups with more than five rows.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between COUNT(*), COUNT(col) and COUNT(DISTINCT col)?",
+   "a": "`COUNT(*)` counts all rows, `COUNT(col)` counts non-NULL values in that column, and `COUNT(DISTINCT col)` counts unique non-NULL values.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What does NULL represent in SQL?",
+   "a": "NULL represents a missing or unknown value, not zero or an empty string. Comparisons with NULL yield UNKNOWN rather than TRUE or FALSE.",
+   "topic": "NULL handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test for NULL?",
+   "a": "Use `IS NULL` or `IS NOT NULL`, because `= NULL` never evaluates to TRUE. Some dialects also offer null-safe equality operators.",
+   "topic": "NULL handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do COALESCE and NULLIF do?",
+   "a": "`COALESCE(a,b,...)` returns the first non-NULL argument, useful for defaults. `NULLIF(a,b)` returns NULL if the two values are equal, often to avoid division by zero.",
+   "topic": "NULL handling",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does `NOT IN` behave unexpectedly with NULLs?",
+   "a": "If the subquery list contains a NULL, `x NOT IN (...)` evaluates to UNKNOWN for non-matching values and returns no rows. Use `NOT EXISTS` or filter NULLs out of the subquery.",
+   "topic": "NULL handling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a subquery?",
+   "a": "A subquery is a query nested inside another statement, used in WHERE, FROM or SELECT. It can return a scalar, a list or a table.",
+   "topic": "Subqueries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a correlated subquery?",
+   "a": "A correlated subquery references columns from the outer query, so it is logically evaluated per outer row. Optimisers can often rewrite them into joins.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between EXISTS and IN?",
+   "a": "EXISTS checks whether a subquery returns any row and can stop at the first match, while IN compares a value against a list. EXISTS is safer with NULLs and often better for large subqueries.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL?",
+   "a": "UNION combines results and removes duplicates, requiring a sort or hash. UNION ALL keeps duplicates and is faster, so prefer it when duplicates are impossible or acceptable.",
+   "topic": "Set operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do INTERSECT and EXCEPT do?",
+   "a": "INTERSECT returns rows present in both results, and EXCEPT (MINUS in Oracle) returns rows in the first but not the second. Both de-duplicate by default.",
+   "topic": "Set operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What rules apply to the queries in a UNION?",
+   "a": "Each query must return the same number of columns with compatible data types, in the same order. Column names come from the first query.",
+   "topic": "Set operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CTE?",
+   "a": "A Common Table Expression is a named temporary result defined with `WITH name AS (...)` and usable in the following statement. It improves readability over nested subqueries.",
+   "topic": "CTEs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a CTE differ from a temporary table?",
+   "a": "A CTE exists only for the single statement and is not stored or indexed by default. A temp table is materialised for the session and can be indexed and reused across statements.",
+   "topic": "CTEs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between DDL and DML?",
+   "a": "DDL (CREATE, ALTER, DROP) defines and changes schema objects, while DML (INSERT, UPDATE, DELETE) changes the data. SELECT is often classed as DQL.",
+   "topic": "DDL/DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DELETE, TRUNCATE and DROP?",
+   "a": "DELETE removes selected rows and can be rolled back and filtered. TRUNCATE quickly removes all rows keeping the table, and DROP removes the table itself; transactional behaviour of TRUNCATE varies by database.",
+   "topic": "DDL/DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you insert multiple rows in one statement?",
+   "a": "Use `INSERT INTO t (a,b) VALUES (1,'x'),(2,'y')` or `INSERT ... SELECT` from another query. Batching is much faster than one insert per row.",
+   "topic": "DDL/DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should an UPDATE or DELETE usually include a WHERE clause?",
+   "a": "Without WHERE the statement affects every row in the table. Testing the condition with a SELECT first, and using a transaction, avoids accidents.",
+   "topic": "DDL/DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an index and why use one?",
+   "a": "An index is a data structure, typically a B-tree, that lets the database find rows without scanning the whole table. It speeds reads but adds storage and slows writes.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is normalisation?",
+   "a": "Normalisation organises tables to reduce redundancy and update anomalies by splitting data into related tables. Higher normal forms enforce stricter dependency rules.",
+   "topic": "Normalisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are 1NF, 2NF and 3NF in brief?",
+   "a": "1NF requires atomic values with no repeating groups, 2NF removes partial dependencies on part of a composite key, and 3NF removes transitive dependencies between non-key columns.",
+   "topic": "Normalisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a transaction?",
+   "a": "A transaction is a group of statements executed as one unit that either fully commits or fully rolls back. It is controlled with BEGIN, COMMIT and ROLLBACK.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do the ACID properties stand for?",
+   "a": "Atomicity, Consistency, Isolation and Durability. Together they guarantee reliable processing of transactions even under failures and concurrency.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find the second highest salary?",
+   "a": "Use `SELECT MAX(salary) FROM emp WHERE salary < (SELECT MAX(salary) FROM emp)`, or `DENSE_RANK()` and filter for rank 2. The window-function version generalises to the Nth highest.",
+   "topic": "Interview queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid row multiplication when joining one-to-many tables then aggregating?",
+   "a": "Aggregate each many-side table in a subquery or CTE to the join grain before joining, so each key appears once. Otherwise SUM values get inflated by duplicated rows.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a semi-join and an anti-join?",
+   "a": "A semi-join returns left rows that have at least one match (EXISTS or IN) without duplicating them. An anti-join returns left rows with no match (NOT EXISTS).",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a non-equi join look like and when is it used?",
+   "a": "A non-equi join uses operators such as `<`, `>` or BETWEEN in ON, for example matching sales to a price band or date range. It is often slower since hash joins cannot be used.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What do GROUPING SETS, ROLLUP and CUBE do?",
+   "a": "They compute several levels of aggregation in one query. ROLLUP gives hierarchical subtotals, CUBE gives all combinations, and GROUPING SETS lets you list exactly the groupings you want.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do conditional aggregation?",
+   "a": "Use `SUM(CASE WHEN cond THEN 1 ELSE 0 END)` or the `FILTER (WHERE ...)` clause where supported. It enables pivot-style summaries in a single pass.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find duplicate rows by a key?",
+   "a": "`SELECT key, COUNT(*) FROM t GROUP BY key HAVING COUNT(*) > 1` lists duplicated keys. To delete extras, use `ROW_NUMBER()` partitioned by the key and remove rows numbered above 1.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a window function?",
+   "a": "A window function computes a value across a set of related rows defined by `OVER (PARTITION BY ... ORDER BY ...)` without collapsing them like GROUP BY. It allows running totals, ranks and comparisons alongside row detail.",
+   "topic": "Window functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between ROW_NUMBER, RANK and DENSE_RANK?",
+   "a": "ROW_NUMBER gives unique sequential numbers, RANK gives ties the same number and leaves gaps, and DENSE_RANK gives ties the same number without gaps.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What do LAG and LEAD do?",
+   "a": "LAG returns a value from a previous row in the window and LEAD from a following row. They are used for period-over-period changes without self joins.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute a running total?",
+   "a": "Use `SUM(amount) OVER (ORDER BY date)`, optionally with an explicit frame such as `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Add PARTITION BY to restart per group.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between ROWS and RANGE frames?",
+   "a": "ROWS counts physical rows relative to the current row, while RANGE includes all rows with ORDER BY values within a value range, so peers with ties are included together. The default frame with ORDER BY is RANGE, which surprises many people.",
+   "topic": "Window functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you get the top N rows per group?",
+   "a": "Compute `ROW_NUMBER() OVER (PARTITION BY grp ORDER BY metric DESC)` in a CTE or subquery, then filter `rn <= N`. Window functions cannot be filtered directly in WHERE.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What do NTILE, FIRST_VALUE and LAST_VALUE do?",
+   "a": "NTILE(n) splits ordered rows into n buckets, and FIRST_VALUE and LAST_VALUE return the first or last value in the frame. LAST_VALUE often needs an explicit full frame to behave as expected.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a recursive CTE and what are its parts?",
+   "a": "A recursive CTE has an anchor member, a UNION ALL, and a recursive member that references the CTE itself until no new rows are produced. It is used for hierarchies, such as org charts, and number or date series.",
+   "topic": "CTEs",
+   "level": "Mid"
+  },
+  {
+   "q": "Are CTEs always materialised?",
+   "a": "It depends on the engine and version: some inline CTEs like views, while others materialise them, and some offer hints such as MATERIALIZED. Check current documentation for your database.",
+   "topic": "CTEs",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use a lateral join or CROSS APPLY?",
+   "a": "It lets a subquery reference columns from earlier FROM items per row, useful for top-N per group or calling table functions. Syntax is LATERAL in PostgreSQL and CROSS/OUTER APPLY in SQL Server.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a scalar subquery and what is the risk?",
+   "a": "A scalar subquery returns exactly one value and can be used in SELECT or WHERE. It errors if it returns more than one row and can be slow if executed per row.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you emulate INTERSECT or EXCEPT where unsupported?",
+   "a": "Use `INNER JOIN` or `EXISTS` for intersect, and `LEFT JOIN ... IS NULL` or `NOT EXISTS` for except. Remember to handle duplicates with DISTINCT.",
+   "topic": "Set operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do NULLs behave in GROUP BY, DISTINCT and ORDER BY?",
+   "a": "GROUP BY and DISTINCT treat all NULLs as one group or value. Sort position of NULLs varies by database, and can be controlled with NULLS FIRST or NULLS LAST where supported.",
+   "topic": "NULL handling",
+   "level": "Mid"
+  },
+  {
+   "q": "How does three-valued logic affect AND, OR and NOT?",
+   "a": "Expressions can be TRUE, FALSE or UNKNOWN. `UNKNOWN AND FALSE` is FALSE, `UNKNOWN OR TRUE` is TRUE, and NOT UNKNOWN stays UNKNOWN, so rows with UNKNOWN conditions are filtered out.",
+   "topic": "NULL handling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between clustered and non-clustered indexes?",
+   "a": "A clustered index defines the physical row order of the table, so only one is allowed. Non-clustered indexes are separate structures pointing back to the rows.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a composite index and why does column order matter?",
+   "a": "A composite index covers multiple columns and can serve queries filtering on its leftmost prefix. An index on (a,b) helps filters on a or a and b, but generally not on b alone.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a covering index?",
+   "a": "A covering index contains all columns a query needs, so the engine answers it from the index without visiting the table. Included or INCLUDE columns can add non-key columns for this purpose.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a predicate non-sargable?",
+   "a": "Applying functions or arithmetic to an indexed column, such as `WHERE YEAR(d) = 2024`, prevents index seeks. Rewrite as a range, like `d >= '2024-01-01' AND d < '2025-01-01'`.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "When might an index not be used or be harmful?",
+   "a": "Low-selectivity columns, tiny tables, leading-wildcard LIKE and implicit type conversions can make scans cheaper. Too many indexes also slow INSERT, UPDATE and DELETE.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you view a query execution plan?",
+   "a": "Use `EXPLAIN` (and `EXPLAIN ANALYZE` in PostgreSQL to actually run it), or the graphical plan in SQL Server. The plan shows join methods, scans, estimated rows and costs.",
+   "topic": "Query plans",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common join algorithms?",
+   "a": "Nested loop is good for small or indexed inputs, hash join builds a hash table for large unsorted equi-joins, and merge join works on pre-sorted inputs. The optimiser picks based on statistics.",
+   "topic": "Query plans",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do table statistics matter?",
+   "a": "The optimiser estimates row counts from statistics to choose plans, so stale statistics can cause poor join orders or scans. Regularly updating them, such as with ANALYZE, helps.",
+   "topic": "Query plans",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you denormalise?",
+   "a": "In analytics and read-heavy workloads, denormalising such as star schemas reduces joins and speeds queries. The cost is redundancy and more complex updates.",
+   "topic": "Normalisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a star and snowflake schema?",
+   "a": "A star schema has a central fact table joined directly to denormalised dimension tables. A snowflake normalises dimensions into further sub-tables, saving space but adding joins.",
+   "topic": "Normalisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the standard isolation levels?",
+   "a": "Read Uncommitted, Read Committed, Repeatable Read and Serializable, trading consistency for concurrency. Higher levels prevent anomalies such as dirty reads, non-repeatable reads and phantoms.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deadlock and how is it handled?",
+   "a": "A deadlock occurs when two transactions each hold locks the other needs, and the database aborts one as a victim. Reduce them by accessing objects in a consistent order and keeping transactions short.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an UPSERT or MERGE?",
+   "a": "It inserts a row if it does not exist and updates it if it does. Syntax varies: `INSERT ... ON CONFLICT` in PostgreSQL, `ON DUPLICATE KEY UPDATE` in MySQL, and `MERGE` in SQL Server, Oracle and others.",
+   "topic": "DDL/DML",
+   "level": "Mid"
+  },
+  {
+   "q": "What constraints can you define on a table?",
+   "a": "PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, CHECK and DEFAULT. They enforce data integrity in the database rather than only in application code.",
+   "topic": "DDL/DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a view and a materialised view?",
+   "a": "A view stores only a query and runs it each time. A materialised view stores the results physically and must be refreshed, trading freshness for speed.",
+   "topic": "DDL/DML",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you optimise a slow query?",
+   "a": "Read the execution plan, check indexes and statistics, filter early, select only needed columns, avoid non-sargable predicates and reduce joined rows. Measure before and after each change.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is OFFSET pagination slow on large offsets?",
+   "a": "The database must read and discard all skipped rows. Keyset pagination, using `WHERE id > last_seen ORDER BY id LIMIT n`, scales much better.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find employees earning more than their manager?",
+   "a": "Self join employees to managers on `e.manager_id = m.id` and filter `e.salary > m.salary`. This is a classic self-join interview question.",
+   "topic": "Interview queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calculate month-over-month growth?",
+   "a": "Aggregate to month, then use `LAG(total) OVER (ORDER BY month)` and compute `(total - prev) / NULLIF(prev,0)`. NULLIF avoids division by zero.",
+   "topic": "Interview queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find consecutive days of activity (gaps and islands)?",
+   "a": "Subtract `ROW_NUMBER()` over date order from the date to give a constant per consecutive run, then group by that value. The group size and min/max dates describe each streak.",
+   "topic": "Interview queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you pivot rows into columns?",
+   "a": "Use conditional aggregation such as `MAX(CASE WHEN k='a' THEN v END)` per column, or a native PIVOT where supported. The set of output columns must be known in advance for static SQL.",
+   "topic": "Interview queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read an EXPLAIN ANALYZE output to find a problem?",
+   "a": "Compare estimated versus actual row counts at each node, since large mismatches indicate bad statistics, and look for expensive scans, sorts spilling to disk and nested loops with high loop counts. Focus on the nodes with the highest actual time.",
+   "topic": "Query plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is parameter sniffing or plan caching trouble?",
+   "a": "A cached plan compiled for one parameter value can perform badly for others with different data distribution. Mitigations include recompile hints, plan guides or query rewrites; behaviour is engine-specific, so check current documentation.",
+   "topic": "Query plans",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do partial and expression indexes work?",
+   "a": "A partial index covers only rows meeting a predicate, and an expression index indexes a computed value such as `lower(email)`. Both reduce size and support specific queries, where the engine supports them.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do B-tree, hash and bitmap indexes differ?",
+   "a": "B-trees support equality and range lookups and ordering. Hash indexes handle equality only, and bitmap indexes suit low-cardinality columns in read-heavy warehouses.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is MVCC?",
+   "a": "Multi-version concurrency control keeps multiple versions of rows so readers do not block writers. Each transaction sees a consistent snapshot based on its start or statement time.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are phantom reads and which levels prevent them?",
+   "a": "A phantom read occurs when a repeated range query returns new rows inserted by another transaction. Serializable prevents them, and some engines such as PostgreSQL's Repeatable Read also do through snapshots.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does partitioning improve performance?",
+   "a": "Partitioning splits a large table by range, list or hash so queries can prune irrelevant partitions and maintenance can target partitions. It helps only if queries filter on the partition key.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of the N+1 query problem and its fix?",
+   "a": "An application runs one query for parents and then one per child, multiplying round trips. Fix with a join, an IN batch query or ORM eager loading.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calculate a rolling 7-day average?",
+   "a": "Use `AVG(v) OVER (ORDER BY d ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` if there is exactly one row per day. If days can be missing, use a RANGE interval frame or a date spine.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute a median in SQL?",
+   "a": "Use `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY col)` where available, or compute with ROW_NUMBER and COUNT to pick the middle rows. Support and syntax differ by engine.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you generate a date series with a recursive CTE?",
+   "a": "Anchor on a start date and recursively add one day with UNION ALL until the end date. Many engines also have helpers such as `generate_series`.",
+   "topic": "CTEs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deduplicate while keeping the latest record per key?",
+   "a": "Use `ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC)` and keep `rn = 1`. Some engines offer QUALIFY to filter directly.",
+   "topic": "Interview queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute retention or cohort analysis in SQL?",
+   "a": "Assign each user a cohort from their first activity date, join to later activity, and count distinct users per cohort and period offset. Divide by cohort size for retention rates.",
+   "topic": "Interview queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you do sessionisation of event data?",
+   "a": "Use LAG to get the previous event time, flag a new session when the gap exceeds a threshold, then take a running SUM of flags to assign session ids. Aggregate by session id afterwards.",
+   "topic": "Interview queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are slowly changing dimensions Type 1 and Type 2?",
+   "a": "Type 1 overwrites old values, losing history. Type 2 adds a new row with effective dates or a current flag so history is preserved.",
+   "topic": "Normalisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of online schema changes on large tables?",
+   "a": "ALTER operations can take locks that block reads and writes or rewrite the entire table. Use engine-specific online DDL, batching or tools, and test timing; check current documentation.",
+   "topic": "DDL/DML",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use a temp table instead of a CTE?",
+   "a": "When an intermediate result is reused many times, needs an index or statistics, or is large enough that repeating its computation is costly. Temp tables give the optimiser real row counts.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do join order and filter pushdown affect performance?",
+   "a": "Optimisers reorder joins and push filters down to reduce intermediate rows, but with many tables or stale statistics they may choose poorly. Pre-filtering in CTEs or hints can help when plans are bad.",
+   "topic": "Joins",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between optimistic and pessimistic locking?",
+   "a": "Pessimistic locking takes locks up front, such as `SELECT ... FOR UPDATE`, to prevent conflicts. Optimistic locking checks a version column at update time and retries on conflict, suiting low-contention workloads.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you investigate blocking in a database?",
+   "a": "Inspect the engine's lock and session views to find the head blocker, its statement and how long its transaction has been open. Fixes include shortening transactions, adding indexes to reduce locked rows and using row-versioning isolation where available.",
+   "topic": "Transactions",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Python Backend & Automation Libraries — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "How do you use a requests Session and why?",
+   "a": "`requests.Session()` reuses TCP connections and persists headers, cookies and auth across calls, which is faster and cleaner than separate `requests.get` calls.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you always set a timeout in requests?",
+   "a": "Requests has no default timeout, so a stalled server can hang your program forever; pass `timeout=(connect, read)`.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you retry transient failures with requests?",
+   "a": "Mount an `HTTPAdapter` with `urllib3.util.Retry` (backoff_factor, status_forcelist) on a Session, or use a library such as tenacity, retrying only idempotent calls.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "What does raise_for_status do?",
+   "a": "It raises `requests.HTTPError` for 4xx and 5xx responses so failures are not silently treated as successes.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does httpx differ from requests?",
+   "a": "httpx offers a similar API with both sync and async clients, optional HTTP/2, strict timeouts by default and better type hints.",
+   "topic": "HTTP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make concurrent requests with httpx?",
+   "a": "Use `httpx.AsyncClient` inside `async with` and `asyncio.gather` or a `TaskGroup`, bounding concurrency with a semaphore.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stream a large download?",
+   "a": "Use `requests.get(url, stream=True)` with `iter_content(chunk_size)` or httpx `stream()` so the body is not loaded into memory.",
+   "topic": "HTTP",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle rate limiting and 429 responses?",
+   "a": "Respect the `Retry-After` header, use exponential backoff with jitter and client-side throttling, and cap total retries.",
+   "topic": "HTTP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do path, query and body parameters work in FastAPI?",
+   "a": "Parameters declared in the path template are path params, simple types not in the path are query params, and Pydantic model parameters are read from the JSON body.",
+   "topic": "FastAPI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dependency injection in FastAPI?",
+   "a": "`Depends(func)` lets endpoints declare reusable dependencies such as DB sessions or the current user, which FastAPI resolves per request and which are easy to override in tests.",
+   "topic": "FastAPI",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is response_model used for?",
+   "a": "It filters and validates the returned data against a Pydantic model, which prevents leaking fields such as password hashes and documents the response schema.",
+   "topic": "FastAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "When should an endpoint be async def versus def?",
+   "a": "Use `async def` when you await async I/O; plain `def` endpoints run in a threadpool, so blocking calls inside `async def` will block the event loop.",
+   "topic": "FastAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle errors in FastAPI?",
+   "a": "Raise `HTTPException(status_code, detail)` or register custom exception handlers with `@app.exception_handler`.",
+   "topic": "FastAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do lifespan events manage shared resources?",
+   "a": "A `lifespan` async context manager runs startup code before serving and cleanup after, ideal for creating connection pools and ML models once; it replaces deprecated startup events.",
+   "topic": "FastAPI",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is BackgroundTasks and its limits?",
+   "a": "It runs a function after the response is sent in the same process, fine for small jobs, but work is lost if the process dies, so use Celery or a queue for durable jobs.",
+   "topic": "FastAPI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test a FastAPI app?",
+   "a": "Use `TestClient(app)` (or httpx `AsyncClient` with ASGI transport) to call endpoints in-process, and `app.dependency_overrides` to swap dependencies.",
+   "topic": "FastAPI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does an ASGI server like Uvicorn do?",
+   "a": "It implements the ASGI protocol, running your async app, handling HTTP and WebSockets; in production run multiple workers behind a proxy, for example with `uvicorn --workers` or Gunicorn.",
+   "topic": "FastAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Flask application factory pattern?",
+   "a": "A `create_app()` function builds and configures the app, enabling different configs for tests and avoiding import-time global state.",
+   "topic": "Flask",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Flask blueprints?",
+   "a": "Blueprints group routes, templates and static files into modular components that are registered on the app, with optional URL prefixes.",
+   "topic": "Flask",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the application and request contexts in Flask?",
+   "a": "They make `current_app`, `g` and `request` available for the duration of an app or request via context-local proxies; code outside a request needs an explicit `app.app_context()`.",
+   "topic": "Flask",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Flask serve in production?",
+   "a": "Use a WSGI server such as Gunicorn or uWSGI behind a reverse proxy, never the built-in development server.",
+   "topic": "Flask",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Django MTV architecture?",
+   "a": "Models define data, Templates render output and Views handle requests, with URL routing connecting paths to views.",
+   "topic": "Django",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Django ORM do and what is the N+1 problem?",
+   "a": "It maps models to tables with a query API; N+1 occurs when accessing related objects in a loop triggers one query each, fixed with `select_related` or `prefetch_related`.",
+   "topic": "Django",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are migrations used in Django?",
+   "a": "`makemigrations` records model changes as versioned files and `migrate` applies them, keeping schema consistent across environments.",
+   "topic": "Django",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Django admin?",
+   "a": "An auto-generated back-office UI for managing model data, configured through `ModelAdmin` classes.",
+   "topic": "Django",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose Django, Flask or FastAPI?",
+   "a": "Django is batteries-included for full sites with auth and admin, Flask is minimal and flexible, and FastAPI suits async typed APIs with automatic OpenAPI docs.",
+   "topic": "Django",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Django middleware and signals differ?",
+   "a": "Middleware wraps every request and response in an ordered chain, while signals notify decoupled receivers about model or request events; overusing signals hides control flow.",
+   "topic": "Django",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Pydantic do?",
+   "a": "It validates and parses data into typed models using Python type hints, raising detailed errors when input does not conform.",
+   "topic": "Pydantic",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Pydantic v1 and v2?",
+   "a": "v2 uses a Rust core for speed and renames APIs such as `model_validate`, `model_dump` and `field_validator`; check current documentation for migration details.",
+   "topic": "Pydantic",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write validators in Pydantic?",
+   "a": "Use `@field_validator('field')` for per-field checks and `@model_validator` for cross-field rules, raising `ValueError` to report problems.",
+   "topic": "Pydantic",
+   "level": "Mid"
+  },
+  {
+   "q": "What does pydantic-settings provide?",
+   "a": "`BaseSettings` loads typed configuration from environment variables and .env files, so config is validated at startup.",
+   "topic": "Pydantic",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do strict mode and coercion differ in Pydantic?",
+   "a": "By default Pydantic coerces compatible inputs like the string \"1\" to an int, while strict mode rejects wrong types; choose based on whether inputs are trusted.",
+   "topic": "Pydantic",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between SQLAlchemy Core and ORM?",
+   "a": "Core builds SQL expressions and executes them directly, while the ORM maps classes to tables and manages objects through a Session.",
+   "topic": "SQLAlchemy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Session and the unit of work?",
+   "a": "A Session tracks changes to loaded objects and flushes them as SQL in one transaction on `commit`, rolling back on failure.",
+   "topic": "SQLAlchemy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the lazy loading N+1 trap in SQLAlchemy?",
+   "a": "Accessing a relationship per row issues extra queries; use `selectinload` or `joinedload` options to load related rows efficiently.",
+   "topic": "SQLAlchemy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you prevent SQL injection with SQLAlchemy?",
+   "a": "Use bound parameters through expressions or `text('... :id')` with parameter dicts, never string formatting user input into SQL.",
+   "topic": "SQLAlchemy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is connection pooling and what settings matter?",
+   "a": "The engine keeps a pool of reusable connections; tune `pool_size`, `max_overflow`, `pool_pre_ping` and `pool_recycle` to handle server timeouts and concurrency.",
+   "topic": "SQLAlchemy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the SQLAlchemy 2.0 style differ from 1.x?",
+   "a": "2.0 uses `select()` statements with `session.execute` or `scalars`, typed `Mapped[]` declarative models and explicit transactions; check current documentation for details.",
+   "topic": "SQLAlchemy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use async SQLAlchemy safely?",
+   "a": "Use `create_async_engine` and `AsyncSession` with async drivers like asyncpg, and avoid implicit lazy loads, which fail in async contexts.",
+   "topic": "SQLAlchemy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is optimistic locking in SQLAlchemy?",
+   "a": "A `version_id_col` increments on each update and the UPDATE includes the old version, so concurrent modification raises `StaleDataError` rather than overwriting.",
+   "topic": "SQLAlchemy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Alembic do?",
+   "a": "It manages database schema migrations for SQLAlchemy, with versioned scripts that upgrade and downgrade the schema.",
+   "topic": "Alembic",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you autogenerate a migration and what must you review?",
+   "a": "`alembic revision --autogenerate -m msg` diffs models against the database, but it can miss renames, constraints or data changes, so always read the script.",
+   "topic": "Alembic",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle branches and data migrations in Alembic?",
+   "a": "Multiple heads need `alembic merge`; data changes should be separate, idempotent steps using lightweight table constructs rather than importing application models.",
+   "topic": "Alembic",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do fixture scopes work?",
+   "a": "Fixtures can be function, class, module, package or session scoped; broader scopes save setup cost but risk shared state between tests.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "What does conftest.py do?",
+   "a": "It holds fixtures and hooks shared by tests in its directory tree, discovered automatically with no imports.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test code that touches a database?",
+   "a": "Use a transaction rolled back after each test or a disposable test database (for example via containers), with fixtures creating and tearing down state.",
+   "topic": "Pytest",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test async code with pytest?",
+   "a": "Use a plugin such as pytest-asyncio or anyio so `async def` tests and fixtures run on an event loop; configure the mode per its documentation.",
+   "topic": "Pytest",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Celery and what problems does it solve?",
+   "a": "Celery is a distributed task queue that runs work such as emails or reports in background workers, with a broker (Redis, RabbitMQ) passing messages.",
+   "topic": "Queues",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make Celery tasks safe to retry?",
+   "a": "Design tasks to be idempotent, use `autoretry_for` with backoff, and acknowledge late (`acks_late`) when work can safely repeat.",
+   "topic": "Queues",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Celery and RQ?",
+   "a": "RQ is a simple Redis-only queue with a small API, while Celery supports multiple brokers, scheduling (beat), workflows and more configuration.",
+   "topic": "Queues",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you avoid passing to a Celery task?",
+   "a": "Large or unserialisable objects such as ORM instances; pass IDs and reload inside the task, because messages are serialised and state may change before execution.",
+   "topic": "Queues",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you schedule periodic jobs with Celery?",
+   "a": "Run Celery beat with a schedule configuration of crontab or intervals that enqueues tasks regularly; ensure only one beat instance runs.",
+   "topic": "Queues",
+   "level": "Mid"
+  },
+  {
+   "q": "How does anyio relate to asyncio and trio?",
+   "a": "anyio provides a common structured-concurrency API running on either asyncio or trio, which frameworks like Starlette use for portability.",
+   "topic": "Asyncio libs",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use the logging module instead of print?",
+   "a": "It provides levels, handlers, formatters and configuration without code changes, so output can go to files, streams or services.",
+   "topic": "Logging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the logger hierarchy and propagation?",
+   "a": "Loggers are named hierarchically by dots, and records propagate to parent handlers; libraries should only create loggers, leaving handler setup to applications.",
+   "topic": "Logging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up structured JSON logging?",
+   "a": "Use a JSON formatter or libraries such as structlog or python-json-logger so logs carry machine-readable fields like request IDs.",
+   "topic": "Logging",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use logger.info('x %s', val) rather than f-strings?",
+   "a": "The `%` style defers formatting until a record is actually emitted, saving work for disabled levels and enabling log aggregation by message template.",
+   "topic": "Logging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid blocking when logging at high volume?",
+   "a": "Use `QueueHandler` and `QueueListener` so handlers write on a background thread and application threads only enqueue records.",
+   "topic": "Logging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Click and Typer differ?",
+   "a": "Click builds CLIs using decorators, while Typer is built on Click and uses type hints to define arguments and options with less code.",
+   "topic": "CLI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test a CLI app?",
+   "a": "Use Click's `CliRunner` or Typer's `CliRunner` to invoke commands in-process, then assert on `exit_code` and output.",
+   "topic": "CLI",
+   "level": "Mid"
+  },
+  {
+   "q": "What does argparse's add_subparsers do?",
+   "a": "It creates subcommand parsers so one script can support commands like `git commit` style with separate arguments each.",
+   "topic": "CLI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should a CLI report errors and exit codes?",
+   "a": "Print messages to stderr, return non-zero exit codes on failure (via `sys.exit`), and keep stdout for real output so it pipes cleanly.",
+   "topic": "CLI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you glob and read files with pathlib?",
+   "a": "`Path('data').rglob('*.csv')` yields matching files recursively, and `p.read_text()` or `p.write_text()` handle simple I/O.",
+   "topic": "Pathlib",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you avoid path traversal when handling user-supplied filenames?",
+   "a": "Resolve the combined path and check it stays within the base directory (for example `resolved.is_relative_to(base)`), and sanitise or generate names yourself.",
+   "topic": "Pathlib",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write files atomically?",
+   "a": "Write to a temporary file in the same directory and `os.replace` it onto the target, so readers never see partial content.",
+   "topic": "Pathlib",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run an external command safely?",
+   "a": "`subprocess.run(['ls', '-l'], check=True, capture_output=True, text=True)` with a list of arguments avoids shell parsing.",
+   "topic": "Subprocess",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is shell=True dangerous?",
+   "a": "The command string is parsed by a shell, so untrusted input can inject extra commands; use argument lists and `shlex.quote` only if a shell is unavoidable.",
+   "topic": "Subprocess",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle subprocess timeouts and output streaming?",
+   "a": "Pass `timeout=` to `run` (raising `TimeoutExpired`) or use `Popen` and read `stdout` line by line for streaming output.",
+   "topic": "Subprocess",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can subprocess pipes deadlock?",
+   "a": "If a child fills a stdout or stderr pipe buffer while the parent waits on the other, both block; use `communicate()`, threads, or asyncio subprocesses.",
+   "topic": "Subprocess",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you schedule a recurring Python job?",
+   "a": "Use cron or systemd timers on the host, a cloud scheduler, or a library like APScheduler; the `schedule` library suits simple in-process loops.",
+   "topic": "Automation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the pitfalls of the schedule library?",
+   "a": "It runs in a single process and loop, jobs run sequentially and block each other, and nothing persists across restarts, so it is not a replacement for cron or a queue.",
+   "topic": "Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write cron-friendly Python scripts?",
+   "a": "Use absolute paths, the right interpreter or venv, explicit environment variables, logging to files and a lock to prevent overlapping runs.",
+   "topic": "Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is idempotency and why does it matter in automation?",
+   "a": "An idempotent job gives the same result if run twice, so reruns after failure or duplicate triggers do not corrupt data.",
+   "topic": "Automation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you prevent overlapping runs of a scheduled job?",
+   "a": "Use a file lock (`fcntl.flock`), a database advisory lock or a distributed lock such as Redis, and release it in `finally` with a timeout.",
+   "topic": "Automation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does BeautifulSoup parse HTML?",
+   "a": "It builds a navigable tree from markup using a parser such as html.parser or lxml, and you query it with `find`, `find_all` or CSS `select`.",
+   "topic": "Scraping",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you need Playwright instead of requests plus BeautifulSoup?",
+   "a": "When content is rendered by JavaScript, requires interaction or login flows; Playwright drives a real browser while requests only fetches initial HTML.",
+   "topic": "Scraping",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scrape responsibly?",
+   "a": "Check robots.txt and terms of service, identify your client, rate limit, cache responses and prefer official APIs where available.",
+   "topic": "Scraping",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make Playwright scripts reliable?",
+   "a": "Use auto-waiting locators and `expect` assertions rather than fixed sleeps, and isolate sessions with browser contexts.",
+   "topic": "Scraping",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect and handle changing HTML structures?",
+   "a": "Prefer stable attributes and data hooks over deep CSS paths, validate extracted fields with Pydantic, and alert when selectors return nothing.",
+   "topic": "Scraping",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the minimal pyproject.toml for a library?",
+   "a": "A `[build-system]` table naming a backend and a `[project]` table with name, version, dependencies and requires-python.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do optional dependencies and extras work?",
+   "a": "`[project.optional-dependencies]` groups such as `dev` or `postgres` install with `pip install pkg[dev]`.",
+   "topic": "Packaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the src layout and why use it?",
+   "a": "Putting the package under `src/` stops tests from accidentally importing the working directory instead of the installed package.",
+   "topic": "Packaging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you publish a package to PyPI?",
+   "a": "Build with `python -m build`, check with `twine check`, and upload with `twine upload` or trusted publishing from CI; test on TestPyPI first.",
+   "topic": "Packaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What do uv, Poetry and pip-tools each provide?",
+   "a": "They resolve and lock dependencies and manage environments; uv is a fast Rust-based tool, Poetry bundles build and publish, pip-tools compiles pinned requirements; check current documentation for features.",
+   "topic": "Packaging",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a good Dockerfile structure for a Python app?",
+   "a": "Use a slim base image, copy requirements first to leverage layer caching, install dependencies, then copy source and set a non-root user and CMD.",
+   "topic": "Docker",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do multi-stage builds help Python images?",
+   "a": "You build wheels or compile dependencies in a builder stage and copy only results into a small runtime image, reducing size and attack surface.",
+   "topic": "Docker",
+   "level": "Mid"
+  },
+  {
+   "q": "How should containers handle configuration and secrets?",
+   "a": "Pass configuration via environment variables or secret mounts at runtime and never bake credentials into the image or copy .env files into layers.",
+   "topic": "Docker",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can alpine be a poor base for Python?",
+   "a": "musl libc often lacks prebuilt wheels, causing slow source builds and subtle incompatibilities, so debian-slim is usually easier.",
+   "topic": "Docker",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you store passwords securely?",
+   "a": "Hash them with a slow salted algorithm such as argon2, bcrypt or scrypt through a vetted library, never plain text or fast hashes like MD5.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common injection risks in Python web apps?",
+   "a": "SQL injection, command injection, template injection and unsafe deserialisation; use parameterised queries, argument lists, auto-escaped templates and safe formats.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is pickle unsafe for untrusted data?",
+   "a": "Unpickling can execute arbitrary code, so use JSON or other data-only formats for anything from outside your trust boundary.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage secrets in Python projects?",
+   "a": "Use environment variables or a secrets manager, keep them out of git, rotate them, and use `secrets` module functions for tokens instead of `random`.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep dependencies secure?",
+   "a": "Pin and scan with tools such as pip-audit, enable automated update PRs, and review new transitive dependencies.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CORS and CSRF and how do frameworks handle them?",
+   "a": "CORS controls which browser origins may call your API, while CSRF forges authenticated requests from another site; use framework middleware, SameSite cookies and CSRF tokens.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure JWT-based authentication?",
+   "a": "Verify signature, expiry, audience and issuer, use short lifetimes with refresh tokens, pin allowed algorithms and store tokens carefully; check current documentation of your library.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is SSRF and how can scrapers or webhook handlers be vulnerable?",
+   "a": "Server-side request forgery makes your server fetch attacker-chosen URLs, possibly internal addresses; allow-list hosts and block private IP ranges after DNS resolution.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you load environment variables from a .env file?",
+   "a": "Use python-dotenv or pydantic-settings to load them into `os.environ` or typed settings during development, while production uses real environment variables.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you version and evolve an API without breaking clients?",
+   "a": "Add fields compatibly, use URL or header versioning for breaking changes, publish deprecation timelines and test contracts via OpenAPI schema checks.",
+   "topic": "Misc",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use a requirements lock and a virtual environment per project?",
+   "a": "They keep each project's dependency versions isolated and reproducible across machines.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the twelve-factor approach to configuration and logs?",
+   "a": "Store config in the environment and treat logs as event streams written to stdout, leaving collection to the platform.",
+   "topic": "Misc",
+   "level": "Beginner"
+  }
+ ]
+}

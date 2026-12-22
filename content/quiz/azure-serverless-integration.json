@@ -1,0 +1,115 @@
+{
+ "title": "Azure Functions, Logic Apps & Event Grid — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a trigger in Azure Functions?",
+   "options": [
+    "What causes a function to run",
+    "A place to store function logs",
+    "A secret used to sign requests",
+    "A tool to deploy code to slots"
+   ],
+   "answer": 0,
+   "explain": "Each function has exactly one trigger, such as HTTP, timer or queue message."
+  },
+  {
+   "q": "What is the main difference between an event and a message?",
+   "options": [
+    "An event is delivered exactly once; a message at least once",
+    "An event reports a fact; a message carries intent",
+    "A message is fire-and-forget; an event expects a reply",
+    "Events need the Premium plan; messages run on Consumption"
+   ],
+   "answer": 1,
+   "explain": "Events notify of state changes; messages are often commands or payloads the sender expects handled."
+  },
+  {
+   "q": "Which Functions hosting plan scales to zero and bills per execution?",
+   "options": [
+    "Dedicated App Service plan",
+    "Premium always-ready only",
+    "Consumption",
+    "Azure Kubernetes Service"
+   ],
+   "answer": 2,
+   "explain": "The Consumption plan scales to zero and charges based on executions and resource use."
+  },
+  {
+   "q": "What is an orchestrator function in Durable Functions?",
+   "options": [
+    "A function that is able to read blob storage only",
+    "A timer trigger that restarts the Functions host",
+    "A proxy that routes incoming HTTP requests around",
+    "Code that coordinates activities in a workflow"
+   ],
+   "answer": 3,
+   "explain": "Orchestrators define the workflow, calling activities and managing state through replay."
+  },
+  {
+   "q": "When is Logic Apps a better choice than Functions?",
+   "options": [
+    "Running custom CPU-heavy numerical algorithms in tight loops",
+    "Integrating SaaS systems using ready-made connectors",
+    "Hosting a long-lived TCP server for game clients",
+    "Training large machine learning models on GPUs"
+   ],
+   "answer": 1,
+   "explain": "Logic Apps offers many connectors and a visual designer for integration workflows."
+  },
+  {
+   "q": "How do deployment slots help Functions?",
+   "options": [
+    "Raise the maximum timeout for each function run",
+    "Store function keys in plain text for convenience",
+    "Stage and swap a new version with little downtime",
+    "Run the same function code on a different cloud"
+   ],
+   "answer": 2,
+   "explain": "Slots let you warm up a release and swap it into production."
+  },
+  {
+   "q": "Which are Event Hubs partitions used for?",
+   "options": [
+    "Storing function secrets for each deployed app",
+    "Hosting public HTTP endpoints for the producers",
+    "Encrypting every event at rest in the namespace",
+    "Parallel, ordered streams for scale-out reading"
+   ],
+   "answer": 3,
+   "explain": "Partitions split the stream so consumers read in parallel while keeping order per partition."
+  },
+  {
+   "q": "How do you implement idempotent message handling?",
+   "options": [
+    "Track processed message IDs or make actions repeatable",
+    "Process every message twice on purpose for safety",
+    "Disable retries completely across the whole app",
+    "Increase the batch size so that duplicate messages are merged"
+   ],
+   "answer": 0,
+   "explain": "Because delivery is at-least-once, handlers must tolerate duplicates."
+  },
+  {
+   "q": "What is the benefit of target-based scaling in Functions?",
+   "options": [
+    "Disables scaling to avoid any extra cost at all",
+    "Pins the app to a single always-warm instance per region",
+    "Scales faster by computing instances from backlog",
+    "Removes the need for a storage account entirely"
+   ],
+   "answer": 2,
+   "explain": "Target-based scaling decides instance counts per target executions, scaling quicker than incremental steps."
+  },
+  {
+   "q": "What protects a downstream system from Functions scaling too aggressively?",
+   "options": [
+    "Remove the downstream system from the architecture",
+    "Limit scale-out or concurrency settings on the app",
+    "Switch off every trigger on all running functions",
+    "Move the function app to a larger Premium plan SKU"
+   ],
+   "answer": 1,
+   "explain": "Settings such as max scale out and concurrency cap pressure on dependencies."
+  }
+ ]
+}

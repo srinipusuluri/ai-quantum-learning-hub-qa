@@ -1,0 +1,606 @@
+{
+ "title": "Go (Golang) Basics — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What is Go and what are its main design goals?",
+   "a": "Go is a statically typed, compiled language from Google focused on simplicity, fast builds, built-in concurrency, and a strong standard library. It compiles to a single static binary and has garbage collection. It is popular for services, CLIs, and cloud tooling.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you declare variables in Go?",
+   "a": "Use `var x int = 5`, or the short form `x := 5` inside functions with type inference. Variables declared without a value get a zero value (0, \"\", false, nil). Unused local variables and imports are compile errors.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are zero values?",
+   "a": "Every type has a default: 0 for numbers, \"\" for strings, false for bool, and nil for pointers, slices, maps, channels, functions, and interfaces. Good Go APIs make the zero value useful, like sync.Mutex or bytes.Buffer.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between `:=` and `=`?",
+   "a": "`:=` declares and initializes new variables (at least one new on the left), only inside functions. `=` assigns to an existing variable. Using `:=` in an inner scope can accidentally shadow an outer variable.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `const` and `iota` do?",
+   "a": "const declares compile-time constants. iota is a counter within a const block, used for enums: `const ( A = iota; B; C )` gives 0,1,2. Constants can be untyped, giving flexible numeric use.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do for loops work in Go?",
+   "a": "Go has only `for`: three-clause `for i:=0;i<n;i++`, condition-only `for cond {}`, infinite `for {}`, and `for i, v := range x`. range works on slices, arrays, strings, maps, channels, and in newer versions integers and functions; check current documentation for your Go version.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What changed about loop variables in Go 1.22?",
+   "a": "Since Go 1.22, each iteration of a `for` loop gets its own copy of the loop variable, fixing the classic bug of goroutines or closures capturing a shared variable. Older modules (by go.mod version) keep old behavior. Check current documentation for details.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a switch statement look like in Go?",
+   "a": "Cases do not fall through by default and need no break: `switch x { case 1,2: ...; default: ... }`. A switch can have no tag (acting like if-else chains), and fallthrough is explicit. Type switches use `switch v := i.(type)`.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do functions return multiple values?",
+   "a": "Functions can return several values, like `func div(a,b int) (int, error)`. Callers assign `q, err := div(4,2)`. Use `_` to ignore a value. Named results are allowed but should be used sparingly.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the basic numeric types?",
+   "a": "int, int8-int64, uint variants, float32/float64, complex types, byte (alias for uint8), and rune (alias for int32, a Unicode code point). int size depends on platform. Conversions between numeric types must be explicit.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a rune and how do strings work in Go?",
+   "a": "A string is an immutable sequence of bytes, usually UTF-8. len(s) returns bytes, not characters. Ranging over a string yields runes: `for i, r := range s`. Convert with []rune(s) to index by character.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a type conversion versus a type assertion?",
+   "a": "Conversion changes between compatible concrete types: `float64(i)`. Assertion extracts the concrete type from an interface: `s, ok := v.(string)`. Without the comma-ok form a failed assertion panics.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are defined types versus type aliases?",
+   "a": "`type Celsius float64` creates a new distinct type that needs explicit conversion. `type A = B` is an alias meaning the same type. Defined types can have their own methods.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an array and a slice?",
+   "a": "An array has a fixed length that is part of its type ([3]int) and is copied on assignment. A slice is a dynamic view onto an array with pointer, length, and capacity. Slices are used far more often.",
+   "topic": "Slices/Maps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does append work and what is capacity?",
+   "a": "append adds elements, and if length exceeds capacity, it allocates a larger backing array and copies, so you must use the return value: `s = append(s, x)`. Growth strategy is an implementation detail; check current documentation. Preallocate with make([]T, 0, n) when size is known.",
+   "topic": "Slices/Maps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the slice aliasing pitfall?",
+   "a": "Slices from s[a:b] share the same backing array, so writes through one are visible in the other, and append may overwrite the original's data if capacity allows. Use the three-index slice s[a:b:b] or copy() to isolate. Also, a small sub-slice can keep a huge array alive in memory.",
+   "topic": "Slices/Maps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between nil slice and empty slice?",
+   "a": "A nil slice has no backing array, length 0, and compares equal to nil. An empty slice `[]int{}` is non-nil with length 0. Both work with len, range, and append, though JSON encodes nil as null and empty as [].",
+   "topic": "Slices/Maps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do maps work and how do you check for a key?",
+   "a": "Create with `make(map[string]int)` or a literal. Check existence with the comma-ok form: `v, ok := m[k]`. Missing keys return the zero value, and delete(m,k) removes entries.",
+   "topic": "Slices/Maps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when you write to a nil map or iterate a map?",
+   "a": "Writing to a nil map panics; reading from it returns zero values. Map iteration order is intentionally unspecified and may vary, so sort keys if you need order. Maps are not safe for concurrent write without synchronization.",
+   "topic": "Slices/Maps",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can't you use a slice as a map key?",
+   "a": "Map keys must be comparable with ==, and slices, maps, and functions are not comparable. Use arrays, strings, structs of comparable fields, or convert the slice to a string key. Interface keys panic at runtime if the dynamic type is not comparable.",
+   "topic": "Slices/Maps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you copy a slice and remove an element?",
+   "a": "`copy(dst, src)` copies up to min(len) elements into an existing slice. To remove index i: `s = append(s[:i], s[i+1:]...)` which shifts in place, or use the slices package like slices.Delete; check current documentation for the Go version.",
+   "topic": "Slices/Maps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you define a struct and create values?",
+   "a": "`type User struct { Name string; Age int }`, then `u := User{Name:\"A\", Age:3}` or `&User{...}` for a pointer. Fields are accessed with a dot, and unset fields get zero values. Exported fields start with an uppercase letter.",
+   "topic": "Structs/Methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between value and pointer receivers?",
+   "a": "A value receiver operates on a copy, while a pointer receiver can modify the original and avoids copying large structs. Use pointer receivers if any method mutates or the struct is large, and stay consistent across a type. Go auto-takes addresses for addressable values.",
+   "topic": "Structs/Methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is struct embedding?",
+   "a": "Embedding a type without a field name promotes its fields and methods to the outer struct: `type Admin struct { User; Level int }`. It is composition, not inheritance, since there is no polymorphism via the embedded type. Name conflicts are resolved by depth.",
+   "topic": "Structs/Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What are struct tags used for?",
+   "a": "Tags are string metadata on fields, read through reflection, e.g. `Name string `json:\"name,omitempty\"``. They control encoding/json, database mappers, and validators. Typos are silent, so tests or vet checks help.",
+   "topic": "Structs/Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "When can you compare structs with ==?",
+   "a": "Two structs are comparable if all their fields are comparable and then == compares field by field. A struct containing slices, maps, or funcs cannot be compared with ==. Use reflect.DeepEqual or custom comparison for those.",
+   "topic": "Structs/Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What are pointers in Go?",
+   "a": "A pointer holds the memory address of a value: `p := &x`, dereference with `*p`. Go has no pointer arithmetic. Pointers allow mutation across function calls and avoid copying large values.",
+   "topic": "Pointers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when you dereference a nil pointer?",
+   "a": "It causes a runtime panic (nil pointer dereference). Check for nil before use, and design APIs so that nil is handled. Calling a method on a nil pointer receiver is legal if the method handles it.",
+   "topic": "Pointers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is escape analysis in Go?",
+   "a": "The compiler decides whether a variable can live on the stack or must be allocated on the heap because it escapes, for example by returning its pointer. Returning &local is safe in Go. Use `go build -gcflags=-m` to see decisions; fewer heap allocations reduce GC pressure.",
+   "topic": "Pointers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do interfaces work in Go?",
+   "a": "An interface is a set of method signatures, and a type satisfies it implicitly by having those methods, with no implements keyword. Example: `type Reader interface { Read(p []byte) (int, error) }`. This allows decoupled design.",
+   "topic": "Interfaces",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the empty interface and `any`?",
+   "a": "`interface{}` has no methods, so any value satisfies it; `any` is its alias since Go 1.18. It loses type safety and requires type assertions. Prefer specific interfaces or generics.",
+   "topic": "Interfaces",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can an interface holding a nil pointer be non-nil?",
+   "a": "An interface value has a (type, value) pair, and it equals nil only if both are nil. If you return a nil *MyErr as an error, the interface has a type set and `err != nil` is true. Return a literal nil explicitly when there is no error.",
+   "topic": "Interfaces",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a good rule for interface design in Go?",
+   "a": "Accept interfaces, return concrete types, and keep interfaces small, like io.Reader with one method. Define interfaces where they are consumed, not where implemented. Avoid creating interfaces before you have two uses.",
+   "topic": "Interfaces",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a type switch?",
+   "a": "`switch v := x.(type) { case int: ...; case string: ...; default: ... }` branches on the dynamic type of an interface value, binding v to that type in each case. It is the clean alternative to chained assertions.",
+   "topic": "Interfaces",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common standard-library interfaces to know?",
+   "a": "io.Reader and io.Writer, fmt.Stringer, error, sort.Interface, and http.Handler. Implementing them lets types plug into the ecosystem, e.g. an http.Handler needs ServeHTTP(w, r).",
+   "topic": "Interfaces",
+   "level": "Mid"
+  },
+  {
+   "q": "How does error handling work in Go?",
+   "a": "Functions return an error value as the last result, and callers check `if err != nil { return err }`. Errors are ordinary values, not exceptions. This makes failure paths explicit.",
+   "topic": "Errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you wrap and inspect errors?",
+   "a": "Wrap with `fmt.Errorf(\"read config: %w\", err)`, then inspect with errors.Is(err, target) to compare against sentinel errors and errors.As(err, &target) to extract a custom type. This preserves the chain across layers.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "Sentinel errors versus custom error types?",
+   "a": "Sentinel errors like io.EOF are package-level values compared with errors.Is. Custom types implement Error() string and carry structured data, extracted with errors.As. Prefer wrapping with context and exposing only what callers need.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "Should you ignore errors with `_`?",
+   "a": "Generally no; unhandled errors hide failures. Ignore only when truly safe and document why, for example writing to a bytes.Buffer. Linters like errcheck catch ignored errors.",
+   "topic": "Errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you combine multiple errors?",
+   "a": "Since Go 1.20, errors.Join combines several errors, and fmt.Errorf can use multiple %w verbs. errors.Is and As work through the joined set. Check current documentation for exact behavior.",
+   "topic": "Errors",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does defer do?",
+   "a": "defer schedules a function call to run when the surrounding function returns, in LIFO order. It is used for cleanup like `defer f.Close()` or `defer mu.Unlock()`. Arguments are evaluated when the defer statement executes.",
+   "topic": "Defer/Panic",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the defer in a loop pitfall?",
+   "a": "Deferred calls run at function end, not loop iteration end, so deferring Close inside a loop over many files holds them all open. Wrap the body in a function or close explicitly each iteration.",
+   "topic": "Defer/Panic",
+   "level": "Mid"
+  },
+  {
+   "q": "How do panic and recover work?",
+   "a": "panic stops normal execution, runs deferred functions, and unwinds the stack, crashing the program unless a deferred function calls recover() which returns the panic value. Use panic for unrecoverable programmer errors, not normal control flow. recover works only directly in a deferred function.",
+   "topic": "Defer/Panic",
+   "level": "Mid"
+  },
+  {
+   "q": "How can defer modify the return value?",
+   "a": "With named results, a deferred closure can change them after the return statement sets them: `func f() (err error) { defer func(){ if r:=recover(); r!=nil { err = fmt.Errorf(\"%v\", r) } }(); ... }`. With unnamed results it cannot.",
+   "topic": "Defer/Panic",
+   "level": "Advanced"
+  },
+  {
+   "q": "What common runtime panics should you know?",
+   "a": "Index out of range, nil map write, nil pointer dereference, failed type assertion, closing a closed channel, and sending on a closed channel. Most are prevented by checks and clear ownership rules.",
+   "topic": "Defer/Panic",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a goroutine?",
+   "a": "A goroutine is a lightweight function execution managed by the Go runtime, started with `go f()`. They start with small stacks that grow, so thousands or millions are feasible. The runtime multiplexes them onto OS threads.",
+   "topic": "Goroutines",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Go scheduler work at a high level?",
+   "a": "The runtime uses the G-M-P model: goroutines (G) run on OS threads (M) via logical processors (P), with GOMAXPROCS controlling P count. It is cooperative with preemption, and work is stolen between Ps. Blocking syscalls hand off the P to another thread.",
+   "topic": "Goroutines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you wait for goroutines to finish?",
+   "a": "Use sync.WaitGroup: `wg.Add(1)`, `defer wg.Done()` in the goroutine, then `wg.Wait()`. Do not rely on time.Sleep. Alternatively use channels or errgroup for error propagation.",
+   "topic": "Goroutines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a goroutine leak and how do you prevent it?",
+   "a": "A leak is a goroutine blocked forever, for example waiting on a channel nobody sends to or reads from, so memory is never freed. Prevent with context cancellation, buffered or closed channels, and ensuring every goroutine has an exit path. Tools like goleak help in tests.",
+   "topic": "Goroutines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a data race and how do you detect it?",
+   "a": "A data race is concurrent access to the same variable where at least one is a write, without synchronization. Detect it with `go test -race` or `go run -race`. Fix with mutexes, channels, or atomic operations.",
+   "topic": "Goroutines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a channel?",
+   "a": "A typed conduit for communicating between goroutines: `ch := make(chan int)`, send `ch <- 1`, receive `v := <-ch`. Unbuffered channels synchronize sender and receiver. The idiom is: do not communicate by sharing memory; share memory by communicating.",
+   "topic": "Channels",
+   "level": "Beginner"
+  },
+  {
+   "q": "Buffered versus unbuffered channels?",
+   "a": "An unbuffered channel blocks the sender until a receiver is ready, giving synchronization. A buffered channel `make(chan int, n)` lets sends proceed until the buffer is full. Buffers smooth bursts but do not fix design problems.",
+   "topic": "Channels",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you close a channel and who should close it?",
+   "a": "Receivers drain remaining values then get the zero value with ok=false; `for v := range ch` ends. Sending on or closing a closed channel panics. Only the sender (owner) should close, and only when no more values will be sent.",
+   "topic": "Channels",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens with nil channels?",
+   "a": "Sending to or receiving from a nil channel blocks forever. In a select, a nil channel case is never ready, so setting a channel variable to nil is a technique to disable a case dynamically.",
+   "topic": "Channels",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do directional channel types mean?",
+   "a": "`chan<- int` is send-only and `<-chan int` is receive-only. They document and enforce intent in function signatures, e.g. a producer returning `<-chan int`. A bidirectional channel converts implicitly.",
+   "topic": "Channels",
+   "level": "Mid"
+  },
+  {
+   "q": "What does select do?",
+   "a": "select waits on multiple channel operations and runs the case that is ready; if several are ready, one is chosen pseudo-randomly. A default case makes it non-blocking. Example: `select { case v := <-ch: ...; case <-time.After(time.Second): ... }`.",
+   "topic": "Select",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you implement a timeout or cancellation with select?",
+   "a": "Include a case on `ctx.Done()` or `time.After(d)`. For loops with repeated timeouts, use time.NewTimer or context.WithTimeout to avoid allocating timers each iteration. Always return or stop when the context is done.",
+   "topic": "Select",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sync.Mutex and when do you use it?",
+   "a": "A mutex ensures only one goroutine accesses a critical section at once: `mu.Lock(); defer mu.Unlock()`. Use it to protect shared state. Never copy a mutex after first use.",
+   "topic": "Sync",
+   "level": "Beginner"
+  },
+  {
+   "q": "RWMutex versus Mutex?",
+   "a": "sync.RWMutex allows many concurrent readers or one writer. It helps for read-heavy workloads but has more overhead, so benchmark before choosing it. Do not upgrade a read lock to a write lock while holding it.",
+   "topic": "Sync",
+   "level": "Mid"
+  },
+  {
+   "q": "What does sync.Once do?",
+   "a": "It guarantees a function runs exactly once even across goroutines, useful for lazy initialization: `once.Do(initFn)`. Newer helpers like OnceFunc and OnceValue exist; check current documentation.",
+   "topic": "Sync",
+   "level": "Mid"
+  },
+  {
+   "q": "When use sync/atomic versus a mutex?",
+   "a": "atomic operations make single-variable updates lock-free, like `atomic.AddInt64(&n, 1)` or atomic.Int64. Use a mutex when protecting multiple related values or invariants. Atomics are harder to reason about for complex state.",
+   "topic": "Sync",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is sync.Pool for?",
+   "a": "It caches temporary objects for reuse to reduce allocations and GC pressure, e.g. buffers. Items may be dropped at any GC, so it is not a durable cache. Always reset objects before reuse.",
+   "topic": "Sync",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a common worker pool pattern?",
+   "a": "Start N goroutines reading jobs from a channel and sending results to another, then close the jobs channel and wait with a WaitGroup. This bounds concurrency. Use errgroup with SetLimit for error handling.",
+   "topic": "Sync",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context.Context for?",
+   "a": "It carries deadlines, cancellation signals, and request-scoped values across API boundaries and goroutines. Created via context.Background, WithCancel, WithTimeout. Pass it as the first parameter, named ctx.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the rules for using context?",
+   "a": "Pass ctx as the first argument, do not store it in structs, always call the cancel function (usually `defer cancel()`), and check ctx.Done() or ctx.Err() in long operations. Use context values only for request-scoped data, not optional parameters.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "How does cancellation propagate?",
+   "a": "Child contexts derived from a parent are canceled when the parent is canceled or times out. Cancel signals travel down the tree, never up. Goroutines must cooperatively watch ctx.Done() to stop.",
+   "topic": "Context",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Go modules?",
+   "a": "A module is a collection of packages versioned together, defined by go.mod with module path and dependency versions. go.sum records checksums. Commands: `go mod init`, `go mod tidy`, `go get`.",
+   "topic": "Packages/Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Go control visibility?",
+   "a": "Identifiers starting with an uppercase letter are exported from the package, lowercase are package-private. There are no public/private keywords. The `internal/` directory restricts import to the parent module tree.",
+   "topic": "Packages/Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the init function and how are packages initialized?",
+   "a": "Each package may have init() functions that run automatically after variable initialization and dependency packages initialize, before main. Avoid heavy side effects in init; it hurts testability.",
+   "topic": "Packages/Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of `go vet`, `gofmt`, and linters?",
+   "a": "gofmt enforces canonical formatting, go vet finds suspicious constructs, and tools like staticcheck or golangci-lint catch more issues. Teams usually run them in CI. Formatting debates are avoided by gofmt.",
+   "topic": "Packages/Modules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are build tags and cross-compiling?",
+   "a": "Build constraints like `//go:build linux` include files conditionally. Cross-compile by setting GOOS and GOARCH, e.g. `GOOS=linux GOARCH=arm64 go build`. Cgo usage complicates cross-compilation.",
+   "topic": "Packages/Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a test in Go?",
+   "a": "Create a file ending in _test.go and write `func TestAdd(t *testing.T)`. Use t.Errorf or t.Fatalf for failures. Run with `go test ./...`.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are table-driven tests?",
+   "a": "You define a slice of cases with inputs and expected outputs and loop with t.Run(name, ...) subtests. This reduces duplication and makes adding cases easy. Subtests allow `-run` filtering and parallelism with t.Parallel().",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write benchmarks and fuzz tests?",
+   "a": "Benchmarks are `func BenchmarkX(b *testing.B)` looping `for i := 0; i < b.N; i++` (newer versions offer b.Loop; check current documentation), run with `go test -bench .`. Fuzz tests use `func FuzzX(f *testing.F)`. Use -benchmem for allocations.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test HTTP handlers?",
+   "a": "Use net/http/httptest: create a request with httptest.NewRequest and a recorder with httptest.NewRecorder, call the handler, and assert on rec.Code and body. httptest.NewServer spins up a real test server.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock dependencies in Go?",
+   "a": "Define a small interface at the consumer and pass a fake implementation in tests. Hand-written fakes are often enough; generators like mockgen exist. Avoid heavy mocking frameworks.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are generics in Go?",
+   "a": "Since Go 1.18, functions and types can have type parameters: `func Map[T, U any](s []T, f func(T) U) []U`. They remove duplication while keeping type safety. Use them for containers and algorithms, not everywhere.",
+   "topic": "Generics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are type constraints?",
+   "a": "Constraints are interfaces restricting type parameters, such as `comparable`, `any`, or custom unions: `type Number interface { ~int | ~float64 }`. The ~ includes types whose underlying type matches. The cmp and constraints-like packages offer common ones; check current documentation.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the limitations of Go generics?",
+   "a": "Methods cannot have their own type parameters, only the type's. Not all operations are available; you can only use what constraints allow. Overuse can hurt readability, and performance depends on implementation (GC shape stenciling).",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What generic helpers exist in the standard library?",
+   "a": "The slices and maps packages offer functions like slices.Sort, slices.Contains, maps.Keys, and the min/max builtins in recent versions. Check current documentation for your Go version.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "How does memory management work in Go?",
+   "a": "Go is garbage collected, so you do not free memory manually. Values may live on the stack or heap, decided by the compiler. The GC is concurrent, tri-color mark-and-sweep.",
+   "topic": "Memory/GC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you tune or inspect the GC?",
+   "a": "The GOGC setting controls heap growth before collection, and GOMEMLIMIT sets a soft memory limit in newer versions. Use pprof for heap and CPU profiles, and runtime.ReadMemStats or GODEBUG=gctrace=1 for stats. Check current documentation for defaults.",
+   "topic": "Memory/GC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce allocations in hot paths?",
+   "a": "Preallocate slices and maps with capacity, reuse buffers with sync.Pool, avoid unnecessary interface boxing and pointer-heavy structs, and pass values to avoid escape. Verify with benchmarks using -benchmem and pprof alloc profiles.",
+   "topic": "Memory/GC",
+   "level": "Advanced"
+  },
+  {
+   "q": "Can strings and byte slices share memory?",
+   "a": "Converting between string and []byte normally copies. Substrings share the original's memory, so holding a small substring can keep a large string alive. The unsafe package can avoid copies but is dangerous.",
+   "topic": "Memory/GC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common Go idioms?",
+   "a": "Return early on errors, keep happy path unindented, use short names in small scopes, make zero values useful, and format with gofmt. Prefer clear code over clever abstractions. Follow Effective Go and Code Review Comments.",
+   "topic": "Idioms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the functional options pattern?",
+   "a": "Constructors accept variadic option functions: `func New(opts ...Option) *Server` with `func WithPort(p int) Option`. It gives extensible, readable configuration with sensible defaults without long parameter lists.",
+   "topic": "Idioms",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read and write JSON?",
+   "a": "Use encoding/json: `json.Marshal(v)` and `json.Unmarshal(data, &v)`, with struct tags controlling names. Only exported fields are encoded. For streams use json.NewDecoder and Encoder.",
+   "topic": "Idioms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write a basic HTTP server?",
+   "a": "`http.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request){ fmt.Fprint(w, \"hi\") }); http.ListenAndServe(\":8080\", nil)`. For production, set timeouts on http.Server and use a router; newer ServeMux supports methods and patterns, check current documentation.",
+   "topic": "Idioms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `fmt` package provide for printing?",
+   "a": "Println prints with spaces, Printf uses verbs like %s, %d, %v, %+v for structs, and %T for type. Sprintf returns a string and Errorf builds errors. Fprintf writes to any io.Writer.",
+   "topic": "Idioms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `io.Reader` composition look like?",
+   "a": "Readers and writers compose: wrap with bufio, io.TeeReader, io.LimitReader, gzip, and use io.Copy to stream. This lets you process large data without loading it all in memory.",
+   "topic": "Idioms",
+   "level": "Mid"
+  },
+  {
+   "q": "Does Go have classes, inheritance, or exceptions?",
+   "a": "No. It uses structs with methods, composition via embedding, interfaces for polymorphism, and error values plus panic for exceptional cases. The design favors simplicity.",
+   "topic": "Idioms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle configuration and logging well?",
+   "a": "Read config from env vars or files into a struct, validate at startup, and pass it explicitly. For logging, the standard log/slog package provides structured logs in recent versions; check current documentation.",
+   "topic": "Idioms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is variable shadowing and why is it dangerous?",
+   "a": "Redeclaring a variable in an inner scope with := creates a new variable, so an outer err might never be set. For example `if x, err := f(); err != nil` shadows an outer err. go vet's shadow analyzer or careful structuring helps.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the pitfall of ranging over a slice of structs and taking the address?",
+   "a": "`for _, v := range items` gives a copy of each element, so modifying v does not change the slice, and `&v` may point to a reused variable in pre-1.22 modules. Index with items[i] to mutate in place.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can time.After in a loop leak memory?",
+   "a": "Each call creates a timer that is not garbage collected until it fires in older Go versions, so loops with long timeouts can accumulate timers. Use a reusable time.NewTimer with Reset, or context deadlines. Newer releases improved this; check current documentation.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the problem with copying a sync.Mutex or WaitGroup?",
+   "a": "Copying them copies internal state, so locking one copy does not protect the other, and go vet flags this. Pass pointers or embed them in structs used by pointer. Never copy after first use.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is `for { select { default: } }` bad?",
+   "a": "A select with a default and no blocking operation spins, burning 100% CPU. Block on a channel, ticker, or context instead. Busy loops usually signal a design problem.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the 'unbuffered channel deadlock' pattern?",
+   "a": "Sending on an unbuffered channel with no receiver in another goroutine blocks forever, and the runtime reports 'all goroutines are asleep - deadlock!' when none can progress. Start the receiver in a goroutine first, or use a buffer where appropriate.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does a method on a map value struct fail to assign a field?",
+   "a": "Map elements are not addressable, so `m[k].field = v` is a compile error. Fetch the value, modify, and store back, or store pointers in the map. The same applies to calling pointer methods on map values.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid integer overflow and division surprises?",
+   "a": "Integer overflow wraps silently for fixed-size ints, and integer division truncates toward zero. Use wider types, math/big for large numbers, or explicit checks. Division by zero for integers panics.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Azure AI Search & Azure AI Services — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What is an Azure AI Search index?",
+   "a": "An index is the searchable store of documents in Azure AI Search, defined by a schema of fields with attributes such as searchable, filterable, sortable, facetable and retrievable. Queries run against the index, not the original data source.",
+   "topic": "Search basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a data source, an indexer and an index?",
+   "a": "A data source describes where the content lives, an indexer is the crawler that pulls and optionally enriches it, and the index is the destination that holds the searchable result. Indexers are optional if you push documents yourself.",
+   "topic": "Search basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between push and pull indexing?",
+   "a": "Push indexing means your code sends JSON documents to the index through the REST API or SDK, while pull indexing uses an indexer to crawl a supported data source on demand or on a schedule. Push gives control and low latency; pull reduces custom code.",
+   "topic": "Search basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which data sources can indexers pull from?",
+   "a": "Supported sources include Azure Blob Storage, ADLS Gen2, Azure SQL Database, Cosmos DB, Azure Table Storage, SharePoint and others in various preview or GA states. Check current Microsoft documentation for the supported list.",
+   "topic": "Search basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the searchable attribute do?",
+   "a": "A searchable string field is tokenized and added to the inverted index so full-text queries can match it. Non-searchable fields can still be returned or filtered but are not matched by text queries.",
+   "topic": "Field attributes",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you mark a field filterable versus facetable?",
+   "a": "Filterable enables $filter expressions on the field, while facetable enables facet counts for navigation such as category or brand. Each attribute adds index storage, so only enable what queries need.",
+   "topic": "Field attributes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a complex type or collection in an index?",
+   "a": "Complex types let a field have sub-fields, and collections such as Collection(Edm.String) or Collection(Edm.ComplexType) allow multiple values per document. They are useful for tags and nested child records like chunks.",
+   "topic": "Field attributes",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you change a field's attributes after the index is created?",
+   "a": "Generally no; changing attributes of an existing field requires dropping and rebuilding the index, though you can add new fields without a rebuild. Plan the schema and use an alias or parallel index for zero-downtime changes.",
+   "topic": "Field attributes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an analyzer in Azure AI Search?",
+   "a": "An analyzer breaks text into tokens at index and query time, applying a tokenizer plus filters such as lowercasing and stemming. It decides what terms are stored and what a query term can match.",
+   "topic": "Analyzers",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use a language analyzer?",
+   "a": "Language analyzers such as en.microsoft or en.lucene apply stemming, lemmatization and stop-word handling suited to that language, improving recall for word forms like run, running and ran. Microsoft analyzers generally do deeper linguistic processing than Lucene ones.",
+   "topic": "Analyzers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a custom analyzer?",
+   "a": "A custom analyzer combines a tokenizer with token filters and char filters you choose, for cases such as part numbers, email addresses or special normalization. It is defined in the index and assigned to a field.",
+   "topic": "Analyzers",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you use different analyzers for indexing and searching?",
+   "a": "Set indexAnalyzer and searchAnalyzer separately on a field, for example an edge n-gram analyzer at index time and a simple one at query time to support autocomplete-like matching. They must both be set together and cannot be combined with the analyzer property.",
+   "topic": "Analyzers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between simple and full Lucene query syntax?",
+   "a": "Simple syntax supports basics such as +, -, quoted phrases and prefix *, and is forgiving of errors. Full Lucene adds fielded search, fuzzy ~, proximity, boosting and regular expressions, but throws errors on malformed queries.",
+   "topic": "Query syntax",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run a filter in a search request?",
+   "a": "Pass an OData $filter expression such as category eq 'books' and price lt 20; filters are exact and applied before ranking, and do not affect scores. Filtered fields must be marked filterable.",
+   "topic": "Query syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What does searchMode any versus all do?",
+   "a": "With searchMode any, a document matches if any term matches, while all requires every term to match. It affects recall and precision of multi-term queries, especially with negations.",
+   "topic": "Query syntax",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does paging work and what are the limits?",
+   "a": "Use top and skip to page results, with top defaulting to 50 and a maximum of 1,000 per request. Skip plus top cannot go beyond 100,000 in older limits, so deep paging needs a range filter on a sortable field.",
+   "topic": "Query syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "What are suggesters and autocomplete?",
+   "a": "A suggester is configured on selected fields so the Suggest and Autocomplete APIs can return type-ahead matches. These are prefix-based and are for query-as-you-type experiences rather than full relevance.",
+   "topic": "Query syntax",
+   "level": "Mid"
+  },
+  {
+   "q": "How does an indexer detect changed documents?",
+   "a": "It uses a change detection policy on the data source, such as a high-water mark column in SQL or the LastModified timestamp in blob storage. This avoids reprocessing unchanged rows or files.",
+   "topic": "Indexers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect deletions with indexers?",
+   "a": "Configure a soft-delete detection policy using a marker column or blob metadata, since the indexer cannot otherwise see rows or blobs removed from the source. Newer native blob soft delete support is also available.",
+   "topic": "Indexers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are field mappings versus output field mappings?",
+   "a": "Field mappings link source fields to index fields when names or types differ, optionally applying functions such as base64Encode. Output field mappings route enriched nodes produced by a skillset into index fields.",
+   "topic": "Indexers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle indexer errors and failed items?",
+   "a": "Use maxFailedItems and maxFailedItemsPerBatch to tolerate bad documents, then review the execution history and error messages. Set them to a tolerant value for large initial loads and stricter in production monitoring.",
+   "topic": "Indexers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a skillset?",
+   "a": "A skillset is an ordered set of AI enrichment steps attached to an indexer that transforms content, such as OCR, language detection, entity recognition or text splitting. Skills read and write nodes in an enrichment tree.",
+   "topic": "Skillsets",
+   "level": "Advanced"
+  },
+  {
+   "q": "What built-in skills are commonly used?",
+   "a": "Common ones include OCR, Image Analysis, Language Detection, Key Phrase Extraction, Entity Recognition, Text Split, Text Merge and the Azure OpenAI Embedding skill. Some skills call Azure AI services and need an attached resource.",
+   "topic": "Skillsets",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a custom Web API skill?",
+   "a": "It lets a skillset call your own HTTP endpoint, such as an Azure Function, for custom enrichment. The endpoint receives batches of records and returns outputs in a defined JSON schema.",
+   "topic": "Skillsets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the knowledge store?",
+   "a": "A knowledge store persists enriched output from a skillset to Azure Storage as tables, objects or file projections for analytics or downstream use. It is separate from the search index.",
+   "topic": "Skillsets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why attach an Azure AI services resource to a skillset?",
+   "a": "Billable built-in skills such as OCR and entity recognition run against a multi-service or related resource. Without a key or managed identity attached, only a small free enrichment allowance is available.",
+   "topic": "Skillsets",
+   "level": "Mid"
+  },
+  {
+   "q": "What are enrichment caching and incremental enrichment?",
+   "a": "An enrichment cache stores intermediate skill outputs so that when you edit a skillset, only affected steps are rerun for existing documents. This saves cost on expensive skills like OCR.",
+   "topic": "Skillsets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is index projections?",
+   "a": "Index projections let one source document produce many child index documents, typically one per chunk, mapped from a skillset's output. It simplifies one-to-many chunk indexing and keeps a parent key for each chunk.",
+   "topic": "Skillsets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is vector search in Azure AI Search?",
+   "a": "It stores embeddings in vector fields and finds the nearest neighbors to a query embedding using a similarity metric. This captures semantic similarity beyond keyword overlap.",
+   "topic": "Vector search",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you define a vector field?",
+   "a": "Use a Collection(Edm.Single) type field with dimensions and a vectorSearchProfile that references an algorithm configuration. The dimension count must match the embedding model output.",
+   "topic": "Vector search",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is HNSW versus exhaustive KNN?",
+   "a": "HNSW is an approximate nearest neighbor graph algorithm that is fast and scalable, while exhaustive KNN computes distance to every vector for exact results. Exhaustive is useful for small sets or recall benchmarking.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "Which similarity metrics are supported?",
+   "a": "Cosine, dot product and Euclidean are supported, and you should match the metric the embedding model was trained for. OpenAI embeddings are normalized, so cosine and dot product give equivalent rankings.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "What are HNSW parameters m, efConstruction and efSearch?",
+   "a": "m is the number of bi-directional links per node, efConstruction controls index build quality and efSearch controls the candidate list during queries. Higher values improve recall but raise latency and indexing time.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is integrated vectorization?",
+   "a": "It lets the service chunk and embed data at indexing time using a skillset, and embed query text at query time using a vectorizer. You send text queries instead of calculating vectors in application code.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you cut vector storage cost?",
+   "a": "Use scalar or binary quantization, reduce dimensions with models that support truncation, and store the original vectors off-disk where possible. Compressed vectors lower memory use with a small recall trade-off that rescoring can recover.",
+   "topic": "Vector search",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you filter within vector queries?",
+   "a": "You can apply OData filters either before or after vector search, using preFilter or postFilter modes. Prefiltering preserves recall for restrictive filters, while postfiltering can return fewer than k results.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hybrid search?",
+   "a": "Hybrid search runs full-text and vector queries in a single request and merges their rankings using Reciprocal Rank Fusion. It typically beats either approach alone on mixed keyword and meaning queries.",
+   "topic": "Hybrid and semantic",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Reciprocal Rank Fusion?",
+   "a": "RRF combines multiple ranked lists by summing 1/(rank + constant) for each document across lists. It needs no score normalization and rewards documents ranked well by several retrievers.",
+   "topic": "Hybrid and semantic",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the semantic ranker?",
+   "a": "It is a Microsoft language-model-based reranker that reorders the top results from BM25 or hybrid search by meaning. It also returns captions and answers and requires a semantic configuration on the index.",
+   "topic": "Hybrid and semantic",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a semantic configuration?",
+   "a": "It names the title, content and keyword fields the ranker should use, in priority order. Selecting good fields strongly affects reranking quality.",
+   "topic": "Hybrid and semantic",
+   "level": "Beginner"
+  },
+  {
+   "q": "How many results does the semantic ranker rerank?",
+   "a": "It reranks up to about the top 50 results from the initial retrieval, and the reranker score runs 0 to 4. Check current Microsoft documentation for exact limits and availability.",
+   "topic": "Hybrid and semantic",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are semantic captions and answers?",
+   "a": "Captions are highlighted extracts of the most relevant passage in each result, and answers are direct verbatim passages that answer a question-like query. Both come from the document text without generation.",
+   "topic": "Hybrid and semantic",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a scoring profile?",
+   "a": "A scoring profile adds weights and functions to boost BM25 scores, for example weighting title more than body or favoring newer documents. It is defined in the index and chosen per query or set as default.",
+   "topic": "Scoring profiles",
+   "level": "Mid"
+  },
+  {
+   "q": "What scoring functions are available?",
+   "a": "Magnitude, freshness, distance and tag functions each boost based on a numeric value, date, geo distance or matching tags. They are combined with an aggregation mode like sum or multiply.",
+   "topic": "Scoring profiles",
+   "level": "Beginner"
+  },
+  {
+   "q": "Do scoring profiles apply to vector search?",
+   "a": "Scoring profiles apply to the text BM25 portion and to the hybrid fused result in certain configurations, but not to pure vector similarity scores in the same way. Check current Microsoft documentation for the supported combinations.",
+   "topic": "Scoring profiles",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug why a result ranked where it did?",
+   "a": "Use the debug parameter, for instance debug=vector, semantic or all, to return per-component scoring in the response. Combined with the BM25 score and the reranker score, this shows which signal drove ordering.",
+   "topic": "Scoring profiles",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the basic RAG pattern with Azure AI Search?",
+   "a": "The app retrieves the top passages from a search index for the user's question, places them into the prompt as context and asks an Azure OpenAI model to answer using only that context. Citations come from document metadata.",
+   "topic": "RAG patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is chunking important in RAG?",
+   "a": "Chunks must be small enough to fit model context and focused enough to retrieve precisely, but large enough to hold meaning. Overlap between chunks helps preserve context across boundaries.",
+   "topic": "RAG patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What chunk size is a good starting point?",
+   "a": "A common starting point is around 500 to 1,000 tokens with 10 to 20 percent overlap, then tuned using retrieval evaluation. Structure-aware splitting by headings often outperforms fixed sizes.",
+   "topic": "RAG patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agentic retrieval?",
+   "a": "Agentic retrieval uses an LLM to decompose a complex question into subqueries, run them in parallel against the index, and merge results with semantic reranking. It is exposed through knowledge bases or agents and its status can change, so check current Microsoft documentation.",
+   "topic": "RAG patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce hallucinations in a RAG app?",
+   "a": "Ground the prompt with retrieved passages, instruct the model to say it does not know when context is missing, apply a reranker threshold and use groundedness evaluation. Returning citations makes errors visible.",
+   "topic": "RAG patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a RAG pipeline end to end?",
+   "a": "Measure retrieval with metrics such as recall at k and NDCG against labeled queries, and generation with groundedness, relevance and coherence evaluators. Run them on every change to chunking, prompts or models.",
+   "topic": "RAG patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle tables and images in documents for RAG?",
+   "a": "Use Document Intelligence layout to extract tables as markdown and the OCR or image verbalization skills for pictures, then chunk with those structures preserved. Multimodal embeddings are an alternative for images.",
+   "topic": "RAG patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you improve retrieval for acronyms and jargon?",
+   "a": "Add synonym maps, use hybrid search so keyword matches complement vectors, and enrich chunks with glossary expansions. Query rewriting can also expand abbreviations.",
+   "topic": "RAG patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is security trimming in Azure AI Search?",
+   "a": "It restricts results to what a user is allowed to see by storing group or user identifiers on each document and filtering with a $filter such as group_ids/any(g: search.in(g, 'a,b')). The filter is built from the caller's identity at query time.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does Azure AI Search enforce document-level permissions natively?",
+   "a": "Document-level access is available through ACL and RBAC scope features for some sources such as ADLS Gen2 and SharePoint in newer releases, but classic implementations use filters. Check current Microsoft documentation for GA status.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should clients authenticate to the search service?",
+   "a": "Use Microsoft Entra ID with roles such as Search Index Data Reader, and prefer it to API keys. Disable key access if possible.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the key RBAC roles for Azure AI Search?",
+   "a": "Search Service Contributor manages the service and objects, Search Index Data Contributor reads and writes documents, and Search Index Data Reader queries only. Separate roles are used for control plane and data plane.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure network access to a search service?",
+   "a": "Use IP firewall rules, private endpoints with Private Link, and disable public network access. Indexers reaching private sources use shared private links.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can an indexer reach a storage account with no public access?",
+   "a": "Create a shared private link from the search service to the storage account and approve it, or use trusted service exceptions with managed identity. Both keep traffic off the public internet.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How is data encrypted in Azure AI Search?",
+   "a": "Data is encrypted at rest with Microsoft-managed keys by default and can use customer-managed keys from Azure Key Vault for added control. Traffic uses TLS in transit.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a managed identity use in search?",
+   "a": "The search service can use a system or user-assigned managed identity to read from data sources, call Azure OpenAI and access Key Vault without stored secrets. Grant the identity the proper data-plane roles.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks in security trimming through a filter?",
+   "a": "Missing or stale group assignments, large group lists exceeding filter size limits, and applying the filter in client code instead of server code can leak data. Sync permissions regularly and enforce the filter in a trusted backend.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are replicas and partitions?",
+   "a": "Replicas are copies of the index that provide query throughput and high availability, while partitions split the index for storage and indexing capacity. Total search units equal replicas times partitions.",
+   "topic": "Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How many replicas are needed for an availability SLA?",
+   "a": "Typically two replicas give read SLA and three give read and write SLA for a single index. Check current Microsoft documentation for exact SLA terms.",
+   "topic": "Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the service tiers?",
+   "a": "Free, Basic, Standard S1 to S3, Storage Optimized L1 and L2 provide increasing capacity, with newer higher-capacity tiers on some regions. Tier cannot be changed in place, so choose based on index count, storage and query load.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "Can you change tier after creating the service?",
+   "a": "No, a service tier is fixed at creation, so moving to a different tier means creating a new service and reloading data. Newer upgrade capabilities exist in some cases, so check current Microsoft documentation.",
+   "topic": "Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you choose Storage Optimized tiers?",
+   "a": "Choose L-series for very large indexes with a lower query-per-second need, as they provide more storage per search unit. They are less suited to high-QPS workloads.",
+   "topic": "Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What drives query latency in Azure AI Search?",
+   "a": "Index size, query complexity, filters, the number of replicas, vector dimensions and semantic reranking all contribute. Adding replicas improves throughput more than single-query latency.",
+   "topic": "Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you do zero-downtime reindexing?",
+   "a": "Build a new index alongside the old one, load it, then switch the application using an index alias. Aliases let you repoint without code changes.",
+   "topic": "Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor Azure AI Search?",
+   "a": "Enable diagnostic settings to send logs and metrics to Log Analytics, and watch search latency, queries per second and throttled requests. Alert on throttling to detect capacity issues.",
+   "topic": "Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure AI Document Intelligence?",
+   "a": "It is a service that extracts text, tables, key-value pairs and structure from documents using OCR and machine learning models. It was formerly called Form Recognizer.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Layout model return?",
+   "a": "It returns text lines, words, selection marks, tables and document structure like paragraphs and sections, and can output markdown. Markdown output is ideal for RAG chunking.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are prebuilt models?",
+   "a": "Prebuilt models extract fields from common document types such as invoices, receipts, identity documents, business cards and tax forms. They need no training.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a custom model in Document Intelligence?",
+   "a": "Custom extraction models are trained on your labeled sample documents to extract fields from your own forms. There are template and neural variants and you need only a small number of labeled samples to start.",
+   "topic": "Document Intelligence",
+   "level": "Mid"
+  },
+  {
+   "q": "What are composed models?",
+   "a": "A composed model groups several custom models behind one model ID and routes each document to the best matching model. Newer classification models offer a similar pattern.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a confidence score in extraction?",
+   "a": "Each extracted value carries a confidence between 0 and 1. Use thresholds to route low-confidence fields to human review.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you call Document Intelligence at scale?",
+   "a": "Calls are asynchronous: submit a document to the analyze endpoint and poll the operation location for results. Use batch or queues to handle volume and respect rate limits.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Document Intelligence integrate with Azure AI Search?",
+   "a": "The Document Intelligence Layout skill in a skillset extracts markdown, which is then chunked and indexed. This gives structure-aware chunks for RAG.",
+   "topic": "Document Intelligence",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure AI Language?",
+   "a": "It is a set of NLP features such as sentiment analysis, entity recognition, key phrase extraction, PII detection, summarization, conversational language understanding and question answering. It is consumed through REST APIs or SDKs.",
+   "topic": "Language",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is PII detection used for?",
+   "a": "It identifies and optionally redacts personal information such as names, phone numbers and card numbers in text and conversations. It helps meet privacy requirements before storage or model calls.",
+   "topic": "Language",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Conversational Language Understanding?",
+   "a": "CLU lets you define intents and entities and train a model to interpret user utterances for bots and apps. It replaces the older LUIS service.",
+   "topic": "Language",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is custom question answering?",
+   "a": "It builds a knowledge base from FAQs, documents and URLs so users can ask natural-language questions and get matching answers. It is a managed feature of Azure AI Language.",
+   "topic": "Language",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is text summarization in Language?",
+   "a": "It provides extractive summarization, which selects key sentences, and abstractive summarization, which generates new text, for documents and conversations. Feature availability varies by region.",
+   "topic": "Language",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure AI Speech?",
+   "a": "It offers speech-to-text, text-to-speech, speech translation and speaker recognition through SDKs and REST. Typical uses include captions, voice assistants and call analytics.",
+   "topic": "Speech",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between real-time and batch transcription?",
+   "a": "Real-time transcription streams audio and returns text with low latency, while batch transcription processes stored audio files asynchronously at scale. Batch is cheaper for recordings.",
+   "topic": "Speech",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Custom Speech?",
+   "a": "It lets you improve recognition for domain vocabulary or noisy conditions by training on your own text and audio data. It is deployed as a custom endpoint.",
+   "topic": "Speech",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is neural text to speech and custom neural voice?",
+   "a": "Neural TTS produces natural-sounding voices, and Custom Neural Voice creates a brand voice from recordings under a limited-access approval process. It requires responsible use agreements.",
+   "topic": "Speech",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SSML?",
+   "a": "Speech Synthesis Markup Language controls pronunciation, pitch, rate, pauses and voice choice for text to speech. It is XML passed to the synthesis API.",
+   "topic": "Speech",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure AI Vision?",
+   "a": "It provides image analysis such as captions, tags, object detection, OCR and people detection through the Image Analysis API. It also includes multimodal embeddings for image and text search.",
+   "topic": "Vision",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multimodal embeddings in Vision?",
+   "a": "The multimodal embeddings API puts images and text into a shared vector space so you can search images with natural language. It integrates with vector search in Azure AI Search.",
+   "topic": "Vision",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Custom Vision, and what is its status?",
+   "a": "Custom Vision lets you train image classification or object detection models on your data. Microsoft has announced retirement plans for this service, so check current Microsoft documentation and plan migration.",
+   "topic": "Vision",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Face API's access policy?",
+   "a": "Face capabilities that identify or verify people are limited access and require an application and approval. This reflects Microsoft's responsible AI policies.",
+   "topic": "Vision",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Azure AI Content Safety detect?",
+   "a": "It analyzes text and images for hate, sexual content, violence and self-harm with severity levels, and includes features like prompt shields, groundedness detection and protected material detection. You set thresholds for blocking.",
+   "topic": "Content Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are severity levels in Content Safety?",
+   "a": "Each harm category returns a severity score on a scale such as 0, 2, 4 and 6 for text, where higher means more severe. Your application chooses the threshold at which to block.",
+   "topic": "Content Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do blocklists work in Content Safety?",
+   "a": "Custom blocklists let you add exact terms or patterns that must always be flagged in addition to the built-in classifiers. They are useful for brand or domain-specific terms.",
+   "topic": "Content Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure AI Translator?",
+   "a": "It translates text across more than 100 languages through a REST API, including document translation and transliteration. It also supports custom translation for domain terms.",
+   "topic": "Translator",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is document translation?",
+   "a": "It translates whole files such as Word or PDF documents in storage while preserving formatting, working as a batch operation. Source and target containers use SAS or managed identity.",
+   "topic": "Translator",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a custom translator or glossary?",
+   "a": "A glossary forces specific term translations, and custom models adapt translation to your domain using parallel sentences. The glossary is simpler for small sets of terms.",
+   "topic": "Translator",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect language before translating?",
+   "a": "Omit the from parameter and the service auto-detects the source language, returning the detected code and confidence. For short text, specify the language to avoid mistakes.",
+   "topic": "Translator",
+   "level": "Beginner"
+  }
+ ]
+}

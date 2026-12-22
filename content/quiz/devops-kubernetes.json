@@ -1,0 +1,115 @@
+{
+ "title": "Kubernetes — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the smallest deployable unit in Kubernetes?",
+   "options": [
+    "A Node",
+    "A Pod",
+    "A Deployment",
+    "A Namespace"
+   ],
+   "answer": 1,
+   "explain": "A Pod wraps one or more containers sharing network and storage and is the basic scheduling unit."
+  },
+  {
+   "q": "What does etcd store in a cluster?",
+   "options": [
+    "Container images and layers pulled by each node",
+    "Application logs aggregated from all running pods",
+    "The cluster state as a consistent key-value store",
+    "Routing tables kube-proxy uses to forward packets"
+   ],
+   "answer": 2,
+   "explain": "etcd holds all API objects and cluster state, so losing it means losing the cluster configuration."
+  },
+  {
+   "q": "Which command scales a Deployment to five replicas?",
+   "options": [
+    "kubectl expand deployment web 5",
+    "kubectl resize pod web --count=5",
+    "kubectl replicas web=5",
+    "kubectl scale deployment web --replicas=5"
+   ],
+   "answer": 3,
+   "explain": "kubectl scale sets the replica count of a Deployment."
+  },
+  {
+   "q": "When is a StatefulSet preferred over a Deployment?",
+   "options": [
+    "When you need exactly one copy of the pod on every node",
+    "When running short one-off batch jobs to completion",
+    "When pods need stable identity and persistent storage",
+    "When you want to avoid using labels"
+   ],
+   "answer": 2,
+   "explain": "StatefulSets give ordered, stable names and per-pod volumes, suiting databases."
+  },
+  {
+   "q": "What is a headless Service?",
+   "options": [
+    "A Service without any selector or endpoints ever",
+    "A Service with clusterIP None that returns pod IPs via DNS",
+    "A Service exposed only on the control plane",
+    "A Service that cannot be reached inside the cluster"
+   ],
+   "answer": 1,
+   "explain": "Setting clusterIP to None skips load balancing and DNS returns the individual pod addresses."
+  },
+  {
+   "q": "What is the difference between resource requests and limits?",
+   "options": [
+    "Requests cap usage; limits guide scheduling",
+    "Both only apply to disk storage",
+    "Requests apply to nodes; limits apply to namespaces only",
+    "Requests guide scheduling; limits cap usage"
+   ],
+   "answer": 3,
+   "explain": "The scheduler places pods using requests, while limits are enforced at runtime."
+  },
+  {
+   "q": "What does a failing readiness probe do?",
+   "options": [
+    "Removes the pod from Service endpoints; no restart",
+    "Restarts the container and increments its restart count",
+    "Deletes the pod so the ReplicaSet creates a replacement",
+    "Pauses the whole Deployment rollout forever"
+   ],
+   "answer": 0,
+   "explain": "Readiness controls traffic eligibility; liveness is what triggers restarts."
+  },
+  {
+   "q": "What is the difference between a Role and a ClusterRole?",
+   "options": [
+    "A Role is for users; a ClusterRole is for pods",
+    "A Role is namespaced; a ClusterRole is cluster-wide",
+    "A Role grants read access only; a ClusterRole grants write",
+    "They are identical objects"
+   ],
+   "answer": 1,
+   "explain": "Roles apply in one namespace, while ClusterRoles can cover cluster-scoped resources or all namespaces."
+  },
+  {
+   "q": "How do you create a default-deny ingress policy for a namespace?",
+   "options": [
+    "A ClusterIP Service with no ports defined in the namespace",
+    "A ResourceQuota that sets the pod count limit to zero",
+    "A NetworkPolicy selecting all pods with no ingress rules",
+    "A LimitRange setting ingress bandwidth to zero for pods"
+   ],
+   "answer": 2,
+   "explain": "Selecting all pods with no allow rules denies all ingress, assuming the CNI enforces policies."
+  },
+  {
+   "q": "A pod is stuck in Pending. What is a common cause?",
+   "options": [
+    "No node has enough resources or satisfies its constraints",
+    "The container process exits with a non-zero code",
+    "The liveness probe keeps failing after the container starts",
+    "The Service selector does not match the pod's labels"
+   ],
+   "answer": 0,
+   "explain": "Pending means unscheduled, often due to insufficient resources, taints, or unbound volumes."
+  }
+ ]
+}

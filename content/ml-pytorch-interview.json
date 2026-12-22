@@ -1,0 +1,606 @@
+{
+ "title": "Deep Learning with PyTorch Interview — 100 Questions",
+ "category": "Machine Learning, Deep Learning & Data",
+ "questions": [
+  {
+   "q": "What is a PyTorch tensor?",
+   "a": "A tensor is a multi-dimensional array with a dtype and device, similar to a NumPy array but able to live on a GPU and track gradients. It is the basic data structure for inputs, weights and outputs.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a tensor from a Python list?",
+   "a": "Use `torch.tensor([[1,2],[3,4]])`, which copies the data and infers the dtype. `torch.as_tensor` or `torch.from_numpy` can avoid copies when possible.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between torch.tensor and torch.Tensor?",
+   "a": "`torch.tensor(data)` infers dtype from the data, while `torch.Tensor(data)` is the legacy constructor that always makes float32 (default dtype). Prefer `torch.tensor`.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check a tensor's shape, dtype and device?",
+   "a": "Use `x.shape` (or `x.size()`), `x.dtype` and `x.device`. These three attributes explain most runtime errors.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does view() do versus reshape()?",
+   "a": "`view` returns a tensor sharing memory and requires compatible contiguous strides, while `reshape` returns a view when possible and otherwise copies. Use `reshape` when unsure about contiguity.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you move a tensor to the GPU?",
+   "a": "Call `x.to(\"cuda\")` or `x.cuda()`, ideally using a `device` variable such as `torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")`. Tensors in one operation must be on the same device.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you convert between a NumPy array and a tensor?",
+   "a": "Use `torch.from_numpy(arr)` (shares memory) and `t.numpy()` (CPU only, shares memory). For a GPU or grad-tracking tensor use `t.detach().cpu().numpy()`.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does broadcasting mean in PyTorch?",
+   "a": "Broadcasting lets operations on tensors of different shapes work by expanding size-1 or missing dimensions from the right. Shapes must be equal or one of them 1 in each aligned dimension.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between torch.zeros and torch.zeros_like?",
+   "a": "`zeros(shape)` takes an explicit shape, while `zeros_like(x)` copies the shape, dtype and device of x. The latter avoids device and dtype mismatches.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you do matrix multiplication in PyTorch?",
+   "a": "Use `a @ b`, `torch.matmul(a,b)` or `torch.mm` for 2D inputs. The element-wise product is `a * b`.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does x.item() do?",
+   "a": "It converts a single-element tensor to a Python number. It forces a GPU sync so avoid calling it every step in hot loops.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "What does unsqueeze and squeeze do?",
+   "a": "`unsqueeze(d)` adds a size-1 dimension at position d and `squeeze(d)` removes size-1 dimensions. They are used to align shapes for broadcasting or batch dimensions.",
+   "topic": "Tensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is autograd?",
+   "a": "Autograd is PyTorch's automatic differentiation engine, which records tensor operations in a graph and computes gradients with backpropagation. It is triggered by `loss.backward()`.",
+   "topic": "Autograd",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does requires_grad=True do?",
+   "a": "It tells autograd to track operations on the tensor so gradients are stored in `.grad` after `backward()`. Parameters of nn.Module have it on by default.",
+   "topic": "Autograd",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does loss.backward() do?",
+   "a": "It computes the gradient of the loss with respect to every leaf tensor that requires grad and accumulates them into `.grad`. It frees the graph by default.",
+   "topic": "Autograd",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do you need optimizer.zero_grad()?",
+   "a": "Gradients accumulate in `.grad` across backward calls, so you must clear them each step or they sum across batches. Call it before `backward()` (or use `set_to_none=True`).",
+   "topic": "Autograd",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does torch.no_grad() do?",
+   "a": "It disables gradient tracking inside its block, saving memory and compute during inference or evaluation. It does not change layer behaviour like dropout.",
+   "topic": "Autograd",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does detach() do?",
+   "a": "It returns a tensor sharing data but cut from the autograd graph so no gradient flows through it. It is used for logging or stopping gradients.",
+   "topic": "Autograd",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a leaf tensor?",
+   "a": "A leaf is a tensor created directly by the user (not the result of an op), such as a parameter. Only leaves with requires_grad get `.grad` populated by default.",
+   "topic": "Autograd",
+   "level": "Mid"
+  },
+  {
+   "q": "What is nn.Module?",
+   "a": "It is the base class for all neural network layers and models, managing parameters, submodules, buffers and the `forward` method. You define layers in `__init__` and the computation in `forward`.",
+   "topic": "nn.Module",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do you call model(x) rather than model.forward(x)?",
+   "a": "Calling the module runs `__call__`, which executes hooks and other bookkeeping before `forward`. Calling forward directly bypasses them.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define a simple feed-forward network?",
+   "a": "Subclass `nn.Module`, create layers such as `nn.Linear` in `__init__` and apply them in `forward`. For simple stacks, `nn.Sequential(nn.Linear(10,32), nn.ReLU(), nn.Linear(32,2))` works.",
+   "topic": "nn.Module",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does model.parameters() return?",
+   "a": "An iterator over all learnable `nn.Parameter` tensors in the module and submodules. It is passed to the optimiser.",
+   "topic": "nn.Module",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between model.train() and model.eval()?",
+   "a": "They switch layers like Dropout and BatchNorm between training and inference behaviour. Use `eval()` for validation and testing, together with `torch.no_grad()`.",
+   "topic": "nn.Module",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between nn.ReLU and F.relu?",
+   "a": "`nn.ReLU` is a module object that can sit in `Sequential`, while `F.relu` is a stateless function. Both give the same output.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "What does nn.CrossEntropyLoss expect as input?",
+   "a": "It expects raw logits of shape (N, C) and integer class indices of shape (N,). It applies log-softmax internally, so do not add a softmax layer before it.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you count the parameters in a model?",
+   "a": "Use `sum(p.numel() for p in model.parameters())`, optionally filtering `p.requires_grad` for trainable ones.",
+   "topic": "nn.Module",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an optimiser in PyTorch?",
+   "a": "An optimiser in `torch.optim` updates parameters using their gradients, such as SGD or Adam. You create it with `torch.optim.Adam(model.parameters(), lr=1e-3)` and call `step()`.",
+   "topic": "Optimisers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the typical order inside a training step?",
+   "a": "Zero the gradients, run the forward pass, compute the loss, call `loss.backward()`, then `optimizer.step()`. Getting the order wrong silently breaks training.",
+   "topic": "Optimisers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the learning rate and why does it matter?",
+   "a": "It scales the size of each parameter update. Too high causes divergence and too low makes training very slow.",
+   "topic": "Optimisers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SGD and Adam?",
+   "a": "SGD updates by the raw (optionally momentum) gradient, while Adam adapts per-parameter step sizes using first and second moment estimates. Adam often converges faster with less tuning.",
+   "topic": "Optimisers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an epoch versus a batch?",
+   "a": "A batch is a subset of data used for one update, and an epoch is one full pass over the dataset. One epoch contains many iterations.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Dataset in PyTorch?",
+   "a": "A `Dataset` defines `__len__` and `__getitem__` to return one sample. It is wrapped by a DataLoader for batching.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does DataLoader do?",
+   "a": "It batches samples from a Dataset, shuffles, and loads in parallel with `num_workers`. Example: `DataLoader(ds, batch_size=32, shuffle=True)`.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why shuffle training data but not validation data?",
+   "a": "Shuffling decorrelates batches and improves SGD training, while validation only measures performance so order does not matter.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you split a dataset into train and validation sets?",
+   "a": "Use `torch.utils.data.random_split(ds, [n_train, n_val])`, ideally with a seeded generator. For time series, split by time rather than randomly.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is overfitting?",
+   "a": "Overfitting occurs when a model fits training data very well but performs poorly on unseen data. Signs include falling training loss but rising validation loss.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you save and load a model in PyTorch?",
+   "a": "Save the state dict with `torch.save(model.state_dict(), \"m.pt\")` and load it with `model.load_state_dict(torch.load(\"m.pt\"))`. You must construct the same architecture first.",
+   "topic": "Saving",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is saving state_dict preferred over saving the whole model?",
+   "a": "Pickling the whole model ties it to exact class definitions and file paths, which breaks easily. A state dict is portable and more robust.",
+   "topic": "Saving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check whether a GPU is available?",
+   "a": "Use `torch.cuda.is_available()`, and `torch.cuda.device_count()` for the count. On Apple silicon check `torch.backends.mps.is_available()`.",
+   "topic": "GPU",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a view and a copy?",
+   "a": "A view shares storage with the original so in-place changes are visible in both, while a copy has its own memory. Operations like `transpose` and slicing give views.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might view() fail after transpose()?",
+   "a": "`transpose` makes the tensor non-contiguous, and `view` needs compatible strides. Call `.contiguous()` first or use `reshape`.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "What does torch.einsum do and when is it useful?",
+   "a": "It expresses tensor contractions with index notation like `torch.einsum(\"bij,bjk->bik\", a, b)`. It makes attention and batched operations concise and readable.",
+   "topic": "Tensors",
+   "level": "Mid"
+  },
+  {
+   "q": "How do pinned memory and non_blocking help?",
+   "a": "Pinned (page-locked) host memory allows asynchronous host-to-GPU copies via `.to(device, non_blocking=True)`. This overlaps transfer with compute in the data pipeline.",
+   "topic": "Tensors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does gradient accumulation work?",
+   "a": "You call `backward()` on several small batches without zeroing gradients, then step once, simulating a larger batch. Divide the loss by the number of accumulation steps.",
+   "topic": "Autograd",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a custom autograd function?",
+   "a": "Subclass `torch.autograd.Function`, implement static `forward(ctx, ...)` and `backward(ctx, grad)` and call `.apply`. Use `ctx.save_for_backward` for tensors needed later.",
+   "topic": "Autograd",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the dynamic computation graph?",
+   "a": "PyTorch builds the graph as operations run (define-by-run), so Python control flow can change the graph each iteration. This makes debugging intuitive.",
+   "topic": "Autograd",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you clip gradients and why?",
+   "a": "Use `torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm)` after backward and before step. It prevents exploding gradients, especially in RNNs and transformers.",
+   "topic": "Autograd",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the \"one of the variables needed for gradient computation has been modified by an inplace operation\" error?",
+   "a": "It means an in-place op overwrote a tensor that autograd saved for backward. Replace the op with an out-of-place version or clone the tensor.",
+   "topic": "Autograd",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you freeze layers for fine-tuning?",
+   "a": "Set `p.requires_grad_(False)` for the chosen parameters and pass only trainable ones to the optimiser. Also keep frozen BatchNorm layers in eval mode if needed.",
+   "topic": "Autograd",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a parameter and a buffer?",
+   "a": "Parameters are learnable and returned by `parameters()`, while buffers (via `register_buffer`) are saved in the state dict and moved with the model but are not trained. BatchNorm running stats are buffers.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use nn.ModuleList instead of a Python list?",
+   "a": "Only modules in `ModuleList` are registered, so their parameters appear in `parameters()` and move with `.to()`. A plain list hides them from PyTorch.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you initialise weights in a custom way?",
+   "a": "Write a function that sets weights with `nn.init` (e.g. `kaiming_normal_`) and call `model.apply(fn)`. Good initialisation matters for deep networks.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "What are forward hooks used for?",
+   "a": "`register_forward_hook` runs a function after a module's forward, giving access to inputs and outputs. It is handy for feature extraction and debugging activations.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "What does BatchNorm do and how does it behave at eval?",
+   "a": "It normalises activations using batch statistics during training and uses stored running mean and variance in eval mode. Forgetting `eval()` produces inconsistent predictions.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you use BCEWithLogitsLoss over BCELoss?",
+   "a": "`BCEWithLogitsLoss` fuses sigmoid and BCE in a numerically stable way and takes raw logits. It is preferred over applying sigmoid manually.",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle class imbalance in the loss?",
+   "a": "Pass class weights via `weight=` to CrossEntropyLoss, use `pos_weight` in BCEWithLogits or resample with a weighted sampler. Choose the metric accordingly (F1, AUC).",
+   "topic": "nn.Module",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Adam and AdamW?",
+   "a": "AdamW decouples weight decay from the gradient update so regularisation is applied correctly, whereas Adam adds L2 into the gradient. AdamW is the standard for transformers.",
+   "topic": "Optimisers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do learning rate schedulers work?",
+   "a": "A scheduler in `torch.optim.lr_scheduler` changes the learning rate over time, with `scheduler.step()` called per epoch or per step as designed. Examples are StepLR, CosineAnnealingLR and OneCycleLR.",
+   "topic": "Optimisers",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use warmup for transformers?",
+   "a": "Early in training Adam's second-moment estimates are noisy, so a low initial learning rate increasing gradually avoids unstable updates. It is usually followed by decay.",
+   "topic": "Optimisers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use different learning rates for different layers?",
+   "a": "Pass parameter groups to the optimiser, e.g. `[{\"params\": backbone.parameters(), \"lr\": 1e-5}, {\"params\": head.parameters(), \"lr\": 1e-3}]`. This is common in fine-tuning.",
+   "topic": "Optimisers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a standard validation loop?",
+   "a": "Call `model.eval()`, wrap the loop in `torch.no_grad()`, accumulate loss and metrics over the loader and then restore `model.train()`. No backward or step is performed.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What does num_workers do in DataLoader?",
+   "a": "It spawns worker processes to load and preprocess data in parallel with training. Too many can cause memory and CPU contention, so tune it.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a collate_fn?",
+   "a": "It is a function that merges a list of samples into a batch. Custom collate is needed for variable-length sequences, for example by padding.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make training reproducible?",
+   "a": "Set seeds for `random`, NumPy and `torch.manual_seed`, set `torch.backends.cudnn.deterministic=True` and seed DataLoader workers. Some ops remain non-deterministic on GPU.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a dataset too large for memory?",
+   "a": "Implement a lazy `Dataset` that reads from disk per item, or an `IterableDataset` for streams, and use workers to prefetch. Sharded formats improve throughput.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do mixed precision training with torch.amp?",
+   "a": "Wrap the forward pass in `torch.autocast(device_type=\"cuda\", dtype=torch.float16)` and use a `GradScaler` for loss scaling. This reduces memory and speeds up training.",
+   "topic": "GPU",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use bfloat16 instead of float16?",
+   "a": "bfloat16 has the same exponent range as float32, so it rarely needs loss scaling and overflows less. It requires hardware support such as Ampere or newer GPUs.",
+   "topic": "GPU",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug CUDA out-of-memory errors?",
+   "a": "Reduce batch size, use mixed precision, gradient checkpointing or accumulation, and check `torch.cuda.memory_summary()`. Make sure you are not keeping graphs alive, for example by storing losses without `.item()`.",
+   "topic": "GPU",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are CUDA operations asynchronous and how does this affect timing?",
+   "a": "Kernels are launched without waiting, so naive timers measure launch time. Call `torch.cuda.synchronize()` before reading the time.",
+   "topic": "GPU",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you save a checkpoint for resuming training?",
+   "a": "Save a dict with model state, optimiser state, scheduler state, epoch and scaler state. Loading all of them restores training exactly.",
+   "topic": "Saving",
+   "level": "Mid"
+  },
+  {
+   "q": "What does map_location do in torch.load?",
+   "a": "It remaps stored tensors to a device, e.g. `torch.load(p, map_location=\"cpu\")`, allowing loading GPU checkpoints on a CPU machine.",
+   "topic": "Saving",
+   "level": "Mid"
+  },
+  {
+   "q": "What does strict=False do in load_state_dict?",
+   "a": "It allows loading when keys do not match exactly, ignoring missing or unexpected keys and returning them. It is useful for partial loading but hides mistakes if unchecked.",
+   "topic": "Saving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug NaN losses?",
+   "a": "Check inputs for NaNs, lower the learning rate, add gradient clipping, and use `torch.autograd.set_detect_anomaly(True)` to find the op producing them. Also look for log of zero and division by zero.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sanity check a training pipeline?",
+   "a": "Overfit a tiny batch to near-zero loss, verify the initial loss is near `ln(num_classes)`, and check shapes and label alignment. If a small batch cannot be overfit there is a bug.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a basic CNN in PyTorch?",
+   "a": "Stack `nn.Conv2d`, activation and pooling layers, then flatten and apply `nn.Linear`. For example `nn.Conv2d(3,16,3,padding=1)` followed by `nn.MaxPool2d(2)`.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute the output size of a convolution?",
+   "a": "Use floor((H + 2P - D*(K-1) - 1)/S + 1). Mistakes here cause the classic shape mismatch before the first Linear layer.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement an LSTM for sequence classification?",
+   "a": "Use `nn.LSTM(input_size, hidden, batch_first=True)`, take the last hidden state `h_n[-1]` or pooled outputs, and feed it to a Linear layer. Use packed sequences for variable lengths.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do transfer learning with a pretrained model?",
+   "a": "Load weights via `torchvision.models` or similar, replace the final layer for your classes and optionally freeze the backbone. Then fine-tune with a small learning rate.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What does nn.Embedding do?",
+   "a": "It is a lookup table mapping integer ids to learned dense vectors with shape (num_embeddings, dim). It takes LongTensor inputs.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does reverse-mode autodiff compute gradients efficiently?",
+   "a": "It traverses the recorded graph backward applying the chain rule using vector-Jacobian products, so the cost of one backward pass is a small multiple of a forward pass for a scalar loss. This is why backprop scales to many parameters.",
+   "topic": "Autograd",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does gradient checkpointing trade compute for memory?",
+   "a": "`torch.utils.checkpoint` discards intermediate activations in the forward pass and recomputes them during backward. It cuts activation memory at roughly one extra forward of compute.",
+   "topic": "Autograd",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does DistributedDataParallel (DDP) work?",
+   "a": "Each process holds a full model replica and its own data shard, and gradients are all-reduced across processes in buckets overlapping with backward. All replicas stay synchronised after each step.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is DDP preferred over DataParallel?",
+   "a": "DataParallel uses one process with threads and a GIL bottleneck and scatters from a single GPU, while DDP uses one process per GPU with efficient NCCL all-reduce. DDP scales better and works across nodes.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DistributedSampler and why is it needed?",
+   "a": "It partitions the dataset across ranks so each process sees unique samples. Call `sampler.set_epoch(epoch)` each epoch so shuffling differs.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you launch DDP training?",
+   "a": "Use `torchrun --nproc_per_node=N train.py`, which sets rank environment variables, then call `init_process_group(\"nccl\")` and wrap the model in DDP with `device_ids`. Each process sets its device via local rank.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FSDP and when would you use it over DDP?",
+   "a": "Fully Sharded Data Parallel shards parameters, gradients and optimiser state across ranks and gathers them per layer when needed. Use it when the model does not fit on one GPU.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can DDP hang or raise unused parameter errors?",
+   "a": "If some parameters get no gradient in a forward pass, the reducer waits for them. Fix the model or set `find_unused_parameters=True` at some performance cost, and ensure all ranks run the same collectives.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you save checkpoints correctly in DDP?",
+   "a": "Save from rank 0 only, using `model.module.state_dict()`, and add a barrier so other ranks wait before loading. Avoid every rank writing the same file.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "How does SyncBatchNorm differ from BatchNorm in DDP?",
+   "a": "Regular BatchNorm computes statistics per GPU, while SyncBatchNorm aggregates them across ranks. It matters when per-GPU batch sizes are small.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What does torch.compile do?",
+   "a": "It captures your model with TorchDynamo into graphs and compiles them with a backend like TorchInductor to fused kernels, often speeding up training and inference. Usage is `model = torch.compile(model)`.",
+   "topic": "Compile",
+   "level": "Mid"
+  },
+  {
+   "q": "What are graph breaks and why do they matter?",
+   "a": "A graph break occurs when Dynamo hits code it cannot trace, such as certain data-dependent control flow or unsupported calls, splitting the graph and reducing speedups. Inspect them with `torch._dynamo.explain`.",
+   "topic": "Compile",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is the first iteration slow with torch.compile?",
+   "a": "The first call triggers tracing and compilation, and new input shapes can trigger recompilation. Warm up and use `dynamic=True` or mark dynamic dimensions if shapes vary.",
+   "topic": "Compile",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you profile a training step?",
+   "a": "Use `torch.profiler.profile` with CPU and CUDA activities and export to TensorBoard or Chrome trace. Look for data-loading stalls, small kernels and host-device syncs.",
+   "topic": "GPU",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common causes of low GPU utilisation?",
+   "a": "Data loading bottlenecks, small batch sizes, frequent `.item()` or CPU syncs and launch-bound tiny kernels. Fix with more workers, pinned memory, larger batches and compile.",
+   "topic": "GPU",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement scaled dot-product attention?",
+   "a": "Compute `scores = q @ k.transpose(-2,-1) / sqrt(d_k)`, apply a mask with `masked_fill`, softmax over the last dim and multiply by v. In practice use `F.scaled_dot_product_attention`, which can use fused FlashAttention kernels.",
+   "topic": "Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement a causal mask for a decoder transformer?",
+   "a": "Use a lower-triangular boolean matrix such as `torch.tril(torch.ones(T,T))` to block attention to future positions before the softmax. `is_causal=True` in SDPA does this efficiently.",
+   "topic": "Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How does multi-head attention project and combine heads?",
+   "a": "Linear layers project inputs to Q, K and V, which are reshaped to (B, heads, T, d_head), attended in parallel and then concatenated and passed through an output projection. Reshape with `view` and `transpose` carefully.",
+   "topic": "Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find which layer produces a mismatch or exploding activation?",
+   "a": "Register forward hooks to record output statistics per layer, or run with anomaly detection. Compare with a known-good reference by checking intermediate tensors.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do TorchScript, torch.jit and torch.export differ for deploying models?",
+   "a": "TorchScript (trace or script) produced serialisable graphs but is in maintenance mode, while `torch.export` captures a full ahead-of-time graph from Dynamo for newer deployment paths like ExecuTorch or AOTInductor. Tracing misses data-dependent control flow, so test exported outputs against eager.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  }
+ ]
+}

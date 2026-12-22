@@ -1,0 +1,606 @@
+{
+ "title": "API Testing with Postman & REST Assured — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is an API and why test it separately from the UI?",
+   "a": "An API is a contract that lets software components communicate. Testing it directly is faster, more stable and finds logic, data and security defects earlier than UI tests, which sit on top of it.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does REST stand for and what are its core constraints?",
+   "a": "REST is Representational State Transfer. Its constraints are client-server separation, statelessness, cacheability, a uniform interface, a layered system and optionally code on demand.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main parts of an HTTP request?",
+   "a": "A request has a method, URL (with path and query), headers, and an optional body. The server replies with a status line, headers and an optional body.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the common HTTP methods and what do they do?",
+   "a": "GET reads, POST creates or triggers an action, PUT replaces a resource, PATCH partially updates, DELETE removes, and HEAD/OPTIONS return metadata or allowed methods.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does it mean for an HTTP method to be safe?",
+   "a": "A safe method does not change server state, so GET, HEAD and OPTIONS are safe. Clients can call them without side effects such as data modification.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does idempotent mean and which methods are idempotent?",
+   "a": "Repeating an idempotent request has the same effect as sending it once. GET, PUT, DELETE, HEAD and OPTIONS are idempotent, while POST generally is not.",
+   "topic": "HTTP Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between PUT and PATCH?",
+   "a": "PUT replaces the whole resource with the supplied representation, whereas PATCH applies a partial change to specific fields. Omitting fields in PUT may reset them.",
+   "topic": "HTTP Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a path parameter and a query parameter?",
+   "a": "A path parameter identifies a specific resource, as in `/users/42`. A query parameter filters, sorts or paginates, as in `/users?role=admin&page=2`.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a header and give three common examples in API testing?",
+   "a": "Headers carry metadata about the request or response. Common ones are `Content-Type`, `Accept` and `Authorization`.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Content-Type and Accept headers?",
+   "a": "`Content-Type` describes the format of the body being sent, while `Accept` tells the server which response formats the client can handle.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between XML and JSON responses for testers?",
+   "a": "XML uses tags, attributes and namespaces and is queried with XPath, whereas JSON uses objects and arrays and is queried with JSONPath or dot notation. JSON is lighter and more common in REST.",
+   "topic": "HTTP Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between REST and SOAP?",
+   "a": "REST is an architectural style using HTTP verbs and usually JSON, while SOAP is a protocol with strict XML envelopes, WSDL contracts and built-in standards such as WS-Security.",
+   "topic": "HTTP Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do the HTTP status code classes 1xx to 5xx mean?",
+   "a": "1xx is informational, 2xx success, 3xx redirection, 4xx client error and 5xx server error. Testers verify the class and the exact code.",
+   "topic": "Status Codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should an API return 200, 201 and 204?",
+   "a": "200 OK is for successful reads or updates with a body, 201 Created for a new resource (often with a `Location` header), and 204 No Content for success with no body, such as DELETE.",
+   "topic": "Status Codes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between 401 and 403?",
+   "a": "401 Unauthorized means the caller is not authenticated or credentials are invalid. 403 Forbidden means they are authenticated but not permitted to perform the action.",
+   "topic": "Status Codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is 400 returned compared with 422?",
+   "a": "400 Bad Request signals malformed syntax or invalid input in general, while 422 Unprocessable Entity indicates well-formed input that fails semantic validation. Teams vary, so follow the API spec.",
+   "topic": "Status Codes",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 404 mean and how is it tested?",
+   "a": "404 means the resource was not found. Testers request non-existent IDs and confirm a 404 with a useful error body, and that deleted resources also return 404.",
+   "topic": "Status Codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do 500, 502, 503 and 504 indicate?",
+   "a": "500 is a generic server error, 502 a bad response from an upstream server, 503 service unavailable, and 504 an upstream timeout. A good API avoids 500 for client mistakes.",
+   "topic": "Status Codes",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 429 mean?",
+   "a": "429 Too Many Requests means rate limiting was triggered. The response often includes a `Retry-After` header telling the client when to retry.",
+   "topic": "Status Codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 409 Conflict represent?",
+   "a": "409 signals a state conflict, such as creating a duplicate unique value or updating with a stale version. Tests should confirm it for duplicate creations.",
+   "topic": "Status Codes",
+   "level": "Mid"
+  },
+  {
+   "q": "What do 301, 302 and 304 mean?",
+   "a": "301 is a permanent redirect, 302 a temporary one, and 304 Not Modified tells the client its cached copy is still valid after a conditional request.",
+   "topic": "Status Codes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between authentication and authorization?",
+   "a": "Authentication proves who the caller is, while authorization decides what that caller may do. APIs return 401 for the first failure and 403 for the second.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Basic authentication?",
+   "a": "Basic auth sends a Base64-encoded `username:password` in the `Authorization` header. It is not encrypted, so it must only be used over HTTPS.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an API key and how is it sent?",
+   "a": "An API key is a static token identifying the calling application. It is usually sent in a header such as `x-api-key` or a query parameter, with headers preferred.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Bearer token?",
+   "a": "A bearer token is a credential sent as `Authorization: Bearer <token>`. Whoever holds it gets access, so it must be protected and expire.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OAuth 2.0 in simple terms?",
+   "a": "OAuth 2.0 is a delegation framework where a client obtains an access token from an authorization server to call an API on a user's behalf, without sharing the user's password.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a JWT and what are its three parts?",
+   "a": "A JSON Web Token has a header, payload (claims) and signature, each Base64URL-encoded and separated by dots. The signature lets the server verify the token was not altered.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Postman and what is it used for?",
+   "a": "Postman is an API client for designing, sending and automating requests. It supports collections, environments, test scripts, mocks, monitors and CI runs through Newman.",
+   "topic": "Postman",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Postman collection?",
+   "a": "A collection is a group of saved requests, folders, scripts and variables that can be shared, documented and run together as a test suite.",
+   "topic": "Postman",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Postman environment?",
+   "a": "An environment is a named set of variables such as `baseUrl` and tokens, so the same collection can run against dev, QA or staging by switching environments.",
+   "topic": "Postman",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Postman variable scopes?",
+   "a": "Scopes from broad to narrow are global, collection, environment, data and local. A narrower scope overrides a wider one with the same name.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a basic test in Postman?",
+   "a": "In the Tests tab use `pm.test(\"status is 200\", () => { pm.response.to.have.status(200); });`. Failed assertions mark the test as failed in the runner.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a pre-request script?",
+   "a": "It is JavaScript that runs before a request is sent, used to set variables, compute signatures, generate data or fetch tokens.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read JSON response data in a Postman test?",
+   "a": "Use `const body = pm.response.json();` and then assert on fields, for example `pm.expect(body.id).to.eql(1);`.",
+   "topic": "Postman",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is REST Assured?",
+   "a": "REST Assured is a Java library with a fluent given/when/then DSL for sending HTTP requests and validating responses, typically with JUnit or TestNG.",
+   "topic": "REST Assured",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do given(), when() and then() represent in REST Assured?",
+   "a": "`given()` sets up the request (headers, params, body), `when()` performs the action (HTTP method and path), and `then()` validates the response.",
+   "topic": "REST Assured",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you assert a status code in REST Assured?",
+   "a": "Chain `.then().statusCode(200)` after the request. You can also use `assertThat()` for readability.",
+   "topic": "REST Assured",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you validate a JSON field in REST Assured?",
+   "a": "Use `.then().body(\"data.name\", equalTo(\"Alice\"))` with Hamcrest matchers, where the first argument is a GPath expression.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "What should a basic API test case check?",
+   "a": "It should check status code, response body content, headers, response time and, where relevant, the resulting data state in the system. Both valid and invalid inputs are covered.",
+   "topic": "Test Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Swagger/OpenAPI and how does it help testers?",
+   "a": "OpenAPI is a standard description of an API's endpoints, schemas and responses. Testers use it to understand the contract, generate tests and import collections into tools.",
+   "topic": "Test Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you chain requests by passing a token from a login call to other calls?",
+   "a": "In the login request's Tests tab set `pm.environment.set(\"token\", pm.response.json().token);` and reference `{{token}}` in the Authorization header of later requests.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run a Postman collection with data-driven tests?",
+   "a": "Use the Collection Runner with a CSV or JSON data file; each row becomes an iteration and values are read as `pm.iterationData.get(\"name\")` or `{{name}}`.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Newman and how do you run a collection with it?",
+   "a": "Newman is Postman's command-line collection runner. Run `newman run collection.json -e env.json -r cli,junit` to execute and produce reports for CI.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control request order and conditional flow in the runner?",
+   "a": "Use `pm.execution.setNextRequest(\"name\")` or `postman.setNextRequest` in scripts to jump or stop. Check current documentation as the API has evolved.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you generate dynamic test data in Postman?",
+   "a": "Use dynamic variables like `{{$randomEmail}}` or `{{$guid}}`, or a pre-request script that builds values with JavaScript before setting variables.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use Postman with CI/CD pipelines?",
+   "a": "Export the collection and environment (or use the Postman API) and run them with Newman in a pipeline step, publishing JUnit or HTML reports and failing the build on test failures.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep secrets out of shared Postman collections?",
+   "a": "Store secrets in environment variables marked secret or in vault integrations, keep them in local values rather than initial values, and inject them from the CI secret store.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between initial value and current value of a variable?",
+   "a": "Initial value is synced and shared with the team, while current value stays local to your session. Put sensitive data only in current values.",
+   "topic": "Postman",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you validate a response schema in Postman?",
+   "a": "Use a JSON Schema with `pm.response.to.have.jsonSchema(schema)` or the bundled Ajv through `tv4`/`ajv` as supported. Check current documentation for supported validators.",
+   "topic": "Postman",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Postman monitor?",
+   "a": "A monitor runs a collection on a schedule from Postman's cloud regions and reports failures and response times, useful for uptime and smoke checks.",
+   "topic": "Postman",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reuse common settings across REST Assured tests?",
+   "a": "Use `RequestSpecification` and `ResponseSpecification` built with `RequestSpecBuilder`, or set `RestAssured.baseURI` and defaults in a base class.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you extract a value from a response and use it in a later request?",
+   "a": "Call `.extract().path(\"id\")` or `.jsonPath().getString(\"token\")` on the response, store it in a variable and pass it into the next call.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you send a JSON body from a POJO in REST Assured?",
+   "a": "Pass the object to `.body(obj)` with `contentType(ContentType.JSON)`; a Jackson or Gson library on the classpath serializes it.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deserialize a response into a Java object?",
+   "a": "Use `response.as(User.class)` or `.extract().as(User.class)`, which maps JSON fields onto the class using the available JSON mapper.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle authentication in REST Assured?",
+   "a": "Use `.auth().basic(u, p)`, `.auth().oauth2(token)`, or add an `Authorization` header directly. Preemptive basic auth is `.auth().preemptive().basic()`.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you log requests and responses for debugging in REST Assured?",
+   "a": "Use `.log().all()` on the request or `.then().log().ifValidationFails()` to print details only when an assertion fails.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you parameterize REST Assured tests with TestNG or JUnit?",
+   "a": "Use TestNG `@DataProvider` or JUnit 5 `@ParameterizedTest` with `@CsvSource`/`@MethodSource`, passing values into the request path, params or body.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate response headers and time in REST Assured?",
+   "a": "Use `.then().header(\"Content-Type\", containsString(\"json\"))` and `.time(lessThan(2000L))` for response time in milliseconds.",
+   "topic": "REST Assured",
+   "level": "Mid"
+  },
+  {
+   "q": "What is JSON Schema validation and why use it?",
+   "a": "JSON Schema describes allowed structure, types, required fields and formats. Validating responses against it catches missing fields or type changes that value assertions overlook.",
+   "topic": "Schema & Contract",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you validate a schema in REST Assured?",
+   "a": "Add the `json-schema-validator` module and use `.then().body(matchesJsonSchemaInClasspath(\"user-schema.json\"))`.",
+   "topic": "Schema & Contract",
+   "level": "Mid"
+  },
+  {
+   "q": "What is contract testing?",
+   "a": "Contract testing verifies that a provider and its consumers agree on request and response formats, without needing a full integrated environment.",
+   "topic": "Schema & Contract",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does consumer-driven contract testing with Pact work?",
+   "a": "The consumer records expectations into a pact file, and the provider replays them to verify it can satisfy each. This lets teams deploy independently with confidence.",
+   "topic": "Schema & Contract",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between contract testing and end-to-end testing?",
+   "a": "Contract tests check the interface agreement in isolation and run fast, whereas end-to-end tests run the whole system and are slower and more brittle. Contract tests cannot catch business flow bugs.",
+   "topic": "Schema & Contract",
+   "level": "Mid"
+  },
+  {
+   "q": "How can OpenAPI be used for automated testing?",
+   "a": "Tools can generate requests or validate responses against the OpenAPI document, so spec drift between docs and implementation is detected automatically.",
+   "topic": "Schema & Contract",
+   "level": "Mid"
+  },
+  {
+   "q": "What is API mocking and why is it useful?",
+   "a": "Mocking returns simulated responses in place of a real service, so tests can run before the backend exists or when dependencies are slow, costly or unreliable.",
+   "topic": "Mocking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a mock, a stub and service virtualization?",
+   "a": "A stub returns canned data, a mock also verifies interactions, and service virtualization simulates a full dependency including behavior, latency and state at the network level.",
+   "topic": "Mocking",
+   "level": "Mid"
+  },
+  {
+   "q": "Name tools used for API mocking.",
+   "a": "Common choices are Postman mock servers, WireMock, MockServer, Mockoon and json-server. Check current documentation for features of each.",
+   "topic": "Mocking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use WireMock to simulate an error from a dependency?",
+   "a": "Define a stub such as `stubFor(get(\"/pay\").willReturn(aResponse().withStatus(503)))` and run the system against it to verify retry or fallback handling.",
+   "topic": "Mocking",
+   "level": "Mid"
+  },
+  {
+   "q": "What negative tests would you design for a create-user POST endpoint?",
+   "a": "Missing required fields, wrong data types, overlong strings, invalid email format, duplicates, empty body, invalid JSON, wrong content type, and unauthorized or unauthenticated calls.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test boundary values in an API?",
+   "a": "Send values at, just below and just above limits such as max length, min or max numbers, page size and empty or null, and confirm correct acceptance or error responses.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "What should a good API error response contain?",
+   "a": "A correct status code, a stable error code, a clear message without internal details such as stack traces, and ideally a correlation ID and field-level details.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test pagination, sorting and filtering?",
+   "a": "Verify page size limits, correct totals, no duplicate or missing items across pages, out-of-range pages, sort order for each field, and combinations of filters.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test an API that supports file upload?",
+   "a": "Test valid types, oversize files, wrong extensions or MIME types, empty files, corrupted content, and multipart behavior, and verify what is stored.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test idempotency of a POST payment API?",
+   "a": "Send the same request with the same `Idempotency-Key` header repeatedly and confirm only one charge occurs and the same response is returned.",
+   "topic": "Negative Tests",
+   "level": "Advanced"
+  },
+  {
+   "q": "What basic performance checks apply to API tests?",
+   "a": "Assert response time thresholds, throughput and error rate under load, and watch percentiles like p95 rather than only averages.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Which tools do you use for API load testing?",
+   "a": "Common tools include JMeter, k6, Gatling and Locust. Pick based on language preference, scripting needs and CI integration.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the OWASP API Security Top 10 risks testers should know?",
+   "a": "Examples include broken object-level authorization, broken authentication, excessive data exposure and lack of rate limiting. Check current documentation for the latest list edition.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test for broken object-level authorization (BOLA/IDOR)?",
+   "a": "Authenticate as user A and request user B's resource IDs, expecting 403 or 404. Any success indicates an access control flaw.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test an API for SQL injection?",
+   "a": "Send payloads like `' OR '1'='1` in parameters and body fields and verify the API rejects or safely handles them without errors or data leakage.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What HTTPS and TLS checks matter for API testing?",
+   "a": "Confirm HTTP is redirected or refused, certificates are valid, weak protocol versions are disabled and sensitive data never appears in URLs.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test rate limiting?",
+   "a": "Send requests above the documented threshold and confirm 429 responses with `Retry-After`, and that limits reset correctly and apply per client.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle API versioning in a test strategy?",
+   "a": "Keep regression suites for every supported version, assert that old versions retain behavior, test deprecation headers and verify that breaking changes only appear in new versions.",
+   "topic": "Schema & Contract",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you detect breaking changes between API releases automatically?",
+   "a": "Diff OpenAPI specs with tools like openapi-diff in CI, and run consumer contract verification against the new provider so removed fields, renamed properties or tightened validations fail the build.",
+   "topic": "Schema & Contract",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Pact Broker's can-i-deploy help release safety?",
+   "a": "It checks verification results across consumer and provider versions and environments, blocking a deployment if any contract is unverified. See current Pact documentation for exact usage.",
+   "topic": "Schema & Contract",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test resilience to downstream failures in microservices?",
+   "a": "Use virtualized dependencies to inject latency, timeouts, malformed payloads and 5xx errors, then verify timeouts, retries with backoff, circuit breakers and graceful degradation.",
+   "topic": "Mocking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test asynchronous APIs and webhooks?",
+   "a": "Expose a receiver or use a tool like a webhook catcher, trigger the event and poll with timeouts for the callback, then verify payload, signature, retries and idempotent handling.",
+   "topic": "Mocking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test race conditions and concurrency in APIs?",
+   "a": "Fire parallel requests at the same resource, such as two simultaneous withdrawals, and verify locking, optimistic concurrency with ETags, and consistent final state.",
+   "topic": "Negative Tests",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test an API's optimistic locking with ETags?",
+   "a": "Fetch the resource and its `ETag`, update with `If-Match`, then repeat with the stale tag and expect 412 Precondition Failed.",
+   "topic": "Negative Tests",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test GraphQL APIs differently from REST?",
+   "a": "Everything goes through one endpoint, so test queries, mutations, variables, error arrays (which can coexist with 200), nested depth limits, authorization per field and introspection exposure.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test gRPC services?",
+   "a": "Use the proto definitions with tools such as grpcurl, Postman gRPC or generated clients, and verify status codes, streaming behavior, deadlines and metadata.",
+   "topic": "Negative Tests",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an API performance test that reflects reality?",
+   "a": "Model production traffic mix, realistic data, think time and ramp-up, test steady, spike and soak scenarios, and monitor server metrics along with client percentiles.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find the cause of slow API responses?",
+   "a": "Compare latency across endpoints, use tracing and APM to see database, network or downstream time, check payload size and caching headers, then reproduce with isolated load.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test caching behavior in APIs?",
+   "a": "Verify `Cache-Control`, `ETag` and `Last-Modified`, make conditional requests expecting 304, and confirm cache invalidation after updates.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test JWT handling for security flaws?",
+   "a": "Try expired tokens, tampered payloads, `alg: none`, wrong signing keys, missing claims and a token for another audience, and expect rejection every time.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is mass assignment and how do you test it?",
+   "a": "It occurs when the API binds client-supplied fields to internal properties. Send extra fields like `role: admin` or `isPaid: true` in create or update calls and verify they are ignored.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test CORS configuration on an API?",
+   "a": "Send requests with various `Origin` headers and preflight OPTIONS calls and verify only approved origins, methods and headers are allowed, with no wildcard on credentialed requests.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SSRF and how might an API test uncover it?",
+   "a": "Server-side request forgery lets an attacker make the server fetch internal URLs. Submit internal addresses or cloud metadata URLs to URL-accepting fields and observe whether the server fetches them.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure a maintainable API automation framework?",
+   "a": "Separate layers for clients, request builders, models, assertions and test data, keep configuration per environment, make tests independent, and add reporting and CI execution.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage test data for API tests?",
+   "a": "Create data through the API or database fixtures per test, use unique identifiers, clean up afterwards or use disposable environments, and avoid dependence on shared mutable data.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide between API-level and UI-level coverage?",
+   "a": "Place business logic and data validation checks at the API level for speed and stability, and keep UI tests for critical journeys and presentation, following the test pyramid.",
+   "topic": "Design",
+   "level": "Advanced"
+  }
+ ]
+}

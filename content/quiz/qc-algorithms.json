@@ -1,0 +1,115 @@
+{
+ "title": "Quantum Algorithms — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does the Bernstein-Vazirani algorithm find?",
+   "options": [
+    "The prime factors of an integer using period finding on a modular function",
+    "A hidden bit string s with f(x)=s·x, using a single oracle query",
+    "A marked item in an unsorted list using about sqrt(N) oracle queries",
+    "The hidden period r of a function f(x)=a^x mod N in polynomial time"
+   ],
+   "answer": 1,
+   "explain": "Bernstein-Vazirani recovers the hidden string with one oracle query versus n classical queries."
+  },
+  {
+   "q": "How does Grover's algorithm affect symmetric cryptography?",
+   "options": [
+    "It breaks AES at every key size in polynomial time with enough qubits",
+    "It has no effect, since it applies only to public-key encryption schemes",
+    "It speeds up key search exponentially, leaving AES-256 with roughly 8-bit security",
+    "Quadratic speedup in key search halves effective key length, so use larger keys"
+   ],
+   "answer": 3,
+   "explain": "Grover reduces brute-force from 2^n to about 2^(n/2), so doubling the key size restores the margin."
+  },
+  {
+   "q": "What does Shor's algorithm threaten, and what does it not?",
+   "options": [
+    "Factoring and discrete-log public-key schemes, not symmetric ciphers or hashes",
+    "All modern cryptography, including AES, SHA-256 and lattice-based schemes",
+    "Only symmetric ciphers like AES, not RSA or elliptic-curve signatures",
+    "Only lattice-based schemes, leaving RSA and elliptic curves fairly safe"
+   ],
+   "answer": 0,
+   "explain": "Shor targets RSA and elliptic-curve style problems; symmetric ciphers face only Grover's quadratic speedup."
+  },
+  {
+   "q": "What is the difference between a bit oracle and a phase oracle?",
+   "options": [
+    "A bit oracle flips the sign of |x>, while a phase oracle writes f(x) to an ancilla",
+    "A phase oracle needs classical memory to store f(x), while a bit oracle does not",
+    "A bit oracle writes f(x) to an ancilla; a phase oracle applies (-1)^f(x) to |x>",
+    "A bit oracle works only for Boolean f, while a phase oracle handles any real f"
+   ],
+   "answer": 2,
+   "explain": "Phase kickback converts a bit oracle with an ancilla in |-> into a phase oracle."
+  },
+  {
+   "q": "What is amplitude amplification?",
+   "options": [
+    "A method of extending qubit coherence time using repeated echo pulses",
+    "A classical post-processing step that sharpens noisy measurement results",
+    "A technique that boosts signal strength in the qubit readout resonator",
+    "A Grover generalization that boosts good-state probability by reflections"
+   ],
+   "answer": 3,
+   "explain": "Amplitude amplification rotates the state toward the marked subspace, giving a quadratic speedup in repetitions."
+  },
+  {
+   "q": "What does VQE estimate?",
+   "options": [
+    "The ground-state energy of a Hamiltonian using a parameterized circuit",
+    "The prime factors of a large integer using a variational period finder",
+    "The number of marked items in a search space using phase estimation",
+    "The exact eigenvalue spectrum of a matrix with a fixed-depth circuit"
+   ],
+   "answer": 0,
+   "explain": "VQE minimizes the measured energy expectation over ansatz parameters, upper bounding the ground energy."
+  },
+  {
+   "q": "What problem does Simon's algorithm solve?",
+   "options": [
+    "Finding the period of a^x mod N to factor an integer in polynomial time",
+    "Solving a sparse linear system by inverting it with phase estimation",
+    "Finding a hidden XOR mask s with f(x)=f(x XOR s), exponentially faster",
+    "Computing a discrete logarithm with a single query to a group oracle"
+   ],
+   "answer": 2,
+   "explain": "Simon's algorithm gives an exponential oracle separation and inspired Shor's algorithm."
+  },
+  {
+   "q": "Is Grover's quadratic speedup optimal for unstructured search?",
+   "options": [
+    "No, a logarithmic-query algorithm exists using the quantum Fourier transform",
+    "Yes, the BBBV bound shows Omega(sqrt(N)) queries are needed",
+    "No, adding enough ancilla qubits lets the query count drop to O(log N)",
+    "It is open, since no lower bound for quantum search has been proven"
+   ],
+   "answer": 1,
+   "explain": "The lower bound proves no quantum algorithm can beat order sqrt(N) queries for unstructured search."
+  },
+  {
+   "q": "Why are HHL's caveats important?",
+   "options": [
+    "It works only for 2x2 matrices, so it cannot scale to real problems",
+    "Loading, sparsity, condition number and readout limits erode the speedup",
+    "It requires a number of qubits that grows exponentially with matrix size",
+    "It was proven to give no speedup over classical solvers for any matrix"
+   ],
+   "answer": 1,
+   "explain": "The exponential speedup holds only under stringent input and output assumptions that are hard to meet."
+  },
+  {
+   "q": "What does it mean to say Hamiltonian simulation uses Trotterization?",
+   "options": [
+    "Evolution is simulated by measuring every qubit after each small time step",
+    "The Hamiltonian is replaced with a random classical matrix of equal norm",
+    "Evolution under a sum of terms is approximated by alternating short steps",
+    "The Hamiltonian is diagonalized classically before the circuit is built"
+   ],
+   "answer": 2,
+   "explain": "Trotter-Suzuki formulas approximate exp(-i(A+B)t) by products of exp(-iAt/n) and exp(-iBt/n) with controlled error."
+  }
+ ]
+}

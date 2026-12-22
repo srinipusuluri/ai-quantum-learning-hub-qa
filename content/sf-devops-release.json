@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce DevOps & Release Management Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "Design a GitHub Actions workflow for pull request validation.",
+   "a": "On pull_request, check out the code, install the Salesforce CLI, authenticate with a JWT or auth URL secret, then run a validate-only deploy with RunLocalTests against an integration sandbox or a scratch org. Add static analysis such as PMD, and report results as checks that block merging. Cache dependencies to speed it up.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Apex tests from the CLI?",
+   "a": "Use sf apex run test with options for test names, classes or test level, and a result format such as JUnit. In pipelines you gate merges on a pass result and parse coverage output. Use the wait flag so the job waits for the run to finish.",
+   "topic": "Apex tests",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you advise a team moving from change sets to a full CI/CD pipeline?",
+   "a": "Phase it in: first get metadata into version control, then add PR validation and tests, then automate deployments to lower environments, and finally production with approvals. Train admins and pick a tool that fits their skills. Measure improvements and avoid forcing a big-bang switch.",
+   "topic": "Big picture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does DevOps change when the release includes AI agent and prompt configuration?",
+   "a": "Agent and prompt metadata should be versioned and deployed through the same pipelines, with testing of conversational behaviour using agent test tools. Dependencies on data and permissions must be promoted in the right order. Check current Salesforce documentation for the supported metadata types and testing capabilities.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you share common packages across five production orgs?",
+   "a": "Publish versioned unlocked packages from a central repository, with a promotion process and a version compatibility matrix. Each org pins the version it runs and upgrades on its own schedule. Test the package in representative orgs before promoting and plan for org-specific configuration.",
+   "topic": "Multi-org",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you rehearse a large data migration as part of release management?",
+   "a": "Run migration scripts in a full sandbox to measure time and errors, validate counts and sample data and test rollback. Sequence loads to respect dependencies and disable automation as agreed to avoid triggers and flows interfering. Document the cutover plan with timings and owners.",
+   "topic": "Data migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does .forceignore do?",
+   "a": "It lists files and metadata patterns that the CLI should ignore when pushing, pulling, retrieving or deploying. It is useful for excluding noisy or environment-specific metadata. The syntax is similar to .gitignore.",
+   "topic": ".forceignore",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you resolve circular dependencies between two unlocked packages?",
+   "a": "Identify the shared components creating the cycle and extract them into a lower-level base package that both depend on. Alternatively, invert one dependency with interfaces, custom metadata or events, so one package does not reference the other directly. Enforce dependency direction in review and CI checks.",
+   "topic": "Dependency",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which DevOps metrics would you track for a Salesforce delivery team?",
+   "a": "Use deployment frequency, lead time for changes, change failure rate and time to restore, plus test duration and flaky test rate. Combine them with quality signals such as defects after release. Use trends to guide improvement, not to rank people.",
+   "topic": "Metrics",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you authorize an org with the Salesforce CLI?",
+   "a": "Run sf org login web for an interactive browser login, optionally with an alias and instance URL for sandboxes. For automation use the JWT bearer flow with a connected app, or an auth URL stored as a secret. Afterwards sf org list shows the authorized orgs and aliases.",
+   "topic": "CLI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you move test data into a scratch org?",
+   "a": "Use sf data import tree with JSON plan files, the Bulk API via CLI, or Apex scripts. Keep seed data in version control and automate it in the scratch org creation script. Take care not to include sensitive production data.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between the sf and sfdx CLI commands?",
+   "a": "The sf CLI is the newer unified Salesforce CLI built on the same plugin architecture, with commands such as sf project deploy start. The sfdx style commands are the older generation and many have been mapped to sf equivalents. Check current Salesforce documentation for the command mapping and deprecation status before scripting.",
+   "topic": "CLI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect missing dependencies before deploying?",
+   "a": "Run a validate-only deploy to a clean environment, which fails if required components are absent. Tools can analyze dependency graphs. Scratch org builds from scratch are a reliable test since they expose undeclared dependencies.",
+   "topic": "Dependencies",
+   "level": "Mid"
+  },
+  {
+   "q": "A full test run takes 3 hours and blocks releases. What do you do?",
+   "a": "Analyze slow tests and remove unnecessary data setup and SeeAllData. Use parallel testing where safe, run specified tests selected by changed components on PRs and run the full suite nightly. Split packages so each runs its own tests. Track runtime trends.",
+   "topic": "Test optimization",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Salesforce seasonal releases and why do they matter to DevOps?",
+   "a": "Salesforce ships three major releases per year, with sandbox preview ahead of production upgrade. Teams use the preview window to run regression tests and watch for deprecations. Check current Salesforce documentation for the release schedule and release notes.",
+   "topic": "Release",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a deployment that includes both metadata and data changes?",
+   "a": "Sequence the steps in a runbook: deploy metadata first, then load configuration data such as custom metadata or reference records with scripted, idempotent loads using external IDs. Validate data afterwards and keep scripts in version control. Treat data loading as a repeatable, tested step.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "Does Salesforce have a one-click undo for a deployment?",
+   "a": "No, there is no automatic undo of a production deployment. Rollback means redeploying a previous known-good version of the metadata from version control, and some changes such as data or deleting fields cannot simply be reverted. Plan this before release.",
+   "topic": "Rollback",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you structure tests to be reliable in CI?",
+   "a": "Make Apex tests create their own data with factories, avoid SeeAllData, and keep them independent and order-agnostic. Separate unit tests from slower integration tests, and run the right subset on PRs. Quarantine flaky tests and track runtime.",
+   "topic": "Test strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "You inherited an org with no version control and many unmanaged changes. How do you start?",
+   "a": "Retrieve all metadata into a repo to create a baseline, then clean noise with .forceignore. Compare sandboxes with production to understand drift, set up a basic pipeline, and move to deploying through source control only. Then improve incrementally with tests, packages and governance.",
+   "topic": "Org split",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you balance admin click-based changes with developer pipelines?",
+   "a": "Give admins a safe path, such as DevOps Center or a tool that commits their declarative changes to Git, and keep production setup edits restricted. Define what can be changed directly in production, if anything, and audit it. Train both groups and keep the process simple so it is used.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "A production deploy fails on a test that passes in the sandbox. How do you investigate?",
+   "a": "Compare data, such as tests relying on existing records, and org settings, such as feature toggles, validation rules or sharing. Look for order dependence, hard-coded IDs and time or region assumptions. Run the failing test in the production-like sandbox, fix test isolation and re-validate.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is in sfdx-project.json?",
+   "a": "It defines package directories, the default source folder, the API version (sourceApiVersion), namespace and, for packaging, package aliases and versions. The CLI reads it to know where your source lives. It is the root configuration of a Salesforce DX project.",
+   "topic": "Project",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you keep sandboxes from drifting from production?",
+   "a": "Make source control the source of truth, deploy through pipelines only, and restrict direct setup changes in higher environments. Refresh lower sandboxes regularly and compare environments with drift detection reports. Align metadata after hotfixes with a back-merge.",
+   "topic": "Environment strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose unlocked packages over deploying unpackaged metadata?",
+   "a": "When you want modular components with versioning, dependencies and a clean install and upgrade path, especially across multiple orgs. Unpackaged metadata is simpler for a single org with a small team. The cost of packaging is the discipline around dependencies and org-specific content.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main package types in Salesforce?",
+   "a": "Unlocked packages are for modular, customer-owned deployments, managed packages are for ISVs distributing protected IP, and unmanaged packages are mostly legacy bundles of metadata without upgrade management. Second-generation packaging uses the CLI and version control. Check current Salesforce documentation for current packaging options.",
+   "topic": "Packages",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes 'UNABLE_TO_LOCK_ROW' during deployment or tests and how do you reduce it?",
+   "a": "Concurrent operations lock the same records or Apex compilation conflicts during a deploy, often from parallel tests or data skew. Reduce parallel test execution, avoid shared records and schedule deployments away from batch jobs. For Apex compile locks, deploy in a quiet window.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What test level options exist for deployments?",
+   "a": "Options include NoTestRun (sandboxes or non-code), RunSpecifiedTests, RunLocalTests and RunAllTestsInOrg. Production deployments with Apex typically require tests, with local tests as the common choice. Check current Salesforce documentation for the exact rules and code coverage requirements.",
+   "topic": "Tests",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are delta deployments and why use them?",
+   "a": "A delta deployment sends only changed components, found by comparing commits, instead of the whole project. It reduces deployment time and test scope. The risks are missing dependencies and partial deployments, so teams combine them with periodic full validations.",
+   "topic": "Delta deployments",
+   "level": "Mid"
+  },
+  {
+   "q": "What does CI/CD mean for a Salesforce team?",
+   "a": "Continuous integration means every change is merged and validated automatically, for example by deploying to a scratch org and running tests. Continuous delivery means promoted changes can be released through environments with consistent, scripted steps. The goal is smaller, safer, faster releases.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you automate package installation order across environments?",
+   "a": "Read the dependency list from sfdx-project.json and install package versions in topological order using the CLI with install keys and wait flags. Wrap this in a pipeline script and cache known-good versions. Handle failure mid-way with clear retry and rollback steps.",
+   "topic": "Installs",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a release pipeline for 6 scrum teams in one org with weekly releases.",
+   "a": "Use trunk-based or short-lived branches with per-team scratch orgs, a shared integration sandbox where merges are validated, and automated promotion to UAT and production with gates. Modularize into unlocked packages with clear ownership to reduce conflicts. Use feature flags to decouple deploy from release and a release manager role for coordination. Add drift detection and automated regression suites.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe a rollback strategy for a release containing schema changes and Apex.",
+   "a": "Keep the previous release artifacts so Apex and non-destructive metadata can be redeployed. For schema, favor additive, backward-compatible changes and avoid deletions in the same release, so rollback means code only. Back up data before destructive steps and define go/no-go criteria with time-boxed decision points. Rehearse the rollback in a full sandbox.",
+   "topic": "Rollback",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the purpose of a Dev Hub?",
+   "a": "The Dev Hub is the org that enables and tracks scratch orgs and second-generation packages. You authorize it with the CLI and create scratch orgs and package versions through it. Check current Salesforce documentation for edition support and limits.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enforce code review and quality gates?",
+   "a": "Protect main branches with required reviews and passing status checks such as tests, coverage thresholds and static analysis. Use CODEOWNERS for sensitive areas and a checklist for metadata changes. Keep gates fast so they are not bypassed.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What manual post-deployment steps commonly occur and how do you reduce them?",
+   "a": "Examples are activating settings, assigning permission sets, loading config data, and setting named credential secrets. Reduce them with post-deploy scripts, packaged install scripts and data load automation. Whatever remains goes into the runbook with an owner and a verification step.",
+   "topic": "Post-deploy",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate configuration records stored in custom metadata or custom settings through a pipeline?",
+   "a": "Custom metadata records deploy as metadata so they travel with code, while custom settings data needs data loading steps. Use custom metadata for config you want versioned and tested. Provide environment overrides after deployment where values differ.",
+   "topic": "Custom metadata",
+   "level": "Advanced"
+  },
+  {
+   "q": "Monorepo or multiple repos for a package-based Salesforce estate?",
+   "a": "A monorepo simplifies cross-package changes, shared tooling and atomic commits, but needs smart path-based pipelines to avoid building everything. Multiple repos give clear ownership and independent release cadence but make coordinated changes harder. Decide based on team boundaries and dependency coupling.",
+   "topic": "Monorepo",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do you watch for when deploying with the Data/Metadata API in terms of API version?",
+   "a": "The sourceApiVersion in the project and the API version in package.xml determine metadata behaviour, and mismatches can drop fields or settings. Keep versions aligned across environments and update deliberately. Check current Salesforce documentation for version-specific changes.",
+   "topic": "Translations",
+   "level": "Mid"
+  },
+  {
+   "q": "What do tools like Copado or Gearset typically add beyond the CLI?",
+   "a": "At a general level they add UI for comparing orgs, selecting changes, pipeline governance, automated merges and conflict resolution, back-promotion and reporting. They reduce scripting effort and help admin-heavy teams. Weigh licence cost, lock-in and the control you want against building your own pipeline.",
+   "topic": "Third-party tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What should be documented in a release plan?",
+   "a": "Include the scope of changes, order of steps, manual pre- and post-deployment actions, test plan, owners, rollback steps and communication timeline. A runbook turns release knowledge into a repeatable process. Keep it with the release in version control.",
+   "topic": "Documentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a typical environment path from development to production?",
+   "a": "Developers work in scratch orgs or developer sandboxes, then changes go to an integration sandbox, a UAT or staging sandbox, and finally production. Each step runs more tests and involves more stakeholders. The exact number of stages depends on risk and team size.",
+   "topic": "Environments",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do named credentials help with environment promotion?",
+   "a": "Named credentials hold endpoint and authentication configuration separately from code, so Apex references a name that points to a different endpoint per org. This avoids hard-coded URLs and secrets in source. The credentials themselves usually need to be set per environment after deployment.",
+   "topic": "Named credentials",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you store Salesforce credentials in CI safely?",
+   "a": "Use the CI platform's secret store, preferably with the JWT bearer flow using a connected app and a certificate, or sfdx auth URLs stored as secrets. Never commit credentials. Give the pipeline a dedicated integration user with minimal permissions and rotate keys.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage many scratch orgs and their limits?",
+   "a": "Automate creation and deletion, set short durations and clean up stale orgs from CI. Track active counts in the Dev Hub. Check current Salesforce documentation for scratch org limits.",
+   "topic": "Org management",
+   "level": "Mid"
+  },
+  {
+   "q": "A developer pushes to a scratch org and gets conflict errors. What is happening?",
+   "a": "Source tracking has detected that the same component changed both locally and in the org since the last sync. You resolve by retrieving, overwriting with force, or merging manually and then pushing. Fix the process so declarative changes in the org are retrieved before pushing.",
+   "topic": "Source tracking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a change set?",
+   "a": "A change set is a point-and-click way to move metadata between connected orgs, such as sandbox to production. It has no version control, limited dependency handling and cannot delete components. It is fine for small admin-led changes but weak for team-based development.",
+   "topic": "Change sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deploy flows and manage active versions?",
+   "a": "Flows deploy as metadata, and the active status can be set in the deployment depending on settings and the target org. Production flows may need deployment settings that allow activation. Check current Salesforce documentation for flow deployment behaviour.",
+   "topic": "Flows",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between source format and metadata format?",
+   "a": "Metadata format is the older Metadata API layout with large combined files, such as a single object file containing all fields. Source format breaks metadata into smaller files, such as one file per field, which works better with version control and merges. The CLI converts between them.",
+   "topic": "Source format",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would a Jenkins pipeline for Salesforce differ from one in GitHub Actions?",
+   "a": "The steps are similar: checkout, install the CLI, authenticate, validate or deploy and test. Jenkins needs you to manage agents, plugins and credential bindings, while hosted runners reduce maintenance. Choose based on existing tooling and security constraints such as network access.",
+   "topic": "Jenkins",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use a Full sandbox versus a Partial Copy or Developer sandbox?",
+   "a": "Developer sandboxes suit isolated build work with metadata only, Partial Copy suits integration and UAT with a data sample, and Full gives a production-sized copy for performance, load and rehearsal. Full sandboxes have longer refresh intervals and higher cost. Check current Salesforce documentation for storage and refresh rules.",
+   "topic": "Sandboxes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the challenges of testing Flows and how do you handle them?",
+   "a": "Flow tests exist for record-triggered flows, but UI flows are harder to automate. Cover logic via Flow tests or Apex tests that fire the record changes, and cover UI with tools such as UTAM or Selenium. Check current Salesforce documentation for supported flow testing.",
+   "topic": "Test strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "Which metadata types are tricky to deploy and why?",
+   "a": "Examples include profiles, flows with active versions, translations, sharing settings, and metadata that relies on org features or data. Some changes require manual steps like enabling a setting first. Keep a known-gotchas list and handle them in the runbook.",
+   "topic": "Metadata types",
+   "level": "Mid"
+  },
+  {
+   "q": "When might DevOps Center be a good fit, and when might it not?",
+   "a": "It suits teams moving admins and developers from change sets to Git-based workflows with a guided interface. Teams needing advanced pipeline control, complex branching or extensive custom automation may prefer CLI pipelines or commercial tools. Check current Salesforce documentation for features and limits.",
+   "topic": "DevOps Center",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do you assign permission sets after pushing source to a scratch org?",
+   "a": "The metadata may deploy successfully but the user still needs permission sets to see objects, fields and apps. Scripts typically run sf org assign permset after deploy. Without it, tests of the UI often fail with missing access.",
+   "topic": "Permissions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a branching and promotion model for a multi-sandbox pipeline (dev, SIT, UAT, prod) with parallel release trains.",
+   "a": "Use short-lived feature branches merged into an integration branch tied to SIT, then promote the same commit to UAT and main via tagged releases, rather than cherry-picking. Maintain a release branch for the train in flight and a hotfix branch from main with mandatory back-merge. Automate environment-to-branch mapping and block direct pushes. Accept that parallel trains need disciplined merge ownership.",
+   "topic": "Branching",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a package dependency and how are they defined?",
+   "a": "A package can depend on another package version, defined in sfdx-project.json using the package and a version number. Dependencies must be installed in order, and mismatches break installs. Keep dependency graphs shallow.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare trunk-based development with GitFlow for Salesforce teams.",
+   "a": "Trunk-based uses short-lived branches merged often to main, supported by feature flags, and suits mature CI. GitFlow with long-lived develop and release branches maps to multiple sandboxes but creates merge pain on metadata. Many Salesforce teams choose a simplified model with environment-aligned promotion; pick based on team size and testing maturity.",
+   "topic": "Branching",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe how you would break a monolithic org's metadata into packages.",
+   "a": "Analyze dependencies, identify cohesive domains such as a service or sales domain, and extract in layers starting with shared base components. Move metadata incrementally, using package aliases and dependency rules to prevent cycles. Handle circular dependencies and org-specific items by refactoring and use custom metadata for configuration. Expect a multi-month effort and run it alongside business delivery.",
+   "topic": "Packages",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you detect and resolve configuration drift between environments?",
+   "a": "Compare orgs using metadata diff tools or scheduled retrievals into a repository, then review differences. Resolve by back-porting valid hotfixes to source control or reverting unauthorized changes. Prevent with locked-down setup access and audit trail monitoring.",
+   "topic": "Drift",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you prepare for the Salesforce seasonal release across a large program?",
+   "a": "Review release notes for impacts and retirements, test critical flows in a preview sandbox, and plan regression runs. Align project releases around the upgrade window and communicate to stakeholders. Check current Salesforce documentation for the schedule and the release readiness tools.",
+   "topic": "Release notes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are org shapes or snapshots and when do they help?",
+   "a": "They capture an org's configuration or state to create scratch orgs with similar characteristics. Snapshots speed up repeated creation with installed packages or data. Check current Salesforce documentation for availability and limits.",
+   "topic": "Org shape",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a hotfix that must go to production while a release is in flight?",
+   "a": "Branch from the production state, apply and test the fix, deploy via an expedited but still validated pipeline, then merge back to all long-lived branches. Use a dedicated hotfix sandbox if possible. Document the exception and add a regression test.",
+   "topic": "Hotfix",
+   "level": "Mid"
+  },
+  {
+   "q": "What static analysis would you add to a Salesforce pipeline?",
+   "a": "Use PMD or Salesforce Code Analyzer for Apex rules, ESLint for LWC and Prettier for formatting, plus checks such as security rules. Fail builds on high-severity findings, and tune rule sets to avoid noise. Check current Salesforce documentation for Code Analyzer.",
+   "topic": "Static analysis",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between unlocked and managed package upgrade behaviour?",
+   "a": "Unlocked packages let the subscriber org edit components and can be deleted component by component on upgrade depending on settings. Managed packages protect IP and restrict subscriber changes, with strict rules about removing components. Check current Salesforce documentation for upgrade and deprecation rules.",
+   "topic": "Packages",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you populate a sandbox with realistic data without exposing production PII?",
+   "a": "Use a data masking solution or sandbox post-copy scripts to anonymise sensitive fields, and a partial copy with templates to limit volume. Synthetic data generation is an alternative. Document the controls and check current Salesforce documentation for masking options.",
+   "topic": "Data masking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a feature branch workflow?",
+   "a": "Each piece of work is developed on its own branch from the main branch, then merged via pull request after review and automated checks. It isolates changes and enables review. Salesforce adds care around metadata that conflicts easily, like profiles and flows.",
+   "topic": "Branching",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you provide audit evidence of what was deployed, when and by whom?",
+   "a": "Use Git history with signed commits, pipeline logs with run IDs, deployment IDs from the Metadata API and Setup Audit Trail in the org. Tag releases and retain the artifacts and approvals. Link work items to commits for traceability.",
+   "topic": "Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are profiles and flows hard to merge and what do you do about it?",
+   "a": "Profiles are large XML files that include permissions for many components, so parallel changes conflict. Flows are verbose XML where small canvas changes reorder content. Prefer permission sets, keep changes small, and agree an ownership convention for conflicting files.",
+   "topic": "Branching",
+   "level": "Mid"
+  },
+  {
+   "q": "Name some common CI/CD tools used with Salesforce.",
+   "a": "Teams use GitHub Actions, GitLab CI, Jenkins, Azure DevOps and Bitbucket Pipelines with the Salesforce CLI. There are also Salesforce-specific platforms such as Copado, Gearset and Salesforce DevOps Center. Pick based on team skills, governance needs and cost.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use scratch orgs rather than a shared developer sandbox?",
+   "a": "Scratch orgs are disposable and created from source, so each developer or feature branch gets a clean, reproducible environment. Shared sandboxes accumulate unversioned changes and cause overwrite conflicts. The trade-off is that data and some configuration must be scripted.",
+   "topic": "Scratch orgs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should a good Salesforce pull request contain?",
+   "a": "A clear description of the change, linked work item, list of components touched, test evidence and any manual steps. Keep PRs small to ease review of metadata XML. Automation should show validation and test results on the PR.",
+   "topic": "Pull requests",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a versioning and promotion policy for packages?",
+   "a": "Create beta versions on each merge, run tests, and promote only validated versions that pass higher environments. Use semantic version numbers with clear rules for breaking changes. Check current Salesforce documentation for promotion requirements, such as code coverage for installation in production.",
+   "topic": "Versioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "Deployments to production are taking hours. What can you change?",
+   "a": "Reduce test scope with specified tests where allowed, use delta deployments and quick deploys of pre-validated packages. Split into packages and parallelize independent ones, and optimise slow tests. Check current Salesforce documentation on test level rules for production.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle retrieve and deploy limits for large orgs?",
+   "a": "Use targeted manifests or source-tracking to retrieve in chunks, and deploy delta sets instead of all metadata. Be aware of size and component limits, and check current Salesforce documentation for the Metadata API limits. Parallelize independent packages.",
+   "topic": "Large metadata",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use org aliases and default org settings in the CLI?",
+   "a": "Aliases make commands readable and reduce the chance of running against the wrong org. Setting a default target org lets you omit the flag, which can be risky in scripts. In pipelines, always pass the target explicitly.",
+   "topic": "Aliases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a package version and how is it created?",
+   "a": "A package version is an immutable, installable snapshot of a package's metadata created with sf package version create. It has a version number such as 1.2.0.NEXT and may be validated with code coverage. You install specific versions in orgs and promote them for production use.",
+   "topic": "Packages",
+   "level": "Beginner"
+  },
+  {
+   "q": "After a production hotfix, how do you ensure it is not lost in the next release?",
+   "a": "Merge the hotfix commit into all long-lived branches, such as develop or release, and refresh lower sandboxes. Add a check in the pipeline comparing production to the main branch. Document the procedure so it happens every time.",
+   "topic": "Back-merge",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage settings such as email deliverability or enabled features through source?",
+   "a": "Many settings are available as Settings metadata and can be deployed, but some require manual enabling or specific org features. Scratch orgs get them from the definition file. Check current Salesforce documentation for which settings are deployable.",
+   "topic": "Org-wide settings",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you verify a release after deployment?",
+   "a": "Run smoke tests of critical paths, check logs for new errors and monitor limits and integration health. Compare against pre-release baselines and have a clear rollback trigger. Communicate status to stakeholders.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do a release with minimal downtime and user disruption?",
+   "a": "Use additive and backward-compatible changes, feature flags, and avoid compile-locking Apex deployments during peak hours. Use quick deploy of pre-validated packages. Communicate maintenance windows for changes that cannot avoid disruption such as big sharing recalculations.",
+   "topic": "Zero downtime",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce a code coverage gate in CI beyond the platform minimum?",
+   "a": "Run tests with coverage output, parse the per-class results and fail the build if changed classes fall below an agreed threshold, such as 85 percent. Also check assertion quality with review or mutation-style practices, since coverage alone can be gamed. Report trends so the team sees regressions.",
+   "topic": "Apex tests",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Salesforce DevOps Center?",
+   "a": "DevOps Center is a Salesforce-provided tool that connects a Git repository and a pipeline of orgs, letting teams track work items and promote changes with less command-line work. It targets admin-friendly, source-driven delivery. Check current Salesforce documentation for current capabilities and limitations.",
+   "topic": "DevOps Center",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is package.xml?",
+   "a": "package.xml is the manifest that lists which metadata types and members to retrieve or deploy, plus the API version. Wildcards can select all members for supported types. It can be generated from the CLI by comparing source or specifying metadata.",
+   "topic": "Metadata API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a release manager do in a Salesforce program?",
+   "a": "They coordinate the scope, environments, schedule, approvals and communication for releases. They manage conflicts between teams, ensure test and deployment readiness, and run go/no-go. They also maintain the release calendar relative to Salesforce seasonal releases.",
+   "topic": "Release management",
+   "level": "Mid"
+  },
+  {
+   "q": "How can feature flags support safer Salesforce releases?",
+   "a": "Deploy new functionality hidden behind a custom permission, custom metadata flag or custom setting, then enable gradually for pilot users. This separates deployment from release and allows quick disablement without redeploying. Remove stale flags afterwards.",
+   "topic": "Feature flags",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the code coverage requirement for production Apex deployments?",
+   "a": "The commonly cited rule is at least 75% overall Apex coverage, with every trigger having some coverage, and all tests passing. Coverage is only a floor; meaningful assertions matter more. Check current Salesforce documentation for current requirements.",
+   "topic": "Code coverage",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a scratch org and what defines its shape?",
+   "a": "Run sf org create scratch with a definition file, usually config/project-scratch-def.json, which sets edition, features and settings. Then push or deploy your source and assign permission sets. Check current Salesforce documentation for supported editions, features and limits like lifetime and active org counts.",
+   "topic": "Scratch orgs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you delete metadata through a deployment?",
+   "a": "Add a destructiveChanges.xml manifest alongside package.xml, listing components to delete, and deploy. With source-format projects you can also use the CLI deployment with delete manifests. Be careful as deleting fields removes data.",
+   "topic": "Destructive changes",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose multiple orgs over a single org and what does it do to DevOps?",
+   "a": "Multi-org is used for strict data separation, regulatory or acquisition reasons. It multiplies pipelines, packages and environments, and needs shared packages for common components. A single org is simpler but increases coupling and release contention.",
+   "topic": "Org strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Metadata API used for?",
+   "a": "It retrieves and deploys the configuration (metadata) of an org, such as objects, Apex classes and flows, as XML in a zip package. The CLI, change sets, and most tools use it under the hood. It is different from the data APIs that move records.",
+   "topic": "Metadata API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you secure a CI/CD pipeline for a regulated Salesforce customer?",
+   "a": "Use least-privilege integration users, secrets managers, signed or audited commits and mandatory reviews. Restrict who can trigger production deploys, keep audit logs and use approval gates. Scan dependencies and code for vulnerabilities and segregate duties between developer and approver.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What options exist for automated UI testing in Salesforce?",
+   "a": "Options include UTAM, Selenium or Playwright based frameworks and commercial tools. Shadow DOM and dynamic element IDs make selectors fragile, so use stable locators and page objects. Keep UI tests few and focused on critical journeys.",
+   "topic": "UI testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should Salesforce metadata be kept in version control?",
+   "a": "Version control gives history, review, branching and a reliable source of truth instead of whichever org was last edited. It enables CI, rollback and comparison of environments. Without it, orgs drift and nobody knows what changed or why.",
+   "topic": "Version control",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a package component that must be moved between packages?",
+   "a": "Salesforce supports moving some components between packages with a defined process, but it needs careful ordering and version steps. Check current Salesforce documentation on supported component moves. Plan with a deprecation and a staged release to avoid breaking subscriber orgs.",
+   "topic": "Packages",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a validation-only deployment?",
+   "a": "It runs a deployment including tests without committing changes, to confirm the deploy would succeed. In Salesforce, a successful validation can be quick-deployed later without rerunning tests within a time window. Check current Salesforce documentation for the quick deploy conditions.",
+   "topic": "Deploy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do you get when you refresh a sandbox?",
+   "a": "A refresh recreates the sandbox from production, so metadata is copied again and data depends on the sandbox type. Unsaved or undeployed changes in the sandbox are lost. Check current Salesforce documentation for the refresh intervals per type.",
+   "topic": "Sandboxes",
+   "level": "Beginner"
+  },
+  {
+   "q": "A deployment partially succeeded in production and left components inconsistent. What do you do?",
+   "a": "Stop further deploys, assess which components deployed and the user impact, and decide whether to roll forward with a fix or revert components. Salesforce deployments are generally atomic per request by default, so check why partial state exists, for example multiple deploys or manual changes. Document the incident and add safeguards.",
+   "topic": "Incident",
+   "level": "Advanced"
+  },
+  {
+   "q": "What tools can deploy configuration data like CPQ or product records?",
+   "a": "Options include the CLI data tree commands, Data Loader, Bulk API scripts and commercial data deployment features in DevOps tools. Use external IDs to keep relationships stable across orgs. Test mapping and ordering of parent and child records.",
+   "topic": "Data deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sandbox template?",
+   "a": "A sandbox template defines which objects' data is copied into partial copy or full sandboxes. It controls data volume and relevant data subsets. Check current Salesforce documentation for which sandbox types support templates.",
+   "topic": "Sandboxes",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle org-specific values in an unlocked package?",
+   "a": "Keep them out of the package: use custom metadata records or settings deployed separately, named credentials, and post-install scripts where needed. Packages should contain logic not environment values. Use configuration data deployed per environment.",
+   "topic": "Packages",
+   "level": "Mid"
+  }
+ ]
+}

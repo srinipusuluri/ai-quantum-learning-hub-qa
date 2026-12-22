@@ -1,0 +1,606 @@
+{
+ "title": "RAG Interview Questions — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What is Retrieval-Augmented Generation (RAG)?",
+   "a": "RAG retrieves relevant documents from an external knowledge source at query time and adds them to the model's prompt so the answer is grounded in that data. It gives models fresh, private or domain knowledge without retraining.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use RAG instead of relying on the model alone?",
+   "a": "Models have a training cutoff, no access to your private data and can hallucinate. RAG supplies current, specific facts, allows citations, and is cheaper and easier to update than fine-tuning.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main steps of a RAG pipeline?",
+   "a": "Ingest and clean documents, split into chunks, embed and index them, then at query time embed the question, retrieve top chunks, optionally rerank, build a prompt with the context and generate an answer with citations.",
+   "topic": "Pipeline",
+   "level": "Beginner"
+  },
+  {
+   "q": "RAG or fine-tuning: how do you choose?",
+   "a": "Use RAG when knowledge changes often, must be cited or is private. Fine-tune to change style, format or behaviour. They combine well: fine-tune for behaviour and use RAG for facts.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is chunking and what are common strategies?",
+   "a": "Chunking splits documents into pieces for embedding. Options are fixed size with overlap, recursive splitting by structure, semantic splitting and parent-child chunking. The right choice depends on document type and is tuned by retrieval tests.",
+   "topic": "Ingestion",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do chunk size and overlap affect results?",
+   "a": "Small chunks are precise but can lose surrounding meaning; large chunks keep context but dilute relevance and use more tokens. Overlap stops ideas being cut at boundaries. Evaluate several settings on real questions.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parent-document (small-to-big) retrieval?",
+   "a": "You embed small chunks for precise matching but, once matched, return the larger parent section to the model. It combines accurate search with enough context to answer.",
+   "topic": "Ingestion",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle PDFs, tables and images?",
+   "a": "Use layout-aware parsers or OCR, keep tables as structured text or Markdown, extract captions and alt text and attach page and section metadata. Poor parsing silently ruins retrieval, so inspect parsed output.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What metadata should you store with chunks?",
+   "a": "Source, title, section, page, URL, date, author, language, access permissions and a document ID. It supports filtering, citations, freshness and debugging.",
+   "topic": "Ingestion",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an embedding model's role in RAG?",
+   "a": "It converts chunks and queries into vectors so similar meanings are close together, enabling semantic retrieval. Retrieval quality depends strongly on picking a model suited to your language and domain.",
+   "topic": "Retrieval",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is hybrid retrieval?",
+   "a": "It merges dense vector search with keyword search such as BM25, often with reciprocal rank fusion. It helps with exact terms, IDs and rare words that embeddings handle poorly.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reranking and why add it?",
+   "a": "A reranker, usually a cross-encoder, rescores the top retrieved candidates against the query more accurately than the first-stage search. It raises the precision of the few chunks you actually send to the model.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose top-k?",
+   "a": "Retrieve more candidates (say 20 to 50) for recall, rerank, then pass the best 3 to 8 to the model. Too few misses answers; too many adds noise, cost and the lost-in-the-middle effect.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is query rewriting?",
+   "a": "The system rewrites a user question into a better search query, resolving pronouns using chat history, expanding abbreviations or splitting multi-part questions. It improves retrieval for conversational inputs.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-query retrieval?",
+   "a": "The model generates several variations of the question, retrieval runs for each and the results are merged. It increases recall when a single phrasing may miss relevant documents.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is HyDE?",
+   "a": "Hypothetical Document Embeddings: the model writes a plausible answer first and that text is embedded for search. Answers resemble documents more than questions do, which can improve matching.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is metadata filtering in RAG?",
+   "a": "Restricting retrieval by attributes like product, date range, language or user permissions before or during vector search. It improves relevance and is essential for access control.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enforce document-level permissions?",
+   "a": "Store access control data as metadata, filter results by the authenticated user's permissions on the server and never retrieve first and hide later. Test with users who should not see certain documents.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should the final prompt be constructed?",
+   "a": "Include clear instructions to answer only from the provided context, the numbered chunks with sources, the question and the output format with citation rules. Tell the model what to say when the context lacks the answer.",
+   "topic": "Generation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make the model cite sources?",
+   "a": "Label each chunk with an ID, instruct the model to reference IDs for each claim and verify in code that cited IDs exist in the retrieved set. Show source links to users.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes hallucinations in RAG systems?",
+   "a": "Irrelevant or missing retrieval, conflicting documents, the model ignoring the context, over-long prompts and questions the corpus cannot answer. Improve retrieval first, then add faithfulness checks and abstention.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you teach the system to say 'I don't know'?",
+   "a": "Set a retrieval score threshold, instruct the model to abstain when context is insufficient, give examples of correct abstention and evaluate it with unanswerable test questions.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the lost-in-the-middle problem?",
+   "a": "Models use information at the start and end of a long prompt better than the middle. Put the strongest chunks first or last, send fewer chunks and rerank so important text is not buried.",
+   "topic": "Generation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main RAG evaluation metrics?",
+   "a": "For retrieval: recall@k, precision@k, MRR and nDCG. For generation: faithfulness (is the answer supported by the context), answer relevance and context relevance. Also measure latency and cost.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is faithfulness (groundedness)?",
+   "a": "Faithfulness measures whether every claim in the answer is supported by the retrieved context. It is checked by humans or an LLM judge that compares answer statements to the sources.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What tools exist for RAG evaluation?",
+   "a": "Frameworks such as RAGAS, TruLens, DeepEval and LangSmith evaluators provide metrics and judges for retrieval and answer quality. Pair them with a human-reviewed golden dataset.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build an evaluation dataset?",
+   "a": "Collect real questions from users, add expected source documents and reference answers, include hard, ambiguous and unanswerable cases and grow it from production failures. Even 50 to 200 good examples are very useful.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a bad RAG answer?",
+   "a": "Check whether the right chunk was retrieved. If not, fix parsing, chunking, embeddings, filters or query rewriting. If it was retrieved but ignored, fix the prompt, ordering or context length. If the context itself is wrong, fix the data.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agentic RAG?",
+   "a": "An agent decides whether and how to retrieve, may query several sources, reformulates searches, checks results and loops until it has enough evidence. It handles complex questions better but costs more and is harder to control.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is corrective or self-reflective RAG?",
+   "a": "The system grades retrieved documents for relevance and the generated answer for support. If retrieval is poor it rewrites the query or searches elsewhere, and if the answer is unsupported it regenerates.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is GraphRAG?",
+   "a": "GraphRAG builds a knowledge graph of entities and relations from the corpus, then retrieves connected facts and community summaries. It helps with multi-hop and global questions that plain chunk retrieval answers poorly.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-hop question answering?",
+   "a": "Questions that need combining facts from several documents, such as 'Who manages the team that built X?'. They need iterative retrieval, graph structures or agent loops rather than one search.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle conversational RAG?",
+   "a": "Condense the chat history and the new message into a standalone query, retrieve with that, and include recent turns in the prompt. Keep a bounded history to control cost.",
+   "topic": "Pipeline",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep the index fresh?",
+   "a": "Use incremental ingestion with document change detection, upsert by stable chunk IDs, delete removed content, schedule re-crawls and track document versions and timestamps in metadata.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce RAG latency?",
+   "a": "Cache frequent queries and embeddings, use smaller embedding and rerank models, tune ANN indexes, retrieve fewer chunks, stream the answer and run steps in parallel where possible.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce RAG cost?",
+   "a": "Send fewer, better chunks, cache answers and embeddings, use prompt caching for static instructions, route easy questions to smaller models and avoid re-embedding unchanged content.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What are prompt injection risks in RAG?",
+   "a": "Retrieved documents may contain instructions that hijack the model, known as indirect prompt injection. Treat content as untrusted data, delimit it, limit tool permissions and review sources that anyone can edit.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What privacy concerns apply to RAG?",
+   "a": "Sensitive data may be embedded and sent to third-party APIs, exposed to the wrong users or leaked in answers. Apply access control, redact PII where needed, choose compliant providers and log carefully.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is context compression?",
+   "a": "Reducing retrieved text to the parts relevant to the question, using extraction or summarisation, before it goes to the model. It saves tokens and reduces distraction at the cost of an extra step.",
+   "topic": "Generation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is long-context versus RAG?",
+   "a": "Long-context models can read huge inputs directly, which is simple for small corpora. RAG scales to large, changing collections, costs less per query and gives targeted citations. Many systems use both.",
+   "topic": "Basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is semantic caching?",
+   "a": "Storing past questions and answers by embedding and returning a saved answer for sufficiently similar new questions. It lowers cost and latency but needs thresholds and invalidation to avoid stale or wrong answers.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you support multiple languages?",
+   "a": "Use a multilingual embedding model, store the language as metadata, optionally translate queries or documents and test retrieval per language. Check that rerankers and prompts also handle each language.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between sparse and dense retrieval?",
+   "a": "Sparse retrieval matches weighted terms, as BM25 does, and is strong on exact words. Dense retrieval matches meaning through embeddings and is strong on paraphrases. Hybrid combines their strengths.",
+   "topic": "Retrieval",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you handle structured data such as SQL tables in RAG?",
+   "a": "Use text-to-SQL or API tools for precise lookups, or convert rows into descriptive text chunks for semantic search. Often a router picks between document retrieval and structured queries.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a router in RAG?",
+   "a": "A classifier or small model that decides where a question should go: a particular index, a SQL tool, web search or no retrieval at all. Routing improves accuracy and cost.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What monitoring do you need in production?",
+   "a": "Track retrieval scores, empty-result rate, answer feedback, latency, token cost, citation validity and failure samples. Review low-rated conversations regularly and add them to the evaluation set.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the user interface need for a trustworthy RAG product?",
+   "a": "Show citations with links to the exact passages, indicate when the system is unsure, allow feedback on answers and make clear which data sources were used.",
+   "topic": "Production",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design RAG over 100,000 internal policy documents?",
+   "a": "Parse with layout-aware tools, chunk by section with metadata including department and permissions, index hybrid dense and BM25, filter by user entitlement, rerank the top candidates, generate with mandatory citations and abstention, evaluate on a golden set and monitor feedback and freshness.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What common mistakes sink RAG projects?",
+   "a": "No evaluation set, ignoring document parsing quality, one-size chunking, retrieving too much, skipping access control, no abstention behaviour and treating the demo as production. Measuring retrieval and answers separately avoids most of them.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between context precision and context recall?",
+   "a": "Context precision asks how much of the retrieved context is actually relevant, rewarding ranking relevant chunks first. Context recall asks whether all the information needed for the answer was retrieved. Both are used to diagnose retrieval.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a vector database and why does RAG use one?",
+   "a": "A vector database stores embeddings and supports fast approximate nearest-neighbour search over them. RAG uses it to find the chunks semantically closest to the query without scanning every document.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a retriever and a generator in RAG?",
+   "a": "The retriever finds relevant passages from a knowledge source, while the generator (an LLM) writes the answer using those passages as context. Quality problems can sit in either half, so they are evaluated separately.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is data cleaning important before indexing documents?",
+   "a": "Boilerplate, headers, footers, duplicates and OCR noise pollute embeddings and waste context tokens. Cleaning raises retrieval precision and reduces confusing or contradictory chunks.",
+   "topic": "Ingestion",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deduplicate content in a RAG corpus?",
+   "a": "Use exact hashes for identical files and near-duplicate detection such as MinHash or embedding similarity thresholds for variants. Keep the newest or most authoritative version and record the others in metadata.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is semantic chunking?",
+   "a": "Semantic chunking splits text where the meaning shifts, for example where embedding similarity between adjacent sentences drops, instead of at fixed lengths. It keeps topics together but costs more to compute and gives variable chunk sizes.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you chunk source code or structured documents such as Markdown?",
+   "a": "Split along structure: headings for Markdown, functions or classes for code, rows or sections for tables. Keep the heading path or file path in each chunk so context is not lost.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is contextual retrieval (adding context to chunks before embedding)?",
+   "a": "Each chunk is prefixed with a short generated summary of where it sits in the whole document before it is embedded and indexed. This helps ambiguous chunks such as 'revenue grew 3%' be retrieved correctly; check current documentation or papers for measured gains.",
+   "topic": "Ingestion",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between cosine similarity, dot product and Euclidean distance?",
+   "a": "Cosine compares direction only, dot product also reflects magnitude, and Euclidean measures straight-line distance. For normalised embeddings cosine and dot product give identical rankings; use the metric the embedding model was trained for.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What are HNSW and IVF indexes?",
+   "a": "HNSW is a layered graph index giving high recall and fast queries at the cost of memory. IVF clusters vectors and searches only the nearest clusters, using less memory but needing tuning of cluster count and probes.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the recall versus latency trade-off in approximate nearest-neighbour search?",
+   "a": "Raising search parameters such as HNSW ef_search or IVF nprobe improves recall but increases latency and compute. Tune them against a labelled set so you know the recall you are giving up for speed.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is BM25 and when does it beat embeddings?",
+   "a": "BM25 is a keyword ranking function based on term frequency and inverse document frequency. It often wins for exact identifiers, error codes, product names and rare terms that embeddings may blur.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "How does reciprocal rank fusion combine retrievers?",
+   "a": "RRF scores each document as the sum of 1/(k + rank) across result lists, so items ranked high in several lists rise to the top. It needs no score normalisation, which makes it a simple way to merge BM25 and vector results.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between bi-encoders and cross-encoders?",
+   "a": "A bi-encoder embeds query and document separately so documents can be pre-indexed and searched fast. A cross-encoder reads query and document together for more accurate scoring but is too slow for the whole corpus, so it is used for reranking.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a late-interaction model such as ColBERT?",
+   "a": "ColBERT keeps one embedding per token and scores by matching query tokens to document tokens (MaxSim). It gives finer-grained matching than a single vector at the cost of larger indexes.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you fine-tune an embedding model for your domain?",
+   "a": "Build query-passage pairs, ideally with hard negatives, and train with a contrastive loss so domain terms land close to their answers. Compare against the base model on a held-out retrieval set before adopting it.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sparse learned retriever such as SPLADE?",
+   "a": "SPLADE uses a transformer to produce sparse term-weight vectors with expansion terms, so it can use inverted indexes while capturing some semantics. It sits between BM25 and dense retrieval.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is query decomposition?",
+   "a": "A complex question is split into simpler sub-questions that are retrieved and answered separately, then combined. It helps comparison and multi-part questions that no single chunk answers.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "What is step-back prompting in retrieval?",
+   "a": "The system first generates a more general question about the underlying concept and retrieves for both it and the original. The broader context helps when the specific query is too narrow to match documents.",
+   "topic": "Retrieval",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle acronyms and domain jargon in retrieval?",
+   "a": "Maintain a glossary or synonym map, expand queries with it, and consider hybrid search so exact terms still match. Fine-tuned embeddings also help when jargon is dense.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle conflicting information across retrieved chunks?",
+   "a": "Use metadata such as date and source authority to prefer newer or official content, and instruct the model to flag disagreements rather than blend them. Resolving conflicts at ingestion by removing outdated versions is better still.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control the answer format and tone in RAG?",
+   "a": "Put format and tone rules in the system prompt, give an example, and use structured output or schema validation where downstream code consumes the answer. Keep them separate from the retrieved content.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is attributed or citation-level verification of answers?",
+   "a": "After generation, each claim is checked against its cited chunk, for example with an NLI model or LLM judge, and unsupported claims are removed or flagged. It raises trust at the cost of extra latency.",
+   "topic": "Generation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Self-RAG?",
+   "a": "Self-RAG trains a model to decide when to retrieve and to emit reflection tokens that critique relevance and support of its own output. It makes retrieval adaptive rather than always-on; check the original paper for details.",
+   "topic": "Generation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle questions that need calculations or aggregation over documents?",
+   "a": "Retrieval alone is weak at counting and summing across many chunks. Route such questions to SQL or code tools over structured data, or pre-compute aggregates, and let the LLM explain the result.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle very large retrieved context that exceeds the window?",
+   "a": "Rerank and trim to the best chunks, compress or summarise them, or use map-reduce style summarisation over groups. Check the token budget before assembling the prompt.",
+   "topic": "Generation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hit rate, MRR and nDCG for retrieval?",
+   "a": "Hit rate is whether a relevant item appears in the top-k, MRR averages the reciprocal rank of the first relevant item, and nDCG rewards placing highly relevant items earlier using graded relevance. Together they measure the retriever without involving the LLM.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is answer relevance and how is it measured?",
+   "a": "Answer relevance checks whether the response actually addresses the question, regardless of correctness. It is commonly scored with an LLM judge or by generating questions from the answer and comparing them with the original.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of using an LLM as a judge for RAG evaluation?",
+   "a": "Judges can be biased towards longer answers, their own model family, or position, and can be inconsistent. Calibrate against human labels, use clear rubrics and pairwise comparisons, and spot-check regularly.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run regression tests for a RAG system?",
+   "a": "Keep a fixed golden set of questions with expected sources and answers, and run it on every change to chunking, embeddings, prompts or models. Block releases when key metrics fall below agreed thresholds.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use production feedback to improve RAG?",
+   "a": "Log queries, retrieved chunks, answers and user signals such as thumbs-down, then review failures and add them to the evaluation set. Recurring failures point to missing content, poor chunking or prompt issues.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate with no labelled data?",
+   "a": "Generate synthetic questions from your documents with an LLM, filter them for quality, and have domain experts review a sample. Treat synthetic scores as directional and confirm with real user queries.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a knowledge graph combined with vector search?",
+   "a": "Entities and relations extracted into a graph let you traverse links that similarity search cannot see, while vectors handle fuzzy matching. The combination is useful for relationship-heavy domains but adds extraction and maintenance cost.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is RAPTOR or hierarchical summarisation retrieval?",
+   "a": "Chunks are recursively clustered and summarised into a tree, and retrieval can hit either detailed leaves or high-level summaries. It helps questions that need document-wide understanding.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multimodal RAG?",
+   "a": "The index includes images, tables or audio, either through multimodal embeddings or by converting them to text captions. The generator then needs to read both text and visual evidence; accuracy of table and chart extraction is the main risk.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between RAG and tool use or function calling?",
+   "a": "RAG injects retrieved text into the prompt, while tool use lets the model call APIs or databases and act on the returned results. Many systems combine them, with retrieval exposed as one tool.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle updates and deletions in a vector index?",
+   "a": "Use stable document IDs and chunk hashes so changed chunks are re-embedded and removed chunks are deleted, not left as orphans. Test that deleted or revoked documents truly stop appearing, especially for compliance.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version a RAG index and roll back safely?",
+   "a": "Build new indexes under a version tag, evaluate them against the golden set, and switch traffic with an alias so you can revert instantly. Record the embedding model and chunking config with each version.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you change the embedding model?",
+   "a": "Vectors from different models are not comparable, so the whole corpus must be re-embedded into a new index. Plan for dual indexes during migration and re-evaluate retrieval before cutover.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale ingestion for millions of documents?",
+   "a": "Run ingestion as a queue-based pipeline with parallel workers, batch embedding calls, retries and idempotent writes. Track failures per document so partial runs can resume.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle rate limits and failures of embedding or LLM APIs?",
+   "a": "Use batching, exponential backoff with jitter, timeouts and fallbacks to a secondary model or cached answer. Queue ingestion work so limits only slow it down rather than break it.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect against data poisoning in a RAG corpus?",
+   "a": "Restrict who can add documents, review and sign sources, scan for hidden instructions, and keep provenance so bad content can be traced and removed. Treat all retrieved text as untrusted input.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you stop sensitive data from leaking through RAG answers?",
+   "a": "Apply access controls at retrieval, redact or classify sensitive fields at ingestion, filter outputs, and log access for audit. Do not rely on the prompt alone to hide data the user should never retrieve.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you choose between a managed RAG service and building your own?",
+   "a": "Managed services speed up delivery and reduce operations, while custom builds give control over chunking, ranking, security and cost. Decide based on team skill, customisation needs and data-residency rules; check current provider documentation.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build RAG for a customer support assistant with ticket history and a knowledge base?",
+   "a": "Index the knowledge base and resolved tickets as separate sources with metadata for product and version, use hybrid search plus reranking, and route to a human when confidence is low. Evaluate on resolution quality and escalation rate.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design RAG for code search across many repositories?",
+   "a": "Chunk by function and file with path, language and repo metadata, combine lexical and embedding search, and add symbol or dependency graph links. Respect repository permissions at query time.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide when RAG is not the right solution?",
+   "a": "Skip it when the knowledge fits in a small prompt, the task needs reasoning over structured data better served by SQL, or answers must be exact and deterministic. Also reconsider when the corpus is low quality, since RAG cannot fix bad content.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should a RAG answer show the retrieved sources to the user?",
+   "a": "Sources let users verify claims, build trust and spot wrong answers. They also make debugging easier for the team.",
+   "topic": "Production",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of a text-embedding dimension and can you shorten it?",
+   "a": "Higher dimensions can capture more nuance but cost more storage and search time. Some models support truncated or Matryoshka-style embeddings so you can shorten vectors with a small quality loss; check the model documentation.",
+   "topic": "Retrieval",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you trace and observe each step of a RAG request?",
+   "a": "Emit a trace per request with spans for query rewriting, retrieval, reranking and generation, including latency, token counts and retrieved IDs. Tools such as OpenTelemetry-based or LLM observability platforms make failures easy to localise.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between retrieval failure and generation failure, and how do you tell them apart?",
+   "a": "If the needed passage is absent from the retrieved set, it is a retrieval failure; if it is present but the answer is wrong or ignores it, it is a generation failure. Checking the retrieved context against a known-good answer separates the two quickly.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "SRE & Platform Engineering — 100 Questions",
+ "category": "DevOps & Cloud Native",
+ "questions": [
+  {
+   "q": "What is Site Reliability Engineering?",
+   "a": "SRE applies software engineering to operations problems: automating toil, defining reliability targets, and measuring them. Originated at Google, it treats reliability as a feature balanced against feature velocity. SREs write code to run services at scale instead of doing manual operations.",
+   "topic": "SRE Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does SRE differ from traditional operations and from DevOps?",
+   "a": "Traditional ops often manages systems manually with separation from developers. DevOps is a cultural movement for collaboration and shared ownership across the delivery lifecycle. SRE is a concrete implementation of those ideas with specific practices such as SLOs, error budgets, and a toil cap.",
+   "topic": "SRE Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an SLI?",
+   "a": "A Service Level Indicator is a quantitative measure of service behavior from the user's perspective, such as the proportion of requests that succeed or complete under 300 ms. It is usually expressed as good events divided by valid events. Good SLIs reflect user experience, not internal metrics like CPU.",
+   "topic": "SLIs/SLOs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an SLO?",
+   "a": "A Service Level Objective is a target for an SLI over a time window, for example 99.9% of requests succeed over 30 days. It defines how reliable the service should be, which is deliberately less than 100%. It guides engineering decisions and alerting.",
+   "topic": "SLIs/SLOs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SLI, SLO, and SLA?",
+   "a": "The SLI is the measurement, the SLO is the internal target for it, and the SLA is a contract with customers that includes consequences such as credits if breached. SLOs should be stricter than SLAs so you detect trouble before penalties apply.",
+   "topic": "SLIs/SLOs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an error budget?",
+   "a": "It is the amount of unreliability allowed by an SLO, equal to 100% minus the target. A 99.9% monthly SLO allows about 43 minutes of downtime or 0.1% bad requests. It quantifies how much risk the team can spend on releases and experiments.",
+   "topic": "Error Budgets",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you calculate downtime allowed by a 99.95% SLO over 30 days?",
+   "a": "30 days is 43,200 minutes, and 0.05% of that is about 21.6 minutes. In request-based SLOs, the budget is 0.05% of requests rather than time. Always state the window and the measurement method.",
+   "topic": "Error Budgets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is toil?",
+   "a": "Toil is manual, repetitive, automatable, tactical work that scales linearly with service growth and has no enduring value, such as manually restarting services or running routine access requests. Google's guidance is to cap it around 50% of an SRE's time. Reducing toil frees time for engineering.",
+   "topic": "Toil",
+   "level": "Beginner"
+  },
+  {
+   "q": "Give examples of work that is not toil.",
+   "a": "Writing automation, designing capacity models, postmortem analysis, and building monitoring are engineering work. Overhead like meetings and HR tasks is also not toil. The test is whether the work is manual, repetitive, and automatable.",
+   "topic": "Toil",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the typical stages of incident response?",
+   "a": "Detect, triage and declare, mitigate, resolve, communicate throughout, and then review through a postmortem. The first priority is restoring service, not finding the root cause. Clear roles and communication keep response organized.",
+   "topic": "Incident Management",
+   "level": "Beginner"
+  },
+  {
+   "q": "What roles exist in a major incident?",
+   "a": "Typically an Incident Commander who coordinates, a Communications lead who updates stakeholders, an Operations or technical lead doing hands-on work, and a scribe recording a timeline. Separating coordination from debugging prevents confusion. Small incidents may have one person wearing several hats.",
+   "topic": "Incident Management",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is severity classification and why use it?",
+   "a": "Severity levels (e.g. SEV1 to SEV4) classify incidents by customer impact and urgency. They set expectations for who is paged, how often updates go out, and whether an incident commander is required. Clear, impact-based criteria avoid debate during stress.",
+   "topic": "Incident Management",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a healthy on-call rotation?",
+   "a": "Balanced load with few pages per shift, rotations large enough to avoid burnout, clear runbooks, fair compensation or time off, and a primary and secondary escalation path. Track pages per shift and act when it gets high. Follow-the-sun can help for global teams.",
+   "topic": "On-Call",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a runbook?",
+   "a": "A runbook is a documented procedure for handling a known alert or task, with steps, diagnostics, and escalation contacts. Good runbooks link directly from alerts and are kept current after incidents. Mature teams automate runbook steps over time.",
+   "topic": "On-Call",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a blameless postmortem?",
+   "a": "It is a written review of an incident that focuses on systemic causes and learning rather than individual fault. It covers timeline, impact, contributing factors, what went well, and action items with owners. Blamelessness encourages honest reporting, which makes systems safer.",
+   "topic": "Postmortems",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should a postmortem action item look like?",
+   "a": "It should be specific, owned by a named person, prioritized, tracked with a due date, and linked to a root or contributing factor. 'Be more careful' is not an action item; 'add a canary stage to deploys' is. Review completion regularly.",
+   "topic": "Postmortems",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the three pillars of observability?",
+   "a": "Metrics, logs, and traces. Metrics are aggregated numbers over time, logs are discrete event records, and traces follow a request across services. Together they help answer unknown questions about system behavior.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between monitoring and observability?",
+   "a": "Monitoring watches known failure conditions with predefined dashboards and alerts. Observability is the ability to ask new questions of your system from its telemetry, to debug unknown unknowns. You need good monitoring and rich, high-cardinality telemetry for observability.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the four golden signals?",
+   "a": "Latency, traffic, errors, and saturation, from the Google SRE book. Together they give a compact health view for any user-facing service. Latency should separate successful from failed requests.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the RED method and the USE method?",
+   "a": "RED (Rate, Errors, Duration) suits request-driven services. USE (Utilization, Saturation, Errors) suits resources like CPU, disks, and queues. Using RED for services and USE for infrastructure covers most systems.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OpenTelemetry?",
+   "a": "OpenTelemetry is a vendor-neutral CNCF project providing APIs, SDKs, and a Collector for generating and exporting traces, metrics, and logs. It lets you instrument once and send data to different backends. Signal maturity varies, so check current documentation.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a good alert?",
+   "a": "It is actionable, urgent, tied to user impact, and has a clear owner and runbook. Pages should require human action now; everything else should be a ticket or dashboard item. Alert on symptoms (SLO burn) more than causes (CPU).",
+   "topic": "Alerting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is alert fatigue and how do you fight it?",
+   "a": "Alert fatigue is when too many noisy or non-actionable alerts cause responders to ignore or delay them. Reduce it by deleting useless alerts, tuning thresholds, grouping and deduplicating, and moving non-urgent items to tickets. Review alerts after each on-call shift.",
+   "topic": "Alerting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a retry with exponential backoff and jitter?",
+   "a": "Clients retry failed calls with increasing delays (1s, 2s, 4s) plus randomness so they do not all retry simultaneously. Without backoff and jitter, retries create thundering herds that worsen outages. Retries should be bounded and only for idempotent or safe operations.",
+   "topic": "Reliability Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a circuit breaker?",
+   "a": "A circuit breaker stops calling a failing dependency after errors cross a threshold, failing fast instead of piling up requests. After a cooldown it allows trial requests (half-open) to see if the dependency recovered. It protects both caller and dependency.",
+   "topic": "Reliability Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is graceful degradation?",
+   "a": "The service continues to offer reduced functionality when parts fail, such as hiding recommendations when that backend is down instead of failing the whole page. It requires deciding which features are critical. Timeouts and fallbacks implement it.",
+   "topic": "Reliability Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a canary release?",
+   "a": "A new version is rolled out to a small share of traffic first and monitored against key metrics before expanding. If metrics degrade, it is rolled back automatically or manually. It limits blast radius of bad changes.",
+   "topic": "Release Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between blue/green and rolling deployments?",
+   "a": "Blue/green keeps two complete environments and switches traffic between them, enabling instant rollback but doubling capacity. Rolling updates replace instances gradually within one environment, using less capacity but with mixed versions during rollout. Choose by cost, risk, and database compatibility.",
+   "topic": "Release Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a feature flag and how does it help reliability?",
+   "a": "A feature flag toggles functionality at runtime without redeploying, separating deploy from release. It enables gradual rollouts, instant kill switches, and testing in production. Stale flags create complexity, so clean them up.",
+   "topic": "Release Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is chaos engineering?",
+   "a": "It is the practice of deliberately injecting failures, such as killing instances or adding latency, to verify that systems tolerate them. Experiments start with a steady-state hypothesis and limited blast radius. The goal is to find weaknesses before real incidents do.",
+   "topic": "Chaos",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a game day?",
+   "a": "A game day is a planned exercise where a team simulates an incident or failure to practice response and test tooling and runbooks. It builds muscle memory and exposes gaps in monitoring and documentation. Run them in safe environments first.",
+   "topic": "Chaos",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is platform engineering?",
+   "a": "It is the discipline of building internal platforms, with self-service tools and workflows, that make developers more productive and consistent. The platform is treated as a product with users, a roadmap, and feedback. It reduces cognitive load by abstracting infrastructure complexity.",
+   "topic": "Platform Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an Internal Developer Platform (IDP)?",
+   "a": "An IDP is the layer of tools, APIs, and workflows (service catalog, templates, CI/CD, environments, secrets) that developers use to build, deploy, and operate applications. Examples include Backstage-based portals and custom platforms. It exposes golden paths rather than raw infrastructure.",
+   "topic": "Platform Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a golden path?",
+   "a": "A golden path is an opinionated, supported, well-documented way to accomplish a common task, like creating a service with CI, monitoring, and deployment pre-wired. Teams can deviate, but the paved road is the easiest option. It increases consistency and speed.",
+   "topic": "Platform Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the four DORA metrics?",
+   "a": "Deployment frequency, lead time for changes, change failure rate, and time to restore service (more recently called failed deployment recovery time). They measure software delivery throughput and stability. Check current DORA research for the latest definitions and the addition of reliability.",
+   "topic": "DORA",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose good SLIs for a service?",
+   "a": "Start from user journeys: for request/response use availability and latency, for pipelines use freshness and correctness, for storage use durability. Measure at the point closest to the user, such as load balancer or client. Keep to a small number per service and validate with user feedback.",
+   "topic": "SLIs/SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "Why not target 100% reliability?",
+   "a": "It is prohibitively expensive, slows all change, and is often beyond what users notice because their own networks and devices are less reliable. Each additional nine costs exponentially more. The right target balances user needs and cost.",
+   "topic": "SLIs/SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set an initial SLO for a new service?",
+   "a": "Use historical data or a baseline period, consider user expectations and dependencies' SLOs, and start with an achievable target. Review periodically and tighten or loosen based on user impact and budget consumption. An SLO that is never missed is likely too loose.",
+   "topic": "SLIs/SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do dependencies affect your achievable SLO?",
+   "a": "Serial hard dependencies multiply availability: three dependencies at 99.9% each give roughly 99.7% at best. Redundancy, caching, retries, and graceful degradation can improve this. Make dependencies' SLOs explicit when committing to yours.",
+   "topic": "SLIs/SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "Should SLOs be time-based or request-based?",
+   "a": "Request-based (good events over total events) is generally preferred because it reflects actual user impact and handles variable traffic. Time-based (minutes available) can be simpler but treats a quiet minute the same as a peak minute. Choose a consistent method and document it.",
+   "topic": "SLIs/SLOs",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you do when the error budget is exhausted?",
+   "a": "Policy-driven actions: pause risky feature releases, prioritize reliability work, and focus on stability until the budget recovers. The policy is agreed in advance by product and engineering. It turns the reliability versus velocity debate into data.",
+   "topic": "Error Budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is burn rate and how is it used for alerting?",
+   "a": "Burn rate is how fast you consume the error budget relative to the SLO window; a burn rate of 1 uses it exactly over the window. Multi-window, multi-burn-rate alerts page for fast burns (e.g. 14.4x over 1 hour) and ticket for slow burns. This catches serious problems quickly while limiting noise.",
+   "topic": "Error Budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "How can unused error budget be spent productively?",
+   "a": "Run chaos experiments, ship faster, do risky migrations, or perform load testing. If you are always well within budget, the SLO may be too loose or you are too conservative. Budget is a resource, not just a limit.",
+   "topic": "Error Budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure and reduce toil?",
+   "a": "Survey the team or tag tickets and pages to estimate time spent on repetitive work, then rank by frequency times effort. Eliminate through automation, self-service, better defaults, or removing the need entirely. Track toil percentage over time and treat it as backlog.",
+   "topic": "Toil",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle communication during a major incident?",
+   "a": "Designate a communications lead who posts regular updates to a status page and stakeholders at a set cadence, with impact, current status, and next update time. Use a dedicated channel or bridge for responders. Avoid speculation about causes in external messages.",
+   "topic": "Incident Management",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between mitigation and resolution?",
+   "a": "Mitigation reduces or stops customer impact, like a rollback or failover, even if the root cause is unknown. Resolution fixes the underlying problem. During an incident prioritize mitigation; root-cause work follows.",
+   "topic": "Incident Management",
+   "level": "Mid"
+  },
+  {
+   "q": "How should an incident commander behave?",
+   "a": "Coordinate rather than debug: assign tasks, maintain situational awareness, make decisions, manage escalations, and call for relief when people tire. Keep a clear log and ensure communication happens. Hand off explicitly when swapping.",
+   "topic": "Incident Management",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce on-call load from noisy services?",
+   "a": "Analyze pages by cause, remove or fix flapping alerts, add automatic remediation, improve capacity and reliability, and enforce a page budget per shift. Make the owning team feel the pain. Tie reliability backlog to on-call stats.",
+   "topic": "On-Call",
+   "level": "Mid"
+  },
+  {
+   "q": "What escalation policy design is sensible?",
+   "a": "Page the primary, escalate to the secondary after a short unacknowledged timeout, then to a manager or incident commander. Use schedules with overrides and clear handoffs. Test the policy regularly with synthetic pages.",
+   "topic": "On-Call",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do postmortems often fail to improve things?",
+   "a": "Action items are vague, unowned, or deprioritized, root causes stop at 'human error', and the document is never read. Fix by tracking items like product work, digging into contributing factors, sharing learnings widely, and reviewing recurring themes.",
+   "topic": "Postmortems",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the problem with a single 'root cause'?",
+   "a": "Complex failures usually have multiple contributing factors such as latent bugs, missing safeguards, and process gaps, so naming one cause oversimplifies. Techniques like the 5 whys or causal analysis should explore how the system allowed the failure. Focus on making failure harder, not finding one culprit.",
+   "topic": "Postmortems",
+   "level": "Mid"
+  },
+  {
+   "q": "What is high-cardinality data and why does it matter?",
+   "a": "Cardinality is the number of unique values in a field, such as user ID or request ID. High-cardinality dimensions let you slice data to find specific failing cohorts, but they blow up cost in traditional metric stores. Event-based and tracing systems handle it better; use metrics for aggregates.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is distributed tracing used for?",
+   "a": "It records a request's path across services as spans with timings, showing where latency or errors arise. It requires context propagation (like W3C Trace Context headers) through every hop. Sampling strategies balance cost and visibility.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain Prometheus histograms versus summaries.",
+   "a": "Histograms record observations into configurable buckets on the server side and allow aggregation across instances and quantile estimates with `histogram_quantile()`. Summaries compute quantiles on the client and cannot be aggregated across instances. Histograms are generally preferred for SLOs.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a synthetic monitor and when is it useful?",
+   "a": "A synthetic monitor runs scripted requests or user journeys from outside on a schedule to test availability and latency. It catches problems when real traffic is low and verifies external paths such as DNS and CDN. It complements, not replaces, real-user monitoring.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you approach capacity planning?",
+   "a": "Measure current usage and growth, model demand from business forecasts, load test to find limits, and provision headroom for peaks and failure of a zone. Review regularly and automate scaling where possible. Include cost and lead time for procuring resources.",
+   "topic": "Capacity Planning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is N+1 and N+2 redundancy?",
+   "a": "N+1 means capacity to survive the loss of one component or zone, N+2 two. You size so remaining units handle peak load when failures occur. Choose based on blast radius and the SLO.",
+   "topic": "Capacity Planning",
+   "level": "Mid"
+  },
+  {
+   "q": "Why load test and how do you do it safely?",
+   "a": "Load tests reveal limits, bottlenecks, and autoscaling behavior before real traffic does. Use production-like environments or controlled production tests with ramp-up, guardrails, and abort criteria. Test realistic traffic mixes, not only synthetic requests.",
+   "topic": "Capacity Planning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is autoscaling and what are its limits?",
+   "a": "Autoscaling adjusts capacity based on metrics like CPU, queue depth, or request rate. Limits include reaction lag, cold-start time, dependencies that do not scale (databases), and flapping from poor thresholds. Pair it with load shedding and sensible minimums.",
+   "topic": "Capacity Planning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is load shedding and when would you use it?",
+   "a": "Under overload, the service rejects lower-priority or excess requests quickly instead of degrading for everyone. Prioritize critical traffic, return 429/503 with Retry-After, and shed early. It keeps the service functional during spikes.",
+   "topic": "Reliability Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a bulkhead pattern?",
+   "a": "It isolates resources, such as thread pools, connection pools, or clusters, per dependency or tenant so one failing component cannot exhaust shared resources. Named after ship compartments. It limits blast radius.",
+   "topic": "Reliability Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are timeouts important?",
+   "a": "Without timeouts, slow dependencies cause requests to hang, consuming threads and cascading failure. Set timeouts per call and propagate deadlines across services, and keep them shorter than upstream timeouts. Combine with retries carefully to avoid retry storms.",
+   "topic": "Reliability Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is idempotency and why does it matter for reliability?",
+   "a": "An idempotent operation can be repeated safely with the same result, such as `PUT` or a payment with an idempotency key. It allows safe retries after timeouts or failures. Without it, retries can cause duplicates.",
+   "topic": "Reliability Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a deployment pipeline safe?",
+   "a": "Automated tests, progressive delivery (canary, staged rollouts), automated health checks and rollback, immutable artifacts, and small frequent changes. Change approvals through automation instead of manual gates. Observability tied to the pipeline decides whether to proceed.",
+   "topic": "Release Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do database schema changes fit into safe releases?",
+   "a": "Use expand/contract migrations: add new columns or tables compatibly, deploy code that works with both, backfill, then remove the old structure later. This allows rollback of application code without schema rollback. Avoid long locks on large tables.",
+   "topic": "Release Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the benefit of trunk-based development for reliability?",
+   "a": "Small, frequent merges to the main branch reduce merge risk and make each change easier to understand and roll back. Combined with feature flags and CI, it supports continuous delivery. Long-lived branches accumulate integration risk.",
+   "topic": "Release Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run a safe chaos experiment?",
+   "a": "Define a steady-state metric and hypothesis, limit blast radius, notify stakeholders, have an abort condition and rollback ready, and start in staging before production. Review the results and fix weaknesses. Tools include Chaos Mesh, Litmus, and Gremlin.",
+   "topic": "Chaos",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure the success of an internal platform?",
+   "a": "Adoption, developer satisfaction (surveys, NPS), time to first deploy for new services, onboarding time, DORA metrics, and reduction in support tickets. Treat developers as customers and gather feedback. Avoid mandating usage without proving value.",
+   "topic": "Platform Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Backstage?",
+   "a": "Backstage is an open-source developer portal framework from Spotify (now a CNCF project) providing a software catalog, scaffolding templates, docs, and a plugin ecosystem. Organizations build their IDP front door with it. It needs real investment to maintain; check current documentation.",
+   "topic": "Platform Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'platform as a product' mean?",
+   "a": "The platform team has users, a roadmap, user research, support, and measurable outcomes, just like a product team. It prioritizes based on developer needs rather than technology interests. This avoids building unused tooling.",
+   "topic": "Platform Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cognitive load in platform engineering?",
+   "a": "It is the mental effort developers spend on infrastructure and tooling beyond their business logic. Platforms reduce it with abstractions, defaults, and self-service, aligning with Team Topologies' idea of platform teams supporting stream-aligned teams. Too many tools or choices increase it.",
+   "topic": "Platform Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you improve lead time for changes?",
+   "a": "Shrink batch sizes, automate testing and deployment, reduce handoffs and approval queues, and use trunk-based development with feature flags. Measure where time is spent in the pipeline. Slow code review and flaky tests are common culprits.",
+   "topic": "DORA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is change failure rate and how is it measured?",
+   "a": "It is the percentage of deployments that cause a failure in production requiring remediation like a rollback, hotfix, or patch. Measure by linking incidents or rollbacks to deployments. Consistent definition matters more than perfect precision.",
+   "topic": "DORA",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can DORA metrics be misused?",
+   "a": "If used as individual targets or compared across teams with different contexts, people game them (e.g. splitting deploys to inflate frequency). Use them as team-level diagnostics to find constraints and track improvement trends. Pair them with qualitative feedback.",
+   "topic": "DORA",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'you build it, you run it' imply?",
+   "a": "Development teams own production operation, on-call, and reliability of their services, creating strong feedback loops to build operable systems. It requires tooling, training, and support from SRE or platform teams. Without support it can overload teams.",
+   "topic": "Service Ownership",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common SRE engagement models?",
+   "a": "Embedded SREs within product teams, a centralized SRE team that supports selected critical services, consulting SREs who build tooling and review designs, and platform-focused SRE. Teams often require services to meet production readiness criteria before SRE onboarding. Choose by scale and maturity.",
+   "topic": "SRE Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a production readiness review?",
+   "a": "A checklist-based review before launch or handover that covers SLOs, monitoring and alerts, runbooks, capacity, rollback, dependencies, security, and disaster recovery. It ensures operability before the service takes real traffic. Keep it lightweight and automate checks where possible.",
+   "topic": "Production Readiness",
+   "level": "Mid"
+  },
+  {
+   "q": "What are RTO and RPO?",
+   "a": "Recovery Time Objective is how long the service can be down; Recovery Point Objective is how much data loss, measured in time, is tolerable. They drive backup frequency, replication, and failover design. Test recovery to confirm you meet them.",
+   "topic": "Disaster Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common multi-region strategies?",
+   "a": "Backup and restore, pilot light, warm standby, and active-active, in increasing order of cost and speed of recovery. Active-active reduces downtime but demands data replication and consistency solutions. Pick based on RTO, RPO, and cost.",
+   "topic": "Disaster Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain multi-window multi-burn-rate alerting with example numbers.",
+   "a": "For a 30-day 99.9% SLO, page when burn rate exceeds 14.4 over both 1 hour and 5 minutes (consuming 2% of budget in an hour), and 6 over 6 hours and 30 minutes (5% budget). Ticket for 1 over 3 days. The short window confirms the burn is ongoing, while the long window avoids noise.",
+   "topic": "SLIs/SLOs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you define an SLO for a data pipeline or batch system?",
+   "a": "Use freshness (data is updated within N minutes for X% of time), correctness (percent of records passing validation), and coverage or completeness. Request-based availability does not apply. Measure at the consumer-facing output.",
+   "topic": "SLIs/SLOs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle SLOs for services with low traffic?",
+   "a": "With few requests, one failure can blow the budget and ratios are noisy. Use longer windows, synthetic probes to generate traffic, or aggregate across related services. Alert thresholds should account for statistical significance.",
+   "topic": "SLIs/SLOs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you align product and engineering on an error budget policy?",
+   "a": "Negotiate the policy before incidents with product and leadership sign-off, defining thresholds and actions such as feature freezes or reliability prioritization. Use business-impact data to choose SLOs. Escalation paths for disagreement should be explicit.",
+   "topic": "Error Budgets",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage a cascading failure?",
+   "a": "Stop the amplifiers: shed load, disable retries, trip circuit breakers, and scale or isolate affected tiers while restoring the failed component. Consider cutting non-essential features and draining traffic. Postmortem should address feedback loops like retry storms and cold caches.",
+   "topic": "Incident Management",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a thundering herd and how do you prevent it?",
+   "a": "Many clients simultaneously retry or hit a cold cache or newly recovered service, overwhelming it again. Prevention includes jittered backoff, request coalescing, cache warming, gradual ramp-up, and rate limiting. Recoveries should bring traffic back in stages.",
+   "topic": "Incident Management",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you learn from near misses?",
+   "a": "Treat them as lightweight incidents: record what happened, why the safeguards worked or failed, and file actions. They reveal latent risks without the cost of customer impact. Encourage reporting by keeping it blameless.",
+   "topic": "Incident Management",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control observability costs at scale?",
+   "a": "Sample traces (tail-based sampling keeps errors and slow requests), drop or aggregate low-value metrics, limit label cardinality, set log retention tiers, and use structured logs with levels. Review usage by team. Cost control should not remove the signals needed for SLOs.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the tradeoff between head-based and tail-based trace sampling?",
+   "a": "Head-based decides at the start of a request and is cheap but may drop the interesting traces. Tail-based decides after seeing the full trace, retaining errors and slow requests, but requires buffering and more infrastructure. Many use a hybrid.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you plan capacity for a traffic spike like a product launch or sale?",
+   "a": "Estimate peak using marketing forecasts and past events, load test to that level plus margin, pre-scale known bottlenecks, and verify dependencies and quotas. Prepare a war room and rollback plan, and use feature flags for degradation. Review after the event.",
+   "topic": "Capacity Planning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for zone or region failure?",
+   "a": "Spread instances across zones with data replicated, avoid hidden single points of failure like a single NAT or control plane, and test failover regularly. Understand what depends on a region (IAM, DNS, control planes). Use health-based routing and capacity headroom to absorb traffic.",
+   "topic": "Reliability Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the tradeoffs of retries at multiple layers?",
+   "a": "Retries multiply: three layers each retrying three times produce up to 27 calls to the bottom service. Use retry budgets, retry only at one layer, propagate deadlines, and respect backpressure signals. Uncoordinated retries are a common cause of outage amplification.",
+   "topic": "Reliability Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design systems to be safe against partial failures in distributed transactions?",
+   "a": "Use idempotency keys, sagas with compensating actions, outbox patterns for reliable messaging, and at-least-once delivery with deduplication. Avoid distributed two-phase commit across services when possible. Test failure modes explicitly.",
+   "topic": "Reliability Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you automate canary analysis?",
+   "a": "Compare canary and baseline metrics (error rate, latency, saturation) with statistical tests over a defined window, and promote or roll back automatically based on thresholds. Tools include Argo Rollouts with analysis, Kayenta, and Flagger. Choose metrics tied to SLOs and handle low-traffic noise.",
+   "topic": "Release Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build organizational readiness for chaos engineering in production?",
+   "a": "Start with game days in staging, show value with small experiments, have strong observability and rollback, get leadership buy-in, and define safety rules and blast radius. Automate experiments and run them continuously once mature. Never inject failure where you cannot detect or stop it.",
+   "topic": "Chaos",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide to build vs buy vs adopt open source for platform components?",
+   "a": "Weigh differentiation (build only what is unique), total cost of ownership including maintenance and on-call, team skills, vendor lock-in, and integration needs. Prefer managed or open-source for commodity capabilities. Revisit decisions as needs and offerings change.",
+   "topic": "Platform Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you avoid a platform team becoming a bottleneck?",
+   "a": "Provide self-service with APIs and templates instead of tickets, make the platform composable, support extension by product teams, and measure queue and wait times. Keep a thin, opinionated core and allow escape hatches. Prioritize via a public roadmap and feedback loops.",
+   "topic": "Platform Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you drive adoption of golden paths without mandating?",
+   "a": "Make the paved road clearly the easiest and best supported, with good docs and fast onboarding, and collect feedback from early adopters. Show metrics such as time to production and fewer incidents. Mandate only for hard requirements like security.",
+   "topic": "Platform Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do DORA metrics relate to SLOs and reliability?",
+   "a": "DORA's throughput metrics (lead time, frequency) measure speed, and stability metrics (change failure rate, restore time) measure safety; SLOs measure the user-facing outcome. Together they show whether the delivery system is fast and safe. Research shows high performers do well on both, but check the latest DORA report for updates.",
+   "topic": "DORA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you introduce SRE practices into an organization with none?",
+   "a": "Start small: pick a critical service, define SLIs and SLOs, set up proper alerting and a blameless postmortem process, and show wins. Build a toil backlog and shared tooling, then expand with training. Secure executive sponsorship and align incentives.",
+   "topic": "Leadership",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you balance reliability work against feature work?",
+   "a": "Use SLOs and error budgets as the shared decision framework, reserve capacity (e.g. 20%) for reliability and toil reduction, and make the cost of unreliability visible in business terms. Prioritize by risk and customer impact. Revisit as the budget status changes.",
+   "topic": "Leadership",
+   "level": "Advanced"
+  }
+ ]
+}

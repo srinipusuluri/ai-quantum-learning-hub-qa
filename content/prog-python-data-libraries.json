@@ -1,0 +1,606 @@
+{
+ "title": "Python Data Libraries: NumPy, pandas, Matplotlib & SciPy — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What are the exact broadcasting rules?",
+   "a": "Shapes are compared from the trailing dimension backwards; two dimensions are compatible if they are equal or one of them is 1, and missing leading dimensions are treated as 1.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use np.newaxis to broadcast a column against a row?",
+   "a": "`a[:, None] + b[None, :]` turns a length-m vector and a length-n vector into an (m, n) result, such as a pairwise difference table.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do strides determine the memory layout of an array?",
+   "a": "Strides give the byte step per axis; a C-contiguous (m, n) float64 array has strides (8n, 8), and transposing just swaps strides, which is why `.T` is a free view.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does np.lib.stride_tricks.as_strided do and why is it risky?",
+   "a": "It builds a view with arbitrary shape and strides, for example sliding windows, with no bounds checking, so wrong values can read invalid memory; prefer `sliding_window_view`.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between C and Fortran order?",
+   "a": "C order stores rows contiguously (last axis fastest) and Fortran order stores columns contiguously; matching the iteration order to the layout improves cache performance.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "When does reshape return a view versus a copy?",
+   "a": "It returns a view when the new shape is compatible with the existing strides, otherwise it silently copies; `.view` or setting `.shape` fails instead of copying.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between np.array and np.asarray?",
+   "a": "`np.asarray` returns the input unchanged if it is already an ndarray of the right dtype, while `np.array` copies by default.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is vectorisation and why is it faster than a Python loop?",
+   "a": "Operations run in compiled loops over contiguous typed memory, avoiding per-element interpreter overhead and boxed Python objects.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between basic and advanced indexing?",
+   "a": "Slices (basic indexing) return views, whereas integer or boolean array indexing (advanced) returns copies with shapes determined by the index arrays.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "How does assigning through fancy indexing with repeated indices behave?",
+   "a": "With `a[[0, 0]] += 1` the increment applies once because the operation is buffered; use `np.add.at` or `np.bincount` for unbuffered accumulation.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you combine boolean conditions in NumPy?",
+   "a": "Use `&`, `|` and `~` with parentheses around each comparison, since `and` and `or` raise an ambiguity error on arrays.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is np.take_along_axis useful for?",
+   "a": "It applies index arrays, such as those from `argsort` or `argmax(keepdims=True)`, along one axis to gather matching values per row or column.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dtype and what are common choices?",
+   "a": "The dtype fixes element type and size, such as `int64`, `float32`, `bool` or `datetime64`; choosing smaller types saves memory at the cost of range or precision.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes integer overflow in NumPy and how can you detect it?",
+   "a": "Fixed-width integers wrap around silently on overflow, so `np.int8(127) + np.int8(1)` can wrap; choose a wider dtype or check bounds with `np.iinfo`.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "How does type promotion work when mixing dtypes?",
+   "a": "NumPy picks a common type that can represent both, so int64 with float32 gives float64; NumPy 2 changed scalar promotion rules (NEP 50), so check current documentation.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can float equality comparisons fail and what should you use?",
+   "a": "Floating point rounding means `0.1 + 0.2 != 0.3`; use `np.isclose` or `np.allclose` with suitable tolerances.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does np.memmap help with large data?",
+   "a": "It maps a file on disk into an array-like object so only accessed pages are loaded, enabling work on datasets larger than RAM with lazy reads.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between np.copy and .view?",
+   "a": "`copy` allocates new memory with independent data, whereas `view` shares the same buffer and can reinterpret dtype, so writes affect both.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does einsum work and why use it?",
+   "a": "`np.einsum('ij,jk->ik', A, B)` expresses contractions with index notation, covering dot, trace, batched matmul and transposes in one readable call, with `optimize=True` choosing contraction order.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do ufuncs and their methods like reduce and accumulate work?",
+   "a": "Universal functions apply element-wise, and methods such as `np.add.reduce`, `accumulate`, `outer` and `at` generalise them across axes.",
+   "topic": "NumPy",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the out and where parameters of ufuncs?",
+   "a": "`out=` writes into a preallocated array to avoid temporaries, and `where=` limits computation to masked elements, leaving other elements of `out` untouched.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do np.concatenate, np.stack and np.vstack differ?",
+   "a": "np.concatenate joins arrays along an existing axis. np.stack joins them along a new axis, so the inputs must have identical shapes. np.vstack and np.hstack are convenience wrappers that join along the first or second axis.",
+   "topic": "NumPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What changed in NumPy 2.0 that can break old code?",
+   "a": "It removed many aliases, changed default integer and promotion behaviour and the C API/ABI; check current documentation and the migration guide when upgrading.",
+   "topic": "NumPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between an index label and a position in pandas?",
+   "a": "Labels belong to the index and are used by `.loc`, while positions are integers used by `.iloc`; with an integer index, plain `df[0]` style access is ambiguous.",
+   "topic": "Pandas",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a MultiIndex useful and how do you slice it?",
+   "a": "It stores hierarchical keys, and you slice with `df.loc[(level0, level1), :]`, `pd.IndexSlice`, or `xs`; sorting the index first avoids performance warnings.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How does index alignment affect arithmetic?",
+   "a": "Operations align on index and column labels, filling non-matching labels with NaN, so adding two Series with different indexes can produce unexpected missing values.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What is chained assignment and how do you avoid it?",
+   "a": "Code like `df[mask]['a'] = 1` may modify a temporary copy, so use a single `.loc[mask, 'a'] = 1`; pandas 3 makes copy-on-write the default, so check current documentation.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What is copy-on-write in pandas?",
+   "a": "Under copy-on-write any derived object behaves as a copy and data is only physically copied when modified, removing the view-versus-copy ambiguity and many SettingWithCopy cases.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does query() do?",
+   "a": "`df.query('age > 30 and city == \"Paris\"')` filters using a string expression, which can be more readable than boolean masks and can reference variables with `@`.",
+   "topic": "Pandas",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does groupby split-apply-combine work?",
+   "a": "Rows are split by key, a function is applied to each group, and results are combined; use `agg` for reductions, `transform` for same-shape results and `filter` to keep groups.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What are named aggregations?",
+   "a": "`df.groupby('k').agg(total=('amount', 'sum'), avg=('amount', 'mean'))` creates clearly named output columns without a MultiIndex of columns.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What does observed=True do in groupby with categoricals?",
+   "a": "It restricts results to category combinations actually present; otherwise every category (and combination) appears, which can explode the output.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you compute a per-group rank or running total?",
+   "a": "Use `groupby(...).rank()`, `cumsum()`, `cumcount()` or `transform`, which return results aligned to the original rows.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the merge join types and how do you detect surprises?",
+   "a": "`how` can be inner, left, right, outer, cross or semi-style via filters; use `validate='one_to_one'` or `indicator=True` to catch unexpected duplicates and missing matches.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a merge multiply rows?",
+   "a": "If keys are duplicated on both sides, every matching pair is produced (a many-to-many join), so check key uniqueness before merging.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is merge_asof?",
+   "a": "It joins on the nearest key rather than an exact match, ideal for time series such as attaching the latest quote before each trade; both frames must be sorted by the key.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do pivot, pivot_table, stack and unstack differ?",
+   "a": "`pivot` reshapes without aggregation and fails on duplicates, `pivot_table` aggregates, and `stack` and `unstack` move column or index levels between axes.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How does melt differ from wide_to_long?",
+   "a": "`melt` unpivots columns into variable and value rows, while `wide_to_long` handles columns sharing a stem and suffix such as `score_2020`, `score_2021`.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you explode a column of lists?",
+   "a": "`df.explode('tags')` turns each list element into its own row, repeating the other columns and keeping the original index.",
+   "topic": "Pandas",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you resample time series?",
+   "a": "With a DatetimeIndex use `df.resample('W').sum()` or `.mean()` to aggregate to a new frequency, with `closed` and `label` controlling bin edges.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle time zones in pandas?",
+   "a": "Use `tz_localize` to attach a zone to naive timestamps and `tz_convert` to change zone; store in UTC and convert at the edges.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pitfalls of rolling windows on irregular time series?",
+   "a": "A fixed-size window counts rows, while an offset window like `rolling('7D')` uses time and requires a monotonic datetime index; be careful with `min_periods`.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use the Categorical dtype?",
+   "a": "It stores repeated strings as integer codes plus a category list, saving memory and speeding groupby, and it supports ordered comparisons.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What can go wrong with categorical columns?",
+   "a": "Unseen values become NaN when setting, concatenating different category sets can fall back to object, and groupby may show empty categories unless `observed=True`.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the nullable dtypes such as Int64 and string?",
+   "a": "They use `pd.NA` so integer and boolean columns can hold missing values without converting to float or object; PyArrow-backed dtypes extend this.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you speed up apply-heavy code?",
+   "a": "Replace row-wise `apply` with vectorised expressions, `np.where`, `map` on a dict, or string accessor methods, falling back to `itertuples` only when needed.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "What is method chaining and how do assign and pipe help?",
+   "a": "Chaining sequences operations into one expression; `assign` adds columns using lambdas and `pipe` inserts custom functions, avoiding mutating intermediate variables.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check memory usage of a DataFrame?",
+   "a": "`df.info(memory_usage='deep')` or `df.memory_usage(deep=True)` reports per-column bytes, including the true size of object strings.",
+   "topic": "Pandas",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read a very large CSV efficiently?",
+   "a": "Use `usecols`, `dtype`, `chunksize` iteration, or a faster engine such as `pyarrow`, and consider converting to Parquet once.",
+   "topic": "Pandas",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the PyArrow backend change pandas?",
+   "a": "Columns can use Arrow dtypes (`dtype_backend='pyarrow'`) for efficient strings, nulls and interop; behaviour and defaults evolve, so check current documentation for your version.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between drop_duplicates and duplicated?",
+   "a": "`duplicated` returns a boolean mask marking repeats, while `drop_duplicates` removes them, both accepting `subset` and `keep`.",
+   "topic": "Pandas",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can pandas string methods be slow and what are alternatives?",
+   "a": "The `.str` methods on object columns loop in Python; use Arrow-backed strings, categoricals for low cardinality, or Polars for large text work.",
+   "topic": "Pandas",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does value_counts(normalize=True) return?",
+   "a": "The proportion of each unique value rather than counts, handy for quick distribution checks (use `dropna=False` to include missing values).",
+   "topic": "Pandas",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between the pyplot and object-oriented interfaces?",
+   "a": "Pyplot keeps hidden global state of a current figure and axes, while the OO interface uses explicit `fig, ax = plt.subplots()` objects and is clearer for complex or reusable code.",
+   "topic": "Matplotlib",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Figure, Axes and Axis?",
+   "a": "A Figure is the whole canvas, an Axes is one plot area with data and labels, and an Axis is a single x or y axis within it handling ticks and scales.",
+   "topic": "Matplotlib",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build multi-panel layouts?",
+   "a": "Use `plt.subplots(nrows, ncols)`, `GridSpec` or `subplot_mosaic` with `layout='constrained'` so labels do not overlap.",
+   "topic": "Matplotlib",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you customise ticks and formatters?",
+   "a": "Use `ax.xaxis.set_major_locator` and `set_major_formatter` with `matplotlib.dates`, `ticker.FuncFormatter` and similar classes for control over tick positions and labels.",
+   "topic": "Matplotlib",
+   "level": "Mid"
+  },
+  {
+   "q": "Why close figures in loops?",
+   "a": "Each open figure holds memory, so call `plt.close(fig)` after saving in a loop to avoid warnings and leaks.",
+   "topic": "Matplotlib",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you save publication-quality figures?",
+   "a": "Use `fig.savefig('f.png', dpi=300, bbox_inches='tight')` or vector formats like PDF or SVG for crisp scaling.",
+   "topic": "Matplotlib",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create animations?",
+   "a": "Use `matplotlib.animation.FuncAnimation` with an update function and save with a writer such as ffmpeg or Pillow, updating artists in place rather than redrawing.",
+   "topic": "Matplotlib",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between ax.plot and ax.scatter for performance and features?",
+   "a": "`plot` draws one artist for many points and is faster, while `scatter` supports per-point size and colour but is heavier for large datasets.",
+   "topic": "Matplotlib",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plot millions of points?",
+   "a": "Aggregate first with `hexbin`, 2D histograms or Datashader, rasterise artists with `rasterized=True`, or downsample, since each artist costs memory and render time.",
+   "topic": "Matplotlib",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between figure-level and axes-level Seaborn functions?",
+   "a": "Figure-level ones such as `relplot` and `catplot` create their own figure and facets, while axes-level ones such as `scatterplot` draw on a supplied `ax`.",
+   "topic": "Seaborn",
+   "level": "Mid"
+  },
+  {
+   "q": "What does seaborn do with tidy data?",
+   "a": "It expects long-form data where each row is an observation, and maps columns to `x`, `y`, `hue`, `col` for automatic grouping and aggregation.",
+   "topic": "Seaborn",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you show distributions with Seaborn?",
+   "a": "Use `histplot`, `kdeplot`, `ecdfplot`, `boxplot`, `violinplot` or `stripplot`, choosing based on sample size; combine points with boxes to avoid hiding data.",
+   "topic": "Seaborn",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pairplot or PairGrid for?",
+   "a": "It draws a matrix of pairwise relationships and marginal distributions across numeric columns, a quick overview for exploratory analysis.",
+   "topic": "Seaborn",
+   "level": "Mid"
+  },
+  {
+   "q": "What does seaborn's default error bar represent?",
+   "a": "Line plots show the mean with a bootstrapped 95 percent confidence interval by default; the `errorbar` parameter changes this to SD, SE or percentile intervals.",
+   "topic": "Seaborn",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does scipy.stats offer?",
+   "a": "Probability distributions with `pdf`, `cdf`, `ppf` and `rvs` methods, plus hypothesis tests, descriptive statistics and fitting.",
+   "topic": "SciPy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run a t-test and interpret it?",
+   "a": "`scipy.stats.ttest_ind(a, b, equal_var=False)` returns a statistic and p-value; the p-value is the probability of data this extreme under the null hypothesis, not the probability the null is true.",
+   "topic": "SciPy",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use a Mann-Whitney U test instead of a t-test?",
+   "a": "When data are skewed, ordinal or have small samples that violate normality, since it compares ranks without assuming a distribution.",
+   "topic": "SciPy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you fit a distribution to data?",
+   "a": "Call `dist.fit(data)` to estimate parameters by maximum likelihood, then check with a Q-Q plot (`probplot`) or a goodness-of-fit test such as `kstest`.",
+   "topic": "SciPy",
+   "level": "Mid"
+  },
+  {
+   "q": "How does scipy.optimize.minimize work and how do you pick a method?",
+   "a": "It minimises a scalar function from a starting point; use BFGS or L-BFGS-B for smooth problems, `bounds` with L-BFGS-B or SLSQP for constraints, and Nelder-Mead when no gradient exists.",
+   "topic": "SciPy",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does optimisation depend on the starting point and how do you mitigate that?",
+   "a": "Non-convex objectives have local minima, so use multiple starts, `basinhopping` or `differential_evolution` for global search.",
+   "topic": "SciPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do curve_fit and least_squares do?",
+   "a": "`curve_fit` fits parameters of a model function to data via non-linear least squares and returns the covariance matrix; `least_squares` offers robust losses and bounds.",
+   "topic": "SciPy",
+   "level": "Mid"
+  },
+  {
+   "q": "What sparse formats exist and how do they differ?",
+   "a": "COO is good for construction, CSR for fast row slicing and matrix-vector products, CSC for column operations, and LIL or DOK for incremental edits.",
+   "topic": "SciPy",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are sparse matrices not just smaller dense arrays?",
+   "a": "Many NumPy operations densify them, element-wise assignment is slow in CSR, and operations like `A + 1` destroy sparsity, so use sparse-aware functions.",
+   "topic": "SciPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do scipy.sparse.linalg solvers differ from dense ones?",
+   "a": "They offer iterative methods like `cg`, `gmres` and `spsolve`, plus `eigsh` for a few eigenvalues, scaling to systems too large for dense decomposition.",
+   "topic": "SciPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you apply multiple-testing corrections?",
+   "a": "Use `scipy.stats.false_discovery_control` or statsmodels' `multipletests` to adjust p-values (Bonferroni, Benjamini-Hochberg) when running many tests.",
+   "topic": "SciPy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Polars differ architecturally from pandas?",
+   "a": "Polars is written in Rust on Apache Arrow memory, uses multi-threaded execution, has no row index, and offers lazy evaluation with a query optimiser.",
+   "topic": "Polars",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Polars expression API?",
+   "a": "Operations are expressed as `pl.col('a')` expressions inside `select`, `with_columns`, `filter` and `group_by`, which Polars can optimise and parallelise.",
+   "topic": "Polars",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lazy evaluation in Polars?",
+   "a": "`scan_csv(...)` and `.lazy()` build a query plan, applying predicate and projection pushdown, and nothing runs until `.collect()`.",
+   "topic": "Polars",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you stay with pandas instead of Polars?",
+   "a": "When you rely on the broad ecosystem integrations (scikit-learn, statsmodels, plotting), index-based semantics or small interactive data, though conversion with `to_pandas` is easy.",
+   "topic": "Polars",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you convert between pandas, Polars and NumPy?",
+   "a": "Use `pl.from_pandas(df)`, `pl_df.to_pandas()` and `to_numpy()`; Arrow-backed conversion can avoid copying in many cases.",
+   "topic": "Polars",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does df.sort_values('a') not change df?",
+   "a": "Most pandas methods return a new object instead of modifying in place, so assign the result (`df = df.sort_values('a')`) or chain it.",
+   "topic": "Pitfalls",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is looping over rows with iterrows slow and lossy?",
+   "a": "It builds a Series per row (upcasting dtypes) in Python; prefer vectorised ops or `itertuples` which is faster and preserves types better.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does comparing with NaN fail?",
+   "a": "`NaN != NaN` by IEEE rules, so use `isna()`, `notna()` or `np.isnan` rather than `== np.nan`.",
+   "topic": "Pitfalls",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when you use inplace=True?",
+   "a": "It rarely saves memory or time and is discouraged by pandas developers; assign the returned object instead, which also enables chaining.",
+   "topic": "Pitfalls",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can float columns silently change with an int and NaN?",
+   "a": "An integer column that gains NaN is converted to float64, losing exact large-integer precision; use nullable `Int64` instead.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you avoid memory blowups with object columns?",
+   "a": "Convert repeated strings to `category`, use Arrow strings, downcast numerics with `pd.to_numeric(downcast=...)` and read only needed columns.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "Why shouldn't you use floats for money?",
+   "a": "Binary floating point cannot represent many decimals exactly, so use integer cents or `decimal.Decimal` for currency.",
+   "topic": "Pitfalls",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can random seeds and parallelism cause irreproducible results?",
+   "a": "Unseeded generators, thread-order-dependent float sums and unspecified sort stability can vary results, so seed generators and fix library versions.",
+   "topic": "Pitfalls",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might a plot differ between runs in a script and in a notebook?",
+   "a": "Notebooks use inline backends and persistent state, while scripts need `plt.show()` and a suitable backend; the OO API with explicit figures avoids state leakage.",
+   "topic": "Pitfalls",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good way to validate a data pipeline step?",
+   "a": "Assert shapes, dtypes, key uniqueness and null counts after each transformation, and compare row counts before and after merges.",
+   "topic": "Pitfalls",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can Numba accelerate numerical loops?",
+   "a": "`@numba.njit` compiles Python functions using NumPy arrays to machine code via LLVM, giving large speedups for explicit loops; unsupported Python features must be avoided.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the cost of temporaries in NumPy expressions?",
+   "a": "`a*b + c` allocates intermediate arrays, so use `out=` or in-place ops, `numexpr` or `np.einsum` to reduce memory traffic.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Dask scale pandas and NumPy workflows?",
+   "a": "Dask partitions data into chunks processed lazily in parallel, offering pandas-like and array APIs for out-of-core or multi-machine computation.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Parquet usually better than CSV for analytics?",
+   "a": "It is columnar, compressed, typed and supports column pruning, so reads are faster and smaller with no dtype guessing.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you profile where a pandas pipeline spends time and memory?",
+   "a": "Use `%timeit`, `line_profiler`, `memory_profiler`or `tracemalloc` on individual steps, and inspect `df.memory_usage(deep=True)` before and after changes.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does NumPy use BLAS and why does thread count matter?",
+   "a": "Linear algebra calls into optimised BLAS/LAPACK libraries that may use multiple threads; oversubscription with multiprocessing can slow things, so limit with `OMP_NUM_THREADS`.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between %timeit and time.time?",
+   "a": "`%timeit` runs the code repeatedly and reports statistics, avoiding noise from a single measurement.",
+   "topic": "Performance",
+   "level": "Beginner"
+  }
+ ]
+}

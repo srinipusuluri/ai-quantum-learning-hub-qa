@@ -1,0 +1,1206 @@
+{
+ "title": "Salesforce Forward Deployed Engineer (FDE) Interview — 200 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What does a Forward Deployed Engineer do on a customer engagement?",
+   "a": "An FDE works directly with a customer to turn a business problem into a working solution on the platform, rather than only advising from a distance. That usually means discovery, prototyping, building and integrating, and getting the result into production. They act as the link between customer stakeholders and product or engineering teams, feeding back what the field learns. Exact responsibilities vary by team, so confirm scope with the hiring team.",
+   "topic": "FDE Role and Engagements",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is an FDE different from a traditional consultant or a support engineer?",
+   "a": "A consultant often focuses on advice, design documents and configuration, and a support engineer reacts to defects. An FDE is expected to write real code, build prototypes and ship working software in the customer's environment while staying close to the business outcome. The role is hands-on and outcome-driven, with a feedback loop to product teams. In an interview, stress that you can both talk to executives and debug an Apex or integration issue.",
+   "topic": "FDE Role and Engagements",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you run discovery for a new Agentforce use case?",
+   "a": "I start with the business process and pain point, not the technology: who the users are, what they do today, volumes, cost and error rates. Then I map the systems and data the process touches, including who owns them and what access is possible. I check data quality and security constraints early because they decide feasibility. I finish by agreeing a narrow first use case, measurable success criteria and the risks, and write these down for the customer to confirm.",
+   "topic": "FDE Role and Engagements",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer says 'we want an AI agent' but has no defined use case. What do you do?",
+   "a": "I steer the conversation to concrete workflows by asking where staff spend repetitive time or where customers wait. I rank candidates by value, data readiness, risk and how well-bounded the task is. Then I propose one or two small candidates and a quick prototype so the discussion is about something tangible. Choosing an AI agent first and a problem second is a common failure pattern, so I avoid it.",
+   "topic": "FDE Role and Engagements",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define success metrics before building an agent or automation?",
+   "a": "I agree baseline numbers first, such as handle time, case deflection, first-contact resolution, conversion or hours saved. Then I set target improvements and a way to measure them, using Salesforce reports or session data. I also define quality and safety measures, like escalation rate and incorrect-answer rate. Without a baseline, the customer cannot tell whether the project worked.",
+   "topic": "FDE Role and Engagements",
+   "level": "Mid"
+  },
+  {
+   "q": "What artifacts would you produce during a delivery engagement?",
+   "a": "Typical artifacts include a short scope or problem statement, an architecture sketch, a data and integration map, a backlog with acceptance criteria, and test evidence. Working code and metadata live in source control with deployment instructions. I also keep a decision log and a risk list. The goal is to keep the customer informed and make the work understandable by their own team later.",
+   "topic": "FDE Role and Engagements",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between a quick pilot and a full rollout?",
+   "a": "I use a pilot when the value is uncertain, the data is unproven or the risk is high. A pilot has a narrow user group, a limited set of tasks, clear exit criteria and a plan for what happens afterwards. I move to a broader rollout only when the success metrics, security review and support model are ready. A pilot that has no defined decision point tends to linger without a result.",
+   "topic": "FDE Role and Engagements",
+   "level": "Mid"
+  },
+  {
+   "q": "Midway through an engagement you find the customer's data is far messier than described. How do you respond?",
+   "a": "I show the evidence early, with specific examples and the effect on the use case, rather than quietly working around it. Then I offer options: narrow the scope to clean data, add a cleansing or deduplication step, or pause the AI work while the data is fixed. I reset the timeline and expectations with the sponsor in writing. Hiding the issue leads to poor agent answers and a loss of trust.",
+   "topic": "FDE Role and Engagements",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you plan the handoff so the customer team can own the solution?",
+   "a": "I involve their admins and developers from the start so they build understanding during the work, not at the end. I leave documentation, runbooks, a test suite, and a deployment pipeline they can run. We do walkthrough sessions and a period where they make changes while I review. I confirm who owns monitoring, incident response and future enhancements before I leave.",
+   "topic": "FDE Role and Engagements",
+   "level": "Mid"
+  },
+  {
+   "q": "Two senior stakeholders at the customer disagree on priorities. How do you handle it?",
+   "a": "I avoid choosing sides and bring the disagreement into the open with data on value, effort and risk for each option. I ask the executive sponsor, or agree a decision forum, to make the call and record it. Where possible I find a sequencing that delivers a visible win for both. I document the decision so scope does not quietly drift.",
+   "topic": "FDE Role and Engagements",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you explain the limits of AI to non-technical executives?",
+   "a": "I use plain language and examples: the agent is good at defined tasks with good data, but it can be wrong, so we put guardrails, testing and human escalation around it. I show a live demo including a failure and how it is handled. I frame results as probabilities and monitored behavior, not guarantees. Being honest here builds credibility and prevents unrealistic expectations.",
+   "topic": "FDE Role and Engagements",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you push back on a customer request, and how do you decide between configuration, low-code and custom code?",
+   "a": "I push back when a request adds risk or technical debt with little value, such as custom code that a standard feature already covers. My default order is standard configuration, then Flow, then Apex or LWC, because lower-code choices are easier for the customer to maintain. I choose code when needs exceed Flow, such as complex logic, performance or testability. I explain the trade-off and the maintenance cost so the customer makes an informed decision.",
+   "topic": "FDE Role and Engagements",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between standard and custom objects in Salesforce?",
+   "a": "Standard objects, such as Account, Contact and Opportunity, ship with the platform and have built-in behavior. Custom objects are created by the customer and have the __c suffix. Both support custom fields, relationships, page layouts and security settings. Standard objects have some behaviors and limits that custom objects do not, so check the documentation for specifics.",
+   "topic": "Platform Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a lookup and a master-detail relationship?",
+   "a": "A lookup is a loose relationship in which the child can exist without a parent and has its own owner and sharing. A master-detail is tight: the child inherits sharing and ownership from the parent, is deleted with it, and requires the parent. Master-detail enables roll-up summary fields. I choose master-detail when the child has no meaning without the parent.",
+   "topic": "Platform Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use a junction object?",
+   "a": "A junction object models a many-to-many relationship, for example Students and Courses with an Enrollment object. It has two master-detail (or lookup) relationships, one to each parent. The junction object can also hold attributes of the relationship, such as enrollment date. It is also the way to report across both parents.",
+   "topic": "Platform Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a profile and a permission set?",
+   "a": "A profile is assigned to each user and gives a baseline of permissions plus settings like default apps and login hours. A permission set adds permissions on top and can be assigned to many users in combinations. Salesforce guidance favors minimal profiles with permission sets and permission set groups, and has been moving away from permissions on profiles; check current Salesforce documentation for the latest direction. This keeps access easier to manage and audit.",
+   "topic": "Platform Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are permission set groups and why use them?",
+   "a": "A permission set group bundles several permission sets into one assignable unit that maps to a job function. Admins assign the group instead of many individual sets. Muting permission sets can remove specific permissions from the group's combined result. This reduces assignment mistakes and makes role-based access easier to reason about.",
+   "topic": "Platform Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What does organization-wide default (OWD) do?",
+   "a": "OWD sets the baseline record access for each object, such as Private, Public Read Only or Public Read/Write. It is the most restrictive level; other features can only open access up from it. The best practice is to set OWD to the most restrictive that the business needs, then open up with other tools. Setting it too open early is hard to reverse.",
+   "topic": "Platform Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can access be opened beyond the OWD?",
+   "a": "Options include the role hierarchy, sharing rules (criteria- or owner-based), manual sharing, teams, territory management and Apex managed sharing. Each adds access for particular users or groups. The 'View All' and 'Modify All' permissions bypass sharing for an object. I use the least powerful option that meets the requirement and record why.",
+   "topic": "Platform Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do object permissions, field-level security and sharing differ, and how do you enforce them in Apex?",
+   "a": "Object permissions say whether a user can create, read, edit or delete a type of record; FLS controls individual fields; sharing controls which records. Apex by default runs in system mode, ignoring object and field permissions, and 'with sharing' only enforces record sharing. To enforce user permissions I use WITH USER_MODE in SOQL and DML, or Security.stripInaccessible and schema checks. I use the options that are current per Salesforce documentation.",
+   "topic": "Platform Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-tenancy and why does Salesforce have governor limits?",
+   "a": "Multi-tenancy means many customers share the same infrastructure and platform resources while their data and configuration stay isolated. Governor limits stop any one tenant's code from using too many shared resources. They apply per transaction to things like SOQL queries, DML statements and CPU time. This makes bulkification and efficient design a requirement, not an option.",
+   "topic": "Platform Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name several governor limits and how you design around them.",
+   "a": "Common limits cover the number of SOQL queries, DML statements, query rows, heap size, CPU time and callouts in a single transaction. I design around them by bulkifying, querying once outside loops, using maps, and moving heavy work to asynchronous Apex. I avoid recalling exact numbers from memory because they differ by context and change; check current Salesforce documentation. The key is building to the pattern, not the number.",
+   "topic": "Platform Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data skew and why does it matter?",
+   "a": "Data skew occurs when a large number of child records point to one parent (lookup skew), or one user owns a very large number of records (ownership skew). It can cause record locking, slow sharing recalculation and failed concurrent updates. Mitigations include distributing records across several parents or owners, using integration users carefully, and avoiding role changes during large loads. It is mainly seen in large data volume orgs.",
+   "topic": "Platform Fundamentals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What techniques help queries perform on large data volumes?",
+   "a": "I write selective queries with filters on indexed fields such as the Id, lookup fields or External ID fields, and avoid leading wildcards and negative filters. I can request custom indexes from Salesforce support and consider skinny tables where appropriate. For large extracts, Bulk API or batch Apex is better than synchronous queries. I check query plans using the Query Plan tool and confirm details in current documentation.",
+   "topic": "Platform Fundamentals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do formula fields, roll-up summary fields and Flow compare for calculated values?",
+   "a": "A formula field computes a value at read time from the same record or related parents and stores nothing. A roll-up summary field aggregates child records but only on master-detail relationships. For lookups, you can use Flow, Apex or declarative lookup rollup tools. I choose formulas for reads, roll-ups for simple aggregation, and Flow or Apex when logic is conditional or the relationship is a lookup.",
+   "topic": "Platform Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Apex trigger and what contexts are available?",
+   "a": "A trigger is Apex that runs before or after a record is inserted, updated, deleted or undeleted. Before triggers can change the record values without extra DML; after triggers see the saved record Id and are used for related-record work. Trigger.new, Trigger.old, Trigger.newMap and Trigger.oldMap give access to the records. Triggers always receive a list, up to 200 records per chunk.",
+   "topic": "Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is bulkification and why does it matter?",
+   "a": "Bulkification means writing code that handles many records at once instead of one at a time. Triggers can receive up to 200 records in a batch, and data loads or integrations commonly cause this. In practice this means collecting Ids into sets, querying once into a map, and doing DML on a list outside loops. Non-bulkified code hits governor limits as soon as volume grows.",
+   "topic": "Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the trigger handler pattern and why prefer one trigger per object?",
+   "a": "The pattern keeps the trigger file thin and delegates to a handler class that has methods per context. One trigger per object avoids unpredictable ordering between several triggers on the same event. Handlers make logic testable and allow bypass switches and recursion control. Frameworks exist, but the principle matters more than any one framework.",
+   "topic": "Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the differences between @future, Queueable, Batch and Scheduled Apex?",
+   "a": "@future is a simple fire-and-forget method that takes only primitive parameters. Queueable accepts complex types, returns a job Id, and can be chained. Batch Apex processes large record sets in chunks with its own limits per chunk. Scheduled Apex runs a class at set times, and often kicks off a batch or queueable. Check current Salesforce documentation for the concurrency and queue limits.",
+   "topic": "Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Queueable generally preferred over @future?",
+   "a": "Queueable supports non-primitive parameters, lets you monitor the job with its Id, and can chain another job when the first finishes. It is easier to test and extend, and it can implement Database.AllowsCallouts for callouts. @future has restrictions such as no chaining of futures and primitive-only arguments. For new code Queueable is the usual choice.",
+   "topic": "Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Batch Apex work and when would you use Database.Stateful?",
+   "a": "A batch class implements start, execute and finish. start returns the records (a QueryLocator or iterable), execute runs on each chunk with fresh governor limits, and finish does cleanup or notification. Instance variables are not retained between chunks unless the class implements Database.Stateful, which I use for counters or error aggregation. I choose the scope size to balance throughput and limit safety.",
+   "topic": "Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between SOQL and SOSL?",
+   "a": "SOQL queries records of one object, plus related objects via relationships, with precise filters and ordering. SOSL searches text across multiple objects and fields at once, and returns lists of results by object. I use SOQL when I know the object and criteria, and SOSL for keyword-style search. Both are subject to governor limits.",
+   "topic": "Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write efficient SOQL and avoid common mistakes?",
+   "a": "I keep queries out of loops, select only fields needed, use filters that are selective, and use relationship queries (parent-to-child subqueries and child-to-parent dot notation) to avoid extra queries. Aggregate queries with GROUP BY reduce rows processed. Bind variables prevent injection and I use WITH USER_MODE where user permissions matter. I check the query plan for big objects.",
+   "topic": "Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you need to know about writing Apex tests and the coverage requirement?",
+   "a": "Tests are annotated with @isTest, create their own data, and use System.assert statements to verify behavior, not only to reach coverage. Production deployments require a minimum overall coverage, and each trigger needs some coverage; check current Salesforce documentation for the exact thresholds. Meaningful tests cover positive, negative, bulk and permission cases. Coverage percentage is a minimum, not a measure of quality.",
+   "topic": "Apex",
+   "level": "Beginner"
+  },
+  {
+   "q": "What practices do you follow for test data?",
+   "a": "I avoid @SeeAllData=true and create data using a test data factory class so tests are independent of the org. @testSetup methods create shared data once per class. I use System.runAs to test as different users and Test.startTest/stopTest to isolate limits and force asynchronous work to run. Mocks via HttpCalloutMock cover callouts.",
+   "topic": "Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the order of execution when a record is saved.",
+   "a": "At a high level: system validations, before-save flows, before triggers, custom validation, duplicate rules, the record is saved but not committed, after triggers, assignment and similar rules, after-save flows and roll-up updates, then commit and post-commit work such as emails and async jobs. The exact sequence has many detailed steps and can change, so check the current Salesforce documentation for the 'Triggers and Order of Execution' topic. Knowing this helps explain surprises where a field update fires another trigger.",
+   "topic": "Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle recursion and the interaction between triggers, flows and processes?",
+   "a": "Field updates can re-fire triggers and flows, so I use static variables or a handler that tracks processed record Ids, and compare old and new values to run logic only on real changes. Having logic in both a flow and a trigger on the same object makes the order and limits hard to reason about, so I prefer one automation tool per object where possible. I document the automation inventory and test bulk scenarios end to end.",
+   "topic": "Apex",
+   "level": "Advanced"
+  },
+  {
+   "q": "A production job fails with 'Too many SOQL queries: 101' or a CPU timeout. How do you diagnose and fix it?",
+   "a": "I reproduce it with debug logs or a limits summary to see which transaction consumes queries or CPU, including the effect of flows and other triggers on the same save. Then I fix the root cause: remove queries from loops, cache results in maps, make logic selective, and move heavy work to async. I add a bulk test that would have caught it. Increasing batch size or ignoring the error is not a fix.",
+   "topic": "Apex",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Lightning Web Components and how does it differ from Aura?",
+   "a": "LWC is Salesforce's modern component framework based on web standards such as ES modules, custom elements and shadow DOM. Aura is the older proprietary framework. LWC generally has better performance and aligns with standard JavaScript skills. Existing Aura components keep working and can coexist with LWC, so awareness of both is useful for legacy orgs.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do @api, @wire and tracked properties mean in LWC?",
+   "a": "@api makes a property or method public so a parent or the page configuration can set it. @wire connects a property or function to a data source such as an Apex method or a Lightning Data Service adapter, giving reactive data. Class fields are reactive for reassignment by default in modern LWC, and @track is needed mainly for deeper object or array mutation in older patterns. Check current documentation for the latest reactivity rules.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you use wire versus an imperative Apex call?",
+   "a": "Wire is declarative and reactive, ideal for reading data that should refresh when parameters change, and it needs the Apex method to be cacheable=true. Imperative calls are used for actions such as creating records or when you need control over timing. Cacheable methods cannot perform DML. After a DML change, I refresh data using refreshApex or the data service.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "How do LWC components communicate with each other?",
+   "a": "Parents pass data down using public @api properties; children send data up using custom events dispatched with CustomEvent. For components that are not related in the DOM, Lightning Message Service allows publish-subscribe across the page. I keep events small and named clearly. Avoid reaching into another component's DOM.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Lightning Data Service and why use it?",
+   "a": "LDS provides data access for components without writing Apex, using base components like lightning-record-form and adapters such as getRecord. It caches data, shares it across components and respects field-level security and sharing. This reduces code and keeps components consistent. I fall back to Apex when queries are complex or need server logic.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a record-triggered flow and what is the difference between before-save and after-save?",
+   "a": "A record-triggered flow runs when a record is created, updated or deleted. Before-save flows update fields on the triggering record very quickly without extra DML, so they suit simple field defaults and calculations. After-save flows can create or update related records, call actions and send notifications. I use before-save where possible for performance.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a screen flow and an autolaunched flow?",
+   "a": "A screen flow presents screens to a user and collects input, and can be embedded in pages or actions. An autolaunched flow has no UI and is started by a trigger, another flow, a process or Apex. Autolaunched flows are also commonly used for reusable logic, including as actions for agents. Choose by whether a human interaction is needed.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between Flow and Apex?",
+   "a": "I start with Flow for straightforward automation, as it is faster to build and maintain by admins. I move to Apex when the logic is complex, needs strong unit testing, high performance or advanced data handling, or when Flow becomes hard to read. Hybrid designs are common, with a flow calling invocable Apex for the hard parts. The deciding factors are complexity, volume, testing needs and who will maintain it.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle errors in a flow?",
+   "a": "I add fault paths to elements that can fail, such as DML and actions, and use them to log the error, notify someone and show a clear message. I avoid silent failure. In record-triggered flows, I test with bulk records. I also store errors in a custom log object for monitoring.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use Flow Orchestrator?",
+   "a": "Flow Orchestrator is for multi-step, multi-person processes that run over time, with stages, steps assigned to users or other flows, and waiting on completion. An example is a customer onboarding process with tasks across departments. It is not needed for a simple single-transaction automation. Check current documentation for supported features and limits.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test LWC and what security aspects matter?",
+   "a": "I use Jest unit tests with the Salesforce LWC test utilities, mocking wire adapters and Apex calls, and cover rendering, events and error states. For security I rely on platform controls: Lightning Web Security or Locker (check current documentation), respect FLS in Apex that the component calls, and avoid inserting unsanitized HTML. Accessibility checks are also part of quality.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Advanced"
+  },
+  {
+   "q": "What performance practices matter for record-triggered flows at scale?",
+   "a": "I keep entry criteria tight so the flow runs only when needed, use before-save for same-record updates, and avoid DML or queries inside loops by using collections. I use one flow per object and event where practical for clearer ordering. I load-test with bulk updates and check limit usage. When flows get heavy, I move logic to Apex or async paths.",
+   "topic": "LWC, Aura and Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between REST and SOAP APIs in Salesforce?",
+   "a": "REST API is lightweight and uses HTTP with JSON, which suits mobile and web integrations. SOAP API uses XML with a WSDL contract and is often used by older enterprise tools. Both support standard CRUD and queries. I choose REST by default unless the other system requires SOAP.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Named Credential and why use it?",
+   "a": "A Named Credential stores the endpoint and authentication details for an external service, so Apex and Flow callouts reference a name, not hardcoded URLs and secrets. This allows secrets to be managed outside code and changed per environment. It also handles authentication such as OAuth. The setup model has evolved, so check current Salesforce documentation for external credentials.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which OAuth flows are common in Salesforce integrations and when would you use each?",
+   "a": "Web server (authorization code) flow is for apps where a user logs in and approves access. JWT bearer flow is for server-to-server integrations without user interaction, using a certificate. Client credentials flow suits service integrations using a designated run-as user. Device and other flows exist for specific cases. I pick the most restricted option with the lowest operational risk.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a connected app (or external client app) and what should you configure?",
+   "a": "It registers an external application with Salesforce so it can use OAuth to access data. I set scopes to the minimum needed, define callback URLs, and restrict who can use it with profiles or permission sets and IP rules. Rotating secrets and certificates is part of lifecycle management. Salesforce is evolving this area, so check current Salesforce documentation for external client apps.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Platform Events and Change Data Capture?",
+   "a": "Platform Events are custom messages you define and publish for event-driven integration. Change Data Capture publishes events automatically when records are created, updated, deleted or undeleted, containing the changed fields. Use CDC to keep external systems in sync with data changes, and platform events for business events not tied to a record change. Both support subscribers via triggers, flows or external clients.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do replay and delivery guarantees work for platform events?",
+   "a": "Subscribers can use a replay ID to resume from a point after a disconnect, within the event retention window. Delivery should be treated as at-least-once, so subscribers must be idempotent. Ordering and publish-after-commit behavior depend on the event's settings. Check current documentation for retention periods, limits and the Pub/Sub API.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use Bulk API 2.0?",
+   "a": "Bulk API is for loading or extracting large volumes of records asynchronously, as jobs that Salesforce processes in the background. It is more efficient than many REST calls for hundreds of thousands of records or more. I monitor job status and handle partial failures from the result files. For small, real-time operations, REST is better.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What are External Services and how do they compare with Apex callouts?",
+   "a": "External Services let you import an OpenAPI specification so Flow and other tools can call the API declaratively as actions. Apex callouts give full control over requests, parsing and error handling. I use External Services for straightforward APIs with admin-friendly maintenance and Apex when I need complex logic. Both should authenticate through Named Credentials.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MuleSoft and where does it fit with Salesforce?",
+   "a": "MuleSoft is an integration and API management platform, owned by Salesforce, used to connect systems through reusable APIs. It follows an API-led approach with system, process and experience layers. It is a good fit when many systems need to be integrated, with governance and monitoring. For one simple point-to-point connection, native tools may be enough.",
+   "topic": "Integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design an inbound sync from an ERP so it is safe to retry and not create duplicates.",
+   "a": "I add an External ID field on the Salesforce object that holds the ERP key, and use upsert so repeats update the same record. I make the process idempotent, log each message, and use a dead-letter or retry queue for failures. I plan for ordering and for partial failures with Bulk API results. I also define how conflicts are resolved when both systems can change a field.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What limitations apply to callouts from Apex, and how do you work around them?",
+   "a": "Callouts cannot occur after uncommitted DML in the same transaction, they have timeout and count limits, and they cannot be done from some contexts such as triggers directly. The usual workaround is to enqueue a Queueable that implements Database.AllowsCallouts, or use Platform Events. Tests need HttpCalloutMock. Check current documentation for the specific limits.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you reduce the number of API calls for a multi-record operation?",
+   "a": "Composite API allows several requests in one call, and sObject Collections handle multiple records in one request. Bulk API is best for very large volumes. Using these reduces round trips and API consumption. I also avoid polling by using events, such as CDC or Platform Events.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an External ID and how does upsert use it?",
+   "a": "An External ID is a custom field marked as unique-capable and indexed, used to hold an identifier from another system. Upsert matches on this field: if the value exists it updates, otherwise it inserts. This removes the need to look up Salesforce Ids first. I mark it unique where the source key is unique.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "Walk me through how you would design an agent that answers order status questions.",
+   "a": "I define a narrow topic for order inquiries, with instructions that say what is in scope and what to do when the order is not found. I back it with an action, such as a flow or Apex that looks up the order with the customer's identity verified first. I ground the answer in the returned data instead of letting the model guess. I add escalation for refunds or disputes and test with varied phrasings, including bad inputs.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid overlapping topics in an agent?",
+   "a": "I write each topic's description around a clear, distinct job and say what it does not cover. Overlapping descriptions cause the wrong topic to be picked, so I review them together and test with ambiguous utterances. If two topics keep colliding, I merge them or add routing instructions. I keep the number of topics small enough to stay precise.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the building blocks of an Agentforce agent?",
+   "a": "An agent has an overall role and instructions, topics that group related jobs, and actions that do the work such as running a flow, Apex or a prompt template. The reasoning engine selects a topic and actions based on the conversation. Channels and the agent user define where it runs and what it can access. Exact names and options may change, so check current Salesforce documentation.",
+   "topic": "Agentforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "Two actions have similar descriptions and the agent keeps choosing the wrong one. How do you fix it?",
+   "a": "I rewrite the action names and descriptions to state exactly when each should be used and what inputs it needs, including contrasts. I check that inputs and outputs are clear and that instructions don't conflict. Then I add test cases for the confusing utterances and rerun them. If they remain ambiguous, I merge the actions or put the choice into deterministic logic.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "At a high level, how does the agent reasoning loop work, and what should you not claim about it?",
+   "a": "The reasoning engine interprets the user's request, picks a topic, decides which actions to run, uses their results and responds, repeating until the request is handled. I would explain it as an LLM-driven plan-and-act loop constrained by topics, instructions and permissions. I would not claim specifics about internal model architecture or guaranteed determinism. Behavior is probabilistic, so testing and guardrails are essential.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "When do you use a prompt template versus agent topics and actions?",
+   "a": "A prompt template is suited to a single, well-defined generation task such as summarizing a case or drafting an email, with merge fields grounding the data. Topics and actions are for multi-step, conversational work that selects tools. A prompt template can also be an action an agent invokes. I choose by whether the task is one-shot generation or an interactive workflow.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give an agent the right record context when it calls an action?",
+   "a": "I define action inputs so the agent can pass identifiers or fields collected in the conversation, or bring context from the page, session variables or the verified user. The flow or Apex then queries data itself using those inputs. I avoid passing large data blobs through the model when the action can fetch what it needs. I also validate inputs, because the model may supply wrong values.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a test strategy for an agent?",
+   "a": "I build a suite of utterances with the expected topic, action and response qualities, covering happy paths, ambiguous cases, out-of-scope requests, and adversarial inputs. I run it after each change to catch regressions, using the Salesforce testing tools for agents where available. I review failures in the conversation trace and fix instructions or actions. Check current Salesforce documentation for the testing features.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "A refund process needs approvals and exact rules. How do you combine deterministic logic with an agent?",
+   "a": "I put the policy and calculations in Flow or Apex so they always run the same way, and let the agent handle the conversation: gathering details, calling the action, explaining the result. The sensitive step uses confirmation and, where needed, human approval. This limits the model's role to language and tool selection. It makes behavior auditable and testable.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you explain the difference between Agentforce and a general-purpose chat LLM to a customer?",
+   "a": "A general LLM chat produces text from its training and the prompt, without access to your systems. An agent on Salesforce is connected to your data and can take actions through flows and Apex, within the permissions and guardrails you configure. It is also designed to run within business processes with monitoring. The value comes from grounding and actions, not just the language model.",
+   "topic": "Agentforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you think about latency and cost in an agent?",
+   "a": "Each turn can involve model calls and action calls, so more topics, long instructions and slow actions all add time. I keep instructions concise, make actions fast and use cached or narrow queries. I avoid unnecessary multi-step chains where one action works. Consumption is billed, so I monitor usage and check current Salesforce documentation for pricing.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage multi-turn state and context in an agent?",
+   "a": "I use variables to store verified information, such as customer identity, and pass them between actions so the user is not asked repeatedly. I keep instructions clear about what to carry forward and what to reset when the topic changes. I test long conversations, interruptions and topic switches. Context windows are limited, so avoid piling data into the conversation.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design the handoff from an agent to a human?",
+   "a": "I define clear escalation triggers: user request, repeated failures, sensitive topics or low confidence. The handoff, usually through Omni-Channel routing, passes a summary and the transcript so the customer doesn't repeat themselves. I make sure there is an available queue, working hours handling and a fallback message. I track escalation reasons to improve the agent.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "What problem does the Einstein Trust Layer address?",
+   "a": "It sits between Salesforce applications and the large language model providers, adding protections around prompts and responses. Its functions include masking sensitive data, grounding with secure retrieval, and checking outputs, with an audit trail. The aim is to let customers use generative AI while keeping data controls. Check current Salesforce documentation for the specific features.",
+   "topic": "Trust Layer and Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does data masking work and what are its limits?",
+   "a": "Before a prompt is sent to the model, certain sensitive values such as names or identifiers are detected and replaced with placeholders, then restored in the response. Detection is based on patterns and models, so it is not guaranteed to catch everything. I therefore do not rely on masking alone; I also limit what data goes into prompts. Check documentation for what types are supported.",
+   "topic": "Trust Layer and Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What does zero data retention mean, and what should you verify before claiming it?",
+   "a": "It refers to agreements where the model provider does not store prompts and responses or use them for training. I would describe it as a contractual and architectural control and confirm the exact terms and scope for the specific models and features in current Salesforce documentation. I wouldn't promise it applies to everything, such as stored logs or the audit trail inside the customer's org.",
+   "topic": "Trust Layer and Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is grounding and how does it differ from fine-tuning?",
+   "a": "Grounding supplies the model with relevant, current data in the prompt, such as CRM records or knowledge articles, so answers are based on facts. Fine-tuning changes the model's weights using training data. Grounding is easier to keep current and respects access control at retrieval time. Most Salesforce use cases rely on grounding.",
+   "topic": "Trust Layer and Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does an agent respect the user's data permissions?",
+   "a": "Retrieval and actions run under a user context, whether the signed-in user or a designated agent user, and the sharing, FLS and object permissions of that user apply, provided the underlying code enforces them. Apex in system mode can bypass this, so I review custom code. I give the agent user only the permissions it needs. I test with different users to confirm.",
+   "topic": "Trust Layer and Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is indirect prompt injection and how do you mitigate it?",
+   "a": "It is when malicious instructions are hidden in data the agent reads, such as an email, a knowledge article or a web page, and the model follows them. Mitigations include treating retrieved content as data, restricting actions and their permissions, requiring confirmation for sensitive operations, and filtering outputs. I also use deterministic checks outside the model for high-risk actions. I test with adversarial examples.",
+   "topic": "Trust Layer and Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you use the audit trail and feedback data in a compliance review?",
+   "a": "The audit data records prompts, responses, masking and safety checks for generative requests, according to the configuration. I would show reviewers how to find a given interaction and what was sent and returned. It supports investigations and demonstrating controls. I confirm what is stored and for how long in the current documentation.",
+   "topic": "Trust Layer and Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "A security team asks, 'Will our data be used to train the model?' How do you respond?",
+   "a": "I answer with what Salesforce's documentation and contract terms state about the model providers and zero data retention, and avoid improvising. I explain the controls: masking, secure retrieval, and the audit trail. I involve the customer's account team or legal when they need contractual language. The honest answer is to point to the authoritative documents.",
+   "topic": "Trust Layer and Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you do a risk assessment for an agent that can modify data?",
+   "a": "I list each action, what it can change, who could trigger it, and the impact of a wrong decision. I apply least privilege to the agent user, add confirmation or approval for risky actions, limit field edits and log every change. I test misuse and injection scenarios and define monitoring and a kill switch. Higher-risk actions may be better handled by humans or deterministic flows.",
+   "topic": "Trust Layer and Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is toxicity detection or content filtering in this context?",
+   "a": "It checks prompts and generated responses for harmful or inappropriate content and can flag or block them according to the configuration. It reduces risk of offensive output reaching customers. It is one layer, not a complete safety system, so it is combined with instructions, testing and human review. Check current documentation for details.",
+   "topic": "Trust Layer and Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "A customer in a regulated industry asks about data residency and compliance. How do you approach it?",
+   "a": "I don't guess. I gather their specific requirements, such as regions, data types and regulations, and map them to current Salesforce documentation, trust and compliance resources, and the contract. I involve their security and legal teams and Salesforce specialists where needed. I then adjust the design, for example by limiting data used in prompts. Never assume the answer without verification.",
+   "topic": "Trust Layer and Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you test an Agentforce agent against off-topic or adversarial requests before go-live?",
+   "a": "Build a test set of realistic off-topic, ambiguous and adversarial utterances, including attempts to override instructions or reach data the user should not see. Run them against the agent in a sandbox, check that it stays in scope, declines safely and escalates where intended, and review the actions it chose to call. Add every failure back as a regression case and rerun the set after each instruction or action change. Check current Salesforce documentation for the testing tools available in your org.",
+   "topic": "Trust Layer and Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What types of sandboxes are there and how do they differ?",
+   "a": "Sandboxes include Developer, Developer Pro, Partial Copy and Full, which differ mainly in the amount of data and storage and refresh intervals. Developer types copy metadata only, while Partial and Full include data (a sample or complete). I choose based on the purpose: development, integration testing, UAT or performance testing. Check current Salesforce documentation for limits and refresh intervals.",
+   "topic": "DevOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are scratch orgs and how do they differ from sandboxes?",
+   "a": "Scratch orgs are temporary, configurable orgs created from a definition file and source, used for development and automated testing. They are disposable and short-lived, whereas sandboxes are copies of production with longer life. Scratch orgs enable a source-driven workflow with a clean state each time. They need a Dev Hub.",
+   "topic": "DevOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Salesforce CLI and what does a Salesforce DX project contain?",
+   "a": "The Salesforce CLI (sf) is the command-line tool for creating orgs, deploying and retrieving metadata, running tests and more. A DX project has sfdx-project.json defining package directories and API version, plus source in a folder structure such as force-app. It is designed to work with version control. Command names have evolved, so check current documentation.",
+   "topic": "DevOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is source tracking and when does it apply?",
+   "a": "Source tracking records differences between your local project and an org so push and pull move only changes. It works with scratch orgs and certain sandboxes where it is enabled. For orgs without tracking, you use explicit deploy and retrieve. It reduces conflicts and manual comparison.",
+   "topic": "DevOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the drawbacks of change sets compared with source-driven deployment?",
+   "a": "Change sets are manual, don't track versions, can't be easily reviewed or repeated, and only deploy between connected orgs. Some metadata is not supported. Source-driven deployment uses version control, code review and automation. Change sets can still be fine for small admin-led changes.",
+   "topic": "DevOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What are unlocked packages and when would you use them versus other approaches?",
+   "a": "Unlocked packages bundle metadata into versioned, installable units that can be upgraded and have declared dependencies. They suit customer teams building modular, version-controlled solutions. Managed packages are for ISVs distributing apps with IP protection. An org-based approach deploys metadata directly from the repo without packaging, which can be simpler for small teams.",
+   "topic": "DevOps",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe a CI/CD pipeline you would set up for a Salesforce project.",
+   "a": "On each pull request, I run a validation deploy to a sandbox or scratch org, execute Apex tests and static analysis, and optionally LWC Jest tests. Merging to the main branch deploys to the integration or UAT sandbox, then production after approval. I use quick deploy where available after a validated deployment. Secrets are stored in the CI tool, and authentication uses JWT or similar.",
+   "topic": "DevOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure branching and avoid metadata conflicts across a team?",
+   "a": "I use short-lived feature branches off a main branch with pull requests and review. Metadata files such as profiles or flows can conflict, so I keep changes small, prefer permission sets over profiles, and merge frequently. I agree on rules about who changes shared components. A clear environment-to-branch mapping avoids confusion.",
+   "topic": "DevOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage dependencies between packages or components?",
+   "a": "I document and declare dependencies in the package definition and keep the dependency graph shallow. Shared base components go into a lower-level package that others depend on. Org-level prerequisites, such as features or licenses, need to be checked in the target org. I install in the correct order and test upgrades as well as fresh installs.",
+   "topic": "DevOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do you need to consider when promoting agent and prompt metadata across orgs?",
+   "a": "The target org must have the required features and licenses enabled, and the dependencies such as flows, Apex classes, data sources and permission sets must be deployed first or together. Some configuration and data, such as knowledge content or indexes, may need to be re-created or re-synced. I run the agent tests in each environment. Check current Salesforce documentation for supported metadata types and deployment order.",
+   "topic": "DevOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do custom metadata types and custom settings help with environment configuration?",
+   "a": "They hold configuration, such as endpoints, thresholds and feature flags, outside the code so it can differ per environment. Custom metadata is deployable, so records move with the code; custom settings data usually does not. This avoids hard-coded values and makes behavior adjustable without a code change. Secrets belong in credentials, not in custom metadata.",
+   "topic": "DevOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you plan for rollback and failed deployments?",
+   "a": "I validate before deploying and keep the previous version tagged in source control, so I can redeploy it. Metadata can't always be reverted automatically; data changes and deletions need a separate plan, using destructive changes carefully. I deploy in low-traffic windows and keep a rollback checklist. Feature flags allow turning off new behavior without a redeploy.",
+   "topic": "DevOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "Walk me through the typical flow of data from a source system into Data Cloud.",
+   "a": "Data is ingested through a data stream from a connector (CRM, cloud storage, Ingestion API, streaming sources and so on) into a data lake object, which holds the raw shape of the source. You then map those fields to data model objects (DMOs) in the harmonized model. Identity resolution and unification build unified profiles on top, and downstream you create calculated insights, segments and activations. As an FDE I would sketch this flow on a whiteboard first, so the customer sees where each source lands and who owns it.",
+   "topic": "Data Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a data lake object and a data model object?",
+   "a": "A data lake object (DLO) stores ingested data in the structure of the source, so it mirrors the source system's fields. A DMO is part of the canonical, harmonized model (for example Individual or Contact Point types) that you map DLO fields into. Mapping to DMOs lets many different sources be treated consistently by segments, identity resolution and agents. Think of DLO as raw landing and DMO as the shared business vocabulary.",
+   "topic": "Data Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between batch and streaming ingestion in Data Cloud, and how do you choose?",
+   "a": "Batch ingestion loads data on a schedule or in bulk, which suits large historical loads and slowly changing data. Streaming (for example via the Ingestion API streaming or the web/mobile SDKs) delivers events in near real time for things like clicks and cart updates. I choose based on how fresh the use case needs the data: a service agent checking a live order status needs freshness, a monthly propensity score does not. Latency and processing characteristics vary, so check current Salesforce documentation.",
+   "topic": "Data Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you decide which data to bring into Data Cloud for an Agentforce use case, and which to leave out?",
+   "a": "I work backwards from the use case: what questions must the agent answer and what decisions will it make. Then I ingest only the objects and fields needed for that, plus the identifiers needed to join them. Leaving out unneeded sensitive fields reduces cost, risk and noise in retrieval. I also check ownership, quality and refresh frequency before committing, and plan to expand iteratively rather than ingesting everything up front.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how identity resolution works and how you would tune match rules.",
+   "a": "Identity resolution applies match rules to compare records from different sources (for example on email, phone, name and address) and reconcile rules to decide which attribute value wins in the unified profile. You start with high-precision rules, such as exact email match, then add fuzzy rules cautiously and review the outcome. I check consolidation rates and sample merged profiles with the business to catch false merges, which are usually more damaging than missed merges. Available match methods and settings change, so confirm in current documentation.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of over-merging profiles in identity resolution, and how do you detect and mitigate them?",
+   "a": "Over-merging combines different people into one profile, for example family members sharing an email or address. That can leak one person's data to another through an agent or a personalized message, which is a privacy incident, not just a quality issue. I detect it by reviewing profiles with unusually many source records and by sampling high-merge clusters. Mitigation is to tighten match rules, require multiple matching attributes, and test with representative messy data before activation.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a calculated insight and when would you use one rather than a segment filter?",
+   "a": "A calculated insight is a defined metric computed over Data Cloud data, such as lifetime value, number of orders in 90 days or average case resolution time, using SQL-like logic. It is reusable across segments, activations and agent context. I use one when the logic is an aggregation that many consumers need, so the definition lives in one governed place. A simple one-off attribute filter belongs in the segment itself.",
+   "topic": "Data Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do segments and activations work, and how would you explain the difference to a marketing stakeholder?",
+   "a": "A segment defines a group of unified profiles by filter criteria, and can be refreshed on a schedule or published at intervals. An activation sends that segment, with chosen attributes, to a target such as an ad platform, Marketing Cloud or file storage. In plain terms, the segment is who, and the activation is where we send them and what we tell the destination about them. I would also mention consent and data-use policies applied during activation.",
+   "topic": "Data Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is zero-copy data federation, and what trade-offs should an FDE explain to a customer?",
+   "a": "Zero-copy lets Data Cloud query data in an external platform such as a data warehouse or lake without physically copying it, and the reverse where the warehouse can access Data Cloud data. The benefits are less duplication, fresher data and a single governed source. Trade-offs include query performance and cost on the external platform, dependency on that platform's availability, and the fact that some features may behave differently on federated versus ingested data. Supported platforms and capabilities evolve, so check current documentation.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Data Cloud ground an Agentforce agent, and what would you configure?",
+   "a": "Agents are grounded by retrieving relevant structured data (profiles, orders, insights) and unstructured content (knowledge articles, documents through a search index) and passing it as context to the prompt. You expose that data through prompt templates with Data Cloud-sourced fields, retrievers, or actions that query it. I configure the data model and mappings, a search index with sensible chunking for unstructured content, and test the agent against realistic questions. Access controls on data must also be considered so grounding does not exceed what the user may see.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer's Data Cloud has duplicate unified profiles and agents give inconsistent answers. How do you diagnose it?",
+   "a": "I first confirm whether the duplication is in the source data, the mapping, or the identity resolution rules. I compare sample duplicate sets to see which identifiers fail to match (formatting differences, missing keys, different email versions) and check data stream mappings for the identifying fields. Then I adjust normalization upstream or add controlled match rules, rerun and measure the consolidation rate and a sample accuracy review. Finally I test the agent on the cases that failed originally and put monitoring on profile quality.",
+   "topic": "Data Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design the data model approach for a customer with three CRMs, an ERP and a web platform feeding Data Cloud.",
+   "a": "I would inventory each source with its keys, update frequency and owner, then define a target mapping to standard DMOs with a documented crosswalk and custom DMOs only where the standard model does not fit. Identity keys (email, loyalty ID, account number) get standardized early because they drive resolution. I would phase the rollout, starting with the one or two sources serving the first use case, and put data quality checks and ownership in place. A governance forum that decides on new fields and match rules avoids drift over time.",
+   "topic": "Data Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage cost and performance in Data Cloud as volume grows?",
+   "a": "Credits and consumption models change, so I check current documentation and pricing, but the principles are stable. Ingest only what is needed, avoid unnecessary refresh frequency, and keep calculated insights and segments purposeful rather than duplicative. I monitor consumption by feature to see what drives usage and set up review points with the customer. Using zero-copy for large, rarely used data can also avoid ingest and storage cost, if performance is acceptable.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an agent action, and name the main ways to implement one beyond the basics.",
+   "a": "An action is a capability an agent can invoke, such as looking up an order or creating a case. Common implementations are Flow, Apex, prompt templates and external calls through MuleSoft or APIs. The best choice depends on the logic: declarative flows for standard record work, Apex for complex logic, prompt templates for generation and reasoning over data. Whatever the type, the action name, description and inputs are what the agent reasons over.",
+   "topic": "Agentforce Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between Flow, Apex and a prompt template for a custom action?",
+   "a": "If it is a deterministic process using Salesforce records, such as updating a case or creating a task, I start with Flow because it is maintainable by admins. I move to Apex when logic is complex, performance-sensitive or needs fine control, or when an integration cannot be handled declaratively. A prompt template is for generating or summarizing text grounded in data, such as a draft reply. I avoid putting business rules in a prompt when they can be enforced deterministically in Flow or Apex.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you expose a legacy system's order lookup to an agent through MuleSoft?",
+   "a": "I would build a clean API in MuleSoft that returns only the order fields the agent needs, with authentication and error handling, then register it for Salesforce use, for example through an external service or invocable Apex or a Flow. The action then gets an unambiguous description and typed inputs like order number. I ensure timeouts and failure responses return something the agent can explain gracefully. Credentials stay in named credentials, not in instructions. Current integration options in Agentforce change, so check documentation.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a good topic design, and how do you avoid overlapping topics?",
+   "a": "Each topic should represent one coherent job such as order status or returns, with a clear classification description that states what is in and out of scope. Overlap confuses routing, so I write descriptions with distinct boundaries and test with ambiguous utterances. I keep the number of actions per topic modest and group related ones together. If two topics keep colliding, I merge them or sharpen the descriptions based on test results.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Give an example of weak versus strong instruction writing for an agent topic.",
+   "a": "A weak instruction is vague, like 'Help the customer with returns nicely'. A strong one states conditions and steps, for example 'If the order is within the return window, collect the order number, call the Check Return Eligibility action, and only then offer a return label; otherwise explain the policy and offer escalation'. It names actions explicitly and describes what not to do. I iterate on instructions using test transcripts, keeping them short and unambiguous.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What guardrail layers would you put around an agent that can change customer data?",
+   "a": "Layered controls: restrict the agent user's permissions to the minimum, scope topics tightly, and use deterministic Flow or Apex for validation and approvals. For high-impact actions I require explicit confirmation from the user or a human-in-the-loop step. The Trust Layer and prompt defenses help but do not replace permission design. I also log actions and review them, and test adversarial inputs before launch.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test and evaluate an agent systematically before go-live?",
+   "a": "I build a test set covering expected happy paths, ambiguous requests, out-of-scope questions, adversarial inputs and edge cases, each with expected topic, actions and outcome. I run them with the available testing tooling, review failures, adjust instructions or actions, and rerun to check for regressions. I add real conversation samples from pilots to the set over time. Success criteria such as accuracy and containment are agreed with the customer before testing starts.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What would you monitor once an agent is live?",
+   "a": "I look at conversation volume, resolution or containment rate, escalation rate and reasons, action failure rates, latency and user feedback. I review sampled transcripts for wrong topic selection, hallucinations and policy breaches. Salesforce provides observability and analytics tooling for agents, but features change, so check current documentation. I set a review cadence with the customer and feed findings back into instructions and test sets.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide which conversations an agent should never attempt and always route to a human?",
+   "a": "Define the boundaries with the business before launch: regulated advice, payments disputes, legal threats, safety or harm signals, high-value accounts and any request that needs authority the agent does not have. Encode them as topic scope limits, explicit escalation instructions and action restrictions, then test them with adversarial and edge-case conversations. Review real transcripts after go-live and tighten the list as new patterns appear. Check current Salesforce documentation for the escalation features available in your channel.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "An agent picks the wrong topic roughly 10% of the time. How do you troubleshoot and fix it?",
+   "a": "I collect failing utterances and look at what the agent selected and why using the available debugging and trace tools. Typical causes are overlapping topic descriptions, topics that are too broad, or missing coverage so the agent picks the nearest wrong one. I rewrite descriptions with clear scope boundaries, split or merge topics, and add a fallback topic for out-of-scope requests. Then I rerun the full test set to confirm improvement without regressions elsewhere.",
+   "topic": "Agentforce Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how you would deploy one agent across web chat, WhatsApp and an internal Slack channel while keeping behaviour consistent.",
+   "a": "The core agent logic, topics and actions are shared, while each channel gets its own configuration for things like formatting, session identity and verification. Channels differ in identity (anonymous web visitor versus a known WhatsApp number versus an employee in Slack), so authentication and what data is revealed must differ. I test per channel, since rich content and message length behave differently. Channel availability and setup change, so check current documentation.",
+   "topic": "Agentforce Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle an agent whose action calls an external API that is sometimes slow or down?",
+   "a": "I set sensible timeouts and design the action to return a clear failure status the agent can handle. The instructions tell the agent what to say, such as acknowledging the issue and offering a retry or escalation, rather than guessing an answer. For critical flows I add retries or circuit breaking at the integration layer, for example in MuleSoft. I monitor failure rates and alert on them.",
+   "topic": "Agentforce Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage change across agent versions in a multi-environment setup?",
+   "a": "Agent metadata, topics, actions and prompt templates should be in source control and promoted through sandboxes via the CI/CD pipeline. Changes to instructions can alter behaviour as much as code, so they should go through the same review and regression tests. I use versioning and a staged rollout, for example to a small group first, with a way to roll back. Confirm exactly which metadata types are supported in your org in current documentation.",
+   "topic": "Agentforce Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you split a single agent into multiple specialized agents, and what are the downsides?",
+   "a": "I split when topics serve different audiences, risk levels or data scopes, such as a customer-facing agent versus an employee agent, or when one agent has too many topics and routing degrades. Specialized agents allow separate permissions, testing and ownership. Downsides are handoff complexity, duplicated configuration and a more complicated user experience. I split only when the simplicity of a single agent is clearly failing.",
+   "topic": "Agentforce Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is RAG and why use it for a Salesforce agent instead of relying on the model alone?",
+   "a": "Retrieval-augmented generation retrieves relevant, authoritative content at question time and gives it to the model as context. This lets answers reflect current company knowledge and customer data instead of the model's general training. It also reduces hallucination and supports citations or source references. For Salesforce use cases, it is how an agent answers policy and product questions accurately.",
+   "topic": "RAG on Salesforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kind of content works well for unstructured retrieval in a Salesforce RAG solution?",
+   "a": "Knowledge articles, product documentation, policies, FAQ content, case resolution notes and uploaded documents like PDFs are typical. The best sources are accurate, current, well structured and owned by someone. Poorly maintained or contradictory content yields poor answers regardless of the technology. I always start with a content audit.",
+   "topic": "RAG on Salesforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is chunking and why does it matter for retrieval quality?",
+   "a": "Chunking splits documents into pieces that are indexed as separate vectors. Chunks that are too large dilute relevance and waste context; too small lose meaning. Structure-aware chunking that respects headings and sections usually helps. Data Cloud search index configuration offers options here, so check current documentation, and I tune using real test questions.",
+   "topic": "RAG on Salesforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do hybrid search and vector search differ, and when does hybrid help?",
+   "a": "Vector search finds semantically similar content, while keyword search matches exact terms. Hybrid combines the two and helps with queries containing product codes, error numbers or names where exact matches matter alongside meaning. I evaluate both on representative queries. Availability of search modes depends on the product, so check current documentation.",
+   "topic": "RAG on Salesforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you evaluate whether a RAG solution is retrieving the right content?",
+   "a": "I create a question set with known correct source documents, then check whether the retrieved chunks contain the answer, and whether the final answer is faithful to those chunks. I measure things like retrieval hit rate and manually grade a sample of answers for accuracy and citation. When failures occur, I determine if they are retrieval problems (chunking, metadata, missing content) or generation problems (prompting). Subject matter experts must be part of the grading.",
+   "topic": "RAG on Salesforce",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep a knowledge-grounded agent from exposing content a user should not see?",
+   "a": "Retrieval must respect access, so I check how the index and retriever honour permissions, and filter by metadata such as audience, product or region where needed. For restricted content I keep it out of indexes used by public-facing agents. I test with different personas to confirm that results differ appropriately. Access-control support in search features changes, so verify in current documentation.",
+   "topic": "RAG on Salesforce",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you do when the retrieved content is outdated or contradictory?",
+   "a": "That is a content governance problem, not a model problem. I set up article lifecycle ownership, review dates and retirement of old versions, and use metadata like effective date or status to filter. Instructions can tell the agent to say it is unsure when sources conflict. I report duplicates and conflicts back to the knowledge owners.",
+   "topic": "RAG on Salesforce",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a RAG pipeline for a customer with 50,000 PDFs of technical manuals across 20 product lines.",
+   "a": "I would ingest the PDFs into Data Cloud (via supported unstructured ingestion), extract and chunk them with structure awareness, and attach metadata such as product line, version and language. I would build search indexes, possibly separated or filtered by product line so retrieval stays precise, and a retriever feeding a prompt template. Then I create a test set from real support questions with expected sources, tune, and plan a refresh process as manuals update. Volume, supported file sizes and costs need verifying in current documentation.",
+   "topic": "RAG on Salesforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you combine structured customer data with unstructured knowledge in a single agent answer?",
+   "a": "The agent might retrieve the customer's product, warranty status and recent cases from structured data, and policy or troubleshooting steps from the knowledge index. A prompt template merges both into the context, with instructions on how to combine them, such as 'apply the warranty policy to this customer's dates'. Arithmetic or eligibility rules should be calculated deterministically in Flow or Apex rather than left to the model. I test cases where the two sources disagree.",
+   "topic": "RAG on Salesforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "Retrieval returns relevant passages but the agent still gives incorrect answers. What do you investigate?",
+   "a": "I would inspect the actual prompt sent, to see if the right passages are included and not truncated or buried by irrelevant ones. Then I review the instructions for conflicting guidance and check whether the question needs reasoning or calculation the model is unreliable at. Fixes include better ordering or limiting of passages, clearer instructions to answer only from sources, and moving calculation into deterministic actions. I also try a different model option if available, and verify with the test set.",
+   "topic": "RAG on Salesforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Sales Cloud do and where can AI help sales reps?",
+   "a": "Sales Cloud manages leads, accounts, contacts, opportunities, forecasting and pipeline. AI can help with lead and opportunity scoring, call and email summaries, drafting outreach and generating account briefs. Agents can also handle tasks like updating records from meeting notes. The value depends on clean CRM data and rep adoption.",
+   "topic": "Cloud Solutions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Service Cloud do and where can AI help?",
+   "a": "Service Cloud handles cases, omnichannel routing, knowledge, entitlements and contact center features. AI can deflect simple questions through agents, summarize cases, suggest replies and surface knowledge for human agents. It also helps with case classification and routing. The usual aim is faster resolution and lower cost per contact while protecting customer experience.",
+   "topic": "Cloud Solutions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Experience Cloud sites and how might an FDE use them with AI?",
+   "a": "Experience Cloud lets you build portals and sites for customers, partners or employees on Salesforce data. An FDE might embed an agent in a customer help center or partner portal to answer questions and perform self-service tasks. Identity, sharing and licensing for external users need careful design. Capabilities and licensing change, so check current documentation.",
+   "topic": "Cloud Solutions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Marketing Cloud's role compared to Data Cloud?",
+   "a": "Marketing Cloud executes campaigns and journeys across channels such as email and mobile, while Data Cloud provides the unified customer data and segments that can power them. Together, Data Cloud decides who and Marketing Cloud sends what and when. Product names and packaging have shifted over time, so check current documentation for the current offering.",
+   "topic": "Cloud Solutions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Commerce Cloud and what are common AI touchpoints in commerce?",
+   "a": "Commerce Cloud supports B2C and B2B storefronts, catalogs, carts and orders. AI touchpoints include product recommendations, search relevance, content generation for product descriptions and shopping assistants. A shopping agent needs accurate catalog, inventory and policy data to be useful. Integration with order management is usually where the hard work lives.",
+   "topic": "Cloud Solutions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you explain the difference between predictive AI and generative AI in the Salesforce context?",
+   "a": "Predictive AI uses models to score or forecast, such as likelihood to convert or churn. Generative AI creates content such as summaries, emails and answers, and agentic AI adds the ability to plan and take actions. Customers often need both: a prediction to prioritize and a generative or agent capability to act. I explain which one fits the problem rather than leading with the newest label.",
+   "topic": "Cloud Solutions",
+   "level": "Beginner"
+  },
+  {
+   "q": "A customer asks whether to start AI with Sales or Service. How do you advise?",
+   "a": "I look at data readiness, measurable pain, risk and sponsorship. Service often offers clear metrics like deflection and handle time and lots of knowledge content, but it is customer-facing, so risk is higher. Sales use cases such as summaries and drafting can be lower risk and quick to adopt internally. I recommend the one with a strong sponsor, usable data and a measurable baseline.",
+   "topic": "Cloud Solutions",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Field Service differ from Service Cloud, and where might an agent help?",
+   "a": "Field Service adds scheduling, dispatch, work orders, technician mobile apps and optimization to the case-handling side of Service. An agent might help with scheduling appointments, summarizing work order history for technicians, or surfacing repair steps from manuals. Scheduling rules and constraints must stay in the scheduling engine, not in prompts. Available agent capabilities here evolve, so check current documentation.",
+   "topic": "Cloud Solutions",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer runs Sales, Service and Marketing on separate orgs. How would you approach a single customer view and AI?",
+   "a": "Data Cloud can unify data across orgs and other systems, giving shared profiles and segments without immediately merging orgs. Agents can then be grounded in the unified data, while each org retains its process. I would assess whether consolidation is justified later by cost and complexity rather than treating it as a prerequisite. Identity keys and governance across business units are the critical early decisions.",
+   "topic": "Cloud Solutions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you position Agentforce relative to a customer's existing chatbot or third-party AI vendor?",
+   "a": "I start with the customer's goals and what is not working today, not a product pitch. Agentforce's advantages are native access to CRM data and actions, the Trust Layer and a shared platform for governance. If an existing tool does a job well, coexistence through integration is legitimate, and I explain honestly where each fits. A short proof of value on a real use case is usually more convincing than claims.",
+   "topic": "Cloud Solutions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a large data volume (LDV) situation in Salesforce, and why does it matter?",
+   "a": "LDV generally means objects with millions of records, where queries, reports, sharing recalculation and data loads can slow. It matters because poor design causes timeouts and degraded user experience. Mitigations include selective queries on indexed fields, skinny tables where supported, archiving and avoiding data skew. Thresholds and options change, so check current documentation.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data skew and what problems can it cause?",
+   "a": "Skew occurs when a very large number of child records are tied to a single parent (account skew) or owner, or many records share a lookup value. It can cause record locking and sharing recalculation slowness during loads and automation. Mitigation includes distributing records across parents or owners and sequencing loads. I look for it early in migration planning.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What questions do you ask when planning a data migration from a legacy CRM?",
+   "a": "I ask what data is truly needed, how much history, the quality and duplication level, key identifiers and relationships, and who owns validation. I also ask about cutover constraints, whether the legacy system runs in parallel, and what compliance rules govern the data. Then I plan object mapping, transformation, load order for dependencies, test loads and reconciliation reports. Not migrating everything is a valid and often wise answer.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sequence a migration load and handle relationships?",
+   "a": "I load parents before children, such as accounts before contacts and opportunities, and maintain external IDs to map legacy keys to Salesforce IDs. External ID fields let me upsert and resolve lookups without handling IDs manually. Large loads typically use the Bulk API with automation and validations considered or temporarily bypassed in a controlled way. I do full rehearsals in a sandbox and reconcile counts and samples.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle data quality issues during migration?",
+   "a": "I profile the source first for duplicates, missing values, inconsistent formats and orphan records, then agree with the business on rules for cleansing and what gets excluded. Cleansing happens in a staging area with traceable transformations and reports of rejected rows. Duplicate rules and matching are configured in Salesforce going forward. Without ownership for ongoing quality, the same issues return, so I raise that early.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs between a single org and multi-org strategy?",
+   "a": "A single org simplifies data sharing, reporting, licensing and maintenance, and suits shared customers and processes. Multi-org can help with strict data or regulatory separation, very different business units, or separate release cadences, but adds integration, duplicate customization and a fragmented customer view. I generally lean toward a single org unless a clear driver justifies separation, and Data Cloud can help unify views across orgs when needed.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for performance in Lightning pages and queries at scale?",
+   "a": "I limit components and heavy queries on a page, use selective filters on indexed fields, and cache or paginate where appropriate. Server-side, I avoid queries in loops and respect governor limits. Reports and dashboards over large objects may need filters or summarized data. I measure with tools such as debug logs and performance analysis rather than guessing.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer wants to migrate 15 years of case history to Salesforce to power an agent. What is your approach?",
+   "a": "I challenge whether all 15 years is needed: older cases are often low value and costly. I would migrate recent, relevant history, and archive the rest in a cheaper store accessible when needed, possibly federated. For agent grounding I would curate resolved cases with good notes, clean them and consider ingesting into Data Cloud rather than core objects. Privacy retention rules also determine what we are allowed to keep.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design an integration architecture where Salesforce, an ERP and a billing system must stay consistent.",
+   "a": "I would define systems of record per data domain and use an integration layer such as MuleSoft with event-driven updates where freshness matters. Idempotency, retries and dead-letter handling make the integration resilient, and reconciliation jobs catch drift. For agents, reads and writes go through well-defined APIs with clear error semantics. I document ownership so there are no conflicting writes.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "A cutover weekend is approaching and the final migration rehearsal had 3% load failures. What do you do?",
+   "a": "I analyze the failures by category to see whether they are data issues, mapping errors or system limits like locking. I fix root causes, rerun a rehearsal and set explicit exit criteria, such as a maximum failure rate and signed-off reconciliation. If the criteria are not met, I recommend postponing and explain the risk to the sponsor clearly with options. A transparent recommendation is better than going live on hope.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you architect for high-volume event processing, such as millions of IoT or web events, into Salesforce?",
+   "a": "Not all events belong in core CRM objects. I would stream events into Data Cloud or an external store built for volume, aggregate them, and only surface meaningful signals, such as threshold breaches, to CRM through platform events or records. This protects storage and limits. I validate against current platform limits and consumption costs in documentation.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a sandbox and release strategy for a program involving agents, Data Cloud and core CRM changes together?",
+   "a": "Data Cloud and agent configuration may have different sandbox support and dependencies from core metadata, so I verify what is supported where. I define environments for development, integration testing, UAT and production with a promotion pipeline and clear ordering of dependencies such as data streams before agents. Test data must be realistic but privacy-safe. I maintain a deployment runbook and rehearsal because manual steps often exist.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is your approach to a technical debt discovery in an inherited org before adding AI features?",
+   "a": "I run an assessment of customizations, automation overlaps, data quality, unused fields and integrations, and prioritize what blocks the AI use case. Conflicting flows or triggers can make agent actions unpredictable, so those get fixed first. I avoid a large cleanup program unless it is needed and agree on a scoped plan with the customer. Findings should be shown with evidence and business impact.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the success metrics for a support deflection agent?",
+   "a": "Common ones are containment or resolution rate, escalation rate, customer satisfaction, average handle time on escalated cases and cost per contact. I also track accuracy through sampled reviews, since a high deflection rate with wrong answers is a failure. Baselines must be captured before launch so improvement is credible. I agree targets with the customer up front.",
+   "topic": "Customer Scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "Walk through your approach to building a support deflection agent for a retailer.",
+   "a": "I start with analyzing top contact reasons to pick the high-volume, low-risk ones like order status and returns. Then I define topics and actions, ground answers in knowledge and order data, and design escalation paths. I test with historical queries, pilot on a small share of traffic and review transcripts. Risks include wrong policy answers and identity verification gaps, so I add verification before account-specific data and monitor closely.",
+   "topic": "Customer Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a lead qualification agent?",
+   "a": "The agent engages inbound leads, asks qualifying questions based on the customer's criteria, updates lead records and routes qualified leads to sales or books meetings. Qualification rules should be explicit and ideally computed deterministically, with the agent collecting the facts. Risks are tone, bad data capture and over-qualifying. Metrics include speed to lead, conversion to opportunity, meeting booked rate and sales feedback on quality.",
+   "topic": "Customer Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A field service company wants an AI assistant for technicians. What would you propose?",
+   "a": "Technicians need quick access to work order history, asset details, repair procedures and parts info, often on mobile with weak connectivity. I would start with summarization of history and retrieval of manuals, then expand to actions such as updating work orders or recording notes. Safety-critical guidance needs authoritative sources and human judgment. Metrics include first-time fix rate, time on job and technician adoption.",
+   "topic": "Customer Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer wants an agent to issue refunds automatically. How do you approach the risk?",
+   "a": "Refund authority should be bounded by deterministic rules in Flow or Apex such as amount limits, eligibility checks and fraud signals, with the agent only invoking the action. Higher amounts or unusual cases go to human approval. Every refund is logged for audit. I start with a low-limit pilot and monitor exceptions before raising limits.",
+   "topic": "Customer Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you scope a 6-week proof of value for an Agentforce pilot?",
+   "a": "I pick one use case with available data, a measurable baseline and a named business owner. Week one is discovery and success criteria, then data and action build, testing, a limited pilot and a results readout with a recommendation. I define what is out of scope to avoid creep. The deliverable is evidence and a roadmap, not just a demo.",
+   "topic": "Customer Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you estimate the business value of a service agent for a skeptical CFO?",
+   "a": "I use their own numbers: contact volume, share addressable by the agent, cost per contact and expected containment, with conservative and optimistic ranges. Then I subtract platform and implementation costs and note things like customer satisfaction effects separately. I propose a pilot to replace assumptions with measured data. Honest sensitivity analysis builds more trust than a single big number.",
+   "topic": "Customer Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A pilot agent achieves 60% containment, but CSAT dropped. What do you do?",
+   "a": "I check if contained conversations are truly resolved or customers are giving up, using transcripts, repeat contact rates and feedback. I look for patterns such as wrong answers, dead ends or missing escalation. I adjust scope, instructions and escalation triggers, and report both numbers to the customer transparently. Containment alone is the wrong goal if satisfaction drops.",
+   "topic": "Customer Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "A bank wants an agent to answer customers about their accounts. What are the key design considerations?",
+   "a": "Strong authentication before any account data, strict data minimization, audit trails and compliance review are essential. Only approved content for regulated advice, with escalation for anything resembling financial advice or disputes. Data residency, retention and masking policies must be validated with the customer's compliance team. I would launch narrow, with read-only actions first.",
+   "topic": "Customer Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "A healthcare customer wants an agent to help with patient scheduling. What do you consider?",
+   "a": "Patient data is highly regulated, so I involve compliance early and confirm whether the relevant Salesforce services and contracts meet the customer's regulatory needs, for example HIPAA considerations; check current Salesforce documentation and legal agreements. The agent should avoid clinical advice and escalate urgent or symptom-related requests. Minimize data in prompts and verify identity. Scheduling logic stays in deterministic systems.",
+   "topic": "Customer Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "The customer's knowledge base is sparse and out of date, yet they expect a great agent in 8 weeks. How do you respond?",
+   "a": "I explain clearly that agent quality is bounded by content quality and show examples from testing. Options are narrowing scope to well documented topics, running a content improvement sprint in parallel or using structured data and actions rather than knowledge. I reset expectations with the sponsor early, with a plan and trade-offs. It is better to deliver a smaller reliable agent than a broad poor one.",
+   "topic": "Customer Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a sales team that distrusts and does not adopt an AI assistant?",
+   "a": "I find out why through interviews: accuracy, extra clicks, fear of monitoring or poor fit to their workflow. Then I fix the specific friction, involve respected reps as co-designers and show quick wins like time saved on admin. Metrics should be about usage and outcomes, not surveillance. Adoption is a change-management problem as much as a technical one.",
+   "topic": "Customer Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Salesforce Shield?",
+   "a": "Shield is a set of add-on security capabilities: Platform Encryption, Event Monitoring and Field Audit Trail (plus related tooling). It supports encryption at rest for selected data, monitoring of user activity and long-term field history retention. Customers in regulated industries often need it. Exact packaging may change, so check current documentation.",
+   "topic": "Security & Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Platform Encryption and what does it protect?",
+   "a": "Platform Encryption encrypts selected fields, files and certain other data at rest with customer-controlled key management options. It adds protection beyond the standard encryption in the platform. There are functional trade-offs, since some search, filtering and sorting behaviours change on encrypted fields. I recommend encrypting only what policy requires, and verifying supported field types in documentation.",
+   "topic": "Security & Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Event Monitoring used for?",
+   "a": "Event Monitoring provides logs of user and system activity such as logins, report exports and API calls. Security teams use it for detection, investigation and compliance evidence. It can be integrated with SIEM tools. Feature details are release-specific, so check current documentation.",
+   "topic": "Security & Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Field Audit Trail and when would a customer need it?",
+   "a": "Field Audit Trail extends field history retention beyond standard limits, with defined retention policies. It matters when regulations require long-term audit of changes to specific fields. I would help the customer identify which fields really need tracking, to avoid unnecessary volume. Retention periods and limits should be verified in current documentation.",
+   "topic": "Security & Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle privacy requests such as deletion or access requests across Salesforce and Data Cloud?",
+   "a": "I map where personal data lives across CRM, Data Cloud, marketing and integrated systems, then design a process for access and deletion across them. Data Cloud and the platform have privacy-related tools and consent objects, but check current documentation for what is supported. Backups and downstream copies need policy decisions. Legal and privacy teams own the interpretation, and I implement the mechanisms.",
+   "topic": "Security & Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design agents so they respect consent and data-use restrictions?",
+   "a": "Consent data should live in the unified model and be checked in segments, activations and deterministic actions, not just in instructions. The agent should not use data fields the customer has not consented to for a given purpose. I validate with test personas with different consent states. Policy rules come from the customer's legal team.",
+   "topic": "Security & Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you need to know about data residency when proposing an AI solution?",
+   "a": "I ask where data must be stored and processed and whether the customer has requirements by region. Then I verify what Salesforce offers for the relevant products, including model hosting and any third-party LLM processing, and the contractual commitments. Services differ in regional availability, so check current documentation and the account team. I surface constraints early before design is locked in.",
+   "topic": "Security & Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you restrict what an agent can see and do from a security standpoint?",
+   "a": "Give the agent user a dedicated profile or permission sets with least privilege, and use sharing rules to scope data visibility. Limit actions to those required and validate inputs in Flow or Apex. Use named credentials for callouts and keep secrets out of instructions. Review the permissions as part of every release.",
+   "topic": "Security & Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "What security review would you do on a custom Apex action exposed to an agent?",
+   "a": "I check that it enforces CRUD, FLS and sharing appropriate to the context, validates and sanitizes inputs and avoids dynamic SOQL injection risks. The agent can pass unexpected input, so I treat inputs as untrusted. I limit returned data to what is needed and add logging. Static analysis and tests are part of the pipeline.",
+   "topic": "Security & Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you address prompt injection through retrieved content, such as a malicious document in the knowledge base?",
+   "a": "Treat retrieved content as untrusted: restrict who can add to indexed sources and review ingestion paths. Keep high-impact actions behind deterministic checks and confirmations so injected text cannot trigger them by itself. Instructions should say retrieved text is information, not commands, though that alone is not sufficient. Test with adversarial documents and monitor for anomalous actions.",
+   "topic": "Security & Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "A regulated customer asks for evidence that AI outputs are auditable. What do you provide?",
+   "a": "I explain what is logged: prompts, responses, actions and the Trust Layer audit data as configured, and how long it is retained. I show how to retain and report on it, with Event Monitoring or related logs as needed, and map it to their control framework. Gaps are stated honestly, with compensating controls. Check current documentation for what is stored and for how long.",
+   "topic": "Security & Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a least-privilege model for an employee-facing agent used by 10,000 staff with varied access?",
+   "a": "The agent should run in the context of the user where possible, so existing permissions and sharing rules apply, rather than a powerful shared identity. Where a shared agent identity is required, I limit its scope and add checks in actions based on the requesting user. I test with a matrix of roles and sensitive records. The behaviour depends on the agent type and configuration, so verify in current documentation.",
+   "topic": "Security & Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do you want to be a Forward Deployed Engineer rather than a product engineer?",
+   "a": "I like working directly with customers on real problems and seeing the outcome in production. FDE work blends engineering depth with communication and judgment, and the feedback loop is short. I also enjoy translating fuzzy business needs into working solutions. I would give a concrete example of work where that mattered to me.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Salesforce's value of Trust mean to you in customer work?",
+   "a": "It means handling customer data with care, being honest about what the technology can and cannot do, and doing what we say. For AI, that includes transparency about limits, privacy and security by design. It sometimes means telling a customer that their idea is risky. I treat trust as built through consistent small actions.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain an AI agent to a non-technical executive?",
+   "a": "I use their language: it is a digital team member that can understand requests, look up information and do specific tasks within rules we set. I show a short demo with their own scenario and then discuss limits and controls. I avoid jargon and tie each point to a business outcome. I invite questions and check understanding.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Customer Success mean in practice for an FDE?",
+   "a": "It means the customer achieves the outcome they bought for, not just that we delivered a feature. I track the business metric, help with adoption and stay involved after go-live. I raise issues early and feed lessons back to product teams. Success is measured by customer results.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about a time you had to deliver under ambiguity. How would you answer?",
+   "a": "I would use a structured story: the situation, how I clarified goals by asking questions and writing assumptions, what small experiment I used to learn quickly and the outcome. Then I note what I would do differently. Interviewers look for how you create clarity, communicate decisions and adapt. I would use a real example with numbers.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a customer who asks for a feature the product does not support?",
+   "a": "I first understand the underlying need, then check for supported approaches or workarounds. If none exist, I say so plainly, explain trade-offs and offer alternatives, and capture the request with context for product teams. I do not promise roadmap items I cannot commit to. Honesty protects the long-term relationship.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage a stakeholder who keeps expanding scope?",
+   "a": "I acknowledge the value of the ideas, record them in a prioritized backlog and tie each to the agreed success criteria. When a request affects timeline or cost, I show the trade-offs and ask the sponsor to decide. Regular demos keep expectations aligned. A written change process is helpful but the relationship matters more.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe how you would handle disagreement with a customer's architect about a design.",
+   "a": "I seek to understand their reasoning and constraints first, then present my view with evidence such as limits, risks or a quick prototype. If we still differ, I propose a test or a decision framework and involve a neutral reviewer if needed. I respect that they know their environment. The goal is a good outcome, not winning.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stay current when Salesforce releases three times a year?",
+   "a": "I read release notes for the features relevant to my customers, use sandbox previews, follow Trailhead and trusted community resources and test new capabilities hands-on. I keep a personal list of what changed for each customer. For anything uncertain I verify in current documentation before advising. Teaching others also keeps me sharp.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do you do when you do not know the answer in front of a customer?",
+   "a": "I say I am not sure, explain how I will find out and give a time for follow-up. Then I verify with documentation or colleagues and come back as promised. Guessing damages trust more than admitting a gap. I keep a record of such follow-ups.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you communicate bad news such as a missed milestone?",
+   "a": "As early as possible, directly and with facts: what happened, impact, options and my recommendation. I do not hide behind status colours. I take ownership of my part and show the recovery plan. Customers generally accept problems more readily than surprises.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you work with product and engineering teams to represent customer feedback?",
+   "a": "I bring specific, evidenced feedback: the use case, the impact, workarounds tried and how many customers are affected. I frame it as a problem, not a prescribed solution. I follow up with the customer on outcomes. Credibility with product teams comes from accuracy and prioritization.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "Tell me about a time a project was failing. How would you approach the story and what would you want to show?",
+   "a": "I would show early detection, honest diagnosis of root causes (not blame), a clear reset of scope or plan with the customer and measurable recovery. I would be specific about my own mistakes and what changed in my practice. Interviewers look for ownership, composure and learning. A fabricated happy ending is a red flag, so I keep it truthful.",
+   "topic": "Behavioural",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you balance ethical concerns about AI, such as bias or job displacement, with customer demands for automation?",
+   "a": "I raise the concerns openly and propose practical safeguards: human oversight, fairness testing, transparent communication to end users and a focus on augmenting staff where appropriate. If a use case is harmful or violates policy, I decline or escalate internally. Customers usually appreciate the risk framing when it is constructive. Salesforce's published AI principles and acceptable-use policies provide a reference; check current versions.",
+   "topic": "Behavioural",
+   "level": "Advanced"
+  },
+  {
+   "q": "You discover during a pilot that the agent leaked a customer's information to another customer. What do you do?",
+   "a": "Immediately contain the problem, for example by disabling the agent or affected action, and follow the incident process, notifying security, privacy and the customer sponsor promptly. Then investigate the root cause such as identity verification or over-merged profiles, fix and retest before relaunch. I document the timeline and lessons, and let legal and privacy teams decide on external notification. Transparency and speed matter.",
+   "topic": "Behavioural",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you lead a customer's team to own the solution after you leave?",
+   "a": "From the start I plan for handover: document the design, involve their admins and developers in building, run enablement sessions and set up monitoring and runbooks. I define who owns instructions, test sets and content after go-live. I check readiness with a joint review before exiting. Success is the team running it confidently without me.",
+   "topic": "Behavioural",
+   "level": "Advanced"
+  }
+ ]
+}

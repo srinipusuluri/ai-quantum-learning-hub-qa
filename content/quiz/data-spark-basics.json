@@ -1,0 +1,115 @@
+{
+ "title": "Apache Spark Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which statement best describes a Spark transformation such as filter()?",
+   "options": [
+    "It is lazy and only builds up the execution plan until an action runs",
+    "It executes immediately on the executors and returns its results to the driver",
+    "It writes its output to disk as soon as the call is made",
+    "It can only be applied to data that has already been cached"
+   ],
+   "answer": 0,
+   "explain": "Transformations are lazily evaluated; Spark computes nothing until an action triggers a job."
+  },
+  {
+   "q": "What is the entry point for working with DataFrames in modern PySpark?",
+   "options": [
+    "SparkContext only, with no SQL support",
+    "SparkSession",
+    "JobTracker",
+    "DataFrameReader created by the executor"
+   ],
+   "answer": 1,
+   "explain": "SparkSession unifies SQL, DataFrame and streaming APIs and wraps the SparkContext."
+  },
+  {
+   "q": "Which of these operations causes a shuffle (a wide transformation)?",
+   "options": [
+    "map applied independently to each row",
+    "filter on the value of a single column",
+    "groupBy followed by an aggregation on a key",
+    "withColumn computing a new value for each row"
+   ],
+   "answer": 2,
+   "explain": "Grouping by key requires moving rows with the same key to the same partition, which is a shuffle."
+  },
+  {
+   "q": "A Spark application runs a count() action. What does Spark create to execute it?",
+   "options": [
+    "One task per executor core, with the driver merging the results",
+    "A single stage that runs only on the driver",
+    "A new SparkSession per partition",
+    "A job, divided into stages made of parallel tasks"
+   ],
+   "answer": 3,
+   "explain": "Each action launches a job; stage boundaries occur at shuffles and each stage runs one task per partition."
+  },
+  {
+   "q": "You want to reduce the number of partitions without a full shuffle. Which is most suitable?",
+   "options": [
+    "coalesce()",
+    "repartition() with a hash key",
+    "groupByKey()",
+    "explain()"
+   ],
+   "answer": 0,
+   "explain": "coalesce merges existing partitions and avoids a full shuffle, unlike repartition."
+  },
+  {
+   "q": "Why is Parquet generally preferred over CSV for analytics in Spark?",
+   "options": [
+    "It is row-oriented, so whole records are read together in a single sequential scan",
+    "It is columnar and typed, enabling column pruning and predicate pushdown",
+    "It cannot be split, so each file is read by one task",
+    "It carries no schema, which makes the reads much faster"
+   ],
+   "answer": 1,
+   "explain": "Columnar layout with embedded schema and statistics lets Spark read only needed columns and skip data."
+  },
+  {
+   "q": "What does Spark's Catalyst optimizer primarily do?",
+   "options": [
+    "Splits executor memory between storage and execution regions at runtime",
+    "Replicates data blocks across worker nodes",
+    "Rewrites logical plans and chooses an efficient physical plan",
+    "Encrypts shuffle files on disk"
+   ],
+   "answer": 2,
+   "explain": "Catalyst applies rule-based and cost-based optimisations to produce an efficient physical plan."
+  },
+  {
+   "q": "When is a broadcast join most appropriate?",
+   "options": [
+    "When both tables are very large and already partitioned on the join key",
+    "When the join column is mostly made up of null values",
+    "When the join result must preserve the original row order",
+    "When one side of the join is small enough to fit in executor memory"
+   ],
+   "answer": 3,
+   "explain": "Broadcasting a small table to all executors avoids shuffling the large table."
+  },
+  {
+   "q": "In Structured Streaming, what is the purpose of a watermark?",
+   "options": [
+    "To speed up how fast records are read from a Kafka source",
+    "To bound how late data may arrive so old state can be dropped",
+    "To guarantee exactly-once output for every kind of streaming sink used",
+    "To set the number of shuffle partitions used by a query"
+   ],
+   "answer": 1,
+   "explain": "Watermarks let Spark decide when a window is complete and discard its state, limiting memory growth."
+  },
+  {
+   "q": "A job is slow because a few tasks take far longer than the rest. What is the most likely cause?",
+   "options": [
+    "Too many executors competing for the same input files at the same time",
+    "Having stored the input as Parquet instead of ORC files",
+    "Data skew, where some keys hold far more rows than others",
+    "Calling show() on the DataFrame instead of collect()"
+   ],
+   "answer": 2,
+   "explain": "Skewed keys send disproportionate data to a few partitions, creating straggler tasks."
+  }
+ ]
+}

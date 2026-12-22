@@ -1,0 +1,115 @@
+{
+ "title": "Deep Learning Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why do neural networks need non-linear activation functions?",
+   "options": [
+    "They keep the weights in a fixed range so that training cannot diverge",
+    "They normalise each layer's outputs to zero mean and unit variance",
+    "They let the network accept inputs of varying lengths and sizes",
+    "Without them, stacked layers collapse into one linear transformation"
+   ],
+   "answer": 3,
+   "explain": "A composition of linear maps is linear, so non-linearities give depth its expressive power."
+  },
+  {
+   "q": "What is backpropagation used for?",
+   "options": [
+    "Updating the weights using the learning rate and momentum",
+    "Passing inputs through the layers to produce a prediction",
+    "Computing gradients of the loss with respect to every weight",
+    "Choosing initial weight values so training starts stably"
+   ],
+   "answer": 2,
+   "explain": "Backprop applies the chain rule backward to get gradients; the optimizer then uses them to update weights."
+  },
+  {
+   "q": "What is an epoch?",
+   "options": [
+    "One weight update on a single mini-batch",
+    "One full pass over the training dataset",
+    "One forward and backward pass through a layer",
+    "One run of evaluation on the validation set"
+   ],
+   "answer": 1,
+   "explain": "An epoch means every training example has been seen once; one mini-batch update is an iteration."
+  },
+  {
+   "q": "What does dropout do?",
+   "options": [
+    "Randomly zeroes some activations during training to reduce overfitting",
+    "Permanently removes the neurons with the smallest weights after training",
+    "Lowers the learning rate when the validation loss stops improving",
+    "Skips mini-batches whose loss is too high so training stays stable"
+   ],
+   "answer": 0,
+   "explain": "Dropout stops units co-adapting and acts as a regularizer; it is turned off at inference."
+  },
+  {
+   "q": "Which architecture is the standard choice for image feature extraction?",
+   "options": [
+    "Recurrent neural network",
+    "Fully connected autoencoder",
+    "Convolutional neural network",
+    "Gradient-boosted decision trees"
+   ],
+   "answer": 2,
+   "explain": "Convolutions exploit local spatial structure and share weights across positions."
+  },
+  {
+   "q": "What problem do residual connections mainly help with?",
+   "options": [
+    "Reducing the number of parameters needed in each convolutional layer",
+    "Training very deep networks by easing gradient flow through skip paths",
+    "Letting the network handle inputs at several resolutions at once",
+    "Preventing overfitting by randomly skipping layers at inference"
+   ],
+   "answer": 1,
+   "explain": "Skip connections give gradients a direct path, mitigating vanishing gradients in deep stacks."
+  },
+  {
+   "q": "What does batch normalization do?",
+   "options": [
+    "Normalizes layer activations using mini-batch statistics",
+    "Normalizes the input dataset once before training starts",
+    "Rescales each batch's gradients to stay under a set norm",
+    "Adjusts the batch size during training to fit in memory"
+   ],
+   "answer": 0,
+   "explain": "It stabilises and often speeds up training; rescaling gradients is gradient clipping."
+  },
+  {
+   "q": "How do LSTMs help with vanishing gradients in RNNs?",
+   "options": [
+    "They replace recurrence with attention so each step sees the whole sequence",
+    "They clip gradients inside every cell so they cannot grow or shrink too much",
+    "They read the sequence in both directions, halving the gradient path length",
+    "A gated, additive cell state lets information and gradients persist across steps"
+   ],
+   "answer": 3,
+   "explain": "Forget, input and output gates control an additive cell-state path that preserves gradients over long sequences."
+  },
+  {
+   "q": "When fine-tuning a pretrained network on a small new dataset, a sensible practice is to:",
+   "options": [
+    "Use a large learning rate so the model adapts quickly to new data",
+    "Use a small learning rate and often freeze the early layers",
+    "Reinitialise all layers so old features do not bias the new task",
+    "Train only the early layers and keep the classifier head frozen"
+   ],
+   "answer": 1,
+   "explain": "Early layers hold general features worth preserving, and a small rate avoids destroying them."
+  },
+  {
+   "q": "What is catastrophic forgetting?",
+   "options": [
+    "Gradients shrinking toward zero in the early layers of a deep network",
+    "A model memorising training data and failing on unseen examples",
+    "Losing earlier learned knowledge when trained on new data or tasks",
+    "Weights blowing up after training with a learning rate set too high"
+   ],
+   "answer": 2,
+   "explain": "Sequential training can overwrite weights that encoded previous tasks."
+  }
+ ]
+}

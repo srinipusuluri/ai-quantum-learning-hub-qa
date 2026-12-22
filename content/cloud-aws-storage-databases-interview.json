@@ -1,0 +1,606 @@
+{
+ "title": "AWS Storage & Databases Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "What is S3 Batch Operations?",
+   "a": "It runs a single action, such as copying, tagging, restoring from Glacier or invoking a Lambda function, across millions or billions of objects listed in a manifest or an S3 Inventory report. It tracks progress and produces a completion report. Use it instead of writing your own looping scripts for large-scale changes.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the S3 consistency model?",
+   "a": "S3 provides strong read-after-write consistency for PUTs, overwrites, and deletes, and for list operations. Applications no longer need workarounds for eventual consistency. This applies to all regions.",
+   "topic": "S3",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you secure an S3 bucket?",
+   "a": "Enable Block Public Access, use IAM and bucket policies with least privilege, enforce TLS and encryption, turn on versioning and CloudTrail data events, and use VPC endpoints with endpoint policies where appropriate. Disable ACLs with Object Ownership set to bucket owner enforced. Use Access Analyzer to find unintended access.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "What is S3 versioning and how does it help?",
+   "a": "Versioning keeps multiple versions of an object, so overwrites and deletes can be undone (a delete adds a delete marker). It protects from accidental deletion and is required for replication. Pair with lifecycle rules to expire noncurrent versions and control cost.",
+   "topic": "S3",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are S3 lifecycle rules?",
+   "a": "They automatically transition objects between storage classes or expire them after a number of days, and clean up noncurrent versions and incomplete multipart uploads. They reduce cost without manual work. Be aware of minimum duration and per-object transition charges.",
+   "topic": "S3",
+   "level": "Beginner"
+  },
+  {
+   "q": "What server-side encryption options does S3 offer?",
+   "a": "SSE-S3 (S3-managed keys, default), SSE-KMS (KMS keys with audit and key policy control), SSE-C (customer-provided keys), and client-side encryption. New objects are encrypted by default with SSE-S3. Use SSE-KMS when you need key-level access control and CloudTrail visibility.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "What is S3 Cross-Region Replication and what are its requirements?",
+   "a": "CRR asynchronously copies new objects to a bucket in another region, supporting DR, latency, and compliance needs. It requires versioning on both buckets and an IAM role; existing objects need Batch Replication. Replication Time Control provides an SLA for faster replication.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "What are pre-signed URLs?",
+   "a": "They grant time-limited access to a specific S3 object (GET or PUT) using the signer's credentials, without making the object public. Access ends at expiry or when the signing credentials expire. They are common for uploads and downloads in web apps.",
+   "topic": "S3",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the EBS volume types?",
+   "a": "gp3 and gp2 (general purpose SSD), io2 and io1 (provisioned IOPS SSD), st1 (throughput-optimized HDD), and sc1 (cold HDD). gp3 is the default choice because IOPS and throughput are configurable independently of size. Use io2 for latency-sensitive databases needing high sustained IOPS.",
+   "topic": "EBS",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do EBS snapshots work?",
+   "a": "Snapshots are incremental, block-level backups stored durably in S3-managed storage, where only changed blocks since the last snapshot are saved. You can restore them to new volumes, copy across regions, and share across accounts. Data Lifecycle Manager or AWS Backup automates scheduling.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "Can an EBS volume be attached to multiple instances?",
+   "a": "Generally a volume attaches to one instance in the same AZ. io1/io2 volumes support Multi-Attach for certain Nitro instances in the same AZ, but the application must manage concurrent writes with a cluster-aware file system. For shared file access use EFS or FSx instead.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you move an EBS volume to another AZ?",
+   "a": "Create a snapshot, then create a new volume from it in the target AZ (or copy to another region first). Volumes are AZ-scoped and cannot be moved directly. Automate with AMIs or Data Lifecycle Manager if repeated.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon EFS and how does it differ from EBS?",
+   "a": "EFS is a managed, elastic NFS file system that many instances across AZs can mount concurrently and that grows automatically. EBS is block storage attached to a single instance in one AZ. Use EFS for shared content and home directories, EBS for boot volumes and databases.",
+   "topic": "EFS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What EFS throughput and performance modes exist?",
+   "a": "Throughput modes are elastic, provisioned, and bursting, and performance modes are General Purpose and Max I/O. Elastic is the typical choice for spiky workloads, and General Purpose suits most use cases. Check current AWS documentation as recommendations evolve.",
+   "topic": "EFS",
+   "level": "Mid"
+  },
+  {
+   "q": "What FSx file systems are available and when would you use each?",
+   "a": "FSx for Windows File Server (SMB, Active Directory), Lustre (HPC and ML, S3 integration), NetApp ONTAP (multiprotocol, snapshots, replication), and OpenZFS (NFS, low-latency Linux). Choose by protocol and feature needs. Windows shares and HPC are the most common cases.",
+   "topic": "FSx",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Glacier retrieval options and the trade-off?",
+   "a": "Glacier Instant Retrieval gives millisecond access, Flexible Retrieval offers expedited, standard, and bulk (minutes to hours), and Deep Archive is the cheapest with retrieval in hours. Cheaper storage comes with slower, charged retrievals and minimum storage durations. Match the class to your restore-time requirement.",
+   "topic": "Glacier",
+   "level": "Mid"
+  },
+  {
+   "q": "What is S3 Object Lock?",
+   "a": "Object Lock provides WORM protection using retention periods or legal holds, in governance or compliance mode. Compliance mode prevents deletion even by the root user until retention ends. It requires versioning and supports regulatory needs like SEC 17a-4.",
+   "topic": "Glacier",
+   "level": "Mid"
+  },
+  {
+   "q": "What are RDS parameter groups and option groups?",
+   "a": "A parameter group holds engine configuration settings, such as memory or connection limits, applied to a DB instance or cluster. An option group enables extra engine features, for example certain Oracle or SQL Server options. Some parameter changes need a reboot, so test changes and use custom groups rather than defaults.",
+   "topic": "RDS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is RDS Performance Insights?",
+   "a": "It is a database load dashboard that shows how many sessions are active and what they are waiting on, broken down by SQL statement, host and wait event. It helps find slow queries and contention quickly. Retention tiers and engine support vary, so check current documentation.",
+   "topic": "RDS",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do RDS backups work?",
+   "a": "Automated backups combine daily snapshots with transaction logs to enable point-in-time restore within a retention period. Manual snapshots persist until deleted. Restores always create a new instance with a new endpoint.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you encrypt an existing unencrypted RDS instance?",
+   "a": "You cannot encrypt in place. Take a snapshot, copy it with encryption enabled using a KMS key, restore it as a new instance, and cut over (or use DMS or a replica for lower downtime). Plan the endpoint switch in the application.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon Aurora and how does it differ from standard RDS?",
+   "a": "Aurora is a cloud-native MySQL- and PostgreSQL-compatible database with a distributed storage layer replicated six ways across three AZs that auto-grows. It supports up to 15 low-lag replicas, fast failover, and features like Global Database and Serverless. It typically offers better performance and availability at a different price model.",
+   "topic": "Aurora",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Aurora endpoints?",
+   "a": "The cluster (writer) endpoint always points to the current primary, the reader endpoint load-balances across replicas, and custom endpoints target subsets of instances. Applications should use these instead of instance endpoints so failover is transparent. Use RDS Proxy for connection management.",
+   "topic": "Aurora",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DynamoDB and when is it a good fit?",
+   "a": "DynamoDB is a fully managed key-value and document NoSQL database with single-digit millisecond latency at any scale. It fits known access patterns such as sessions, carts, IoT, and gaming leaderboards. It is a poor fit for ad hoc queries and complex joins.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are partition key and sort key?",
+   "a": "The partition key is hashed to distribute data across partitions, and the optional sort key orders items within a partition enabling range queries. Together they form the primary key. A high-cardinality partition key avoids hot partitions.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between on-demand and provisioned capacity?",
+   "a": "On-demand bills per request with no planning, suited to unpredictable traffic. Provisioned sets read and write capacity units, optionally with auto scaling, which is cheaper for steady predictable load. You can switch modes with limits on frequency; check current AWS documentation.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Query and Scan?",
+   "a": "Query retrieves items by partition key (and optionally sort key conditions) efficiently. Scan reads the entire table and then filters, consuming lots of capacity. Prefer Query and design keys or indexes to avoid Scans.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are eventually consistent and strongly consistent reads in DynamoDB?",
+   "a": "Eventually consistent reads, the default, may return slightly stale data but cost half as much capacity. Strongly consistent reads return the latest committed write and use more capacity. Strong consistency is not available on global secondary indexes or across Regions in global tables.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DynamoDB TTL?",
+   "a": "TTL automatically deletes items after an epoch timestamp attribute passes, at no write cost, typically within a short delay after expiry. It is used for sessions and temporary data. Expired items may briefly appear in reads, so filter on the timestamp if exactness matters.",
+   "topic": "DynamoDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ElastiCache and what engines does it support?",
+   "a": "ElastiCache is a managed in-memory cache offering Redis OSS/Valkey and Memcached. It reduces database load and latency. Redis-compatible engines add persistence, replication, and rich data types, while Memcached is simpler multi-threaded caching.",
+   "topic": "ElastiCache",
+   "level": "Beginner"
+  },
+  {
+   "q": "What caching strategies are commonly used?",
+   "a": "Lazy loading (cache-aside) populates on a miss and risks stale data, write-through updates the cache on every write, and TTLs bound staleness. Most systems combine lazy loading with TTLs. Choose based on read/write ratio and tolerance for stale data.",
+   "topic": "ElastiCache",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon DocumentDB?",
+   "a": "DocumentDB is a managed document database compatible with MongoDB APIs, with a storage layer similar to Aurora that replicates across three AZs. It scales readers and storage independently. It is not MongoDB itself, so check feature compatibility.",
+   "topic": "DocumentDB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Backup?",
+   "a": "A centralized service to define backup plans, schedules, retention, and cross-region or cross-account copies across services like EBS, RDS, DynamoDB, EFS, and S3. It supports vault lock for immutability and compliance reporting. It simplifies governance over per-service snapshot scripts.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between snapshot backups and point-in-time recovery?",
+   "a": "A snapshot captures the state at one moment, so you can only restore to that moment. Point-in-time recovery uses continuous backups or logs to restore to any second within the retention window. PITR gives a smaller data-loss window, and services like RDS and DynamoDB offer both.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between high availability and disaster recovery?",
+   "a": "High availability keeps a service running through component or AZ failures, usually inside one Region with automatic failover. Disaster recovery restores service after a larger event such as a Regional outage, often in another Region, guided by RTO and RPO. A good design needs both.",
+   "topic": "DR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS DMS?",
+   "a": "Database Migration Service migrates databases to AWS with minimal downtime by doing a full load followed by ongoing change data capture. It supports homogeneous and heterogeneous migrations. For different engines, use Schema Conversion Tool or DMS Schema Conversion for the schema.",
+   "topic": "DMS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are S3 multipart uploads and when should you use them?",
+   "a": "Multipart upload splits large objects into parts uploaded in parallel and retried independently, which is recommended for large objects and required beyond the single-PUT limit (check current AWS documentation). Add a lifecycle rule to abort incomplete uploads that waste storage.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "What is S3 Transfer Acceleration?",
+   "a": "It routes uploads through CloudFront edge locations to the bucket over the AWS backbone, improving speed for long-distance transfers. You use a special accelerated endpoint and pay extra. Test with the speed comparison tool before adopting.",
+   "topic": "S3",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Storage Gateway?",
+   "a": "A hybrid service that exposes cloud storage to on-premises applications through File, Volume, and Tape gateways. It caches frequently used data locally while storing data in S3, EBS snapshots, or virtual tape archives. Use it for hybrid backups and gradual cloud adoption.",
+   "topic": "Storage Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are DynamoDB Streams?",
+   "a": "Streams capture an ordered log of item-level changes for 24 hours, which can trigger Lambda or feed replication and auditing. They enable event-driven patterns like denormalization and search indexing. Kinesis Data Streams for DynamoDB is an alternative with longer retention.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use RDS Proxy?",
+   "a": "It pools and shares database connections, reducing overhead and protecting the database from connection storms, such as from Lambda. It also speeds failover handling and integrates with IAM auth and Secrets Manager. It adds a small latency and cost.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a lifecycle policy for logs that must be kept 7 years but are rarely read after 30 days?",
+   "a": "Store in Standard for 30 days, transition to Standard-IA or Glacier Instant Retrieval, then Glacier Deep Archive for the long tail, and expire at 7 years. Consider object size and minimum duration charges for small files. Add Object Lock if retention must be enforced.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "An S3 PUT-heavy workload sees 503 Slow Down errors. What do you do?",
+   "a": "S3 scales per prefix to high request rates, so spread load across prefixes, use exponential backoff with jitter in the SDK, and parallelize. Check for hot-key patterns and consider randomizing prefixes only if truly needed. Review request metrics in CloudWatch.",
+   "topic": "S3",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you grant a partner account access to a bucket securely?",
+   "a": "Use a bucket policy granting a specific role or account principal, ideally with a cross-account IAM role they assume and an external ID. Scope to prefixes and actions, require TLS and encryption, and check KMS key policy if SSE-KMS is used. Validate with Access Analyzer and log with CloudTrail.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "What is S3 Intelligent-Tiering and when might it cost more?",
+   "a": "It automatically moves objects between access tiers based on access patterns with a small monitoring fee per object. It is ideal for unpredictable access, but for many tiny objects or very predictable data, lifecycle rules to a fixed class can be cheaper. Check current AWS documentation for size thresholds.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure S3 data accessed only from a VPC?",
+   "a": "Create a gateway VPC endpoint for S3 and attach an endpoint policy, then add a bucket policy using aws:SourceVpce or aws:SourceVpc conditions to deny other paths. This keeps traffic off the internet. Remember on-premises access needs interface endpoints or a proxy path.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "Your S3 bill spiked. How do you investigate?",
+   "a": "Use Cost Explorer by usage type and bucket tags, S3 Storage Lens, and storage class analysis to find growth in storage, requests, or data transfer. Look for noncurrent versions, incomplete multipart uploads, and unexpected GET traffic via server access logs. Fix with lifecycle rules and caching through CloudFront.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "An EBS gp3 volume is slow. What do you check?",
+   "a": "Compare VolumeQueueLength and IOPS/throughput against provisioned limits, and check the instance-level EBS bandwidth cap, which can be the bottleneck. Increase provisioned IOPS and throughput on gp3 or move to io2. For restored volumes from snapshots, initialize or use fast snapshot restore to avoid first-read latency.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you increase an EBS volume size with no downtime?",
+   "a": "Use ModifyVolume to enlarge (and change type or IOPS) while attached, then extend the partition and file system inside the OS. There is a cool-down period between modifications. Take a snapshot first as a safeguard.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you copy EBS snapshots across accounts with encryption?",
+   "a": "Share the snapshot (and the customer-managed KMS key via key policy) with the target account, which then copies it into its own key. Snapshots encrypted with the default AWS managed key cannot be shared. Use a CMK for any cross-account workflow.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose EFS over S3 or EBS?",
+   "a": "Choose EFS when multiple instances or containers need concurrent POSIX file access, such as CMS content or shared model data. S3 is for object access via API at lower cost, and EBS for single-instance low-latency block. EFS costs more per GB so use lifecycle management to IA tiers.",
+   "topic": "EFS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pick between FSx for Lustre and EFS for ML training data?",
+   "a": "Lustre offers very high throughput and sub-millisecond latency, and links to S3 for lazy-loading datasets, making it better for HPC and training. EFS is simpler and scales elastically but at lower peak performance. Use Lustre scratch for temporary high-speed jobs.",
+   "topic": "FSx",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you minimize downtime for an RDS major version upgrade?",
+   "a": "Test on a snapshot-restored copy, then use blue/green deployments to build a synchronized green environment, upgrade it, validate, and switch over in typically under a minute. Alternatives are logical replication or DMS. Always check extension and parameter compatibility.",
+   "topic": "RDS",
+   "level": "Advanced"
+  },
+  {
+   "q": "An RDS instance has high CPU and slow queries. How do you troubleshoot?",
+   "a": "Use Performance Insights to find top SQL and wait events, Enhanced Monitoring for OS metrics, and slow query logs. Add indexes, fix query plans, scale up, or offload reads to replicas and a cache. Check connection counts and consider RDS Proxy.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens during a Multi-AZ failover and how should apps handle it?",
+   "a": "RDS flips the DNS endpoint to the standby, typically within one to two minutes, and connections drop. Applications must reconnect with retries, avoid caching DNS indefinitely, and use short TTL awareness. You can trigger a reboot with failover to test it.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up a cross-region DR for RDS?",
+   "a": "Use cross-region read replicas that can be promoted, or automated cross-region backup replication, depending on RPO. Promotion breaks replication and requires repointing apps and rebuilding replicas. Script and test the runbook.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Aurora failover compare with RDS Multi-AZ?",
+   "a": "Aurora promotes an existing replica sharing the same storage, typically in around 30 seconds or less, without data copy. RDS Multi-AZ uses a separate standby with synchronous storage replication and slower failover. Replica priority tiers control which replica gets promoted.",
+   "topic": "Aurora",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use Aurora Serverless v2?",
+   "a": "For variable or unpredictable workloads, dev/test, and multi-tenant systems where capacity should scale in fine-grained increments within minimum and maximum ACUs. At steady high load, provisioned instances with reserved pricing may be cheaper. Verify scaling floor cost for always-on clusters.",
+   "topic": "Aurora",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Aurora Global Database and what are its limits?",
+   "a": "It replicates storage across regions with typically sub-second lag for low RPO, supports fast regional failover, and provides local reads. The secondary region is read-only until promoted. Writes forwarding is available for some engines; check current AWS documentation.",
+   "topic": "Aurora",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you model one-to-many relationships in DynamoDB?",
+   "a": "Use a single table or a few tables where related items share a partition key with differing sort keys, fetched with one Query. Use GSIs for alternate access patterns. Start from the access patterns, not the entities.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "You see throttling on a DynamoDB table despite sufficient overall capacity. Why?",
+   "a": "A hot partition key concentrates traffic on a single partition, exceeding per-partition limits. Improve key distribution, add write sharding, cache hot reads with DAX, and check GSI throttling that back-pressures writes. Adaptive capacity helps but does not fix a bad key.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DAX and when would you not use it?",
+   "a": "DAX is an in-memory write-through cache for DynamoDB offering microsecond reads with the same API. It does not help write-heavy or strongly consistent read workloads, since those bypass the cache. ElastiCache offers more flexibility for custom caching.",
+   "topic": "DynamoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do DynamoDB transactions work and what do they cost?",
+   "a": "TransactWriteItems and TransactGetItems provide all-or-nothing operations across items and tables with ACID semantics. They consume roughly double the capacity of standard operations. Use them only where atomicity is required.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you back up and restore a DynamoDB table?",
+   "a": "Enable point-in-time recovery for continuous backups with restore to any second in the window, and use on-demand backups or AWS Backup for long-term retention. Restores create a new table, and settings like autoscaling and TTL may need reapplication. Global tables give multi-region replication, not backup.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle cache stampede and stale data?",
+   "a": "Use jittered TTLs, request coalescing or locking so only one request repopulates a key, and serve stale-while-revalidate. Invalidate on writes when consistency matters. Warm critical keys before launches.",
+   "topic": "ElastiCache",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Redis cluster mode enabled and disabled?",
+   "a": "Cluster mode disabled has one shard with a primary and replicas, scaling reads only. Cluster mode enabled partitions data across multiple shards, scaling writes and memory. Clients must be cluster-aware for the enabled mode.",
+   "topic": "ElastiCache",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you pick DynamoDB over DocumentDB?",
+   "a": "DynamoDB suits key-based access at massive, predictable-latency scale with serverless operations. DocumentDB suits MongoDB-compatible applications needing rich queries, aggregations, and flexible indexing. Application compatibility and query patterns decide.",
+   "topic": "DocumentDB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor backup compliance across accounts?",
+   "a": "Use AWS Backup Audit Manager to check backup plans, frameworks and resources against your policies and produce reports. Combine it with organisation-wide backup policies and Config rules to detect unprotected resources. Alert on failed jobs and review restore tests.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design pilot light for a three-tier application?",
+   "a": "Keep data replicated continuously (such as cross-region replicas), with infrastructure defined in IaC and AMIs copied, but compute scaled to zero or minimal. On failover, scale up the stack and switch DNS with Route 53. RTO is minutes to tens of minutes depending on automation.",
+   "topic": "DR",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you migrate a 5 TB Oracle database to Aurora PostgreSQL with minimal downtime?",
+   "a": "Convert schema using DMS Schema Conversion or SCT, run a full load plus CDC with DMS, validate data, then cut over after lag reaches zero. Handle unsupported objects and PL/SQL conversion manually and performance test. Plan rollback and application connection changes.",
+   "topic": "DMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your DMS task is lagging in CDC. What do you check?",
+   "a": "Examine CDCLatencySource and CDCLatencyTarget metrics to find whether source reads or target writes are slow. Increase replication instance size, tune parallel apply, check target indexes and constraints, and verify source log retention. Large LOBs and long transactions are common culprits.",
+   "topic": "DMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you transfer 200 TB to S3 from on premises?",
+   "a": "Compare bandwidth-based timing against Snowball Edge devices, DataSync over Direct Connect, or hybrid. For limited bandwidth, Snowball is faster, while DataSync offers ongoing sync and verification. Check current AWS documentation for service availability.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make S3 event processing reliable?",
+   "a": "Send events to SQS or EventBridge instead of directly invoking, process idempotently, and use DLQs. S3 events are delivered at least once and may be duplicated. Consider S3 Inventory for reconciliation to catch misses.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage database credentials for RDS applications?",
+   "a": "Store credentials in Secrets Manager with automatic rotation, or use IAM database authentication for token-based access. Grant apps access to the secret by role, and avoid hard-coding. RDS Proxy can handle secret retrieval.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a data lake storage layout on S3 for petabytes with cost control and governance.",
+   "a": "Use separate buckets or prefixes for raw, curated, and consumption zones, partition by date or key in columnar formats like Parquet, and compact small files. Apply lifecycle rules, Intelligent-Tiering, Lake Formation permissions, Glue catalog, and encryption with KMS and bucket keys. Monitor with Storage Lens and tag for cost allocation.",
+   "topic": "S3",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you replicate a bucket across regions while meeting a 15-minute RPO and tracking failures?",
+   "a": "Enable CRR with Replication Time Control and replication metrics and notifications via EventBridge for failures. Use multi-Region access points for failover routing and Batch Replication for existing objects. Confirm KMS key access in both regions.",
+   "topic": "S3",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you stop an S3 bucket from ever being public in a 200-account organization?",
+   "a": "Apply account-level and organization-level Block Public Access, use SCPs denying s3:PutBucketPublicAccessBlock changes and public ACLs, and use AWS Config rules and Security Hub for detection and auto remediation. Review with Access Analyzer. Prevent through guardrails rather than relying only on detection.",
+   "topic": "S3",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce RTO when restoring large EBS volumes from snapshots?",
+   "a": "Restored volumes lazily load blocks from S3 so the first reads are slow. Enable fast snapshot restore for critical snapshots, or pre-warm by reading blocks, and size for the required IOPS. Keep snapshots recent and, for databases, prefer native replicas for fastest recovery.",
+   "topic": "EBS",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare RDS Multi-AZ DB cluster with Multi-AZ instance deployments.",
+   "a": "The Multi-AZ DB cluster has one writer and two readable standbys across three AZs with semi-synchronous replication and faster failover, usable for read scaling. The instance deployment has a single non-readable standby with synchronous storage-level replication. The cluster option gives better failover and read capacity but is limited to certain engines and versions, so check current AWS documentation.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you tune and scale a write-heavy RDS PostgreSQL workload hitting limits?",
+   "a": "Profile with Performance Insights, fix schema, index, and vacuum issues, and use provisioned IOPS storage and larger instances. Beyond a single writer, shard in the application, move to Aurora, or offload to DynamoDB for suitable access patterns. Queue writes to smooth bursts.",
+   "topic": "RDS",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how Aurora's storage architecture gives faster recovery and replicas than traditional engines.",
+   "a": "Aurora separates compute from a distributed log-structured storage layer that keeps six copies across three AZs and applies redo logs at the storage nodes. Replicas read from the same storage so lag is typically milliseconds and failover requires no data copy. Crash recovery is quick as redo is applied continuously and in parallel.",
+   "topic": "Aurora",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a multi-region active-passive architecture on Aurora with a 1-minute RPO.",
+   "a": "Use Aurora Global Database with a secondary cluster, with replication lag monitoring and alarms. Pre-provision the secondary application stack, use Route 53 failover or Application Recovery Controller, and promote with managed failover. Test replays regularly and handle credential and KMS key replication.",
+   "topic": "Aurora",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a global application with DynamoDB global tables and conflict handling?",
+   "a": "Global tables provide multi-region multi-writer replication with last-writer-wins resolution, typically replicating in about a second. Route users to the nearest region and design items to avoid concurrent writes to the same key across regions. Use conditional writes or region-affinity partitioning for sensitive entities.",
+   "topic": "DynamoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate from a relational schema to DynamoDB?",
+   "a": "List the access patterns first, design the table keys and GSIs around them, and denormalize with item collections. Backfill with DMS or custom ETL, dual-write during transition, validate, then cut over reads. Accept losing ad hoc joins and use export to S3 with Athena for analytics.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "A DynamoDB table has a skewed key causing hot partitions at scale. Describe the fix.",
+   "a": "Introduce write sharding by appending a calculated or random suffix to the partition key and query the shards in parallel, or restructure keys to higher cardinality. Add caching with DAX for hot reads and buffer writes with SQS or Kinesis. Confirm with CloudWatch Contributor Insights.",
+   "topic": "DynamoDB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a resilient Redis layer that survives AZ failure and large key growth?",
+   "a": "Use cluster mode enabled with replicas across AZs and automatic failover, monitor memory, evictions, and replication lag, and set an eviction policy appropriate for a cache. Avoid large keys and hot keys, and have the application tolerate cache loss by degrading to the database safely. Plan resharding online.",
+   "topic": "ElastiCache",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you automate Regional failover safely with Route 53 Application Recovery Controller?",
+   "a": "Application Recovery Controller provides readiness checks and routing controls that act as on/off switches for traffic to each cell or Region. Its data plane is built to stay available during outages, and safety rules prevent you from turning off every cell by mistake. Use it with a tested runbook, and check current documentation for features.",
+   "topic": "DR",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you validate a DR plan without disrupting production?",
+   "a": "Run regular game days that fail over in an isolated copy or a controlled window, using IaC to rebuild and automated restore tests from backups. Measure actual RTO and RPO against targets, and use AWS Fault Injection Service and Resilience Hub assessments. Update runbooks from findings.",
+   "topic": "DR",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a heterogeneous migration with large LOBs and strict cutover windows?",
+   "a": "Use limited or full LOB modes appropriately, split big tables with parallel load, pre-create schema and secondary indexes after full load, and run CDC until lag is near zero. Validate with DMS data validation and row counts, rehearse the cutover multiple times, and keep rollback via reverse replication where possible.",
+   "topic": "DMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "Plan a migration of an on-premises NAS (500 TB, active data) to AWS with minimal disruption.",
+   "a": "Use DataSync for an initial bulk transfer over Direct Connect, or Snowball Edge for the base load, then incremental syncs to catch changes. Target FSx or EFS if file semantics are needed, otherwise S3. Run in parallel, validate checksums, cut over clients in waves, and keep the source read-only until verified.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a cross-account, immutable backup strategy for a regulated workload.",
+   "a": "Use AWS Backup with a central backup account, cross-account copy rules, vault lock in compliance mode, KMS keys per account with restricted policies, and logically air-gapped vaults where available. Enforce through Organizations backup policies and monitor with Backup Audit Manager. Test restores quarterly.",
+   "topic": "Backup",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare S3 Express One Zone with S3 Standard and decide where to use it.",
+   "a": "Express One Zone offers single-digit millisecond latency and high request rates in a single AZ using directory buckets, ideal for ML training, analytics scratch, and latency-sensitive workloads. Standard gives multi-AZ durability and broad features. Because data lives in one AZ, keep authoritative copies elsewhere; check current AWS documentation for pricing and features.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design encryption and key management for a fleet of RDS and S3 data across accounts?",
+   "a": "Use customer-managed KMS keys per environment and data classification with key policies granting only needed roles, enable automatic rotation, and use S3 bucket keys to cut KMS calls. For cross-account sharing, grant via key policy plus IAM, and for DR use multi-Region keys. Audit usage with CloudTrail.",
+   "topic": "RDS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce that all objects uploaded to a bucket are encrypted with a specific KMS key?",
+   "a": "Add a bucket policy that denies s3:PutObject when the s3:x-amz-server-side-encryption header is not aws:kms or the key ID does not match, and set default bucket encryption to the key. Also enable bucket keys to reduce KMS request cost. Verify the uploader's role can use the key.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure EFS access for containers?",
+   "a": "Use mount targets in private subnets with security groups allowing NFS only from the workload, EFS access points to enforce POSIX identity and root directory, IAM authorization, and encryption in transit and at rest. Access points suit multi-tenant task isolation.",
+   "topic": "EFS",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you scale reads on Aurora and keep the app unaware of topology?",
+   "a": "Add Aurora replicas, use the reader endpoint or custom endpoints, and enable Aurora Auto Scaling on replica count by CPU or connections. The app should separate read and write connection strings and tolerate replica lag. Use RDS Proxy reader endpoints to smooth failover.",
+   "topic": "Aurora",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle DynamoDB item size limits and large payloads?",
+   "a": "Store large blobs in S3 and keep a pointer plus metadata in DynamoDB, or compress attributes. Item size is capped; check current AWS documentation for the exact limit. Splitting items complicates atomicity, so S3 pointers are typically cleaner.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "A developer deleted a production RDS instance. How could you have prevented or recovered?",
+   "a": "Prevention: deletion protection, IAM and SCP restrictions on delete, and final snapshot requirements. Recovery: restore from the final snapshot, retained automated backups, or AWS Backup recovery points to a new instance, then repoint the application. Retain automated backups on deletion if configured.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose RDS Custom or self-managed databases on EC2?",
+   "a": "When you need OS or database customization unsupported by standard RDS, such as certain Oracle or SQL Server configurations or specific agents. RDS Custom keeps some automation while granting access, and EC2 gives full control but full responsibility for HA, patching, and backups. Default to standard RDS or Aurora when possible.",
+   "topic": "RDS",
+   "level": "Mid"
+  },
+  {
+   "q": "Aurora writer CPU is saturated while readers are idle. What architectural options do you have?",
+   "a": "Offload reads to replicas via the reader endpoint, cache hot queries, optimize queries and indexes, and scale the writer vertically. For write scaling beyond one writer, consider Aurora Limitless Database, sharding, or a DynamoDB path for suited data. Check current AWS documentation for supported features.",
+   "topic": "Aurora",
+   "level": "Advanced"
+  }
+ ]
+}

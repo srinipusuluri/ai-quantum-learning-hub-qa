@@ -1,0 +1,115 @@
+{
+ "title": "AI Data Engineering — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "In the medallion architecture, what does the silver layer typically hold?",
+   "options": [
+    "Raw data exactly as ingested",
+    "Final aggregates tailored for one dashboard",
+    "Cleaned, validated and conformed data",
+    "Only model weights and checkpoints"
+   ],
+   "answer": 2,
+   "explain": "Bronze is raw, silver is cleaned and conformed, gold is business-ready."
+  },
+  {
+   "q": "What best describes streaming versus batch processing?",
+   "options": [
+    "Streaming handles events continuously; batch handles bounded data sets",
+    "Streaming is for unstructured data; batch is for structured, tabular data",
+    "Batch gives lower latency because it processes all the data at once",
+    "They use the same engine and differ only in the output file format"
+   ],
+   "answer": 0,
+   "explain": "Streaming targets low latency on continuous data; batch works on accumulated data in chunks."
+  },
+  {
+   "q": "What is change data capture (CDC)?",
+   "options": [
+    "Compressing older table partitions to cut storage costs",
+    "Tracking column renames and type changes after a schema evolution event",
+    "Sampling only the newest rows from a table for model retraining",
+    "Capturing source inserts, updates and deletes to replicate downstream"
+   ],
+   "answer": 3,
+   "explain": "CDC streams row-level changes, avoiding full reloads."
+  },
+  {
+   "q": "Why does data drift matter for a deployed AI system?",
+   "options": [
+    "It lowers storage cost because older data can be safely discarded",
+    "Live inputs can shift away from training data and degrade quality",
+    "It means the pipeline code has changed without going through review",
+    "It lets the model keep improving automatically as new data arrives"
+   ],
+   "answer": 1,
+   "explain": "If production data diverges from training data, accuracy can silently fall."
+  },
+  {
+   "q": "What is a vector database mainly used for?",
+   "options": [
+    "Running multi-table financial transactions with strict ACID guarantees",
+    "Hosting static assets and web pages close to users through caching",
+    "Scheduling and retrying workflow DAGs across a cluster of workers",
+    "Storing embeddings and finding nearest neighbours by similarity"
+   ],
+   "answer": 3,
+   "explain": "Vector stores index embeddings to support semantic search and RAG retrieval."
+  },
+  {
+   "q": "What causes the small files problem in data lakes?",
+   "options": [
+    "Many tiny files that add metadata and I/O overhead",
+    "Files that are too large to fit in a single executor's memory",
+    "Using columnar formats such as Parquet instead of row-based CSV",
+    "Replicating the same files across more than one storage region"
+   ],
+   "answer": 0,
+   "explain": "Excessive small files slow listing and reads; compaction fixes it."
+  },
+  {
+   "q": "In a slowly changing dimension Type 2, what happens when an attribute changes?",
+   "options": [
+    "The old value is overwritten in place and no history is kept",
+    "A new row is added and the old row is kept as history",
+    "A new column is added to hold the previous value alongside",
+    "The change is held in a staging table until an owner approves it"
+   ],
+   "answer": 1,
+   "explain": "Type 2 preserves history with new versioned rows and validity dates; overwriting is Type 1 and an extra 'previous value' column is Type 3."
+  },
+  {
+   "q": "What is the best approach for PII in an AI training pipeline?",
+   "options": [
+    "Copy it into every environment so tests reflect production",
+    "Log it in plain text so that debugging production issues is easier",
+    "Minimise it, and mask, tokenise or remove it before training",
+    "Keep it in the training set and rely on the model not to repeat it"
+   ],
+   "answer": 2,
+   "explain": "Data minimisation and de-identification reduce privacy and leakage risk."
+  },
+  {
+   "q": "What problem does data skew cause in Spark, and one common fix?",
+   "options": [
+    "Executors run out of disk; fix it by attaching larger local volumes",
+    "A few tasks get most of the data; salting keys spreads the load",
+    "The driver collects too many rows; fix it by raising driver memory",
+    "Shuffle files are compressed twice; fix it by disabling compression"
+   ],
+   "answer": 1,
+   "explain": "Skewed keys create straggler tasks; salting or broadcast joins rebalance work."
+  },
+  {
+   "q": "Why are Kafka partitions important?",
+   "options": [
+    "They allow parallel consumers and keep order within each partition",
+    "They guarantee a single global ordering of messages across the topic",
+    "They encrypt each message with a separate key for every consumer",
+    "They separate hot data from archived data that is kept for audit"
+   ],
+   "answer": 0,
+   "explain": "Partitions provide scalability and per-partition ordering; global order is not guaranteed."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "AI Observability — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "What is AI observability?",
+   "a": "The ability to understand an AI system's behaviour in production through traces, metrics, logs, evaluations and feedback, covering both technical health and output quality.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does it differ from traditional observability?",
+   "a": "It adds quality dimensions such as correctness, hallucination, safety and drift, since AI can fail silently while returning a successful response.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the three pillars of observability?",
+   "a": "Metrics, logs and traces, which for AI are extended with evaluations and user feedback.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you monitor in an LLM application?",
+   "a": "Latency, token usage and cost, error rates, prompts and responses, retrieval quality, tool calls, quality scores, safety events and user feedback.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a trace?",
+   "a": "A record of the full path of a request across components, such as retrieval, model calls and tools, with timing and inputs and outputs.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a span?",
+   "a": "One timed step within a trace, such as a single model call or tool invocation.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OpenTelemetry?",
+   "a": "An open standard and toolkit for generating and exporting traces, metrics and logs, with emerging semantic conventions for generative AI.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "Why trace agent workflows?",
+   "a": "Agents take variable multi-step paths, so traces show which decisions, tool calls and retries led to a result and where cost or errors arise.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools exist for LLM observability?",
+   "a": "LangSmith, Langfuse, Arize Phoenix, Weights & Biases Weave, Helicone and OpenTelemetry-based stacks, plus cloud and APM vendors' features.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is token usage monitoring?",
+   "a": "Tracking input and output tokens per request, user and feature to control cost and detect abnormal usage.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you attribute cost?",
+   "a": "Tag requests with feature, tenant, model and environment, then aggregate cost by those tags.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What latency metrics matter for LLMs?",
+   "a": "End-to-end latency, time to first token, tokens per second and p50, p95 and p99 percentiles.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is time to first token?",
+   "a": "The delay before the first streamed token appears, a key driver of perceived responsiveness.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes high latency in AI apps?",
+   "a": "Long prompts, large models, slow retrieval, sequential tool calls, queueing and rate limits.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What error types should be tracked?",
+   "a": "Provider errors, timeouts, rate limits, validation failures, tool failures and guardrail blocks.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor output quality in production?",
+   "a": "Sample traffic for automated evaluation with rubrics or judges, collect user feedback and review failures with humans.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is online evaluation?",
+   "a": "Scoring live or sampled production outputs for quality, faithfulness or safety, as distinct from offline tests on fixed datasets.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LLM-as-judge in monitoring?",
+   "a": "Using a model to grade outputs at scale for criteria like relevance or toxicity, calibrated against human labels.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect hallucinations in production?",
+   "a": "Check groundedness against retrieved context, verify citations, compare with trusted sources and monitor user corrections.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What retrieval metrics should RAG systems monitor?",
+   "a": "Retrieval hit rate, context relevance, empty or low-score retrievals, chunk usage and answer faithfulness.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is drift in AI systems?",
+   "a": "Change in inputs, outputs or relationships over time that degrades performance, including data, concept and prompt-distribution drift.",
+   "topic": "Drift",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect input drift?",
+   "a": "Compare distributions of features or embeddings against a baseline using statistical measures such as PSI, KS tests or embedding distance.",
+   "topic": "Drift",
+   "level": "Mid"
+  },
+  {
+   "q": "What is embedding drift?",
+   "a": "Shifts in the distribution of vector representations of inputs, indicating new topics or user behaviour.",
+   "topic": "Drift",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is concept drift?",
+   "a": "A change in the relationship between inputs and the correct output, such as new fraud patterns.",
+   "topic": "Drift",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt and version tracking?",
+   "a": "Logging which prompt, model and configuration produced each output so regressions can be traced to changes.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why log prompts and responses?",
+   "a": "For debugging, evaluation and audits, balanced against privacy, with redaction and retention controls.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you protect sensitive data in traces?",
+   "a": "Redact PII before storage, restrict access, encrypt, limit retention and avoid logging secrets.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is user feedback instrumentation?",
+   "a": "Capturing thumbs up or down, edits, regenerations and abandonment as signals linked to traces.",
+   "topic": "Feedback",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a feedback loop to evaluation?",
+   "a": "Turning flagged production failures into labelled test cases that prevent repeats.",
+   "topic": "Feedback",
+   "level": "Mid"
+  },
+  {
+   "q": "What is anomaly detection in AI metrics?",
+   "a": "Statistical or ML methods that flag unusual changes in latency, cost, error rates or quality scores.",
+   "topic": "Alerting",
+   "level": "Mid"
+  },
+  {
+   "q": "What alerts should you configure?",
+   "a": "Error spikes, latency breaches, cost surges, quality drops, safety violations and drift beyond thresholds, with clear ownership.",
+   "topic": "Alerting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an SLO for an AI feature?",
+   "a": "A target for reliability and quality, such as 99% availability, p95 latency under 3 seconds and 90% grounded answers.",
+   "topic": "Alerting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce alert fatigue?",
+   "a": "Alert on symptoms tied to user impact, set sensible thresholds, group related alerts and review noisy rules.",
+   "topic": "Alerting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is guardrail monitoring?",
+   "a": "Tracking how often safety filters block or modify content, to find attacks, over-blocking or gaps.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect prompt injection attempts?",
+   "a": "Log and classify suspicious inputs and retrieved content, track tool calls outside policy and alert on anomalies.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model monitoring in classic ML?",
+   "a": "Tracking prediction distributions, feature drift, accuracy when labels arrive and data quality for deployed models.",
+   "topic": "ML",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor with delayed labels?",
+   "a": "Use proxy metrics and drift signals meanwhile, then compute true performance when labels arrive.",
+   "topic": "ML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data quality monitoring?",
+   "a": "Checks on freshness, completeness, schema and value ranges of inputs to catch upstream issues.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dashboard for LLM apps?",
+   "a": "Views of traffic, latency, cost, quality scores, errors and top failure categories segmented by model, feature and version.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is sampling in observability?",
+   "a": "Storing only a fraction of traces to control cost, often keeping all errors and low-quality outputs.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is session-level analysis?",
+   "a": "Grouping traces by conversation to measure outcomes such as resolution, turns and abandonment.",
+   "topic": "Analysis",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a bad answer?",
+   "a": "Open the trace, inspect the prompt, retrieved context, tool results and model parameters, reproduce with the same inputs and fix the failing step.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is replay testing?",
+   "a": "Re-running logged production inputs against a new prompt or model to compare outputs before release.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How does observability support A/B tests?",
+   "a": "By tagging variants on traces, comparing quality, cost and latency between them and checking guardrail effects.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an AI incident postmortem?",
+   "a": "A blameless review that documents timeline, root cause, impact and actions, using traces and metrics as evidence.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor multi-agent systems?",
+   "a": "Trace each agent and handoff, track loops and step counts, cost per task, tool errors and task success.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are agent-specific metrics?",
+   "a": "Task success rate, steps per task, tool-call accuracy, retries, escalation rate and cost per completed task.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up observability for a new LLM feature?",
+   "a": "Instrument with tracing, log versions and tokens, add sampled quality evaluation and feedback capture, build dashboards, set alerts and review failures weekly.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a golden trace set?",
+   "a": "A curated collection of representative production traces with known good outcomes, used to test changes against real behaviour.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cardinality and why does it matter in telemetry?",
+   "a": "The number of distinct label values on a metric. High cardinality, such as per-user labels, increases storage cost and slows queries, so keep it controlled.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is observability more important for LLM apps than for static software?",
+   "a": "LLM outputs are non-deterministic and quality is subjective, so failures are often silent wrong answers rather than errors. Observability lets you see inputs, context, outputs and quality over time.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between monitoring and observability?",
+   "a": "Monitoring watches predefined metrics and alerts, while observability gives enough telemetry to investigate unknown problems by asking new questions. Both are needed.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is telemetry?",
+   "a": "Telemetry is the data emitted by a system, typically logs, metrics and traces, used to understand its behaviour.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a trace ID and why propagate it?",
+   "a": "A trace ID links all spans from one request across services. Propagating it lets you follow a request through retrieval, model calls and tools.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should a span for an LLM call record?",
+   "a": "Model name and version, parameters, prompt and response (subject to privacy), token counts, latency and errors. This enables debugging and cost analysis.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are semantic conventions for generative AI in OpenTelemetry?",
+   "a": "They are standard attribute names for model calls, such as model, token usage and operation. Check current documentation, as these conventions are still evolving.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cost per request and why track it?",
+   "a": "It is the total token and tool spend for one request. Tracking it reveals expensive features, users or prompts before bills surprise you.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set budgets and spend alerts?",
+   "a": "Define per-feature or per-tenant budgets and alert at thresholds on token spend rates. Add hard limits or throttling for runaway usage.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is tokens per second?",
+   "a": "It measures generation throughput after the first token. Together with time to first token it describes how fast a response feels.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is p95 and p99 latency?",
+   "a": "They are the latencies below which 95 or 99 percent of requests fall. Tail latency matters more than the average for user experience.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a rate limit error and how do you monitor it?",
+   "a": "Providers return errors such as HTTP 429 when quotas are exceeded. Track their frequency and retries, and use backoff and capacity planning.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a timeout and a retry budget?",
+   "a": "A timeout caps how long you wait, and a retry budget limits total retries to avoid retry storms. Both should be visible in telemetry.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a thumbs up and down signal?",
+   "a": "It is simple explicit user feedback on responses. It is sparse and biased but valuable for finding bad answers.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is implicit feedback?",
+   "a": "It is behaviour such as copying an answer, regenerating, abandoning or rephrasing, which signals satisfaction without asking. It is noisy but plentiful.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a schema for logged LLM events?",
+   "a": "A consistent structure containing request ID, user or session, prompt version, model, inputs, outputs, tokens, latency and scores. A stable schema makes querying and dashboards possible.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is PII redaction?",
+   "a": "It removes or masks personal data such as names, emails and card numbers before logs are stored. Do it at the edge of the telemetry pipeline.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between open-source and managed LLM observability platforms?",
+   "a": "Open-source tools give control and self-hosting, while managed platforms offer convenience and support. Evaluate on data residency, features and cost.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should an executive dashboard for an AI feature show?",
+   "a": "Usage, quality score, cost, latency and incident trends tied to business outcomes. Keep it simple and link to drill-downs.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a health check for an LLM dependency?",
+   "a": "It is a lightweight probe of provider availability and latency. It supports alerting and fallback routing decisions.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a canary request?",
+   "a": "A synthetic request run regularly to verify the system works end to end and to track behaviour over time.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you trace a RAG pipeline?",
+   "a": "Create spans for query rewriting, retrieval, reranking, prompt assembly and generation, recording retrieved document IDs and scores. This shows whether failures came from retrieval or generation.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you correlate traces with evaluation scores?",
+   "a": "Attach scores as attributes or events on the trace or span using the trace ID. This lets you filter bad-quality traces and inspect them.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context propagation across async jobs and queues?",
+   "a": "Trace context must be passed in message headers so downstream workers continue the same trace. Without it, traces break at queue boundaries.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect cost anomalies?",
+   "a": "Compare spend per feature against baselines or forecasts and alert on deviations. Look for prompt bloat, loops or abusive users.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do prompt caching metrics appear in observability?",
+   "a": "Track cache read and write token counts and hit rates, which differ in price from regular tokens. Low hit rates indicate prompt structure problems.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you separate model latency from application latency?",
+   "a": "Use spans to time the provider call, retrieval, preprocessing and tools separately. This isolates the real bottleneck.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor streaming responses?",
+   "a": "Track time to first token, inter-token delay, stream disconnects and total duration. Client-side metrics matter too.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor refusals and over-refusals?",
+   "a": "Classify responses for refusal patterns and track rates by topic and version. Spikes after changes indicate guardrail or prompt issues.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a quality score from several signals?",
+   "a": "Combine automated metrics, judge scores, user feedback and rule checks with weights validated against human labels. Report components as well as the total.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect regressions after a prompt or model change?",
+   "a": "Compare quality and operational metrics before and after, using shadow traffic or canary releases and the golden set. Segment results to catch localised drops.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect stale or missing knowledge in RAG?",
+   "a": "Track queries with low retrieval scores, 'no answer' responses and user complaints, and check document freshness. Feed gaps into content updates.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor prompt distribution changes?",
+   "a": "Cluster or embed incoming queries and compare topic proportions over time, alerting on new or growing clusters. This reveals shifting usage.",
+   "topic": "Drift",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle data retention for AI logs?",
+   "a": "Define retention periods by sensitivity, delete on schedule or request and restrict access. Align with legal and regulatory requirements.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is access control for observability data?",
+   "a": "Apply role-based access so only authorised people can read prompts and outputs, with audit logs of access. Traces often contain sensitive content.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a burn-rate alert?",
+   "a": "It alerts when an error budget is being consumed faster than allowed for the SLO. Multi-window burn rates catch both fast and slow degradations.",
+   "topic": "Alerting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is symptom-based versus cause-based alerting?",
+   "a": "Symptom alerts fire on user-visible issues like slow or wrong answers, while cause alerts fire on internals like CPU. Prefer symptoms for paging.",
+   "topic": "Alerting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor for toxic or unsafe outputs?",
+   "a": "Run safety classifiers on outputs, track flag rates, review samples and route flagged items for human review. Alert on spikes.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reproduce a non-deterministic failure?",
+   "a": "Capture the exact prompt, parameters, model version and context in the trace and replay with the same settings, possibly several times. Seeds are not always supported.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is on-call practice for AI systems?",
+   "a": "Define severity levels, runbooks for provider outages, quality drops and cost spikes, and escalation paths. Include model and prompt owners.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle provider outages observably?",
+   "a": "Detect via error rates and health checks, fail over to a backup model or degrade gracefully, and record the fallback usage in traces.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect agent loops and runaway behaviour?",
+   "a": "Monitor step counts, repeated tool calls and token burn per task, and enforce limits with alerts. Traces help visualise cycles.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate tool-call correctness in production?",
+   "a": "Log tool name, arguments and results, validate against schemas and sample for judge or human review. Track failure and retry rates per tool.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you estimate quality with sampling when you cannot score every request?",
+   "a": "Score a stratified random sample plus all flagged cases, and report confidence intervals. Increase sampling for risky segments.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you attribute a quality drop to model, prompt, data or traffic changes?",
+   "a": "Correlate the drop timing with version change events, compare fixed golden-set results to isolate the model or prompt, and compare input distributions. Annotating deployments in dashboards helps.",
+   "topic": "Drift",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does observability support audit and compliance for AI?",
+   "a": "It provides records of inputs, outputs, versions, approvals and decisions, enabling traceability and incident review. Retention and access controls must meet regulations.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main trade-offs between logging everything and sampling?",
+   "a": "Full logging aids debugging and compliance but costs storage and raises privacy risk, while sampling is cheaper but can miss rare issues. Many teams log metadata always and content selectively.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a log level and how should you use it in AI services?",
+   "a": "Levels such as debug, info, warn and error classify severity. Keep prompts and content at debug or in separate secured stores, and keep info logs to metadata.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you track hallucination rate as a metric?",
+   "a": "Sample responses, check them against sources with a judge or humans, and report the percentage unsupported by the evidence. Track it by segment and version.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you instrument an existing app without large code changes?",
+   "a": "Use auto-instrumentation libraries or SDK wrappers for provider clients and frameworks, then add custom spans for business logic. Check current documentation for supported libraries.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What segments should you slice dashboards by?",
+   "a": "Model version, prompt version, user tier, tenant, feature, language and region. Slicing reveals problems that averages hide.",
+   "topic": "Dashboards",
+   "level": "Mid"
+  }
+ ]
+}

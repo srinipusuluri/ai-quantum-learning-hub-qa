@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Computing for Finance — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Which financial problems are most often proposed as quantum computing use cases?",
+   "a": "The commonly cited candidates are portfolio optimisation, derivative pricing and risk analysis via Monte Carlo, credit scoring and fraud detection via quantum machine learning, and arbitrage or collateral optimisation. They are chosen because they are either combinatorial optimisation problems or sampling-heavy estimation problems. None has a demonstrated, production-relevant quantum advantage today, so these are research directions rather than deployed solutions.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the finance industry interested in quantum computing?",
+   "a": "Banks and asset managers run very compute-heavy workloads such as overnight risk simulations, and even small accuracy or speed gains can be valuable. Some of these workloads map to problems where quantum algorithms have theoretical speedups, such as quadratic improvement in Monte Carlo sampling. There is also a defensive motive: firms must prepare for quantum threats to cryptography regardless of whether quantum advantage arrives for analytics.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is portfolio optimisation formulated as a QUBO?",
+   "a": "Binary variables x_i indicate whether asset i is held, and the objective combines expected return and covariance risk, for example minimise q * x^T Sigma x - mu^T x. Constraints such as a budget or cardinality limit are added as quadratic penalty terms like P*(sum x_i - K)^2. The resulting quadratic binary form can be mapped to an Ising Hamiltonian for annealers or QAOA, with penalty weights needing careful tuning.",
+   "topic": "Portfolio optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Markowitz mean-variance optimisation?",
+   "a": "It chooses portfolio weights to trade off expected return against variance of return, using the covariance matrix of asset returns. The continuous, unconstrained version is a convex quadratic program that classical solvers handle easily. It becomes hard only when discrete constraints are added, such as integer lot sizes, cardinality limits or transaction costs.",
+   "topic": "Portfolio optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the continuous portfolio problem a poor target for quantum computers?",
+   "a": "The standard convex quadratic program is solved efficiently by classical interior-point methods even for thousands of assets. A quantum method has to beat those mature solvers, which is a very high bar. Quantum interest is more plausible for the discrete, constrained variants, and even there classical heuristics and mixed-integer solvers are strong baselines.",
+   "topic": "Portfolio optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a cardinality constraint in a quantum formulation?",
+   "a": "A cardinality constraint such as holding exactly K assets can be added as a penalty term P*(sum x_i - K)^2 in a QUBO. Alternatively, QAOA can use a mixer that preserves Hamming weight, such as an XY mixer, so the search stays inside the feasible subspace. Penalty methods are simple but make the energy landscape harder, while constraint-preserving mixers need more complex circuits.",
+   "topic": "Portfolio optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs between penalty-based and constraint-preserving approaches for portfolio QAOA?",
+   "a": "Penalty terms keep the mixer simple and the circuit shallow, but large penalty weights compress the useful energy scale and can make optimisation difficult on noisy hardware. Constraint-preserving mixers restrict sampling to feasible states and avoid penalty tuning, but they need more gates and often higher connectivity. The better choice is problem and hardware dependent and should be benchmarked rather than assumed.",
+   "topic": "Portfolio optimisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is the number of qubits determined for a discrete portfolio problem?",
+   "a": "With one binary variable per asset, you need one qubit per asset. If you allow multiple discrete holding levels per asset, you encode each level with several bits, so qubits scale as assets times bits per asset. Slack variables for inequality constraints add further qubits, which is one reason real-sized problems exceed current devices.",
+   "topic": "Portfolio optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of the HHL algorithm in proposals for quantum portfolio optimisation?",
+   "a": "Some proposals solve the linear system arising from the Lagrangian of the mean-variance problem using HHL or quantum linear solvers, claiming speedups. Those claims depend on strong assumptions: efficient state loading, a well-conditioned and sparse matrix, and only needing a summary of the solution rather than all weights. Reading out the full weight vector removes much of the advantage, so these results should be treated cautiously.",
+   "topic": "Portfolio optimisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can quantum amplitude estimation be used for option pricing?",
+   "a": "The expected payoff is encoded as the amplitude of an ancilla qubit state, using a circuit that loads the asset price distribution and applies a payoff function. Quantum amplitude estimation then estimates this amplitude with error scaling as 1/N in the number of oracle calls, versus 1/sqrt(N) for classical Monte Carlo. This is a quadratic speedup in theory, and it requires deep fault-tolerant circuits.",
+   "topic": "Option pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a European call option and how is it priced classically?",
+   "a": "A European call gives the right to buy an asset at a strike price at expiry, with payoff max(S_T - K, 0). It can be priced by the Black-Scholes closed-form formula under simple assumptions, or by Monte Carlo simulation of S_T for more complex models. Quantum approaches target the Monte Carlo case since closed forms are already instant.",
+   "topic": "Option pricing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the quadratic speedup of amplitude estimation and what does it mean in practice?",
+   "a": "To reach error epsilon, classical Monte Carlo needs on the order of 1/epsilon^2 samples while quantum amplitude estimation needs on the order of 1/epsilon oracle calls. In practice each quantum call can be far more expensive and the circuits are deep, so the crossover requires fault-tolerant hardware and tight accuracy targets. Resource estimates in the literature suggest large logical qubit and gate counts, so check current papers for figures.",
+   "topic": "Option pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is a payoff function harder to implement quantum mechanically than it looks?",
+   "a": "The payoff must be computed reversibly and loaded into an amplitude, often using controlled rotations on an ancilla with piecewise-linear or polynomial approximations. Arithmetic with enough precision needs many ancilla qubits and a lot of gates. Resource estimates for realistic derivatives are dominated by this arithmetic and by state preparation rather than by the amplitude estimation itself.",
+   "topic": "Option pricing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main resource bottlenecks for quantum derivative pricing?",
+   "a": "The key costs are loading the probability distribution of the underlying, implementing the payoff arithmetic, and the repeated Grover-like iterations needed for amplitude estimation. For path-dependent options the state must represent many time steps, increasing qubits and depth. Published resource estimates suggest fault-tolerant machines are needed, so check recent literature for current numbers.",
+   "topic": "Option pricing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are variants of amplitude estimation designed for near-term hardware?",
+   "a": "Iterative and maximum-likelihood amplitude estimation, and variants without quantum phase estimation, use shorter circuits with varying numbers of Grover iterations plus classical post-processing. They trade some of the theoretical optimal scaling for lower depth. They reduce circuit depth but still need noise levels beyond most current devices for useful accuracy.",
+   "topic": "Option pricing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is Monte Carlo simulation central to quantum finance proposals?",
+   "a": "Monte Carlo is used throughout finance for pricing, risk and XVA calculations and its slow 1/sqrt(N) convergence makes it costly. Quantum amplitude estimation offers a provable quadratic improvement in sample complexity for estimating expectations. This makes it one of the best theoretically motivated finance use cases, though hardware demands are high.",
+   "topic": "Monte Carlo",
+   "level": "Mid"
+  },
+  {
+   "q": "What caveats limit the quantum Monte Carlo speedup in real risk systems?",
+   "a": "The speedup applies to the number of oracle calls, but each call includes state preparation and the model evaluation, which can dominate. Real risk engines use complex models, many correlated risk factors, and path dependence that need large reversible circuits. Classical Monte Carlo is also highly parallel and uses variance reduction techniques, narrowing the practical gap, so claims should be evaluated end to end.",
+   "topic": "Monte Carlo",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could Value at Risk be estimated using quantum amplitude estimation?",
+   "a": "VaR is a quantile of the loss distribution, so you find the threshold where the probability of exceeding it equals a target level. A quantum approach estimates tail probabilities with amplitude estimation and then searches over thresholds, for example with bisection. Conditional VaR can be derived similarly, and the same load and arithmetic overheads apply.",
+   "topic": "Monte Carlo",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a loss distribution in risk analysis represent?",
+   "a": "It describes the probability of different portfolio losses over a given horizon under a model of market moves. Risk measures such as Value at Risk and Expected Shortfall are statistics of this distribution. Producing it accurately is the expensive part, which is why faster sampling is attractive.",
+   "topic": "Monte Carlo",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the data loading problem in quantum finance?",
+   "a": "Many quantum algorithms assume the classical data, such as return distributions or price histories, is already encoded into quantum amplitudes. Preparing an arbitrary state of n qubits can need exponentially many gates in general. This can erase the speedup unless the distribution has structure, which is why efficient loading is an active research area.",
+   "topic": "Data loading",
+   "level": "Mid"
+  },
+  {
+   "q": "How can structured distributions be loaded efficiently for finance?",
+   "a": "For log-normal or other smooth distributions, techniques include approximating the density with piecewise functions and using quantum generative models such as quantum circuit Born machines or qGANs to learn the distribution into a shallow circuit. Techniques like Grover-Rudolph state preparation work for efficiently integrable distributions. All of these involve approximation error that must be tracked in the final accuracy, and scalability remains an open question.",
+   "topic": "Data loading",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum GAN and why has it been proposed for finance?",
+   "a": "A quantum generative adversarial network trains a parameterised quantum circuit as a generator against a classical or quantum discriminator to reproduce a target distribution. In finance it has been proposed to load asset price distributions into a shallow circuit for use in amplitude estimation. Training can be hard because of barren plateaus and noise, so demonstrations are small scale.",
+   "topic": "Data loading",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does QRAM matter for finance applications?",
+   "a": "QRAM is a hypothetical memory that lets a quantum algorithm access classical data in superposition with logarithmic cost. Algorithms for portfolio linear algebra or recommendation-style QML often assume it. It has not been demonstrated at scale and may carry large hardware overhead, so assumptions about QRAM should be flagged when evaluating speedup claims.",
+   "topic": "Data loading",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a QUBO and why is it central to quantum optimisation in finance?",
+   "a": "QUBO stands for quadratic unconstrained binary optimisation, minimising x^T Q x over binary vectors x. Many finance problems such as asset selection, index tracking and arbitrage cycles can be cast into this form. It is the native input for quantum annealers and maps directly to an Ising model for QAOA.",
+   "topic": "QUBO",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you convert a QUBO to an Ising Hamiltonian?",
+   "a": "Substitute x_i = (1 - z_i)/2 where z_i is +1 or -1, which turns the quadratic form into sum J_ij z_i z_j + sum h_i z_i plus a constant. Each z_i becomes a Pauli-Z operator on a qubit. The ground state of the Hamiltonian then corresponds to the QUBO optimum.",
+   "topic": "QUBO",
+   "level": "Mid"
+  },
+  {
+   "q": "What is minor embedding and why does it matter for annealers?",
+   "a": "Annealing hardware has limited qubit connectivity, so a dense QUBO graph must be mapped onto the hardware graph using chains of physical qubits representing one logical variable. Chains need strong coupling to remain aligned, and chain breaks introduce errors. Embedding therefore reduces the effective problem size that can be solved, which is important for dense financial covariance matrices.",
+   "topic": "QUBO",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pick penalty weights in a financial QUBO?",
+   "a": "The penalty must be large enough that violating a constraint is never better than satisfying it, but not so large that it dominates the energy scale and reduces resolution for the actual objective. Practitioners use bounds derived from the objective range, then tune empirically. Poorly chosen penalties are a common reason annealer results look worse than classical solvers.",
+   "topic": "QUBO",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a transaction cost model and how does it complicate a QUBO?",
+   "a": "Transaction costs for rebalancing depend on trades between periods, adding terms coupling variables across time steps. Linear costs are easy to add, but nonlinear costs such as market impact need approximations like quadratic or piecewise forms. Multi-period dynamic portfolios multiply the variable count by the number of time steps, quickly exceeding current device sizes.",
+   "topic": "QUBO",
+   "level": "Mid"
+  },
+  {
+   "q": "What is QAOA's role in finance and what are its limits?",
+   "a": "QAOA is a variational algorithm that alternates cost and mixer unitaries to approximate solutions of combinatorial problems such as portfolio selection. Small demonstrations exist on hardware. At low depth its performance may not beat good classical heuristics, and there is no proven advantage for these problems, so it is best treated as a research tool.",
+   "topic": "Optimisation methods",
+   "level": "Mid"
+  },
+  {
+   "q": "How does quantum annealing differ from QAOA for finance problems?",
+   "a": "Annealers evolve slowly from a simple Hamiltonian to the problem Hamiltonian in analogue fashion and are limited to Ising or QUBO form with fixed connectivity. QAOA is a gate-based, discrete approximation with tunable parameters that runs on universal devices. Annealers currently offer many more qubits, while gate-based devices offer more flexibility, and neither has shown a clear finance advantage.",
+   "topic": "Optimisation methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hybrid solver and why are these used in finance pilots?",
+   "a": "Hybrid solvers decompose a large problem, send subproblems to a quantum or annealing processor, and combine results with classical heuristics. Vendors offer such services since pure quantum devices cannot hold realistic problem sizes. A key caveat is that the gain may come from the classical decomposition, so ablation against classical-only baselines is needed.",
+   "topic": "Optimisation methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "What classical baselines should a quantum finance result be compared against?",
+   "a": "Good baselines include mixed-integer quadratic programming solvers, simulated annealing, tabu search, genetic algorithms and tailored heuristics, run with comparable tuning effort and compute budget. Reporting time to a target solution quality is more informative than a single best result. Weak baselines are a common source of overstated quantum claims.",
+   "topic": "Optimisation methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What are quantum-inspired algorithms in finance?",
+   "a": "These are classical algorithms run on conventional hardware, such as GPUs or specialised digital annealers, that borrow ideas from quantum methods like tensor networks or simulated bifurcation. They have been applied to portfolio optimisation and sometimes outperform other classical approaches. They also provide an important reality check, since dequantization results show some claimed quantum speedups can be matched classically.",
+   "topic": "Optimisation methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dequantization and why does it matter for finance?",
+   "a": "Dequantization refers to classical algorithms, for example by Tang, that match the performance of certain quantum linear-algebra algorithms under the same sampling-access assumptions. It showed that some claimed exponential speedups for recommendation systems and low-rank methods do not hold. This is relevant to finance proposals using similar primitives, so each QML claim needs a check for classical counterparts.",
+   "topic": "Quantum machine learning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could quantum machine learning be applied to credit scoring?",
+   "a": "Variational classifiers or quantum kernel methods could be trained on features of loan applicants to predict default. Features are encoded into circuits and the quantum model supplies a kernel or classifier. Published studies are mostly small datasets and simulations, and show comparable not superior accuracy to classical models such as gradient boosting.",
+   "topic": "Quantum machine learning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum kernel method?",
+   "a": "It uses a quantum circuit to map data to a high-dimensional Hilbert space and estimates inner products between encoded points to form a kernel matrix. A classical support vector machine then uses this kernel. Advantage depends on the kernel being hard to compute classically yet useful for the data, which has not been established for financial datasets.",
+   "topic": "Quantum machine learning",
+   "level": "Mid"
+  },
+  {
+   "q": "How might quantum computing assist fraud detection?",
+   "a": "Proposals include quantum kernel classifiers for anomaly detection and quantum-enhanced feature maps for transaction data. Fraud data is highly imbalanced and high dimensional, which challenges small noisy devices. At present results are exploratory and tested on small or reduced datasets, so production gains have not been demonstrated.",
+   "topic": "Quantum machine learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are barren plateaus and how do they affect financial QML models?",
+   "a": "Barren plateaus are regions where gradients of the loss vanish exponentially with qubit count or circuit depth, making training infeasible. They arise for random or highly expressive circuits and with some types of noise. For finance, this limits scaling variational models to realistic feature counts unless the ansatz is carefully structured.",
+   "topic": "Quantum machine learning",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is benchmarking QML on financial data tricky?",
+   "a": "Finance data is noisy, non-stationary and prone to overfitting, so small accuracy differences may not be meaningful. Models are often tested on reduced features or small samples, which disadvantages classical models less than it flatters quantum ones. Fair comparison needs identical preprocessing, tuned classical baselines, proper out-of-sample validation and statistical significance testing.",
+   "topic": "Quantum machine learning",
+   "level": "Mid"
+  },
+  {
+   "q": "How could quantum generative models be used in finance?",
+   "a": "They could model joint distributions of asset returns for scenario generation or synthetic data. A quantum circuit Born machine samples directly from its output distribution. Whether they offer an expressive advantage over classical generative models in practice is an open research question.",
+   "topic": "Quantum machine learning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a quantum speedup and a quantum advantage in finance?",
+   "a": "A speedup is a mathematical statement about algorithmic complexity, such as quadratic improvement in sample count. Practical advantage means solving a real business problem faster or better than the best classical method including all overheads on real hardware. Finance has theoretical speedups but no accepted practical advantage yet.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can't quantum computers just speed up every financial calculation?",
+   "a": "Quantum algorithms offer speedups only for specific problem structures, and many financial computations are simple, sequential or data-bound. Input and output of classical data is often the bottleneck. Many workloads are therefore better left to classical CPUs and GPUs.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does NISQ mean and why does it matter for finance?",
+   "a": "NISQ stands for noisy intermediate-scale quantum, meaning devices with limited qubits and no full error correction. Most finance algorithms with provable benefits need deep circuits that NISQ devices cannot run reliably. This is why the field emphasises resource estimation and preparing for fault-tolerant machines.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of fault tolerance in finance applications?",
+   "a": "Algorithms like amplitude estimation need long coherent computations, which require quantum error correction to run accurately. Logical qubits are built from many physical qubits, so the hardware overhead is large. Financial firms therefore study resource estimates to judge when specific applications become feasible.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "Which quantum hardware types are used in financial experiments?",
+   "a": "Researchers have used superconducting gate-based devices, trapped-ion systems and quantum annealers through cloud services. Banks typically run small experiments and simulations rather than production jobs. Specific devices and capacities change often, so check current provider documentation.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is quantum resource estimation and why do banks care?",
+   "a": "It estimates the number of logical qubits, gate counts and runtime needed to run an algorithm at useful scale, factoring in error-correction overhead. Banks use it to judge when an application could become practical and whether it justifies investment. Estimates vary with assumptions about error rates and architecture, so always read the assumptions.",
+   "topic": "Resource estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do resource estimates for quantum finance applications tend to be pessimistic?",
+   "a": "Realistic derivatives pricing needs high-precision arithmetic, state preparation and many amplitude-estimation iterations, each costing many T gates. Magic state distillation for those T gates multiplies the physical qubit count. Published estimates have therefore indicated very large machines and long runtimes for some use cases, though algorithmic improvements keep lowering them, so check recent work.",
+   "topic": "Resource estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the clock speed concern for quantum advantage in Monte Carlo?",
+   "a": "Fault-tolerant logical gates are likely much slower than classical operations, so a quadratic speedup in sample count may be offset by a much larger time per operation. If a classical machine runs billions of samples per second, a quantum machine with slow logical clock rates may not win until accuracy requirements are very high. Studies of this crossover suggest advantage is not guaranteed even for ideal quadratic speedups.",
+   "topic": "Resource estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Expected Shortfall and why is it computationally demanding?",
+   "a": "Expected Shortfall is the average loss in the worst tail of the distribution beyond a Value at Risk threshold. Because it depends on rare tail events, estimating it accurately requires many simulations. This makes it an obvious target for sampling acceleration.",
+   "topic": "Risk",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is XVA and why is it a candidate for quantum speedups?",
+   "a": "XVA covers valuation adjustments such as credit and funding adjustments, requiring nested Monte Carlo over many scenarios and counterparties. It is among the most computationally expensive calculations at banks. Amplitude estimation could theoretically reduce sample needs, but the complexity of the underlying models makes direct application challenging.",
+   "topic": "Risk",
+   "level": "Mid"
+  },
+  {
+   "q": "How might quantum computing help with stress testing?",
+   "a": "Stress tests involve evaluating portfolios under many scenarios, which is a sampling and estimation task similar to Monte Carlo. A quantum approach could accelerate estimation of loss probabilities across scenarios. Scenario design and model construction remain classical, and the benefit again depends on loading overhead.",
+   "topic": "Risk",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the model risk implications of using quantum algorithms in risk calculations?",
+   "a": "Model risk management requires validation, reproducibility and explainability of risk numbers. Quantum approaches add stochastic hardware noise, approximation errors from state preparation and limited verification options. Banks would need to benchmark against classical results and document error bounds before using such methods in regulated reporting.",
+   "topic": "Risk",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is counterparty credit risk and how does it relate to quantum proposals?",
+   "a": "It is the risk that a trading counterparty defaults before settling obligations, evaluated via exposure simulation over time. This requires large Monte Carlo runs, which motivates amplitude estimation proposals. Implementation demands path-dependent exposure modelling, which is a heavy circuit cost.",
+   "topic": "Risk",
+   "level": "Mid"
+  },
+  {
+   "q": "How could quantum computing apply to arbitrage detection?",
+   "a": "Finding profitable cycles across currency or asset exchange graphs can be framed as an optimisation problem and encoded in QUBO or Ising form. The search space grows combinatorially with the number of instruments. Classical graph algorithms such as Bellman-Ford solve basic arbitrage cycles efficiently, so quantum methods target constrained variants, with unproven advantage.",
+   "topic": "Other applications",
+   "level": "Mid"
+  },
+  {
+   "q": "What is index tracking and how can it be formulated for quantum solvers?",
+   "a": "Index tracking selects a small subset of assets that replicates a benchmark index with minimal tracking error. With binary selection variables and a cardinality constraint, it becomes a QUBO similar to portfolio selection. It is a popular demonstration problem since it is NP-hard in the constrained form.",
+   "topic": "Other applications",
+   "level": "Mid"
+  },
+  {
+   "q": "How could quantum computing help with collateral or trade settlement optimisation?",
+   "a": "Allocating collateral across obligations to minimise cost under eligibility constraints is an assignment-type combinatorial problem. These are candidates for QUBO or hybrid solvers. Practical problems are large with many side constraints, and classical integer programming is currently very effective.",
+   "topic": "Other applications",
+   "level": "Mid"
+  },
+  {
+   "q": "How might quantum computing contribute to financial market simulation?",
+   "a": "Quantum walks and quantum-inspired stochastic processes have been studied as models of price dynamics, and quantum simulation techniques might sample complex distributions. These are largely theoretical or small-scale demonstrations. Practical value over classical stochastic simulation is not established.",
+   "topic": "Other applications",
+   "level": "Advanced"
+  },
+  {
+   "q": "Could quantum computers improve high-frequency trading?",
+   "a": "There is no credible evidence of this today. High-frequency trading is dominated by latency measured in microseconds, and quantum hardware access over cloud networks and slow readout are far from competitive. Any such claim should be treated sceptically.",
+   "topic": "Other applications",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is quantum computing a threat to financial security?",
+   "a": "Shor's algorithm on a large fault-tolerant machine could break RSA and elliptic curve cryptography, which protect payments, TLS sessions and digital signatures. Financial data with long confidentiality requirements is at risk from harvest-now-decrypt-later attacks. This threat motivates migration to post-quantum cryptography whatever happens with analytics advantage.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What does post-quantum cryptography mean for a bank?",
+   "a": "It is a set of classical cryptographic algorithms designed to resist both classical and quantum attacks, often based on lattices or hash functions. NIST has standardised several algorithms, which banks are beginning to adopt in their roadmaps. Check current NIST publications for the latest standards and timelines.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is harvest now, decrypt later and why does it matter to banks?",
+   "a": "Adversaries can record encrypted traffic today and decrypt it once quantum computers become powerful enough. Data needing confidentiality for many years, such as customer records and long-dated contracts, is exposed. This risk creates urgency to migrate even though capable machines are not available yet.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is crypto-agility and why do regulators emphasise it?",
+   "a": "Crypto-agility is the ability to swap cryptographic algorithms with minimal system change. Banks have many systems with embedded cryptography across payment networks, HSMs and legacy platforms. Agility lets them transition to post-quantum algorithms and respond if an algorithm is later broken.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What migration challenges do banks face moving to post-quantum cryptography?",
+   "a": "They must inventory all cryptographic use, handle larger key and signature sizes that affect protocols and hardware, and coordinate with vendors and counterparties. Hybrid schemes combining classical and post-quantum algorithms are often recommended for transition. Legacy systems, HSMs and card networks make the timeline long, so planning early is advised.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantum key distribution and how does it relate to banking?",
+   "a": "QKD uses quantum states to distribute keys with security based on physics, detecting eavesdropping. Some banks have run pilot links over fibre. Its limits include distance, special hardware, and authentication needs, and many security agencies recommend post-quantum cryptography rather than QKD for general use.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do some national agencies favour PQC over QKD for financial systems?",
+   "a": "PQC runs on existing hardware and networks and scales through software updates, whereas QKD needs dedicated links, trusted nodes for long distances and does not cover authentication by itself. Agencies have published guidance stating PQC is the preferred route for most use cases. Check the current guidance from national security agencies for details.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does quantum computing threaten blockchain and digital assets?",
+   "a": "Signatures based on elliptic curve cryptography, as used in many cryptocurrencies, could be forged by a sufficiently powerful quantum computer, and exposed public keys are the main concern. Hash functions are less affected, with Grover giving only a quadratic speedup. Migration to quantum-safe signatures needs ecosystem coordination, and timelines depend on hardware progress which is uncertain.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are regulators approaching quantum technology in financial services?",
+   "a": "Regulators and standard setters focus mostly on cybersecurity and operational resilience, encouraging inventory and migration planning for post-quantum cryptography. Guidance on use of quantum analytics is limited and falls under existing model risk and technology risk rules. Check current publications from relevant regulators and international bodies.",
+   "topic": "Regulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What governance steps should a bank take before running quantum pilots?",
+   "a": "Define the business problem and success metrics, choose strong classical baselines, and classify data to avoid sending sensitive information to third-party cloud services. Assess vendor risk, data residency and contractual terms. Document model validation steps in line with existing model risk management policy.",
+   "topic": "Regulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What data privacy concerns arise when using cloud quantum services?",
+   "a": "Jobs submitted to cloud hardware reveal circuits and potentially encoded data to the provider. Financial institutions need to confirm contract terms, data location and security controls. A common mitigation is using synthetic or anonymised data and keeping sensitive features classical.",
+   "topic": "Regulation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How might explainability requirements affect quantum machine learning in lending?",
+   "a": "Credit decisions are subject to fairness and adverse-action explanation rules in many jurisdictions. Quantum models are generally harder to interpret than gradient-boosted trees or scorecards. Adoption in regulated decisions would require explainable surrogates or strong evidence that the model is auditable and unbiased.",
+   "topic": "Regulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What export control or geopolitical factors affect quantum finance work?",
+   "a": "Some jurisdictions apply export controls to quantum hardware and certain software or technical data, and national strategies shape access to cloud services. Financial firms working across borders need compliance review for collaborations and vendors. Rules evolve, so consult current legal guidance.",
+   "topic": "Regulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a realistic timeline for quantum advantage in finance?",
+   "a": "No one can give a reliable date. Optimistic forecasts depend on fault-tolerant hardware and algorithmic improvements, and past forecasts have often slipped. A responsible framing is that firms should build skills and run pilots now while treating advantage claims as unproven.",
+   "topic": "Timelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should a bank decide how much to invest in quantum computing?",
+   "a": "Treat it as a low-cost option on a high-uncertainty technology: build a small expert team, track resource estimates and run focused pilots on candidate problems. Prioritise cryptographic migration which has certain impact. Review the investment against hardware progress at intervals rather than committing large budgets early.",
+   "topic": "Timelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What milestones would signal progress toward financial quantum advantage?",
+   "a": "Useful signals include logical qubits with error rates well below physical, demonstrated fault-tolerant gate sets, and improved algorithm resource estimates for specific financial tasks. Another signal is reproducible benchmarks against strong classical baselines on realistic problems. Hype indicators like raw qubit counts alone are not sufficient.",
+   "topic": "Timelines",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should finance teams be wary of vendor claims about quantum advantage?",
+   "a": "Claims often compare against weak baselines, use small problem sizes or measure only quantum processing time while ignoring overhead. Results on artificial benchmarks may not transfer to real portfolios. Ask for end-to-end time and quality compared with tuned classical solvers on the same problem.",
+   "topic": "Timelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between quantum advantage on a benchmark and utility for a business?",
+   "a": "A benchmark advantage shows a device outperforming classical methods on a task chosen for that purpose, such as random circuit sampling. Business utility requires solving a problem someone values, at scale, with integrated data pipelines and cost-effectiveness. These are separated by large gaps in algorithms, hardware and engineering.",
+   "topic": "Timelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What tools do practitioners use to prototype quantum finance applications?",
+   "a": "Qiskit and its finance and optimisation modules, Cirq, PennyLane, and annealer SDKs such as D-Wave Ocean are common. Cloud platforms from the large vendors provide access to simulators and hardware. APIs change frequently, so check current documentation for supported features.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you structure a quantum proof of concept at a bank?",
+   "a": "Select a well-defined problem such as constrained portfolio selection, define metrics and a strong classical baseline, and implement on simulators and small hardware. Use synthetic or public data, record all settings, and evaluate scaling trends. Conclude with a clear report on what was learned, including negative results.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are simulators important in quantum finance research?",
+   "a": "They let researchers test algorithms without noise or queue times and examine ideal behaviour. Classical simulation is limited to a few dozen qubits for general circuits, so it cannot reveal behaviour at realistic scale. Results should be labelled as simulated and not extrapolated carelessly.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you integrate a quantum routine into an existing classical risk pipeline?",
+   "a": "Wrap the quantum step as a service called by the pipeline, with defined input data and fallbacks to a classical method. Handle queueing, result variance and cost control. Keep the quantum component replaceable so that it can be benchmarked and removed without disrupting production.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost model of running quantum workloads for finance?",
+   "a": "Costs include cloud access priced by shots, runtime or reservation, engineering effort for circuit design and error mitigation, and repeated runs for statistics. Prices vary and change often, so check current provider pricing. Total cost must be compared with classical compute, which is cheap and scaling on GPUs and cloud.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does error mitigation affect quantum finance experiments?",
+   "a": "Techniques like zero-noise extrapolation and readout correction improve estimates without full error correction but cost extra circuit runs and can amplify variance. For estimating expectation values in pricing they can reduce bias at a cost. They do not scale indefinitely, and eventually error correction is needed.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Qiskit Finance or equivalent tooling used for?",
+   "a": "Such libraries provide ready-made routines for portfolio optimisation, option pricing circuits and data providers for experimentation. They help prototype quickly. Module names and availability change between releases, so check the current documentation.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kinds of financial institutions are active in quantum research?",
+   "a": "Large banks, asset managers and exchanges have run research teams or partnerships with hardware vendors and academic groups, published papers and joined consortia. Activity varies by firm, and many pilots are not publicly detailed. Check the latest publications and announcements for specifics.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Ising model and how does it relate to finance?",
+   "a": "The Ising model describes spins taking values +1 or -1 with pairwise interactions and fields, and its ground state is the minimum-energy configuration. Binary optimisation problems such as portfolio selection can be mapped to it. This mapping lets finance problems run on annealers and gate-based variational algorithms.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between exact and heuristic solutions in quantum optimisation?",
+   "a": "Exact methods guarantee the global optimum but may be too slow, while heuristics return good solutions without a guarantee. Annealing and QAOA are heuristic and give probabilistic samples. For finance, a near-optimal solution is often adequate, but quality should be measured against the true optimum when known.",
+   "topic": "Optimisation methods",
+   "level": "Mid"
+  },
+  {
+   "q": "What is superposition and why is it relevant for Monte Carlo pricing?",
+   "a": "A register of n qubits can hold a superposition of 2^n basis states, representing many price scenarios with amplitudes giving their probabilities. Amplitude estimation extracts an expectation value from these amplitudes more efficiently than repeated sampling. It does not mean all scenarios are read out, since measurement returns only one outcome.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is measurement a limitation for financial outputs?",
+   "a": "Measuring collapses the state to a single outcome, so many repeated shots are needed to estimate probabilities or expectation values. Obtaining a full vector of portfolio weights from a quantum state would need exponentially many measurements. Algorithms must therefore be designed to output a small summary such as a scalar estimate.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Grover-based optimisation and could it help finance?",
+   "a": "Grover adaptive search finds minima of a function with a quadratic reduction in oracle calls for unstructured search. It could in principle speed up discrete portfolio selection, but needs a reversible implementation of the objective and fault-tolerant hardware. A quadratic speedup over brute force may not beat clever classical heuristics that exploit problem structure.",
+   "topic": "Optimisation methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should you assess whether a finance problem has quantum structure worth exploiting?",
+   "a": "Check whether it is a sampling or estimation task with accessible state preparation, or a hard combinatorial problem where classical solvers truly struggle at relevant sizes. Then examine input and output costs and whether a dequantized classical algorithm exists. Finally estimate fault-tolerant resources to decide if the opportunity is realistic.",
+   "topic": "Optimisation methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is amplitude encoding and what are its drawbacks for financial data?",
+   "a": "Amplitude encoding stores a normalised data vector of 2^n values in the amplitudes of n qubits, giving compact storage. Preparing such a state usually costs time roughly linear in the data size, and reading it back needs many measurements. So it often doesn't save overall time for a classical dataset.",
+   "topic": "Quantum machine learning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a variational quantum circuit?",
+   "a": "It is a parameterised quantum circuit whose parameters are tuned by a classical optimiser to minimise a cost function. It underlies many NISQ-era algorithms such as VQE, QAOA and quantum classifiers. In finance it has been tried for classification, regression and generative modelling at small scale.",
+   "topic": "Quantum machine learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "How could quantum reinforcement learning apply to trading?",
+   "a": "A quantum policy or value function approximator replaces a neural network within an RL loop, with circuits representing policies. Studies show small-scale demonstrations on toy environments. There is no evidence yet of advantage over classical deep RL, and market non-stationarity makes evaluation hard.",
+   "topic": "Quantum machine learning",
+   "level": "Mid"
+  },
+  {
+   "q": "What do studies like those on derivative pricing resource estimates conclude about near-term feasibility?",
+   "a": "Detailed resource estimates for pricing derivatives and computing risk have indicated that thousands of logical qubits and very large gate counts would be needed with current algorithms. The authors typically note that algorithmic improvements and better error correction could reduce these figures. Check recent resource estimation papers for current numbers.",
+   "topic": "Resource estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What skills does a quantum finance team need?",
+   "a": "A blend of quantitative finance, optimisation and Monte Carlo expertise, quantum algorithms and software development, and classical high-performance computing. Domain experts must frame problems and baselines. Security and risk professionals are also needed to plan cryptographic migration.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you explain quantum computing's value to a non-technical finance executive honestly?",
+   "a": "Say that it is a promising but early technology with a few well-understood potential uses, such as faster risk estimation and hard optimisation, and a certain security implication for encryption. No proven business advantage exists yet and timelines are uncertain. Recommend modest exploratory investment and urgent cryptographic planning.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between gate-based and annealing approaches for financial problems?",
+   "a": "Gate-based computers run circuits and can in principle execute any quantum algorithm including amplitude estimation, while annealers are specialised for optimisation in QUBO form. Annealers have larger qubit counts but restricted problem types. Finance pilots have used both, with no definitive advantage shown.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Quantum Approximate Optimisation depth parameter p and its effect?",
+   "a": "The parameter p is the number of alternating cost and mixer layers in QAOA. Larger p can improve approximation quality in principle but increases circuit depth, noise exposure and the difficulty of parameter optimisation. On real noisy hardware, gains from larger p may be offset by errors.",
+   "topic": "Optimisation methods",
+   "level": "Mid"
+  },
+  {
+   "q": "How do correlations and tail risk complicate the amplitude estimation approach to Expected Shortfall?",
+   "a": "Tail events have low probability, so the target amplitude is small and the estimation precision needed relative to it is high. This increases the number of Grover iterations, and so circuit depth, for a given relative accuracy. Importance-sampling-like state preparation can help but adds modelling complexity.",
+   "topic": "Risk",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does Grover's algorithm break symmetric encryption like AES?",
+   "a": "Grover gives a quadratic speedup in key search, effectively halving the security bits, so AES-128 offers around 64 bits against an ideal quantum attacker. Using AES-256 is generally recommended to keep a comfortable margin. Real Grover attacks also face large overhead, so symmetric encryption is considered much less threatened than RSA.",
+   "topic": "Security",
+   "level": "Beginner"
+  }
+ ]
+}

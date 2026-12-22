@@ -1,0 +1,606 @@
+{
+ "title": "Azure Data Factory, Synapse & Microsoft Fabric — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What is Azure Data Factory?",
+   "a": "It is a managed cloud service for orchestrating and building ETL/ELT data pipelines that move and transform data between many sources. It is serverless in that you do not manage the compute for most activities.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main components of Data Factory?",
+   "a": "Pipelines, activities, datasets, linked services, triggers and integration runtimes. A pipeline groups activities, which use datasets and linked services to reach data.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a linked service?",
+   "a": "It defines connection information to a data store or compute, like a connection string or endpoint and credentials. It is similar to a connection definition.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dataset in ADF?",
+   "a": "A dataset represents the shape or location of data within a linked service, such as a table, folder or file. Activities use it as input or output.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Copy activity?",
+   "a": "It moves data between supported sources and sinks, with options for format conversion, column mapping and parallelism. It is the workhorse for ingestion.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are control flow activities?",
+   "a": "Activities like ForEach, If Condition, Until, Switch, Wait, Execute Pipeline and Web orchestrate logic and loops. They control the order and branching of the pipeline.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are pipeline parameters and variables?",
+   "a": "Parameters are values passed in at run time and immutable in the run, while variables are set during execution with Set Variable. Use them to make pipelines reusable.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are triggers in ADF?",
+   "a": "Triggers start pipeline runs. Types include schedule, tumbling window, storage event and custom event triggers.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between schedule and tumbling window triggers?",
+   "a": "Schedule triggers fire on a calendar and are fire-and-forget, while tumbling window triggers are fixed-size, contiguous, non-overlapping windows with state, dependency and retry. Tumbling windows support backfill and window start/end values.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an integration runtime?",
+   "a": "It is the compute infrastructure ADF uses for data movement, activity dispatch and data flows. Types are Azure, self-hosted and Azure-SSIS.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do you need a self-hosted integration runtime?",
+   "a": "When connecting to on-premises or private-network data sources not reachable by the Azure IR. It is installed on a machine inside the network and communicates outbound with ADF.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What are mapping data flows?",
+   "a": "They are visually designed, code-free transformations that run on managed Spark clusters in ADF. They offer joins, aggregations, derived columns and more.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Debug mode in ADF?",
+   "a": "It lets you test pipelines and data flows interactively with a debug session, without publishing. Data flow debug spins up a Spark cluster that incurs cost while active.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does ADF integrate with Git?",
+   "a": "You connect the factory to Azure DevOps or GitHub, work in feature branches and publish to the `adf_publish` branch with ARM templates. Without Git, changes are saved directly to the service.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Lookup activity?",
+   "a": "It reads a dataset's result such as rows from a table or a file's content and returns it for use in later activities. Results are capped at 5,000 rows and 4 MB.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Get Metadata activity?",
+   "a": "It retrieves metadata like file names, sizes, child items and existence from datasets. It is often paired with ForEach and If Condition.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure Data Lake Storage Gen2?",
+   "a": "It is Blob Storage with a hierarchical namespace that offers directories, POSIX-style ACLs and efficient renames. It is the standard storage for analytics on Azure.",
+   "topic": "Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the hierarchical namespace and why does it matter?",
+   "a": "It makes directories real objects so renames and deletes are atomic and fast rather than copy-and-delete operations. This is vital for big data job commit performance.",
+   "topic": "Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a typical data lake zone layout?",
+   "a": "Raw or bronze for ingested data, curated or silver for cleaned data, and enriched or gold for business-ready data. Folders are often partitioned by date.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "What file formats are best for analytics in a lake?",
+   "a": "Columnar formats such as Parquet and Delta provide compression, column pruning and predicate pushdown. CSV and JSON are easy but slow and larger.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Synapse Analytics?",
+   "a": "It is an integrated analytics service combining SQL pools, Spark pools, pipelines and Data Explorer under Synapse Studio. Microsoft Fabric is the strategic successor for new analytics projects (check current documentation).",
+   "topic": "Synapse",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a dedicated and a serverless SQL pool?",
+   "a": "Dedicated SQL pool is a provisioned MPP data warehouse billed by DWUs while on. Serverless SQL pool queries lake files on demand and bills per TB processed.",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Synapse Spark pool?",
+   "a": "It is a managed Apache Spark cluster definition with autoscale and auto-pause for notebooks and jobs. You pay only while sessions run.",
+   "topic": "Synapse",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a dedicated SQL pool distribution mean?",
+   "a": "Data is spread across 60 distributions using hash, round-robin or replicated tables. The choice affects data movement during joins.",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Synapse workspace?",
+   "a": "It is the top-level resource bundling Studio, pools, linked services and a default ADLS Gen2 account. Access is controlled by Synapse RBAC and Azure RBAC.",
+   "topic": "Synapse",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Microsoft Fabric?",
+   "a": "It is a unified SaaS analytics platform covering data engineering, warehousing, real-time analytics, data science and Power BI on one capacity. Features change quickly, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OneLake?",
+   "a": "It is Fabric's single, tenant-wide logical data lake built on ADLS Gen2, storing data in open Delta Parquet format. It is often described as the OneDrive for data.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Fabric Lakehouse?",
+   "a": "It combines lake files and Delta tables in OneLake with an automatically generated SQL analytics endpoint. You work with it through Spark notebooks and pipelines.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Fabric Warehouse?",
+   "a": "It is a T-SQL-based, fully transactional warehouse that stores tables as Delta in OneLake. It supports cross-database queries and multi-table transactions.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Fabric capacities?",
+   "a": "A capacity (F SKU) is the pool of compute units shared by all workloads in assigned workspaces. It is billed per hour and can be paused or scaled.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Fabric workspace?",
+   "a": "It is a container for items like lakehouses, pipelines and reports, and is assigned to a capacity. Roles such as Admin, Member, Contributor and Viewer control access.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Direct Lake mode?",
+   "a": "It lets Power BI semantic models read Delta tables in OneLake directly without importing or sending DirectQuery SQL. It aims for import-like speed with near real-time freshness.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Data Factory in Fabric?",
+   "a": "It provides pipelines and Dataflows Gen2 inside Fabric with many ADF concepts, but without linked services or integration runtimes in the same form. Feature parity is evolving, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Dataflows Gen2?",
+   "a": "They are Power Query Online-based transformations that can load output to lakehouses or warehouses. They suit low-code self-service ETL.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Import, DirectQuery and Direct Lake modes?",
+   "a": "Import caches data in memory, DirectQuery sends queries to the source at run time, and Direct Lake reads Delta files in OneLake. Each trades off freshness, speed and source load.",
+   "topic": "Power BI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Microsoft Purview?",
+   "a": "It is a data governance service for cataloging, classification, lineage and policy across data estates. The Data Map scans sources and the catalog lets users discover data.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data lineage in Purview?",
+   "a": "It traces how data flows between sources, pipelines and reports, including from ADF and Synapse. It supports impact analysis and troubleshooting.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is Azure Data Factory priced?",
+   "a": "You pay for pipeline orchestration runs, data movement by DIU-hours, data flow vCore-hours and IR-related costs. Self-hosted IR activity costs less than Azure IR.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a DIU in the Copy activity?",
+   "a": "A Data Integration Unit measures compute power (CPU, memory, network) used for the copy on the Azure IR. Auto picks between 4 and 256 depending on source and sink, and more DIUs speed large copies at higher cost.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build metadata-driven ingestion in ADF?",
+   "a": "Store source, target and watermark settings in a control table, then Lookup them and ForEach into a parameterized Copy activity. This replaces hundreds of hard-coded pipelines with one.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement incremental loads using a watermark?",
+   "a": "Store the last processed value (such as a modified timestamp), Lookup old and new watermark, copy rows in between, then update the stored watermark. It must happen after a successful copy.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the ForEach activity's parallelism setting?",
+   "a": "By default it runs items in parallel up to a batch count (default 20, max 50) unless Sequential is checked. Be careful with variables updated in parallel iterations.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can't you nest a ForEach inside another ForEach directly?",
+   "a": "ADF disallows nesting of certain control activities like ForEach inside ForEach, so you use Execute Pipeline to call a child pipeline. This pattern also improves modularity.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do expressions and dynamic content work?",
+   "a": "They use the expression language with `@pipeline().parameters.x`, `@activity('Lookup1').output.value` and functions like `concat` and `formatDateTime`. They can parameterize datasets, paths and queries.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Self-hosted IR high-availability setup?",
+   "a": "You register up to four nodes under one IR for load balancing and failover. Nodes must be able to reach data sources and the service outbound.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do managed virtual networks and private endpoints work in ADF?",
+   "a": "A managed VNet IR runs compute inside an ADF-managed network where you create managed private endpoints to data stores. This avoids public exposure and the need for a self-hosted IR for supported stores.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How does ADF authenticate to data stores securely?",
+   "a": "Prefer managed identity or service principal with Key Vault references for secrets. Avoid embedding keys in linked services.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reference Key Vault secrets in a linked service?",
+   "a": "Create a Key Vault linked service, grant the factory's managed identity `get` secret permissions, and select Azure Key Vault as the secret source field. The secret is fetched at run time.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle failures and retries in pipelines?",
+   "a": "Set retry count and interval on activities, use failure dependency paths to log or alert, and use pipeline-level monitoring and alerts. Tumbling window triggers add trigger-level retries.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do CI/CD for ADF?",
+   "a": "Develop in a Git-backed dev factory, publish ARM templates to `adf_publish`, then deploy to test and prod with parameter overrides in pipelines. The ADFUtilities npm package can validate and export templates without publishing.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Copy activity staging and PolyBase/COPY command do for warehouse loads?",
+   "a": "Data is staged in Blob or ADLS and loaded with bulk COPY INTO or PolyBase, much faster than row inserts. Enable staging when sink is Synapse dedicated pool and source is not directly supported.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do storage event triggers work?",
+   "a": "They use Event Grid to start a pipeline when a blob is created or deleted, passing file name and folder via `@triggerBody()`. The Event Grid provider must be registered on the subscription.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common data flow transformations?",
+   "a": "Source, Select, Filter, Derived Column, Join, Lookup, Aggregate, Window, Pivot, Unpivot, Conditional Split, Sink and Surrogate Key. Flows compile to Spark code run on the IR.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do data flow schema drift and column patterns help?",
+   "a": "Allow schema drift lets flows handle columns not defined in the schema, and column patterns apply rules by name or type. This supports generic, resilient transformations.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do ACLs and RBAC combine on ADLS Gen2?",
+   "a": "RBAC data roles like Storage Blob Data Reader are evaluated first, and if not granted, POSIX ACLs are checked. ACLs give per-directory granularity and require execute on parent folders.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design partitioning for a data lake?",
+   "a": "Partition by commonly filtered columns like date with moderate cardinality, aiming for files of roughly hundreds of MB to a GB. Over-partitioning creates the small-files problem.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Delta Lake and why use it in a lake?",
+   "a": "Delta adds ACID transactions, time travel, schema enforcement and upserts to Parquet files via a transaction log. It is supported in Synapse Spark and natively in Fabric.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure storage accounts for analytics?",
+   "a": "Use private endpoints, disable shared key access, require Entra authentication and apply ACLs, with the storage firewall allowing trusted services. Enable soft delete and logging.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose distribution types in a dedicated SQL pool?",
+   "a": "Hash-distribute large fact tables on a high-cardinality join column, replicate small dimensions, and use round-robin for staging. Good choices minimize data movement.",
+   "topic": "Synapse",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are clustered columnstore indexes in dedicated pools?",
+   "a": "They are the default table storage giving high compression and fast scans for large tables. Small tables under about 60 million rows may do better as heap or clustered index.",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you control cost in a dedicated SQL pool?",
+   "a": "Pause when idle, scale DWUs to workload, use workload management to prioritize queries, and buy reservations. Paused pools still pay for storage.",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "What can serverless SQL pool do with `OPENROWSET`?",
+   "a": "It queries Parquet, CSV and Delta files directly in the lake with T-SQL, and external tables or views can wrap them. It is good for ad hoc exploration and logical data warehouses.",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Synapse Link and mirroring relate?",
+   "a": "Synapse Link replicates operational data from Cosmos DB or SQL into analytics storage without ETL. Fabric Mirroring is a similar concept for Fabric (check current documentation on supported sources).",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Synapse pipelines differ from ADF?",
+   "a": "They share the same engine and most activities but live inside the Synapse workspace with additional Spark and SQL pool activities. Some ADF features, like SSIS IR or certain CI/CD tooling, differ.",
+   "topic": "Synapse",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Lakehouse SQL analytics endpoint?",
+   "a": "It is an auto-generated read-only T-SQL endpoint over lakehouse Delta tables. You cannot write via it, so use Spark to modify the tables.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "What are OneLake shortcuts?",
+   "a": "Shortcuts are pointers to data in other locations like another lakehouse, ADLS Gen2 or Amazon S3, appearing as folders without copying. They help unify data across domains and clouds.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Lakehouse and Warehouse differ in Fabric?",
+   "a": "Lakehouse is Spark-first with files and Delta tables and read-only SQL, while Warehouse is T-SQL-first with full DML and transactions. Both store Delta in OneLake and can be queried across.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "What is V-Order in Fabric?",
+   "a": "It is a write-time optimization of Parquet files that improves read performance for Fabric engines, particularly Power BI Direct Lake. It adds a small write cost and settings change over time, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Direct Lake fall back to DirectQuery for?",
+   "a": "When limits are exceeded or features such as certain SQL views or row-level security on the endpoint are used, the model may fall back to DirectQuery for queries. Design tables and guardrails to avoid fallback; check current documentation.",
+   "topic": "Fabric",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Fabric capacity throttling work?",
+   "a": "Usage is smoothed over time, and sustained overuse leads to delays and then rejection of interactive and background operations. Monitor with the Capacity Metrics app and scale or pause the SKU as needed.",
+   "topic": "Fabric",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Fabric Real-Time Intelligence relate to Event Streams and KQL databases?",
+   "a": "Eventstreams ingest streaming data and route it to destinations, KQL databases store and query time-series with Kusto, and Activator triggers actions. Names and features evolve, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you migrate from Synapse or ADF to Fabric?",
+   "a": "Microsoft provides migration guidance, such as upgrading ADF pipelines to Fabric and reusing Delta data via shortcuts. Evaluate feature gaps like SSIS IR and manual re-creation of linked services first.",
+   "topic": "Fabric",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Power BI semantic model?",
+   "a": "It is the data model, relationships and measures that reports query, formerly called dataset. Models in Fabric can use Import, DirectQuery or Direct Lake.",
+   "topic": "Power BI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you trigger a Power BI semantic model refresh from ADF or Fabric pipelines?",
+   "a": "Use a Web activity against the Power BI REST API with a service principal, or the semantic model refresh activity in Fabric pipelines. Completing the load before refreshing keeps data consistent.",
+   "topic": "Power BI",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Purview scan sources and classify data?",
+   "a": "You register sources, configure scans with credentials, and built-in or custom classifiers tag sensitive data like credit card numbers. Scan rule sets and schedules control scope and frequency.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimize Data Factory costs?",
+   "a": "Use appropriate DIUs, avoid unneeded data flow clusters or set short TTL, batch small files, use self-hosted IR where cheaper and reduce excessive activity counts in loops. Monitor per-meter charges in Cost Management.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Fabric capacity cost-control options?",
+   "a": "Pause capacities when not needed, right-size SKUs, use reservations and separate dev from prod capacities. Optimize heavy Spark and refresh jobs to reduce CU consumption.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between serverless SQL and dedicated pool from a cost perspective?",
+   "a": "Serverless suits sporadic exploratory queries billed per data scanned, while dedicated pools suit constant, heavy, concurrent workloads. Storing data as compressed Parquet cuts serverless cost.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design idempotent, restartable pipelines in ADF?",
+   "a": "Write to partitioned or staging targets and use MERGE or overwrite-by-partition rather than blind appends, and record run state in a control table. Rerun from failure uses the Rerun from failed activity option.",
+   "topic": "Data Factory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do tumbling window trigger dependencies enable pipeline chains?",
+   "a": "A tumbling window can depend on other windows with offset and size, waiting until upstream windows succeed. This provides data-driven dependency scheduling and backfill.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you tune a slow Copy activity?",
+   "a": "Check throughput bottleneck at source, sink or IR, then increase DIUs or parallel copies, use partition options for parallel reads, and enable staging for warehouse sinks. Prefer compressed columnar files over many small files.",
+   "topic": "Data Factory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a landing zone for ingesting hundreds of SaaS and on-premises sources?",
+   "a": "Use a metadata-driven framework, self-hosted IR cluster with HA, managed VNet IR for cloud stores, and a bronze layer in ADLS with schema capture. Add logging, alerting, secrets in Key Vault and Purview scanning.",
+   "topic": "Data Factory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug a data flow that is slow?",
+   "a": "Examine the monitoring plan for stage timings, partitioning, and skew, and size the Azure IR cores appropriately. Avoid unnecessary sorts, use broadcast on small sides and optimize partitioning on the sink.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pitfalls of using ADF for complex transformations?",
+   "a": "It is orchestration-first, so heavy logic is clumsy in data flows or expressions and hard to test. Delegate complex transformation to Spark, SQL or dbt and keep ADF for orchestration.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement slowly changing dimensions on a lakehouse?",
+   "a": "Use Delta MERGE to expire current rows and insert new versions with effective dates and a current flag (Type 2). Hash change detection and surrogate keys improve efficiency.",
+   "topic": "Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle small files and compaction in Delta on Synapse or Fabric?",
+   "a": "Use `OPTIMIZE` to compact files, configure optimized write and auto compaction, and avoid over-partitioning. Run `VACUUM` with retention aligned to time travel needs.",
+   "topic": "Lake",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you troubleshoot data movement skew in a dedicated SQL pool?",
+   "a": "Use DMVs like `sys.dm_pdw_nodes_db_partition_stats` and `DBCC PDW_SHOWSPACEUSED` to see row distribution, then pick a better hash key. Check query steps for ShuffleMove or BroadcastMove operations.",
+   "topic": "Synapse",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does workload management work in a dedicated SQL pool?",
+   "a": "Workload groups and classifiers allocate resource percentages and concurrency slots to requests by user or label. They isolate critical ETL from ad hoc queries.",
+   "topic": "Synapse",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design medallion layers across Fabric workspaces and capacities?",
+   "a": "Use separate lakehouses or workspaces for bronze, silver and gold with shortcuts for sharing, and put prod and dev on separate capacities. Apply workspace roles and OneLake security as the platform's model matures; check current documentation.",
+   "topic": "Fabric",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of Direct Lake versus Import for large models?",
+   "a": "Direct Lake avoids refresh latency and duplication but depends on Delta table design, V-Order and capacity guardrails, with potential DirectQuery fallback. Import gives predictable performance and full DAX/feature support at the cost of refresh and memory.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Fabric handle Git integration and deployment pipelines?",
+   "a": "Workspaces connect to Git (Azure DevOps or GitHub) for supported items, and deployment pipelines promote content across dev, test and prod. Supported item types change often, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you secure OneLake data for multiple consuming teams?",
+   "a": "Combine workspace roles, item permissions, SQL endpoint security such as row and column level controls, and OneLake data access roles where available. Use sensitivity labels and Purview, and verify current feature status.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement end-to-end lineage across ADF, Synapse and Power BI in Purview?",
+   "a": "Connect the factory and workspaces to Purview so pipeline and copy runs emit lineage, and scan Power BI tenants. Lineage is strongest for supported activities and may need custom lineage via the Atlas API for others.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you set up a data mesh style governance model with Purview and Fabric?",
+   "a": "Define domains with owners, publish data products with glossary terms and quality rules, and apply policies centrally while teams manage their workspaces. Purview Unified Catalog concepts evolve, so check current documentation.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a FinOps view for a mixed ADF, Synapse and Fabric estate?",
+   "a": "Tag resources and workspaces by domain, export Cost Management data, track DIU, data flow and CU consumption, and set budgets and alerts. Use capacity metrics for chargeback of Fabric usage.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you architect Power BI governance with certified and promoted semantic models?",
+   "a": "Provide certified shared models owned by a central team, endorse them, and let reports connect via live connections or composite models. Control workspace access, deployment pipelines and refresh schedules for reliability.",
+   "topic": "Power BI",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you pick ADF plus Synapse over going all-in on Fabric today?",
+   "a": "Existing investments, features missing in Fabric such as the SSIS integration runtime or specific connectors, and regulatory region availability may favor ADF and Synapse. New greenfield analytics generally favors Fabric, but verify current documentation for parity.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Azure-SSIS integration runtime?",
+   "a": "It is a managed cluster of Azure VMs that runs existing SSIS packages in the cloud, with the SSISDB catalog hosted in Azure SQL. It supports lift-and-shift of SSIS workloads.",
+   "topic": "Data Factory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor pipeline runs in ADF?",
+   "a": "Use the Monitor hub to view pipeline, activity and trigger runs with inputs, outputs and errors. For long-term history and alerts, send diagnostics to Log Analytics and create Azure Monitor alerts.",
+   "topic": "Data Factory",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design disaster recovery for an ADLS, ADF and Synapse or Fabric analytics platform?",
+   "a": "Use geo-redundant storage with planned failover, keep pipelines and workspaces as code in Git for redeployment in the paired region, and replicate key metadata. Fabric DR options and region failover behavior change, so check current documentation.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  }
+ ]
+}

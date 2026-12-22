@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Flow & Automation Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What does the 'Optimize the Flow for' setting on a record-triggered flow control?",
+   "a": "It chooses between Fast Field Updates (before-save, run before the record is committed) and Actions and Related Records (after-save). Before-save only lets you update fields on the triggering record and is much faster because it needs no extra DML. After-save is required to create or update other records, call actions or send emails.",
+   "topic": "Record-triggered",
+   "level": "Beginner"
+  },
+  {
+   "q": "In a before-save flow, how do you update the triggering record, and why is there no Update Records element needed for that?",
+   "a": "You use the $Record global variable with an Assignment element, for example setting $Record.Status__c, and the platform saves that change as part of the original DML. No separate DML element is needed or even available for the triggering record in a before-save flow. This is why it is cheap and avoids re-triggering the save cycle.",
+   "topic": "Record-triggered",
+   "level": "Mid"
+  },
+  {
+   "q": "What are entry conditions on a record-triggered flow and why should you use them?",
+   "a": "Entry conditions decide whether the flow runs at all for a given record, evaluated before the flow interviews start. Tight conditions avoid running logic on every save, which reduces CPU use and unintended side effects. Prefer entry conditions to a Decision element at the top of the flow when you can.",
+   "topic": "Entry conditions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'Only when a record is updated to meet the condition requirements' do, and when would you choose 'Every time a record is updated and meets the conditions'?",
+   "a": "The first option runs the flow only on the transition from not-meeting to meeting the criteria, so it won't fire again on later saves while still matching. The second fires on every qualifying update. Use the first for one-time actions such as sending a welcome email, and the second when each change must be re-processed, accepting the extra executions and recursion risk.",
+   "topic": "Entry conditions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use $Record__Prior in a flow, and what is its limitation?",
+   "a": "$Record__Prior holds the values of the record before the update, so you can compare it with $Record to detect a field change, such as Stage changing from X to Y. It is available only in update (and create-or-update) record-triggered flows, and it is not meaningful on create. For simple change detection, entry conditions with 'is changed' are often cleaner.",
+   "topic": "Record-triggered",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean for a flow to be bulkified, and which patterns break bulkification?",
+   "a": "Flows are automatically bulkified when the platform batches records, but the design must not defeat that. The common breakers are Get Records, Create, Update or Delete elements placed inside a Loop, which multiply queries and DML per record. The fix is to collect records in a collection variable inside the loop and run a single DML element after it.",
+   "topic": "Bulkification",
+   "level": "Mid"
+  },
+  {
+   "q": "A record-triggered flow works for one record but fails with 'Too many SOQL queries' on a data load of 200 records. Walk through your diagnosis and fix.",
+   "a": "Use debug logs or the flow's error email to find which element runs repeatedly, usually a Get Records or action inside a Loop. Move the query before the loop, store the results in a collection, and use a Decision or collection filter inside the loop to match records in memory. Then replace per-iteration updates with one Update Records on a collection, and retest with a 200-record load in a sandbox.",
+   "topic": "Bulkification",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which governor limits apply to flows, and how do they relate to Apex limits in the same transaction?",
+   "a": "Flows run in the same transaction as the triggering DML and share the same per-transaction limits, such as SOQL queries, DML statements, DML rows and CPU time, with Apex and other automation. There is no separate allowance for flows. Check current Salesforce documentation for the exact numbers, since they can change.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a flow-heavy org so the combined automation on Opportunity stays within transaction limits?",
+   "a": "Inventory every flow, trigger and workflow on the object, then consolidate by object and timing so one before-save and one after-save flow handle the logic where practical. Move field-only logic to before-save, tighten entry conditions, and avoid duplicating queries between automations. Add monitoring for limit exceptions and load test with bulk data in a full-copy or partial sandbox.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main flow types and one example use for each?",
+   "a": "Screen flows guide users through UI steps, such as a case intake wizard. Record-triggered flows run on create, update or delete, such as setting defaults. Schedule-triggered flows run on a schedule for batches of records, platform-event-triggered flows react to events, and autolaunched flows have no UI and are called from other automation.",
+   "topic": "Flow types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a schedule-triggered flow select records, and how would you handle a large volume?",
+   "a": "You define an object with filter criteria and a schedule, and the flow runs once per matching record in batches. For large volumes, narrow the filter so each run touches only what is needed, avoid heavy per-record callouts, and consider Apex Batch when you need finer control over batch size or error handling. Check current Salesforce documentation for scheduled flow volume guidance.",
+   "topic": "Scheduled flows",
+   "level": "Mid"
+  },
+  {
+   "q": "What are scheduled paths in a record-triggered flow, and when would you use them rather than a schedule-triggered flow?",
+   "a": "Scheduled paths let a record-triggered flow run actions at a time relative to the record, such as three days after Close Date, or to a date field on the record. Use them when the timing depends on each record's own date and the trigger is a record change. Use a schedule-triggered flow when the logic is a recurring sweep not tied to a single record event.",
+   "topic": "Scheduled paths",
+   "level": "Mid"
+  },
+  {
+   "q": "A scheduled path was queued for an opportunity, then the opportunity changed so it no longer meets the entry criteria. What happens and how do you design around it?",
+   "a": "The platform re-evaluates the criteria when the scheduled path is due, and if the record no longer meets them the path is generally not executed. Changing the date field can also reschedule it. Design explicitly by re-checking the key conditions in the path, and test update, reschedule and delete scenarios in a sandbox since behaviour details are worth confirming in current documentation.",
+   "topic": "Scheduled paths",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a screen flow and where can it be launched from?",
+   "a": "A screen flow presents screens with components to collect and display data, and it needs a user to run it. It can be launched from Lightning pages, quick or global actions, buttons, utility bars, Experience Cloud pages or embedded in a Visualforce page. It cannot be started automatically in the background.",
+   "topic": "Screen flows",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you add validation to a screen flow input and show a custom error?",
+   "a": "Most screen components support a Validate Input option with a formula and an error message, evaluated when the user moves forward. For cross-field rules, use a Decision after the screen and loop back to it with a message in a Display Text component. Keep messages specific so users know which field to correct.",
+   "topic": "Screen flows",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a screen flow behave when the user clicks Back, and why does that matter for DML?",
+   "a": "Back navigation lets users move to the previous screen, but records already created or updated by elements between screens are not rolled back. This can cause duplicates if a user goes back and submits again. Either disable Back where DML occurred, or defer all DML to the final step.",
+   "topic": "Screen flows",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a screen flow for a multi-step case intake that must not leave partial records if the user abandons it.",
+   "a": "Collect all inputs in flow variables across screens and write records only at the end, with a single Create Records on a collection or a record variable. If child records depend on the parent ID, create the parent and children after the final confirmation screen in one transaction using fault paths to handle failure. Disable Back after the commit screen and, if needed, add a pause or save-for-later pattern only if its trade-offs are acceptable.",
+   "topic": "Screen flows",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are custom screen components for flow, and when would you build an LWC for flow instead of using standard components?",
+   "a": "You can expose an LWC to Flow Builder with a js-meta.xml target of lightning__FlowScreen and declare input and output properties. Build one when standard components can't deliver the UX, such as an editable data table, a map, or complex validation. Prefer standard components first to reduce maintenance.",
+   "topic": "Screen components",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an autolaunched flow and how can it be started?",
+   "a": "An autolaunched flow has no screens and runs in the background. It can be started from Apex, REST API, a button via another flow, a process, a platform event, or called as a subflow. Variables marked Available for input or output let callers pass data in and out.",
+   "topic": "Autolaunched",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a subflow and why would you use one?",
+   "a": "A subflow is a flow called from another flow, passing variables in and out. It promotes reuse and keeps parent flows readable, for example one subflow for address validation used by many flows. It also makes testing and change management easier because the shared logic lives in one place.",
+   "topic": "Subflows",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the pitfalls of subflows in record-triggered flows?",
+   "a": "Subflows share the transaction and its limits with the parent, so a subflow containing a query in a loop still hurts the whole transaction. Variable passing errors and changed signatures can break many parents at once. Version your subflows carefully and keep inputs and outputs backward compatible.",
+   "topic": "Subflows",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you structure a library of reusable subflows across multiple teams so changes don't break consumers?",
+   "a": "Define a contract of input and output variables for each subflow, document it, and treat changes as backward compatible by adding optional inputs rather than renaming. Use naming conventions, a central catalog, and regression flow tests for each consumer. Release through a pipeline and, where feasible, use new versions activated after tests pass rather than editing active versions in production.",
+   "topic": "Subflows",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a fault path in Flow and how do you add one?",
+   "a": "A fault path is an alternative connector from an element that runs when that element fails, such as a DML or action error. You add it from the element's Fault connector in Flow Builder and route it to something that handles the error. Without it, the flow fails and the user or admin sees a generic error.",
+   "topic": "Fault handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should a good fault path do in a record-triggered flow?",
+   "a": "It should capture $Flow.FaultMessage and context such as record ID and flow name into a log record or platform event, optionally notify an admin, and then either stop gracefully or add an error to the record. Avoid swallowing errors silently since the failure may leave data inconsistent. Decide per case whether the transaction should roll back or continue.",
+   "topic": "Fault handling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design centralized error logging for flows across an org, and what are the transaction-rollback caveats?",
+   "a": "Create a custom log object or use a platform event, plus a reusable subflow that takes flow name, element and $Flow.FaultMessage. A fault path writing a log record inside the failing transaction can be rolled back with it, so publishing a platform event with the appropriate publish behaviour, or logging asynchronously, is more reliable. Confirm the exact publish-behaviour semantics in current Salesforce documentation.",
+   "topic": "Fault handling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a record-triggered flow show an error to the user and block the save?",
+   "a": "In a before-save flow you can use a Custom Error element, available in current flows, to add an error to the record or a field and roll back the transaction. This works like a validation rule but with flow logic. Check current Salesforce documentation for the supported flow types and contexts.",
+   "topic": "Fault handling",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you choose Apex over Flow for complex logic?",
+   "a": "Choose Apex for complex algorithms, heavy data processing, callouts needing custom retry or parsing, large-volume operations, and logic needing unit tests with fine-grained assertions and version control. Flow is better where admins own the logic and changes are frequent. A hybrid with an invocable Apex action called from Flow is common.",
+   "topic": "Flow vs Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "A team has 40 record-triggered flows and 12 Apex triggers on Account. How would you decide what to consolidate and what order they run in?",
+   "a": "Map every automation by timing, and note that the order of execution places before-save flows before Apex before triggers and after-save flows after Apex after triggers, but order among same-type flows is not guaranteed unless you use trigger order settings on flows. Consolidate related logic, set flow trigger order for dependencies, and move shared behaviour to a trigger framework or shared subflows. Document the final order and add regression tests.",
+   "topic": "Flow vs Apex",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use an approval process, and how does Flow Approval Orchestration relate to it?",
+   "a": "Approval processes handle sequential or parallel approval of records with record locking and approver assignment. Flow orchestrations can model multi-step, multi-user processes with approvals and more flexibility. Check current Salesforce documentation for the latest guidance on Flow Approvals and which is recommended for new builds.",
+   "topic": "Flow vs Approvals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs between a classic approval process and building approvals in flow?",
+   "a": "Classic approvals are mature with built-in locking and email actions but limited in flexibility and are not the strategic direction. Flow-based approvals offer richer branching, custom screens and integration but may need more design for locking, delegation and reporting. Review current Salesforce documentation before committing, as capabilities evolve.",
+   "topic": "Flow vs Approvals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the status of Process Builder and Workflow Rules, and what should customers do?",
+   "a": "Salesforce announced retirement of Workflow Rules and Process Builder in favor of Flow, with end-of-support dates. Customers should plan migration to flows, using the Migrate to Flow tool where applicable. Check current Salesforce documentation for the exact dates and tooling status.",
+   "topic": "Process Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you approach migrating a Process Builder process with multiple criteria nodes to Flow?",
+   "a": "Inventory the process, then use the Migrate to Flow tool if it supports the process, otherwise rebuild as a record-triggered flow with Decision outcomes mapping to criteria nodes. Check for unsupported features such as some immediate actions or scheduled actions that need scheduled paths. Test side by side, deactivate the process only after the flow is verified, and watch for double firing.",
+   "topic": "Process Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "You are migrating 150 workflow rules and 80 processes. Outline your migration strategy and risk controls.",
+   "a": "Start with an inventory and dependency analysis by object, then prioritise by risk and usage, and consolidate duplicates into fewer record-triggered flows per object. Migrate in batches using tooling where possible plus manual rebuilds for edge cases, with test scripts based on real scenarios. Deploy through sandboxes, deactivate legacy automation as each flow is activated, monitor errors after release, and keep a rollback plan.",
+   "topic": "Process Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "What workflow actions have no direct flow equivalent and how do you replace them?",
+   "a": "Outbound Messages are one example, since flow has no direct outbound message action, and are replaced by platform events, Apex callouts, or external services. Field updates map to before-save updates, tasks to Create Records, and emails to Send Email actions. Check current Salesforce documentation for the supported migration mappings.",
+   "topic": "Workflow",
+   "level": "Mid"
+  },
+  {
+   "q": "What tools are available to debug a flow?",
+   "a": "Flow Builder's Debug button runs the flow with test values and shows each element's results. You can also use debug logs, the Flow Interviews paused and failed list, and flow error emails. Use the debug option with rollback mode to avoid saving test data.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "A record-triggered flow works in debug mode but not when users save records. What do you check?",
+   "a": "Verify the flow is active, its entry conditions and trigger type match, and the running user's permissions since flows run in user or system context depending on setup. Check for competing automation, validation rules and run-order issues, and review debug logs for the real user. Also confirm the data in production differs from your test record.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you trace an intermittent flow failure that appears only in production under load?",
+   "a": "Capture flow fault emails and logs, then use debug logs on the affected users and Event Monitoring or Setup Audit Trail where available to find correlating events. Look for limit errors, record locking contention from concurrent updates, or order-dependent automation. Reproduce with a bulk load in a full-copy sandbox and add fault-path logging with flow, element and record context.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test record-triggered flows in an automated way?",
+   "a": "Flow Tests let you define test cases with initial record values and assertions on outcomes for record-triggered flows. They run in a rolled-back transaction, so no data persists. Complement them with Apex tests that DML records and assert results, particularly for cross-automation behaviour.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the limits of flow tests, and what additional testing would you add?",
+   "a": "Flow tests cover individual flows and have limits on supported flow types and elements, so they don't capture interactions between flows, Apex, and integrations. Add Apex integration tests that exercise bulk data and the full save order, plus UAT scripts for screen flows. Check current Salesforce documentation for supported element coverage.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are before-save flows faster, and which operations are not allowed in them?",
+   "a": "They update the in-memory triggering record without extra DML or re-running the save cycle. They can't create or update other records, send emails, or call most actions. Use them for defaulting, normalization and field derivations.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "A record-triggered flow on Case adds noticeable latency to saves. How do you profile and improve it?",
+   "a": "Use debug logs to see element-level timings and CPU, then identify expensive Get Records, loops, and subflows. Tighten entry conditions, move field updates to before-save, replace repeated queries with a single query, and push non-urgent work to asynchronous paths. Recheck with realistic data volume.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Run Asynchronously path in record-triggered flows, and when should you use it?",
+   "a": "The asynchronous path runs after the main transaction commits in a separate transaction. Use it for callouts and non-critical work that shouldn't block the user or share the original limits. Be aware that failures there don't roll back the original save.",
+   "topic": "Async paths",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a callout from a record-triggered flow safely?",
+   "a": "Place the callout in the Run Asynchronously path or an invocable action so it happens after commit, since callouts aren't allowed in the before-save part of the transaction. Handle failures with a fault path writing to a log or retry queue, and make the receiving system idempotent. Avoid calling in loops and respect callout limits per transaction.",
+   "topic": "Async paths",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an invocable action, and how do you make an Apex method available in Flow?",
+   "a": "An invocable action is an Apex method annotated with @InvocableMethod that Flow can call as an action. Inputs and outputs are typically lists of an inner class annotated with @InvocableVariable. It lets flows use Apex logic that Flow can't do natively.",
+   "topic": "Invocable",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must invocable methods accept and return lists, and how do you design them for bulk?",
+   "a": "Flow may batch multiple interviews into one call, so the method receives a list of requests and must return a list in matching order. Process all inputs together, such as one SOQL for the set of IDs, and return results aligned by index. Avoid per-item queries or DML in loops.",
+   "topic": "Invocable",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an invocable Apex action that calls an external pricing API for many records without hitting limits, and describe its flow integration.",
+   "a": "Accept a list of request objects, deduplicate inputs, and use a bulk endpoint in a single callout if the API supports it, otherwise enqueue Queueable jobs and return a pending status. Handle errors per item by returning an error code and message instead of throwing. In Flow, use the async path or a platform event to receive results, and keep callout and Queueable limits in mind.",
+   "topic": "Invocable",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you expose configuration to flow admins when an invocable action needs to be generic, such as sending to different endpoints?",
+   "a": "Use @InvocableVariable with labels, descriptions and required flags, and accept a developer name for a Named Credential or custom metadata record rather than a hard-coded URL. This keeps the Apex reusable and lets admins configure per flow. Validate the inputs and fail with a clear message.",
+   "topic": "Invocable",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a variable, a constant, and a formula resource in Flow?",
+   "a": "A variable holds a value that can change during the interview, a constant is fixed, and a formula calculates a value dynamically when referenced. Variables can be marked as available for input or output. Formulas are recalculated each time they are used.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a record collection variable, and how do you add records to it inside a loop?",
+   "a": "It holds multiple records of one object type. Inside a loop you populate a record variable with an Assignment, then use another Assignment to Add that variable to the collection. After the loop, one DML element processes the entire collection.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'Available for input' and 'Available for output' do?",
+   "a": "Input availability lets a caller pass a value into the flow, such as from a button, subflow or Apex. Output availability lets the caller read the final value. Without them, variables are private to the flow.",
+   "topic": "Variables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Get Records, and a Record Choice Set?",
+   "a": "Get Records queries records and stores them in variables for logic. A Record Choice Set is a resource that populates the choices of a screen component from a query. Choice sets are used for user selection, not general logic.",
+   "topic": "Elements",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Collection Filter, Collection Sort and Transform elements, and why use them?",
+   "a": "Collection Filter and Sort manipulate collections in memory without loops, and Transform maps data between shapes, such as from records to another object. They reduce loop elements and make flows more readable and efficient. Check current Salesforce documentation for supported options.",
+   "topic": "Elements",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Loop element limits and Assignment work together, and what is the standard pattern to update records in bulk?",
+   "a": "Get records, loop over them, assign new values to a loop variable, add it to an update collection, then after the loop run Update Records once. This is a single DML for many rows. Avoid updating inside the loop.",
+   "topic": "Elements",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a Decision element do, and how does the default outcome work?",
+   "a": "A Decision evaluates ordered outcomes and routes to the first whose conditions are true. If none match, the default outcome path runs. Order matters because evaluation stops at the first match.",
+   "topic": "Elements",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you avoid hardcoding record IDs in flows, and what are the alternatives?",
+   "a": "Use Get Records by Name or DeveloperName at runtime, custom metadata types, custom labels or custom settings referenced through $CustomMetadata or formulas. Record type IDs can be fetched via Get Records on RecordType. Hardcoded IDs break between sandboxes and production.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deploy flows that reference record IDs, queues, or custom metadata between orgs without breaking them?",
+   "a": "Reference by developer name and fetch the ID at runtime, and deploy dependencies such as custom metadata records and queues first via the same change set or pipeline. Test in a sandbox that mirrors production setup. Keep org-specific values in custom metadata rather than in the flow.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between running a flow in user context and system context?",
+   "a": "User context respects the running user's field-level security and sharing, and system context ignores them for the flow's data operations, for flows that run that way. Record-triggered flows run in system context for data operations, while screen flows can be set to run in user, system with sharing, or system without sharing. Choose the minimal privilege that works, and check current Salesforce documentation for options by flow type.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "A screen flow lets support agents update a field they can't edit directly. Is that acceptable, and how do you govern it?",
+   "a": "It can be, if the business wants a controlled path, since system context runs bypass FLS for that field. Constrain it by who can run the flow, validate inputs, log changes, and document the exception with security review. Prefer running in user context unless there's a specific need.",
+   "topic": "Context",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does sharing apply when a flow runs in system context 'with sharing' versus 'without sharing'?",
+   "a": "With sharing enforces the running user's record access when the flow reads or writes data. Without sharing ignores sharing rules. Use without sharing sparingly and only for specific data access, since it can expose records.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "How can flows publish and subscribe to platform events?",
+   "a": "A flow publishes by using Create Records on the event object, and a platform-event-triggered flow subscribes and runs when events arrive. Subscriber flows run asynchronously and in their own context. Check current Salesforce documentation for publish behaviour and limits.",
+   "topic": "Platform events",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe a pattern using platform events to decouple a record-triggered flow from a slow downstream process.",
+   "a": "The flow publishes an event with the key data after commit, and a subscriber flow or Apex trigger handles the slow call in its own transaction. This isolates failures and limits from the original save, and supports retries. Include a correlation ID, idempotent handling, and monitoring for failed subscribers.",
+   "topic": "Platform events",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Flow Orchestrator?",
+   "a": "Flow Orchestrator coordinates multi-step, multi-user processes made of stages and steps, each of which runs a flow. Steps can be background or interactive, assigned to users, groups or queues. It's suited to long-running processes such as onboarding with several teams.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the differences between interactive and background steps in an orchestration?",
+   "a": "Interactive steps assign a screen flow to a user or queue and wait for completion, and background steps run an autolaunched flow automatically. Each can have entry and exit conditions. Interactive steps show up in work items on the assignee's page.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an employee-onboarding orchestration involving HR, IT and the manager with parallel and sequential work, and explain how you'd handle a stuck step.",
+   "a": "Use stages in sequence with parallel steps inside a stage, for example IT provisioning and HR paperwork at the same time. Add entry or exit conditions and assign interactive steps to queues so work doesn't depend on one person. For stuck steps, use monitoring on work items and escalation, with the ability to reassign work, and check current Salesforce documentation for orchestration admin options.",
+   "topic": "Orchestration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What naming conventions and documentation practices do you apply to flows?",
+   "a": "Use a consistent pattern like Object_TriggerType_Purpose, give elements meaningful API names and descriptions, and add flow description with owner and change history. Group related logic with comments. This makes debugging and audits faster.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you establish flow governance in an org with many admins?",
+   "a": "Define standards for naming, one-flow-per-object-and-timing guidance, review checklists, and a sandbox-to-production pipeline with source control. Use permission sets to limit who can activate flows, and monitor with scans for loops with DML or missing fault paths. Schedule recurring cleanup of inactive versions and documentation.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens to flow versions when you save and activate a new one?",
+   "a": "Each save creates a new version, and only one version of a flow is active at a time. Activating a version deactivates the previous one. Old versions are kept up to a limit and can be reactivated to roll back.",
+   "topic": "Versions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you safely release a new version of an active flow with paused interviews?",
+   "a": "Paused interviews resume on the version they started with, so older versions must remain available until those finish. Activate the new version for new interviews and do not delete the old version until paused ones complete. Communicate changes to screen flow users.",
+   "topic": "Versions",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you need to consider when deploying flows via change sets or metadata API?",
+   "a": "The flow deploys as inactive or active depending on the org's deployment settings, and activation in production may need a separate step. Include dependent components such as custom fields, Apex classes and permission sets. Test coverage requirements for production deployments may apply, so check current Salesforce documentation.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent a record-triggered flow from causing recursion by updating its own record?",
+   "a": "Use entry conditions that only fire on a relevant change, and use before-save for same-record updates so no re-entry occurs. For after-save updates to the same record, use conditions like IsChanged and a guard flag. Test with bulk and with competing automation.",
+   "topic": "Recursion",
+   "level": "Mid"
+  },
+  {
+   "q": "Two flows on different objects update each other in a loop. How do you detect and break the cycle?",
+   "a": "Debug logs will show repeated executions until limits or depth errors occur. Break the cycle by adding entry conditions tied to real changes, using a guard field that marks a record as processed by automation, or consolidating the logic into one flow. Redesign so each field has one owner.",
+   "topic": "Recursion",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you send emails from a flow?",
+   "a": "Use the Send Email core action for simple emails or an email alert with a template for richer ones. Be aware of daily email limits, so check current Salesforce documentation. Use org-wide email addresses for consistent senders.",
+   "topic": "Email",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the limitations of sending emails from flows in bulk, and how can you reduce volume?",
+   "a": "Sending many individual emails in a loop consumes limits and may delay processing. Consolidate with digest emails, use an async path, or use a marketing/email service for large volumes. Check current Salesforce documentation for the daily limit.",
+   "topic": "Email",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you process a list of IDs to find the maximum value of a field without Apex?",
+   "a": "Fetch the records, use Collection Sort on the field descending, then take the first item, or loop with an Assignment comparing values. Sorting avoids loops and is more readable. For very large sets, use an aggregate in a report or Apex.",
+   "topic": "Collections",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the differences between formulas in Flow and formula fields on objects?",
+   "a": "Flow formulas are resources evaluated within the flow and can reference variables. Formula fields are stored on the object definition and calculated when queried. Use formula fields for reuse across the org and flow formulas for local logic.",
+   "topic": "Formulas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a formula in Flow to concatenate a name and handle blank values?",
+   "a": "Use & or CONCATENATE with BLANKVALUE or IF(ISBLANK()) checks, for example {!First} & IF(ISBLANK({!Last}), '', ' ' & {!Last}). Always handle nulls to avoid unexpected output. Test with blank inputs.",
+   "topic": "Formulas",
+   "level": "Beginner"
+  },
+  {
+   "q": "A sales manager wants every opportunity moving to Closed Won to create a renewal opportunity 11 months later. How would you build it?",
+   "a": "Use a record-triggered flow on Opportunity with entry condition that StageName changes to Closed Won, create the renewal opportunity in an after-save flow with the Close Date computed by a formula, and copy relevant fields. Add a guard to avoid creating duplicates if the stage toggles. Include a fault path and test in bulk.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "Users complain that a screen flow is slow to load a picklist of thousands of accounts. How do you fix it?",
+   "a": "Replace a giant choice set with a Lookup component or a search-based custom component, and filter the query server-side. Limit queried fields, and avoid loading data users don't need. Consider an LWC with pagination if needed.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A flow that updates 50,000 records nightly sometimes fails with a row lock error. How do you approach this?",
+   "a": "Row locks come from concurrent updates to the same parent or related records, so reduce overlap by running at a quiet hour, ordering records by parent, and smaller batches. Consider moving to Apex Batch with controlled batch size and retries, or using a Queueable with retry on UNABLE_TO_LOCK_ROW. Confirm limits in current Salesforce documentation.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "A flow is required to create a Case, an Entitlement and send a callout for a new Account, and any failure should undo everything. How do you design it?",
+   "a": "Put the creates in the same transaction without catching their faults so any failure rolls back everything, and avoid the callout in the synchronous transaction. Perform the callout in an async path or platform event, with a compensating step if it fails because it cannot be rolled back with the DML. Document the consistency boundary.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use a flow to enforce that a Contact must have an email if marked as Primary, and why might a validation rule be better?",
+   "a": "A before-save flow with a Custom Error can enforce it, but a validation rule is simpler, declarative, and visible in the object config. Choose a validation rule for simple field conditions, and flow when the logic needs queries or complex branching. Keep rules in one place to avoid confusion.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What security considerations apply when exposing a screen flow to Experience Cloud guest users?",
+   "a": "Guest users have limited access, and running flows in system context can expose data, so keep the context minimal and avoid returning sensitive records. Validate inputs and don't rely on hidden fields. Review guest user sharing and check current Salesforce documentation on guest-user security.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor flow health in production?",
+   "a": "Use the Paused and Failed Flow Interviews page, flow error emails, debug logs and Event Monitoring where available. Add custom logging and dashboards for key flows. Review them after each release.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where can you see flow errors?",
+   "a": "Failed flow interviews appear on the Paused and Failed Flow Interviews setup page, and error emails go to the last modified user or configured admin. Users see an error message for screen flows. Debug logs give detailed element traces.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the flow design best practices for maintainability?",
+   "a": "Keep one purpose per flow, use subflows for reuse, name elements clearly, avoid hardcoding, and include fault paths. Use descriptions and avoid deeply nested logic. Review for performance before activation.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between a single large flow per object and many small flows?",
+   "a": "A single flow per object and timing makes order and debugging predictable, but gets unwieldy and conflicts when many teams edit. Many small flows are modular but harder to order and can duplicate queries. A balanced approach is one entry flow per object and timing that calls subflows by function, with documented trigger order.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a flow call an external REST service?",
+   "a": "Use External Services with an OpenAPI schema and a Named Credential to generate invokable actions, or an Apex invocable action for custom handling. Flow also supports HTTP Callout actions in current releases, so check current Salesforce documentation. Run in async context where the transaction doesn't allow callouts.",
+   "topic": "Integration",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you keep flows from failing when an external service is down?",
+   "a": "Handle the fault path by writing a retry record, then use a scheduled flow or Queueable to retry with backoff. Surface a friendly message for screen flows, and avoid blocking core saves with synchronous callouts. Monitor retry queues and alert on thresholds.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make a flow available on a record page?",
+   "a": "Add the Flow component to the Lightning record page in App Builder and choose the flow, passing record ID as an input variable named recordId. Alternatively create a quick action of type Flow. Make sure users have the flow's access via profile or permission set.",
+   "topic": "Lightning",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pass the record ID into a screen flow launched from a quick action?",
+   "a": "Create a text variable named recordId with Available for input, and the platform populates it automatically for record-context actions. Use Get Records with that ID. Check the object name used.",
+   "topic": "Lightning",
+   "level": "Mid"
+  },
+  {
+   "q": "What permission is needed to run a flow, and who can build one?",
+   "a": "Users need access to the flow via Run Flows permission or a permission set granting access to the specific flow. Building and managing flows requires Manage Flow permission. Flows launched from record triggers run regardless of the user's flow access.",
+   "topic": "Permissions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you control which users can run a specific screen flow?",
+   "a": "Grant access to the flow through profiles or permission sets, in the Flow Access settings. Users without access can't launch it from components. Pair it with page visibility rules.",
+   "topic": "Permissions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you upsert records in a flow, and what are the limits?",
+   "a": "Create Records options don't directly upsert, so use Get Records then branch to Update or Create, or use an Apex action. Upsert in the Create Records element is available in some contexts, so check current Salesforce documentation. Handle duplicates with matching rules.",
+   "topic": "Data operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Delete Records do in a flow and what's a safeguard?",
+   "a": "It deletes the specified records or those meeting criteria. Safeguard by using precise filters, previews and confirmation screens, and test in a sandbox. Deleted records may go to the Recycle Bin, depending on settings.",
+   "topic": "Data operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a flow to merge duplicates at scale?",
+   "a": "Flow isn't ideal for merges, so use Duplicate Management rules plus merge via Apex or the merge API, or a managed tool. If a flow is required, repoint child records through collections and mark the loser. Test thoroughly because merge is destructive.",
+   "topic": "Data operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make a flow-based process idempotent?",
+   "a": "Use unique keys or checks, such as Get Records to see if a result exists before creating, and external IDs for upserts. Store processed markers on the record. This lets retries and re-triggers be safe.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens to a paused flow interview when its resume event never happens?",
+   "a": "It stays in the paused list until it expires or is deleted, per org settings. Use a timeout-based wait element or scheduled cleanup. Check current Salesforce documentation on interview retention.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Wait element, and where can you use it?",
+   "a": "It pauses an interview until a condition or time passes, available in autolaunched flows. In record-triggered flows, use scheduled paths instead where possible. Check current Salesforce documentation for supported contexts.",
+   "topic": "Wait",
+   "level": "Beginner"
+  },
+  {
+   "q": "Who typically builds flows in a Salesforce team and where does a developer get involved?",
+   "a": "Admins and business analysts typically build them, and developers are involved when logic is complex, performance-critical or needs Apex or integration. Developers also set patterns and reviews. Collaboration helps avoid unsupported shortcuts.",
+   "topic": "Roles",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can flows be used as actions with Agentforce, and what design points matter?",
+   "a": "Flows can be added as agent actions with clear names, descriptions and input and output variables so the agent knows when and how to use them. Keep each flow focused and secure, and validate inputs. Check current Salesforce documentation for supported configuration.",
+   "topic": "AI",
+   "level": "Mid"
+  }
+ ]
+}

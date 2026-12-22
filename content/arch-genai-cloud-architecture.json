@@ -1,0 +1,606 @@
+{
+ "title": "Generative AI Architecture on AWS, Azure & GCP — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "What are the building blocks of a managed RAG architecture on any major cloud?",
+   "a": "Object storage for documents, an ingestion and chunking job, an embedding model endpoint, a vector or hybrid search index, an LLM endpoint and an application tier with identity and logging. Each cloud offers managed services for these (check current documentation for names), so the design question is how much you manage yourself.",
+   "topic": "RAG reference",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which AWS services are commonly used to build RAG?",
+   "a": "Typically S3 for documents, a managed model service such as Amazon Bedrock for embeddings and generation, and a vector store such as OpenSearch or Aurora with pgvector, with Lambda or containers for orchestration. Bedrock also offers a managed knowledge base feature; check current documentation for supported stores and regions.",
+   "topic": "RAG reference",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which Azure services are commonly used to build RAG?",
+   "a": "Azure AI Search for hybrid retrieval, Azure OpenAI or Foundry-hosted models for embeddings and generation, Blob Storage for sources, and App Service, Functions or Container Apps for the app. Check current documentation, as product names and branding change frequently.",
+   "topic": "RAG reference",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which GCP services are commonly used to build RAG?",
+   "a": "Vertex AI for models and embeddings, Vertex AI Search or Vector Search (or AlloyDB/BigQuery vector features) for retrieval, Cloud Storage for documents and Cloud Run for the app. Product packaging changes, so check current documentation.",
+   "topic": "RAG reference",
+   "level": "Beginner"
+  },
+  {
+   "q": "Managed knowledge base RAG or a custom pipeline: how do you decide on a cloud?",
+   "a": "Managed options speed delivery and reduce operations but limit control over chunking, ranking and metadata filtering. Choose custom when you need specialised parsing, fine-grained ACL filtering, hybrid tuning or portability, and prove it with an evaluation comparing both.",
+   "topic": "RAG reference",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enforce per-user document permissions in a cloud RAG architecture?",
+   "a": "Store ACL or group metadata alongside each chunk, resolve the caller's identity and groups from the identity provider, and apply them as retrieval filters. Some managed services support security trimming natively; check current documentation and test that stale permissions are re-synced.",
+   "topic": "RAG reference",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a RAG architecture that must keep all data in one country with no public internet path.",
+   "a": "Use region-pinned model and search endpoints, private connectivity to services, customer-managed encryption keys, and egress controls with logging inside the region. Verify that the chosen model is available in that region and that features such as cross-region inference are disabled or acceptable.",
+   "topic": "RAG reference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the managed options for hosting AI agents on each cloud?",
+   "a": "Each provider offers an agent framework or managed agent runtime on top of its model service (for example agent features in Bedrock, Azure AI Foundry agent service, and Vertex AI agent tooling), plus the option to self-host on containers. Capabilities change quickly, so check current documentation.",
+   "topic": "Agents on cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might you self-host an agent framework on containers rather than use a managed agent service?",
+   "a": "You get control over orchestration logic, model choice, state storage and portability, and avoid feature gaps. The trade-off is that you operate scaling, security and observability yourself.",
+   "topic": "Agents on cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give a cloud-hosted agent least-privilege access to company systems?",
+   "a": "Give the agent its own workload identity (role, managed identity or service account) with narrowly scoped permissions, and use short-lived credentials without static keys. For user-specific actions use delegated tokens, and gate tools behind an API layer that enforces authorisation and logs every call.",
+   "topic": "Agents on cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "Where should agent state and memory be stored on a cloud?",
+   "a": "Use a low-latency key-value or document store (DynamoDB, Cosmos DB, Firestore or similar) for session state, and a vector store plus object storage for long-term memory. Encrypt, set TTLs and tenant-partition the data.",
+   "topic": "Agents on cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run long-running agents reliably on cloud infrastructure?",
+   "a": "Use a durable workflow engine (Step Functions, Durable Functions, Workflows, Temporal or similar) for checkpointed steps, queues for decoupling and idempotent tool calls. Avoid holding state in function memory, since serverless timeouts and restarts would lose it.",
+   "topic": "Agents on cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an LLM gateway and where does it sit in a cloud architecture?",
+   "a": "It is a proxy between applications and model providers that handles authentication, quotas, routing, logging and policies. It typically runs on API management or Kubernetes, in front of the cloud model endpoints.",
+   "topic": "Gateways",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can Azure API Management, AWS API Gateway or Apigee be used for LLM traffic?",
+   "a": "They can apply authentication, rate limits, token-based quotas, logging and routing to model endpoints, and some provide AI-specific policies. Check current documentation for token metering and streaming support, because classic API gateways may buffer or time out on streaming.",
+   "topic": "Gateways",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pitfalls of using a general API gateway with streaming LLM responses?",
+   "a": "Response buffering, short idle or total timeouts and payload limits can break server-sent events, and token-based rate limiting needs response inspection. Test streaming through every hop, including CDNs and load balancers, and tune timeouts accordingly.",
+   "topic": "Gateways",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement cost attribution per team across a cloud LLM gateway?",
+   "a": "Require an identifying token or header per team, log tokens and model per request, and compute cost from provider price tables. Combine with cloud tags or separate projects and accounts for provider-side billing, to reconcile gateway numbers against the invoice.",
+   "topic": "Gateways",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a gateway that routes among AWS, Azure and GCP model endpoints?",
+   "a": "Define a normalised internal API, add provider adapters translating requests, tool formats and errors, and route using policy such as cost, latency, data residency and availability. Handle differences in context limits and safety filters, and test fallbacks against your own eval set.",
+   "topic": "Gateways",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main security risks of deploying generative AI on the cloud?",
+   "a": "Data leakage through prompts and logs, prompt injection, over-privileged agents, exposed endpoints and keys, and supply chain risk from models and libraries. Controls include identity, network isolation, encryption, content filters and monitoring.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep model API traffic off the public internet?",
+   "a": "Use private connectivity features such as AWS PrivateLink, Azure Private Link or GCP Private Service Connect where supported, with DNS and firewall rules that block public paths. Check current documentation for which model services support private endpoints in your region.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should secrets and API keys for third-party model providers be handled?",
+   "a": "Store them in a managed secrets service (Secrets Manager, Key Vault, Secret Manager), grant access via workload identity, rotate them and never embed them in code or prompts. Prefer identity-based access to cloud-native model endpoints so no keys are needed.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What does customer-managed encryption look like for generative AI data?",
+   "a": "Use customer-managed keys in KMS, Key Vault or Cloud KMS for storage, indexes, logs and, where supported, model customisation artefacts. Check current documentation for which services support customer keys, and plan for key rotation and revocation.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you threat model a cloud RAG application?",
+   "a": "Map assets and trust boundaries (documents, index, prompts, tools, logs), then consider threats such as poisoned documents, indirect prompt injection, cross-tenant retrieval, key exposure and exfiltration via model output. Control with input sanitisation, ACL filtering, egress restrictions, output filtering and monitoring.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do cloud content safety filters fit into your architecture?",
+   "a": "Managed filters (such as Bedrock Guardrails, Azure AI Content Safety, and Vertex safety settings; check current documentation) screen prompts and outputs for categories such as harmful content, PII and topic denial. Treat them as one layer; tune thresholds on your data and add your own application checks.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you place a generative AI application in a hub-and-spoke network?",
+   "a": "Put the application in a spoke, route outbound traffic through a central firewall or inspection point in the hub, and reach model endpoints through private endpoints. Centralised egress logging helps detect exfiltration, though it can add latency to streaming.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What networking issues affect latency for LLM applications across regions?",
+   "a": "Cross-region calls add tens to hundreds of milliseconds, and inspection appliances add more, which matters because time to first token is user-visible. Colocate the app, retrieval and model in one region, use regional endpoints and measure with end-to-end traces.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a private endpoint and why does it matter for AI services?",
+   "a": "It exposes a cloud service on a private IP inside your network, so traffic does not traverse the public internet. It reduces exposure of sensitive prompts and data and supports compliance requirements.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you let a cloud-hosted LLM app call an on-premises system securely?",
+   "a": "Use a VPN or dedicated connection (Direct Connect, ExpressRoute, Cloud Interconnect), restrict access to a specific API, and place an authorisation layer in front of the on-prem system. Treat agent calls as untrusted and rate limit them.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a data pipeline for a RAG system look like on cloud storage?",
+   "a": "Documents land in object storage, events trigger parsing and chunking, embeddings are generated in batches and written to the index with metadata. Add dead-letter queues, reprocessing and lineage so you can rebuild when the model or chunking changes.",
+   "topic": "Data pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build an event-driven ingestion pipeline on the cloud?",
+   "a": "Use storage events to drive queues or functions (S3 events with SQS/Lambda, Event Grid on Azure, Pub/Sub or Eventarc on GCP), process in parallel workers and write idempotently. Handle retries, rate limits on embedding endpoints and large-file edge cases.",
+   "topic": "Data pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plan re-embedding when you move to a new embedding model on a cloud vector store?",
+   "a": "Build a new index in parallel, backfill with batch jobs while respecting endpoint quotas, evaluate retrieval quality and then switch traffic with an alias. Keep the old index until validated, and estimate the one-off embedding cost and time upfront.",
+   "topic": "Data pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you parse complex PDFs at scale using cloud AI services?",
+   "a": "Use managed document intelligence services (Textract, Azure Document Intelligence, Document AI) for layout, tables and forms, then chunk by structure. Compare cost and accuracy against open-source parsers on your own documents, and check current documentation for supported features.",
+   "topic": "Data pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the options for hosting a model on the cloud?",
+   "a": "Use a serverless managed API, a managed endpoint with dedicated capacity, or self-managed instances on virtual machines or Kubernetes. The choice trades off control, cost at scale and operational effort.",
+   "topic": "Model hosting",
+   "level": "Beginner"
+  },
+  {
+   "q": "When do provisioned or dedicated throughput options make sense over on-demand pricing?",
+   "a": "When traffic is steady, high and latency-sensitive, or when you need guaranteed capacity beyond shared rate limits. On-demand suits spiky or low-volume use; compute break-even from your token volume and check current pricing.",
+   "topic": "Model hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy an open-weight model on each cloud?",
+   "a": "Use managed model hosting (SageMaker, Azure ML or Foundry, Vertex AI) or Kubernetes with an inference server such as vLLM on GPU nodes. Managed hosting simplifies scaling and security, while self-hosting gives tuning freedom.",
+   "topic": "Model hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you autoscale GPU-hosted LLM inference on Kubernetes across clouds?",
+   "a": "Scale on queue depth or concurrent requests rather than CPU, keep warm replicas to absorb model load time, and use node pools with GPU provisioning that supports fast scale-up. Plan for GPU quota limits and shortages, which are often the real constraint.",
+   "topic": "Model hosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Amazon Bedrock, in general terms?",
+   "a": "It is AWS's managed service that offers access to foundation models from several providers through a common API, with features like knowledge bases, guardrails and agents. Check current documentation for available models, features and regions.",
+   "topic": "Managed model services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Azure OpenAI and Azure AI Foundry in general terms?",
+   "a": "Azure OpenAI provides OpenAI models within Azure's enterprise controls, and Foundry is Azure's platform for building and managing AI apps, models and agents. Branding and scope change often, so check current documentation.",
+   "topic": "Managed model services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Vertex AI in general terms?",
+   "a": "It is Google Cloud's AI platform offering access to Gemini and other models, plus tools for tuning, evaluation, vector search and agents. Check current documentation for current models and features.",
+   "topic": "Managed model services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you verify about data handling when using a managed model service?",
+   "a": "Whether prompts and outputs are stored, used for training or reviewed by humans, where processing happens and what retention applies. Read the current service terms and configure opt-outs where available.",
+   "topic": "Managed model services",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cross-region inference and what is the compliance risk?",
+   "a": "Some services route requests to other regions to gain capacity, which can improve throughput but may move data outside the chosen geography. Check current documentation, and disable or restrict it where residency rules apply.",
+   "topic": "Managed model services",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle model deprecations on managed services?",
+   "a": "Track provider lifecycle notices, pin model versions, keep a regression eval suite and plan migrations ahead of retirement dates. Build the app against an abstraction so a model swap is configuration rather than a rewrite.",
+   "topic": "Managed model services",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you fine-tune on a managed cloud service rather than rely on prompting and RAG?",
+   "a": "When you need consistent style or format, domain behaviour that retrieval cannot supply, or lower cost and latency from a smaller tuned model. Verify that the service supports tuning for your chosen model, and compare against a strong prompt baseline first.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect training data and tuned models in a managed fine-tuning job?",
+   "a": "Keep data in encrypted storage in the right region, restrict access via IAM, use private connectivity and customer-managed keys where supported. Control who can invoke or export the tuned model, and track dataset and model lineage.",
+   "topic": "Customisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should applications authenticate to cloud model endpoints?",
+   "a": "Use workload identity (IAM roles, managed identities, service accounts with federation) instead of static API keys. This enables least privilege, rotation-free credentials and clear audit logs.",
+   "topic": "Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you propagate end-user identity through a generative AI app to data sources?",
+   "a": "Use OIDC or SAML sign-in, pass the user's token or claims to a backend that exchanges them for scoped tokens (on-behalf-of flow) and enforce authorisation at the data layer. Do not let the app use one powerful service identity for all user queries.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do role-based access to different models, such as restricting expensive models?",
+   "a": "Control it through IAM policies on model invoke permissions or through gateway policy mapping roles to allowed models and quotas. Log invocations by identity so you can audit and charge back.",
+   "topic": "Identity",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use groups and roles rather than individual permissions for AI access?",
+   "a": "Groups and roles scale administration, make audits easier and align with joiner-mover-leaver processes. Individual grants become unmanageable as teams and use cases grow.",
+   "topic": "Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you log for a cloud generative AI application?",
+   "a": "Request IDs, user or tenant, model and version, prompt template version, latency, token counts, cost, errors and safety filter results, with sensitive content masked. Logs support debugging, cost attribution and audits.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which cloud-native tools support observability for LLM apps?",
+   "a": "CloudWatch, Azure Monitor with Application Insights and Cloud Monitoring/Trace can collect metrics and traces, and OpenTelemetry provides a portable standard. Many teams add LLM-specific tracing tools for prompt and retrieval inspection; check current documentation.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect quality regressions in production on a managed model service?",
+   "a": "Sample live traffic for automated scoring and human review, track feedback and proxy metrics, and run a scheduled canary evaluation set against the live endpoint. Alert on shifts after provider-side model updates that you did not trigger.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build an alert for runaway LLM spend?",
+   "a": "Emit token and cost metrics per team and model, set budgets and anomaly alerts (cloud budget alerts plus gateway metrics) and add hard limits via quotas. Detect loops and retries, which are common causes of cost spikes.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main cost drivers of generative AI on cloud?",
+   "a": "Model tokens or provisioned throughput, GPU instances for self-hosting, vector database capacity, data processing and embedding, and network egress. Token volume is usually the largest variable cost.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you estimate the monthly cost of a RAG chatbot?",
+   "a": "Estimate queries per month, tokens per query (prompt plus retrieved context plus output) times model prices, then add embedding and ingestion cost, vector store hosting, compute and logging. Check current price lists and model the heavy-user tail.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you reduce vector database costs on the cloud?",
+   "a": "Use quantisation or smaller dimensions, tier cold data, right-size replicas and shards, and delete stale chunks. Consider whether a general database with vector support is sufficient before a dedicated service.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do batch APIs help reduce generative AI costs on the cloud?",
+   "a": "Many providers offer discounted asynchronous batch processing for non-urgent jobs such as enrichment and evaluation. Check current documentation for discounts and turnaround guarantees, then move any offline workload to it.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What design patterns help portability of generative AI apps?",
+   "a": "Use an abstraction layer or gateway for model calls, containerised services, open standards such as OpenTelemetry and Kubernetes, and portable data formats. Keep provider-specific features at the edges, so migration affects limited components.",
+   "topic": "Multi-cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What parts of an AI stack are hardest to port between clouds?",
+   "a": "Managed agent definitions, guardrail configs, identity and policy models, vector index configs and tuned models are often provider-specific. Model behaviour also differs, so prompts and evaluations need retesting after any move.",
+   "topic": "Multi-cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test that a fallback to another cloud's model actually works?",
+   "a": "Run your evaluation suite against the secondary regularly, perform game days where traffic is shifted in a controlled way and monitor quality and latency. Verify credentials, quotas and network paths are in place before an outage.",
+   "topic": "Multi-cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep a single knowledge base available to apps on two clouds?",
+   "a": "Choose between replicating the index to each cloud, centralising it in one place and calling across clouds, or using a portable vector store you operate. Each option trades consistency, latency, egress cost and compliance, so choose based on data gravity.",
+   "topic": "Multi-cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which compliance topics matter when building generative AI on cloud?",
+   "a": "Data residency, privacy laws such as GDPR, sector rules such as HIPAA or financial regulation, audit logging and AI-specific regulation. Confirm that each service you use is in scope for the certifications you need, using current provider documentation.",
+   "topic": "Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle HIPAA or similar health data with cloud AI services?",
+   "a": "Use services covered by a business associate agreement, confirm in current documentation which model features are eligible, minimise PHI sent to models and enforce encryption and access logging. Do not assume every AI feature is in scope.",
+   "topic": "Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure data residency for generative AI in the EU?",
+   "a": "Select EU regions, confirm that model processing, logging and any cross-region inference stay in region, and use EU-only data boundary offerings where available. Check current documentation, as some features process data elsewhere.",
+   "topic": "Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you produce audit evidence for an AI system on the cloud?",
+   "a": "Collect immutable logs of access and model invocations (CloudTrail, Activity Log, Cloud Audit Logs), configuration baselines, evaluation reports, change records and data lineage. Automate evidence collection so audits do not rely on manual screenshots.",
+   "topic": "Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What cloud governance controls apply to shadow AI usage?",
+   "a": "Provide an approved gateway and sanctioned services, restrict egress to unapproved AI endpoints, apply data loss prevention and train users. Blocking without offering a good approved alternative just drives usage underground.",
+   "topic": "Compliance",
+   "level": "Mid"
+  },
+  {
+   "q": "Why separate the orchestration layer from the model in a cloud AI architecture?",
+   "a": "It lets you change models, add guardrails and test components independently. The orchestration layer holds business logic, retrieval and tool calls, while the model is a replaceable dependency.",
+   "topic": "Architecture basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Serverless or containers for hosting an LLM application backend?",
+   "a": "Serverless suits spiky, short requests and low operations, but timeouts, cold starts and streaming limits can hurt. Containers on a managed platform handle long streaming responses and steady traffic more comfortably.",
+   "topic": "Architecture basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for high availability across zones and regions for an AI app?",
+   "a": "Run stateless app tiers across zones, replicate data stores and indexes, and use health-checked routing to a second region with a secondary model endpoint. Test failover, because quotas and model availability often differ per region.",
+   "topic": "Architecture basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are cloud options for vector search?",
+   "a": "Managed search services (OpenSearch, Azure AI Search, Vertex AI Vector Search), relational databases with vector extensions (Aurora/RDS, Cosmos DB, AlloyDB, Cloud SQL) and dedicated vector databases. Choose by scale, filtering, hybrid search and operational preference.",
+   "topic": "Vector search",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is a PostgreSQL vector extension enough versus a dedicated vector service?",
+   "a": "For moderate collections with transactional data alongside, pgvector-style extensions are simple and cheap. At very large scale, high query throughput or advanced hybrid features, dedicated systems may perform better, so benchmark with your data.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate model choices across cloud-hosted models?",
+   "a": "Build a representative eval set, run all candidates through the same harness, and score quality, latency, cost and safety. Repeat on a schedule, because models and prices shift.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between SageMaker, Azure ML and Vertex AI in the broad sense?",
+   "a": "They are each cloud's ML platform for training, tuning, deploying and monitoring models, with MLOps tooling such as pipelines and registries. Features overlap, so differences come down to ecosystem fit, integrations and current capability; check documentation.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set up CI/CD for prompts and AI configuration on the cloud?",
+   "a": "Store prompts, retrieval settings and guardrail configs as code in version control and deploy through pipelines with automated evaluation gates. Use environments and staged rollouts, and tag releases with the model version used.",
+   "topic": "MLOps",
+   "level": "Mid"
+  },
+  {
+   "q": "Infrastructure as code for AI: what should be codified?",
+   "a": "Network, identity, model endpoints and deployments, vector indexes, gateways, quotas, alerts and guardrails, using Terraform, Bicep, CloudFormation or similar. Codification makes environments reproducible and auditable.",
+   "topic": "MLOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage promoting an AI app across dev, test and prod accounts safely?",
+   "a": "Use separate accounts or subscriptions with distinct identities and quotas, promote the same artefacts via pipelines and use synthetic or anonymised data outside production. Keep model access controls tight in dev to avoid shadow data leakage and surprise bills.",
+   "topic": "MLOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What responsible AI features do clouds provide for generative AI?",
+   "a": "Content filtering, groundedness checks, prompt shield or injection detection, PII detection, model cards and transparency notes, and monitoring tools. Names and scope vary, so check current documentation and complement them with your own testing.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you run a model on-premises or at the edge instead of in the cloud?",
+   "a": "For strict data control, low-latency local processing, offline operation or predictable high-volume cost. The price is hardware, operations and slower access to the newest models.",
+   "topic": "Edge and hybrid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are hybrid cloud options for running AI near on-prem data?",
+   "a": "Options include extending cloud AI services to on-premises (Azure Arc, Outposts, Google Distributed Cloud; check current documentation) or running open-weight models on local GPU clusters. Choose based on data gravity, latency and the available model catalogue.",
+   "topic": "Edge and hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you architect a real-time voice agent on cloud services?",
+   "a": "Stream audio over WebRTC or websockets to a regional service for speech recognition, call the LLM with streaming and synthesise speech as tokens arrive. Colocate components, and use regional endpoints to meet latency of about a second or less.",
+   "topic": "Real-time",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run large-scale offline LLM processing on the cloud?",
+   "a": "Use queues and workers or Spark jobs with concurrency controls to respect rate limits, or provider batch APIs for discounted processing. Add checkpointing, idempotent writes and cost caps.",
+   "topic": "Batch",
+   "level": "Mid"
+  },
+  {
+   "q": "A batch enrichment job overwhelms the shared model quota used by production. How do you fix it?",
+   "a": "Give batch separate deployments or accounts and quotas, throttle it at the gateway with lower priority, or move it to a batch API. Production capacity should never share a rate limit pool with unbounded jobs.",
+   "topic": "Batch",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure on-call and incident handling for a cloud AI service?",
+   "a": "Define SLOs, dashboards for latency, error rate, token spend and quality proxies, and runbooks for provider outages, quota issues and bad outputs. Include a kill switch for risky features and a communication plan.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do AI applications need budgets and quotas set per environment?",
+   "a": "Experiments and loops can burn spend quickly, and quotas limit blast radius. Alerts and per-environment limits catch mistakes early.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a landing zone for generative AI experimentation in a large enterprise.",
+   "a": "Provide separate sandbox accounts with budget caps, pre-approved model access, private networking, central logging, data classification rules and a gateway with guardrails. Add a path from sandbox to production with security review so experiments do not leak into critical systems.",
+   "topic": "Architecture patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "Reference architecture for a regulated bank's internal copilot on one cloud?",
+   "a": "Private network deployment with private endpoints, customer-managed keys, an identity-aware gateway, ACL-aware retrieval, PII redaction, full audit logging, model risk governance and human review for high-risk outputs. Verify each managed feature against compliance scope and current regional availability.",
+   "topic": "Architecture patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you classify and protect data before sending it to cloud models?",
+   "a": "Apply data classification labels, use DLP or PII detection to redact or block sensitive fields, and map classes to permitted models and regions. Enforce it centrally at the gateway so it does not depend on each team.",
+   "topic": "Data governance",
+   "level": "Mid"
+  },
+  {
+   "q": "Which skills should a cloud generative AI architect have?",
+   "a": "Cloud fundamentals (identity, networking, storage), LLM application patterns (RAG, agents, evaluation), security and cost awareness, and the ability to compare managed against custom options. Keep reading provider documentation, since services change quickly.",
+   "topic": "Skills",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the shared responsibility model mean for generative AI on cloud?",
+   "a": "The provider secures the underlying infrastructure and, for managed model services, the platform, while you secure your data, identities, configuration, prompts and application logic. The split shifts depending on whether you use a managed API or self-host.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a foundation model and how do cloud providers offer them?",
+   "a": "It is a large pretrained model adaptable to many tasks, offered as pay-per-use APIs, dedicated endpoints or downloadable weights for self-hosting. Availability and licensing vary by provider and model.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why choose a region carefully for generative AI services?",
+   "a": "Model and feature availability, latency, price, quota and data residency all differ by region. The newest models often arrive in a few regions first.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Infrastructure as code and why use it for AI environments?",
+   "a": "It defines cloud resources in version-controlled files such as Terraform, so deployments are repeatable and reviewable. It prevents manual drift and makes it easy to recreate environments.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use managed identity or IAM roles rather than API keys for a cloud AI app?",
+   "a": "Roles issue short-lived credentials automatically, have no secret to leak or rotate and give clear audit trails. Keys are easily copied into code and logs.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of a model registry in the cloud?",
+   "a": "It stores versioned models with metadata, lineage and stage labels so teams can promote and roll back safely. It supports governance and reproducibility.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a token and why does it matter for cloud billing?",
+   "a": "A token is a chunk of text a model processes, and managed services typically price input and output tokens separately. Prompt length, retrieved context and answer length therefore directly set your cost.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does throttling mean when using a managed model endpoint?",
+   "a": "The service rejects or slows requests that exceed your rate or token quotas, usually returning 429 errors. Clients should back off and retry, and architects should plan quotas.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a managed vector store feature in a cloud database?",
+   "a": "It is built-in support for storing embeddings and doing similarity search in a service you may already use, such as a relational or document database. It keeps data in one place at the cost of potentially limited advanced search features.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use object storage as the landing zone for AI documents?",
+   "a": "It is cheap, durable, scalable and integrates with event triggers and processing services. Versioning and lifecycle rules help with auditing and cost.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a landing zone?",
+   "a": "It is a pre-configured, secure multi-account or subscription environment with baseline identity, networking, logging and policy. It lets teams start new workloads, including AI, in a governed way.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a Kubernetes-based AI platform give you across clouds?",
+   "a": "A common deployment model for services and model servers using managed Kubernetes on each cloud, improving portability. It requires platform skills, and GPU scheduling details differ per provider.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why tag cloud resources for AI workloads?",
+   "a": "Tags enable cost allocation by team or project, ownership tracking and policy enforcement. Without them it is hard to see who is driving spend.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is private link or private service connect in plain language?",
+   "a": "It is a way to reach a provider service through a private address in your own network rather than the public internet. It lowers exposure and supports network isolation rules.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  }
+ ]
+}

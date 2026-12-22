@@ -1,0 +1,115 @@
+{
+ "title": "Lightning Web Components & Salesforce Frontend Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which files make up a basic LWC?",
+   "options": [
+    "An HTML template, a JavaScript class and a metadata file",
+    "An Apex class, an Apex trigger and a page layout file",
+    "A Visualforce page, a custom controller and a static resource file",
+    "A JSON schema and a CSS framework bundle"
+   ],
+   "answer": 0,
+   "explain": "A basic LWC needs the template, JS file and meta configuration file."
+  },
+  {
+   "q": "What does the @api decorator do?",
+   "options": [
+    "Calls an Apex method automatically on load",
+    "Marks a field as private to the component",
+    "Makes a member public for parent components to use",
+    "Registers the component as a Flow screen action"
+   ],
+   "answer": 2,
+   "explain": "@api exposes members to parent components."
+  },
+  {
+   "q": "How does a child component send data to its parent?",
+   "options": [
+    "Write directly to the parent's private property",
+    "Dispatch a custom event that the parent handles",
+    "Call an Apex method from the parent component",
+    "Change the URL hash and wait for a reload"
+   ],
+   "answer": 1,
+   "explain": "Child-to-parent communication uses custom events."
+  },
+  {
+   "q": "What is the main difference between wire and imperative Apex?",
+   "options": [
+    "Wire runs only on the server; imperative runs in the browser",
+    "Wire cannot return any data; imperative calls always can return it",
+    "They are two names for the same mechanism",
+    "Wire is reactive and framework-managed; imperative is called by your code"
+   ],
+   "answer": 3,
+   "explain": "Wire provisions data reactively, while imperative calls run when you invoke them."
+  },
+  {
+   "q": "Which method runs first when a new LWC is created?",
+   "options": [
+    "renderedCallback",
+    "disconnectedCallback",
+    "constructor",
+    "errorCallback"
+   ],
+   "answer": 2,
+   "explain": "The order is constructor, connectedCallback, render, then renderedCallback."
+  },
+  {
+   "q": "Why is a getter that does heavy computation a performance risk in a template?",
+   "options": [
+    "Getters cannot read class properties at all",
+    "It can be re-evaluated on every rerender",
+    "Getters always execute on the server side of the org",
+    "Getters are simply not allowed in templates"
+   ],
+   "answer": 1,
+   "explain": "Template expressions and getters re-run on each render, so keep them cheap."
+  },
+  {
+   "q": "What is a common pitfall of renderedCallback?",
+   "options": [
+    "It only ever runs once for the whole org",
+    "It cannot access any of the component's DOM nodes",
+    "It runs before the class constructor runs",
+    "Changing state in it can trigger an endless render loop"
+   ],
+   "answer": 3,
+   "explain": "renderedCallback runs after every render, so guard any state changes."
+  },
+  {
+   "q": "How do you refresh data from a wire after a record is changed elsewhere?",
+   "options": [
+    "Use refreshApex on the provisioned wire result",
+    "Reload the whole browser tab for the current user",
+    "Call the class constructor a second time",
+    "Delete and recreate the component in the page"
+   ],
+   "answer": 0,
+   "explain": "refreshApex re-queries the wired data from the server."
+  },
+  {
+   "q": "What security duty does an @AuraEnabled Apex method have?",
+   "options": [
+    "Nothing at all, since only trusted users can ever reach it",
+    "Return every field so the UI can decide",
+    "Enforce sharing and field-level security itself",
+    "Skip sharing checks to improve the speed"
+   ],
+   "answer": 2,
+   "explain": "Apex called from the client must enforce sharing and CRUD/FLS itself."
+  },
+  {
+   "q": "Many components on a page each call the same Apex method. What is a good approach?",
+   "options": [
+    "Add more components to the page to spread out the load",
+    "Centralise the call and cache results in a service",
+    "Disable caching so that data always stays fresh",
+    "Call the method inside a loop for every row"
+   ],
+   "answer": 1,
+   "explain": "Reducing duplicate calls lowers server load and page latency."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Playwright with Python — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "How do you test a file download?",
+   "a": "Use with page.expect_download() as d: page.get_by_text(\"Export\").click(), then d.value.save_as(\"out.csv\") and check the content. suggested_filename gives the name. Downloads are deleted when the context closes unless saved.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you parametrize a Playwright test?",
+   "a": "Apply @pytest.mark.parametrize to the test function in the usual pytest way, for example several credential sets. pytest-playwright also supports running across browsers by repeating --browser. Ids make reports readable.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle elements that appear conditionally such as cookie banners?",
+   "a": "Check locator.is_visible() quickly or use a route or init script to preset consent cookies and avoid the banner altogether. Do not add a blanket wait. Setting storage state is the most reliable option.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle race conditions between actions and popups or downloads?",
+   "a": "Register expect_popup, expect_download or expect_response context managers before triggering the action, since they begin listening on entry. Registering afterward may miss the event. The same principle applies to dialog handlers.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug CI-only failures effectively?",
+   "a": "Upload traces, videos and HAR files for failures and inspect them with the trace viewer, run the same Docker image locally, and compare viewport, locale, timezone and CPU load. Slow shared runners expose timing assumptions. Keep trace retention limited to control storage.",
+   "topic": "Debug",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep tests safe against production-like environments?",
+   "a": "Use dedicated test tenants and accounts, block destructive endpoints through route handlers, avoid real payments and mask secrets in traces and logs. Add environment guards that abort when the base URL looks like production. Rate-limit parallelism.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is codegen?",
+   "a": "playwright codegen url opens a browser and an inspector, recording your clicks as Python code. Use it to learn locators and bootstrap tests, then refine the output by hand. Use --target python-pytest to emit pytest style code.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you wait for a page load state?",
+   "a": "Use page.wait_for_load_state(\"domcontentloaded\") or \"networkidle\", though networkidle is discouraged for general use. Auto-waiting assertions are better than waiting for load states. Use load states only when scripts need a specific moment.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate a Selenium Python suite to Playwright Python?",
+   "a": "Run a pilot on a critical flow, convert page objects to locator-based classes, replace WebDriverWait with expect, move fixtures to pytest-playwright and compare stability. Migrate gradually by area, keep shared utilities and retire Selenium jobs once the Playwright equivalents are stable. Measure runtime and flake rate before and after.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the pytest-playwright plugin?",
+   "a": "It is the official pytest plugin that provides fixtures such as page, context, browser and playwright, plus command-line options like --browser and --headed. It handles launching and closing browsers per test. You write plain pytest tests without managing lifecycle code.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you take screenshots and record video in pytest-playwright?",
+   "a": "Use --screenshot only-on-failure and --video retain-on-failure, or call page.screenshot(path=\"a.png\", full_page=True) in code. Artifacts land in test-results. Videos are finalised when the context closes.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install Playwright for Python and run your first test?",
+   "a": "Run pip install pytest-playwright, then playwright install to download browsers. Write a function test_title(page) that calls page.goto(url) and asserts on the page, then run pytest. Check current documentation for supported Python versions and flags.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you mix API setup with UI verification?",
+   "a": "Create data through the request fixture or APIRequestContext, then open the UI and verify with expect. Clean up through API in fixture teardown. It makes tests faster and less dependent on UI flows.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a scalable Playwright Python framework?",
+   "a": "Use pytest with conftest fixtures for config and auth, page objects and components, API helpers for data setup, factories for test data, tagging, rerun policies and reporting such as Allure. Enforce locator and style conventions through linting and reviews. Containerise execution and shard in CI.",
+   "topic": "Framework",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you test an API with Playwright Python?",
+   "a": "Use the request fixture or playwright.request.new_context(base_url=...) and call api.get(\"/users\") or api.post(url, data={...}). Assert on response.ok, status and response.json(). It shares features with browser tests such as headers and storage state.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you modify a real response instead of replacing it?",
+   "a": "Inside the handler call response = route.fetch(), edit the JSON, then route.fulfill(response=response, json=data). The request still reaches the server. This keeps the realistic shape while changing selected fields.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run only certain Playwright tests?",
+   "a": "Use pytest -k \"login\", pytest tests/test_login.py::test_ok or markers with -m smoke. This is plain pytest behaviour. Register markers in pytest.ini.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create page object fixtures?",
+   "a": "Write @pytest.fixture def login_page(page): return LoginPage(page) in conftest.py. Tests receive ready page objects and the Playwright page fixture handles teardown. This removes construction code from tests.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test WebSockets or server-sent events in Python?",
+   "a": "Use page.on(\"websocket\", ...) to observe frames, and route_web_socket in newer versions where available to mock them. Assert on messages received through expect or collected lists. Check current documentation, since the API surface has evolved.",
+   "topic": "Network",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you integrate Allure with pytest-playwright?",
+   "a": "Install allure-pytest, run with --alluredir, and attach screenshots, traces and videos from a failure hook using allure.attach. Steps via allure.step document flows. Generate the HTML in CI with the Allure CLI.",
+   "topic": "Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle several user roles with storage state?",
+   "a": "Create one state file per role, such as admin.json and user.json, using a session-scoped fixture that logs in once per role. A parametrized or factory fixture then builds contexts from the right file. Run with xdist carefully so logins are not duplicated or corrupted.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the command playwright install do?",
+   "a": "It downloads the browser binaries that Playwright controls, such as Chromium, Firefox and WebKit, into a cache directory. Add a browser name to install only one, and --with-deps installs OS libraries on Linux. Re-run it after upgrading the package.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you block images or analytics to speed up tests?",
+   "a": "Add page.route(\"**/*.{png,jpg,svg}\", lambda r: r.abort()) or route by resource type inside a handler. Use context.route to apply to all pages. Ensure blocking does not hide behaviour users would see.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "What is strict mode and how do you fix a strict mode violation?",
+   "a": "When a locator matches more than one element and you call an action on it, Playwright raises an error instead of guessing. Fix it with a more specific locator, filter, or nth when intentional. Using .first to silence the error often hides a poor locator.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "Which common expect assertions should you know?",
+   "a": "to_have_text, to_contain_text, to_have_value, to_be_visible, to_be_enabled, to_be_checked, to_have_count, to_have_attribute, to_have_url and to_have_title. Negation uses expect(loc).not_to_be_visible(). Check current documentation for the complete list.",
+   "topic": "Auto-wait",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you mock an API response in Playwright Python?",
+   "a": "Use page.route(\"**/api/users\", lambda route: route.fulfill(json=[{\"id\": 1}])) before navigating. Match patterns with globs or regex. Call route.continue_() to pass requests through unchanged.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you select an option from a dropdown?",
+   "a": "Call page.locator(\"select#country\").select_option(\"IN\") by value, or label=\"India\". Pass a list for multi-selects. Custom non-native dropdowns are handled with ordinary clicks on their options.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you upload a file?",
+   "a": "Use page.set_input_files(\"input[type=file]\", \"data/resume.pdf\") or a file chooser through with page.expect_file_chooser(). Pass an empty list to clear. No OS dialog handling is needed.",
+   "topic": "Files",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which built-in fixtures does pytest-playwright provide?",
+   "a": "page, context, browser, browser_name, browser_type, playwright, and request-like helpers such as new_context via browser. The page fixture is function-scoped and gives each test a fresh isolated context. Override browser_context_args to customise it.",
+   "topic": "Fixtures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run JavaScript in the page from Python?",
+   "a": "Use page.evaluate(\"() => document.title\") or pass arguments with page.evaluate(\"x => x * 2\", 21), and locator.evaluate(...) for an element. Results are serialised back to Python. Use it for reading state, not for replacing real user actions.",
+   "topic": "Evaluate",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do screenshot comparison in Python?",
+   "a": "Playwright Python has no built-in snapshot matcher like the JavaScript test runner, so use pytest-playwright-snapshot or compare images with Pillow or a service. Take screenshots with fixed viewport and masked dynamic regions. Check current documentation for plugin status.",
+   "topic": "Visual",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you control the clock in Playwright Python?",
+   "a": "Newer versions provide page.clock to install fake timers and fast-forward time. This tests timeouts and scheduled UI without waiting. Check current documentation for availability in your version.",
+   "topic": "Time",
+   "level": "Mid"
+  },
+  {
+   "q": "What actionability checks happen before click and how do you bypass them?",
+   "a": "Playwright checks attached, visible, stable, receives events and enabled, with variations by action. click(force=True) skips most checks and trial=True only performs them. Forcing a click can mask real usability bugs, so use it rarely.",
+   "topic": "Auto-wait",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you retry flaky Playwright tests?",
+   "a": "Use pytest-rerunfailures with --reruns, together with --tracing on-first-retry style options if supported, or retain-on-failure. Retries are a mitigation, not a fix. Log retried tests to fix them.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "What role do Playwright MCP and AI agents play for Python testers?",
+   "a": "The Playwright MCP server lets AI agents drive a browser using accessibility snapshots, which can help explore apps or draft tests. Generated tests still require review for locators and assertions. It complements, not replaces, your Python suite. Check current documentation for features.",
+   "topic": "AI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you assert that a request was or was not made?",
+   "a": "Collect requests with page.on(\"request\", handler) or use expect_request and assert on URL or post data. For the negative case assert on the collected list after a settled UI state. Be careful with timing so you do not assert too early.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure tests with the async API and pytest?",
+   "a": "Use pytest-playwright-asyncio or pytest-asyncio and write async def tests that await page methods. Fixtures are async too. Mixing sync and async fixtures causes event loop errors, so choose one style per project.",
+   "topic": "Async",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure tests and conftest files in a Playwright Python project?",
+   "a": "Place tests in tests/, shared fixtures in a root conftest.py, page objects in pages/, and configuration in pytest.ini. Folder-level conftest files can add area-specific fixtures. Keep fixtures small and composable.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Playwright Python in GitHub Actions?",
+   "a": "Setup Python, install requirements, run playwright install --with-deps, execute pytest and upload test-results and traces as artifacts using if: always(). Cache pip dependencies. Check current documentation for recommended steps.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a JavaScript dialog like alert or confirm?",
+   "a": "Register a handler with page.on(\"dialog\", lambda d: d.accept()) before triggering it. Without a handler dialogs are auto-dismissed. For a one-off use page.once(\"dialog\", ...).",
+   "topic": "Dialogs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enable tracing with pytest-playwright?",
+   "a": "Run pytest --tracing on, retain-on-failure or on-first-retry. Traces are saved as zip files in the test-results folder. Retain-on-failure keeps storage small while preserving failure evidence.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enforce good locator practices in a team?",
+   "a": "Add code review rules, lint for forbidden patterns such as long XPath and nth indexes, share locator guidelines and request test ids from developers. Track locator-related failures from CI. Pair with developers on accessible markup.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set base_url in pytest-playwright?",
+   "a": "Pass pytest --base-url http://localhost:3000 or set it in pytest.ini under addopts. Then page.goto(\"/login\") resolves relative to it. It lets the same tests run against several environments.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pass options such as browser and environment in pytest.ini?",
+   "a": "Set addopts = --browser chromium --base-url https://staging.example.com --tracing retain-on-failure in pytest.ini. CI can override with command-line arguments. This keeps local and CI commands short.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a new tab or popup?",
+   "a": "Wrap the click with with page.expect_popup() as popup_info: page.get_by_text(\"Open\").click() and then new_page = popup_info.value. The new page is fully usable. Wait for load with new_page.wait_for_load_state().",
+   "topic": "Tabs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are web-first assertions with expect?",
+   "a": "Import from playwright.sync_api import expect and write expect(locator).to_be_visible(), which retries until the condition holds or the timeout expires. Unlike a plain assert on a snapshot value it handles asynchronous page updates. Use expect for anything in the page.",
+   "topic": "Auto-wait",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design page objects that expose locators safely?",
+   "a": "Define locators in __init__ using page.get_by_* methods and keep action methods short. Do not wrap every Playwright method, since locators already auto-wait. Return values or other page objects only where it clarifies flow.",
+   "topic": "POM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run tests in headed mode or choose a browser?",
+   "a": "Pass pytest --headed to show the browser window and --browser firefox or --browser webkit to pick an engine. The option can be repeated to run on several browsers. The default is headless Chromium.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you shard Playwright Python tests across CI machines?",
+   "a": "Pytest has no built-in shard flag as the JavaScript runner does, so use plugins such as pytest-split or pytest-shard, or divide by directory. Combine reports afterwards. Check current documentation for plugin maintenance status.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when context or browser fixtures fail to close, and how do you prevent leaks?",
+   "a": "Unclosed contexts keep pages and memory alive and can leave browser processes running after a crash. Rely on fixtures for teardown, avoid manual launches without try/finally, and use containers per job. Monitor memory on long sessions.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are fixture scopes in pytest-playwright and what is shared?",
+   "a": "The playwright and browser fixtures are session-scoped, while context and page are function-scoped by default. So the browser process is reused but each test gets a clean context. You can widen context scope for speed at the cost of isolation.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you share authentication between API and browser contexts?",
+   "a": "Call api_context.storage_state() after an API login and pass it when creating the browser context, or set cookies with context.add_cookies. Make sure the cookie domain and flags match. Tokens in headers need extra_http_headers.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Playwright Python tests in Docker?",
+   "a": "Use the official Playwright Python image from Microsoft's container registry matching your version, copy tests and run pytest. The image already contains browsers and dependencies. Pin the tag to the library version.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a Playwright Python test?",
+   "a": "Run with PWDEBUG=1 to open the Inspector, call page.pause() to stop at a point, or use --headed with slow_mo. Traces and the VS Code debugger also work. The Inspector also helps choose and test locators.",
+   "topic": "Debug",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you locate an element by text with regular expressions?",
+   "a": "Pass a compiled pattern such as page.get_by_text(re.compile(r\"order \\d+\", re.I)) or to expect assertions. This copes with dynamic ids or case differences. Prefer exact strings where the text is stable.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check the text of all items in a list at once?",
+   "a": "expect(page.locator(\"li.item\")).to_have_text([\"A\", \"B\", \"C\"]) asserts both count and ordered texts and retries until they match. It is more robust than reading all texts then asserting. Use to_contain_text for partial matches.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you emulate a mobile device?",
+   "a": "Use the device descriptors from playwright.devices, for example playwright.devices[\"iPhone 13\"], and pass them into browser_context_args. This sets viewport, user agent and touch support. pytest-playwright also has a --device option.",
+   "topic": "Mobile",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you listen to console messages and page errors?",
+   "a": "Register page.on(\"console\", handler) and page.on(\"pageerror\", handler) before navigation and collect messages into a list. Assert that no unexpected errors occurred at the end. Useful for catching JavaScript failures that do not show in the UI.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does Playwright prefer role-based locators and what are the pitfalls?",
+   "a": "They mirror how assistive technology sees the page, so they survive CSS changes and encourage accessible markup. Pitfalls include duplicated names, localisation changing text, and missing accessible names. Use test ids where semantics are not available.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you collect performance data or throttle the network in Python tests?",
+   "a": "Use CDP sessions on Chromium via context.new_cdp_session(page) to emulate network conditions and read metrics, or evaluate the Performance API with page.evaluate. This works only on Chromium for CDP features. Treat results as indicative, not a replacement for dedicated load tools.",
+   "topic": "Perf",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a custom fixture that returns a logged-in page?",
+   "a": "Define @pytest.fixture def logged_in_page(page): LoginPage(page).login(user, pwd); yield page in conftest. Tests that need authentication request it. For speed combine it with saved storage state instead of logging in each time.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you record and replay network traffic?",
+   "a": "Use page.route_from_har(\"traffic.har\", update=True) to record and later without update to replay. It makes tests deterministic when backends are unavailable. HAR files need maintenance as APIs change.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "What timeouts exist and how do you change them?",
+   "a": "Action timeout, navigation timeout and the expect timeout default to different values, and you can change them with page.set_default_timeout, set_default_navigation_timeout and expect.set_options(timeout=...). Check current documentation for defaults. Prefer fixing the cause over raising limits.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you iterate over many matching elements?",
+   "a": "Use for row in page.locator(\"tr\").all(): or loop using locator.nth(i) with count(). all() snapshots the current matches, so wait for the list to settle first with expect(locator).to_have_count(n). Prefer assertions such as to_have_text with a list for whole-list checks.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a robust multi-role authentication system with parallel workers?",
+   "a": "Create states in a session fixture guarded by a file lock so only one worker logs in per role, then share the files read-only. Handle expiry by checking token age and refreshing. Per-worker accounts avoid server-side session conflicts.",
+   "topic": "Auth",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a browser context and why does Playwright use it?",
+   "a": "A context is an isolated, incognito-like session with its own cookies, storage and cache inside one browser process. Creating one is much cheaper than launching a browser. Playwright gives each test its own context for isolation.",
+   "topic": "Contexts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a context with extra options inside a test?",
+   "a": "Request the browser fixture and call context = browser.new_context(record_video_dir=\"videos\", locale=\"fr-FR\"), then page = context.new_page(). Close it in a try/finally or via a fixture. Use it for tests that need distinct settings.",
+   "topic": "Fixtures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you filter and chain locators in Python?",
+   "a": "Use page.get_by_role(\"listitem\").filter(has_text=\"Pro\") or filter(has=page.get_by_role(\"button\")), and chain with .locator() or .nth(). Narrow down to one element before acting because strict mode rejects multiple matches. Use .first only when the order is genuinely irrelevant.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you customise the browser context for all tests?",
+   "a": "Override the browser_context_args fixture in conftest.py and return {**browser_context_args, \"viewport\": {\"width\": 1280, \"height\": 720}, \"locale\": \"en-IN\"}. It applies to every test using page. Check current documentation for supported keys.",
+   "topic": "Fixtures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write a standalone script with the sync API?",
+   "a": "Use with sync_playwright() as p: browser = p.chromium.launch(), page = browser.new_page(), page.goto(url) and finally browser.close(). The context manager starts and stops the driver process. This is handy for scraping or quick experiments outside pytest.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test with multiple locales, time zones and permissions?",
+   "a": "Set locale, timezone_id, geolocation and permissions in browser_context_args or create contexts per variant, and parametrize tests. Mock time with the clock API where needed. Verify formats such as dates and currency per region.",
+   "topic": "Environment",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set viewport, user agent and permissions for all tests?",
+   "a": "Override browser_context_args to return keys such as viewport, user_agent, permissions and geolocation. They apply when pytest-playwright creates each context. Per-test changes can use a new context from the browser fixture.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use pytest-playwright with markers for smoke and regression groups?",
+   "a": "Add @pytest.mark.smoke to tests, register the marker in pytest.ini and run pytest -m smoke in a quick CI stage. Run the full regression nightly. Markers make pipelines faster without changing tests.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you simulate multiple concurrent users in a single test?",
+   "a": "Create several browser contexts from the same browser, for example admin = browser.new_context(storage_state=...), each with its own page. Interact in an interleaved order and assert cross-user effects. Close the contexts in teardown.",
+   "topic": "Contexts",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you wait for navigation or URL change?",
+   "a": "After the action call expect(page).to_have_url(re.compile(r\"/dashboard\")) or page.wait_for_url(\"**/dashboard\"). Playwright auto-waits for navigations triggered by actions in most cases. Prefer asserting the resulting state.",
+   "topic": "Navigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is page.wait_for_timeout acceptable?",
+   "a": "Almost never in committed tests, because a fixed delay is slow and flaky. It is sometimes used temporarily while debugging. Replace it with expect assertions or wait_for_url and wait_for_response.",
+   "topic": "Auto-wait",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is Playwright's architecture different from Selenium's from a Python user's view?",
+   "a": "Python code talks to a Node-based driver process over a pipe, which controls browsers through protocol connections such as CDP and patched protocols for Firefox and WebKit. There is no per-command HTTP request as in classic WebDriver, and events are pushed to the client. This enables auto-waiting, tracing and efficient contexts.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test an application that uses canvas or WebGL?",
+   "a": "Standard locators cannot see inside a canvas, so assert on exposed application state through page.evaluate, on screenshots with tolerance, or on accessible alternatives. Use the app's test hooks when possible. Visual checks are the fallback.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run Playwright Python tests in parallel?",
+   "a": "Install pytest-xdist and run pytest -n auto. Each worker has its own browser, and tests get their own contexts. Make data independent, because tests in different workers run at the same time.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle environment-specific configuration and secrets?",
+   "a": "Use env vars loaded in conftest, pytest options and CI secrets, and keep secrets out of traces by avoiding printing them. Separate base URLs and users per environment. Review trace and video retention because they can capture sensitive input.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run accessibility checks with Python?",
+   "a": "Inject axe-core with page.add_script_tag and run axe.run through page.evaluate, then assert on violations, or use a maintained wrapper package. Playwright also exposes accessibility-related locators and aria snapshots in newer versions. Automated checks complement manual review.",
+   "topic": "Accessibility",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you interact with an iframe?",
+   "a": "Use page.frame_locator(\"#payment\").get_by_label(\"Card number\").fill(\"4242...\"). frame_locator avoids manual switching, unlike Selenium. Nested frames chain further frame_locator calls.",
+   "topic": "Frames",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you click a button by its accessible name?",
+   "a": "Use page.get_by_role(\"button\", name=\"Submit\").click(). The name matching is a case-insensitive substring unless you set exact=True. This also encourages proper accessible markup.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you start and stop tracing manually in code?",
+   "a": "Call context.tracing.start(screenshots=True, snapshots=True, sources=True) and context.tracing.stop(path=\"trace.zip\"). Use start_chunk and stop_chunk for several traces in one context. Useful in scripts or custom fixtures.",
+   "topic": "Tracing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make the Playwright browser fixture work well with xdist?",
+   "a": "Each worker process starts its own playwright and browser through the session fixtures, so there is no sharing between workers. Avoid shared files written by several workers. Use the worker_id fixture to separate accounts or ports.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set a custom test id attribute?",
+   "a": "In the test code call playwright.selectors.set_test_id_attribute(\"data-qa\") before using get_by_test_id. The default is data-testid. With pytest-playwright you can do it in a session fixture.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between the sync and async APIs in Playwright Python?",
+   "a": "The sync API (playwright.sync_api) lets you write straight-line code and is what pytest-playwright uses. The async API (playwright.async_api) uses async and await and fits asyncio programs. Both expose the same features, so choose by your application style.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Page Object Model in Playwright Python?",
+   "a": "A class wraps a page object and exposes locators and actions like LoginPage(page).login(user, pwd). Locators are defined in __init__ as attributes and are lazy. Tests then read as user intent.",
+   "topic": "POM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is page.pause() and how do you use it?",
+   "a": "It halts a headed run and opens the Inspector so you can inspect and try locators and step manually. Remove it before committing. It works only in headed mode.",
+   "topic": "Debug",
+   "level": "Mid"
+  },
+  {
+   "q": "Which get_by methods does Playwright Python offer?",
+   "a": "get_by_role, get_by_text, get_by_label, get_by_placeholder, get_by_alt_text, get_by_title and get_by_test_id. They favour what users see and accessibility semantics over brittle CSS. Prefer get_by_role when a clear role and name exist.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you diagnose a flaky Playwright test?",
+   "a": "Reproduce with --repeat-each-like loops such as pytest-repeat, view the trace for the failing run, check for races between action and network, shared state and animation. Replace instant reads with expect assertions and wait for specific responses. Track flake rates in CI history.",
+   "topic": "Flakiness",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reuse authentication with storage state?",
+   "a": "Log in once, call context.storage_state(path=\"auth.json\"), then create contexts with storage_state=\"auth.json\" through browser_context_args. Cookies and localStorage are restored so tests start logged in. Keep the file out of version control.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "What is auto-waiting in Playwright?",
+   "a": "Before an action Playwright checks that the element is attached, visible, stable, enabled and able to receive events, retrying until the timeout. This removes most explicit waits. Actions fail with a timeout error describing which check did not pass.",
+   "topic": "Auto-wait",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read and set cookies and localStorage?",
+   "a": "Use context.cookies() and context.add_cookies([...]) for cookies, and page.evaluate(\"localStorage.getItem('k')\") for storage. For presetting before load use context.add_init_script. Remember storage_state captures both.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you fill a form and tick a checkbox?",
+   "a": "Use page.get_by_label(\"Email\").fill(\"a@b.com\") and page.get_by_label(\"I agree\").check(). fill clears the field before typing. For key by key input use press_sequentially.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a locator in Playwright Python?",
+   "a": "A locator, from page.locator(\"css\") or the get_by methods, describes how to find an element and is resolved lazily on each action. It carries auto-waiting and retry logic, so it does not go stale like a cached element reference. It is the recommended way to target elements.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you extend Playwright locators with custom helper methods?",
+   "a": "Write helper functions or subclass-like wrappers that return locators and compose get_by methods, for example a Table component with row(name).cell(col). Avoid wrapping every API call. Keep helpers returning locators so auto-waiting is preserved.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you wait for a specific network response?",
+   "a": "Use with page.expect_response(\"**/api/orders\") as r: page.get_by_text(\"Save\").click() and check r.value.status. It starts listening before the action, avoiding a race. page.expect_request works the same for requests.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Playwright trace viewer?",
+   "a": "A trace records actions, DOM snapshots, network and console events so you can step through a test after it ran. Open it with playwright show-trace trace.zip or at trace.playwright.dev. It is the main tool for debugging CI failures.",
+   "topic": "Tracing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pierce shadow DOM in Playwright Python?",
+   "a": "CSS and text locators pierce open shadow roots by default, so ordinary locators work. XPath does not pierce shadow DOM. Closed shadow roots cannot be reached.",
+   "topic": "Locators",
+   "level": "Mid"
+  }
+ ]
+}

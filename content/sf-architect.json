@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Solution & Technical Architect Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What are the trade-offs between master-detail and lookup relationships at scale?",
+   "a": "Master-detail gives roll-up summaries, cascade delete and inherited sharing but ties detail ownership to the parent and has locking implications. Lookup is more flexible and can be optional. Masters with huge numbers of children risk skew.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are non-functional requirements and give examples relevant to Salesforce?",
+   "a": "They describe how a system must behave rather than what it does: performance, scalability, availability, security, auditability, usability and maintainability. In Salesforce examples include page load expectations, peak API volume, data retention rules and recovery objectives. They often drive architecture choices more than functional requirements do.",
+   "topic": "Architect Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you model a many-to-many relationship with reporting requirements?",
+   "a": "Use a junction object with two master-detail relationships so reports can span both parents. Consider roll-up summary fields and sharing inheritance from both masters. If one side must be optional, use lookups and accept the limitations.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a business case for refactoring a heavily customised org?",
+   "a": "Quantify the cost of change, defects, deployment time and licence waste, estimate benefits and phase the work with measurable milestones. Show the risk of doing nothing. Start with highest-pain areas.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common causes of slow Lightning pages?",
+   "a": "Too many components, heavy related lists, unselective queries, many wire calls and complex page layouts. Use the page analysis tools, simplify layout and defer non-critical components. Measure before changing.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the Salesforce multi-tenant architecture and what it means for design.",
+   "a": "Many customers share the same infrastructure and code base, with metadata-driven customisation separating each tenant. Governor limits protect shared resources, so designs must be bulk-safe and efficient. Architects should treat limits as design constraints rather than runtime surprises and check current Salesforce documentation for values.",
+   "topic": "System Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you decide when to use Salesforce Connect and external objects?",
+   "a": "It suits cases where data should stay in the source system and be viewed occasionally, avoiding copy and sync. Limitations include query performance, limited reporting and automation support, and dependency on source availability. If heavy reporting or offline use is needed, replicate instead.",
+   "topic": "System Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you establish release governance for several delivery teams sharing one org?",
+   "a": "Create a common calendar, branch and merge rules, shared standards, a regression test suite and a conflict-resolution process. Appoint a release manager and an integration environment. Measure change failure rate to improve.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the considerations when subscribing an external system to Change Data Capture?",
+   "a": "Events have retention windows, so subscribers must replay from a stored position after outages. Handle event ordering, gap events and duplicates. Entity support and delivery allocations vary, so check current documentation.",
+   "topic": "Integration Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot why a user can or cannot see a record?",
+   "a": "Use the Sharing button and the 'Why can this user see this record' tools, check OWD, role position, rules, teams and profile or permission set object access. Also check field-level security and any restriction rules. Reproduce using login-as or a test user.",
+   "topic": "Sharing Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a quote-to-cash solution touching Salesforce and an ERP?",
+   "a": "Define system-of-record per stage, quotes and orders in Salesforce, invoicing in ERP, and sync with external IDs and status updates. Design for partial failures such as an order accepted but not invoiced. Include reconciliation reports.",
+   "topic": "Solution Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure an API-heavy integration surface against token theft and over-privilege?",
+   "a": "Use short-lived tokens with scoped permissions, certificate-based flows, IP restrictions and per-integration connected apps. Monitor with event monitoring and rotate credentials. Apply least privilege on the integration user as well as scopes.",
+   "topic": "Identity & Access",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a CI/CD pipeline with quality gates for a team of 60 developers across modules.",
+   "a": "Use trunk or short-lived branches, pull request validation deploying to a scratch org or validation sandbox with delta tests and static analysis, nightly full regression, promotion through integration and staging with approval gates. Automate data seeding and track metrics such as lead time and change failure rate. Decide how declarative admin changes flow back into source control.",
+   "topic": "Dev Lifecycle",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a good approach to designing a custom data model for a new business process?",
+   "a": "Start from entities and relationships in the business, reuse standard objects where they fit, and choose lookup versus master-detail based on ownership and sharing needs. Consider reporting needs and volume early. Avoid mirroring a legacy schema field for field.",
+   "topic": "Solution Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is your approach to a hotfix process?",
+   "a": "Branch from the production state, make the minimal change, test, deploy through an expedited but still gated path and merge back to mainline. Avoid direct production edits. Record the change to prevent drift.",
+   "topic": "Dev Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of a release manager and a deployment checklist?",
+   "a": "The release manager coordinates scheduling, environment readiness, data and permission steps, rollback plans and communication. A checklist covers manual steps that metadata cannot capture, such as enabling features or loading reference data. It reduces release-day surprises.",
+   "topic": "Dev Lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is a skinny table or custom index appropriate?",
+   "a": "They are tools to speed queries on large objects and are requested through Salesforce Support rather than self-configured in all cases. They help when queries on standard filters are slow despite good design. Always first make the SOQL selective and check current documentation on eligibility.",
+   "topic": "Data Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the OAuth 2.0 web server flow versus the JWT bearer flow for integrations.",
+   "a": "The web server flow involves a user authorising an app and exchanging a code for tokens, suitable for user-context apps. The JWT bearer flow lets a server authenticate with a signed assertion and certificate without interaction, suitable for system integrations. Store keys securely and rotate them.",
+   "topic": "Identity & Access",
+   "level": "Mid"
+  },
+  {
+   "q": "What is idempotency and why does it matter in integration?",
+   "a": "An idempotent operation produces the same result if performed more than once. Networks retry, so duplicate messages are inevitable and create duplicates unless handled. Use external IDs with upsert or a message key to detect repeats.",
+   "topic": "Integration Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design SSO for employees and a separate login for customers?",
+   "a": "Use the corporate identity provider with SAML or OIDC for employees into the internal org. Customers use Experience Cloud with their own login options such as social or a customer identity provider. Keep the two populations in separate user types and access models.",
+   "topic": "Identity & Access",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of an API gateway or integration platform's policies in a Salesforce landscape?",
+   "a": "They provide authentication, rate limiting, throttling, logging and transformation in front of services. This protects back ends from Salesforce spikes and centralises security. It adds latency and operational overhead.",
+   "topic": "Integration Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "A client wants real-time dashboards over billions of rows of event data. What do you propose?",
+   "a": "Keep event data in a scalable analytical store or data platform, aggregate and surface summaries into Salesforce or use embedded analytics with live queries. Salesforce transactional objects are not suited for billions of rows. Define freshness requirements.",
+   "topic": "Solution Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you defend a recommendation in front of a review board when a member disagrees with your approach?",
+   "a": "Restate their concern, show the requirement and trade-off analysis supporting the choice and acknowledge risks and mitigations. Be open to changing if a stated constraint was missed. Keep the focus on requirements, not preference.",
+   "topic": "Certification Reasoning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between authentication and authorization in Salesforce?",
+   "a": "Authentication proves who a user is, via username and password, SSO or OAuth. Authorization decides what that user can do through profiles, permission sets and sharing. An architect designs both: the identity provider and flow, then the access model.",
+   "topic": "Identity & Access",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs between unlocked packages and org-based (monolithic) development?",
+   "a": "Packages give modularity, versioning and clear dependencies but require refactoring and dependency discipline. Org-based is simpler to start but couples everything. Many teams migrate incrementally.",
+   "topic": "Dev Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you present trade-offs when two designs both meet the requirement?",
+   "a": "Compare them on cost, risk, maintainability, scalability and time to deliver, and tie the recommendation to the customer's stated priorities. Be explicit about what you are giving up. Offer a fallback if assumptions prove wrong.",
+   "topic": "Certification Reasoning",
+   "level": "Beginner"
+  },
+  {
+   "q": "Describe a layered Apex architecture such as selector, domain and service layers.",
+   "a": "Selectors centralise queries, domain classes hold object-specific behaviour and service classes hold business operations. The layering improves testability and reuse and keeps triggers thin. Overengineering small orgs is a risk, so scale the pattern to need.",
+   "topic": "System Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "After go-live users complain about duplicates despite duplicate rules. What do you investigate?",
+   "a": "Check whether rules are active and block or alert, whether integrations or loads bypass them and matching rule fields and thresholds. Look at data quality at source and import processes. Then add cleanup and prevention at the entry points.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A global company has regional compliance rules about data residency. How does that influence architecture?",
+   "a": "It may require separate orgs or instances per region, regional data stores or specific platform features. Integration should avoid unintended cross-border replication. Confirm available residency options in current documentation.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Architecture Decision Record (ADR) and why keep them?",
+   "a": "An ADR is a short document capturing a decision, its context, the options considered and the consequences. It stops the same debate recurring and explains to future teams why the platform looks the way it does. It is especially valuable when staff change or when a decision needs revisiting because constraints changed.",
+   "topic": "Architect Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a good approach to org health checks and clean-up?",
+   "a": "Use health check tools and metadata dependency analysis to find unused fields, reports and automations, then retire them with a deprecation process. Archive before deleting. Schedule it regularly.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Center of Excellence (CoE) for Salesforce?",
+   "a": "A CoE is a cross-functional team that sets standards, prioritises demand, shares best practice and governs releases. It balances central control with business agility. Its aim is consistent, supported adoption rather than gatekeeping.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a multi-currency, multi-entity financial data model?",
+   "a": "Use multi-currency with corporate currency and dated exchange rates if historical accuracy matters, and separate entity data with a field or record type and sharing. Consider ERP as the ledger and Salesforce for operational view. Be cautious since enabling features is hard to reverse.",
+   "topic": "Data Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the order-of-execution concern when multiple automations exist on an object?",
+   "a": "Triggers, flows, validation rules, workflow remnants and processes run in a defined order, and later steps can re-fire earlier ones. Unplanned overlap causes recursion, unexpected overwrites and limit consumption. An architect defines a one-automation-per-object-and-context policy.",
+   "topic": "Solution Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle integration failures and retries?",
+   "a": "Design for transient and permanent failures separately: retry with backoff for transient errors, route permanent failures to a dead-letter or error log for review. Make operations idempotent and alert on error thresholds. Surface failures to business owners rather than hiding them in logs.",
+   "topic": "Integration Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Present how you would review an inherited org with 15 years of customisation and no documentation.",
+   "a": "Inventory metadata, usage, integrations and users, map business processes to automations, analyse dependencies and risk, then categorise components as keep, refactor or retire. Prioritise quick wins and stabilise releases first. Share findings with stakeholders and a roadmap.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "What issues can arise from large public groups or deeply nested groups?",
+   "a": "They increase sharing table size and recalculation time, and nested groups add complexity. Membership changes can trigger heavy background processing. Keep groups flat and purposeful.",
+   "topic": "Sharing Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a proposed AppExchange product for security and fit?",
+   "a": "Check the vendor's security review status, data handling, permissions requested, support and roadmap, then trial in a sandbox. Assess lock-in and data egress. Involve the customer's security team.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "During a design review, the delivery team proposes storing integration credentials in a custom setting. How do you respond?",
+   "a": "Reject it and use named credentials or an equivalent secure store, which keeps secrets encrypted and out of code. Explain risk of exposure through access to settings. Provide a migration path.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is My Domain and why is it central to identity design?",
+   "a": "My Domain gives the org a unique login URL and is required for features such as SSO configuration and Lightning components. It lets you customise login experiences and enforce identity policies. Check current documentation as requirements have become mandatory over time.",
+   "topic": "Identity & Access",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage a big-bang cutover versus phased rollout in a Salesforce transformation?",
+   "a": "Big-bang reduces parallel running but concentrates risk, while phased reduces risk and allows learning but needs temporary integration. Choose based on process coupling, user readiness and data dependencies. Always plan rollback criteria and hypercare.",
+   "topic": "Dev Lifecycle",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a hybrid integration where Salesforce needs near-real-time inventory from an ERP that cannot handle high call volume.",
+   "a": "Use an intermediary service or cache that subscribes to inventory changes from the ERP and exposes a scalable API to Salesforce, or push updates as events. Salesforce reads from the cache with a tolerable staleness window. Include fallback behaviour when data is stale.",
+   "topic": "Integration Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design sharing for a financial services firm where advisors see only their clients but managers see their team?",
+   "a": "Set Account OWD to Private, use role hierarchy aligned to manager structure, and add sharing for specialist teams through account teams or rules. Keep sensitive fields behind field-level security. Test with representative users and plan recalculation load.",
+   "topic": "Sharing Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide between REST, SOAP, Bulk and Pub/Sub API?",
+   "a": "REST suits modern lightweight interactions, SOAP suits strongly typed enterprise tools, Bulk suits large asynchronous data loads and the Pub/Sub API suits event streaming. Evaluate payload size, tool support and rate limits. API request limits depend on edition, so check current documentation.",
+   "topic": "Integration Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you set an object's OWD to Controlled by Parent versus Private?",
+   "a": "Controlled by Parent is used for detail objects in master-detail so access follows the parent. Private is used for independent objects where access should be explicitly opened. The choice affects sharing calculation cost and reporting visibility.",
+   "topic": "Sharing Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "An integration user's password expires and a nightly sync breaks. How do you prevent a repeat?",
+   "a": "Use OAuth with managed tokens or certificates and a dedicated integration profile with password policies appropriate for service accounts. Add monitoring and alerts for failed jobs. Document ownership and renewal.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A client wants a complex approval process with parallel approvers and dynamic routing. What options do you evaluate?",
+   "a": "Compare standard approval processes, Flow Orchestrator or approval features available in current releases, and Apex or an AppExchange product. Evaluate dynamic assignment, auditability and admin maintainability. Check current documentation on approval capabilities.",
+   "topic": "Solution Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you tune a trigger-heavy object that hits CPU limits?",
+   "a": "Profile with debug logs to find hot spots, bulkify, move non-urgent work to async, cache metadata lookups and remove redundant automation. Measure again after each change. Consider whether declarative automation is duplicating logic.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design reports and dashboards to remain fast on large data?",
+   "a": "Filter on indexed fields, limit date ranges, avoid cross-object complexity and consider summary tables or external analytics for heavy cases. Schedule heavy dashboards. Review usage to retire unused ones.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between change sets and source-driven deployment?",
+   "a": "Change sets are point-and-click metadata moves between connected orgs with limited tracking. Source-driven deployment keeps metadata in version control and deploys through CLI or pipelines, giving review, history and automation. Source-driven is generally preferred for teams.",
+   "topic": "Dev Lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between declarative and programmatic customisation, and how do you choose?",
+   "a": "Declarative tools (objects, fields, Flow, validation rules) are quicker to build, easier for admins to maintain and upgrade-safe. Code gives control over complex logic, performance and integration. A common principle is clicks before code, moving to Apex or LWC when declarative options become unmaintainable, hit limits or cannot express the requirement.",
+   "topic": "System Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between Flow and Apex for a new automation?",
+   "a": "Start with Flow for straightforward record automation that admins can maintain. Choose Apex for complex logic, heavy bulk processing, transaction control or reusable services. Whichever you choose, avoid mixing many overlapping automations on the same object without an orchestration plan.",
+   "topic": "Solution Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design an integration for an environment with strict API rate limits on the other side?",
+   "a": "Introduce a queue with controlled concurrency, batch calls, cache read-only data and back off on errors. Prioritise by business importance. Monitor queue depth against throughput.",
+   "topic": "Integration Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What environments would you set up for a mid-size enterprise Salesforce programme?",
+   "a": "Typically developer sandboxes per developer or feature, an integration sandbox, a UAT or staging sandbox that mirrors production data shape, and production. Add a partial or full copy for performance testing when needed. Sandbox types and refresh intervals vary, so check current documentation.",
+   "topic": "Dev Lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are restriction rules and scoping rules and how do they differ from sharing rules?",
+   "a": "Sharing rules open access, while restriction rules limit which records a user can see even if otherwise accessible, and scoping rules narrow the default view without enforcing security. They apply to supported objects only. Check current documentation for supported objects and limits.",
+   "topic": "Sharing Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a large data volume (LDV) scenario and what are the first things you check?",
+   "a": "LDV usually means tens of millions of records or more in one object, where queries, sharing recalculation and loads slow down. First check selective filters and indexes, ownership and parent skew, sharing rule complexity and archiving options. Exact thresholds depend on workload, so profile before redesigning.",
+   "topic": "Data Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Platform Events, Change Data Capture and Outbound Messages at a high level?",
+   "a": "Platform Events are custom publish-subscribe messages. Change Data Capture publishes record change events automatically. Outbound messages are older workflow-based SOAP notifications to an endpoint. Newer designs usually favour events, but check current documentation for delivery limits and retention.",
+   "topic": "Integration Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "A customer has 150 million cases and reporting is failing. What is your strategy?",
+   "a": "Separate operational from analytical needs: keep recent cases in Salesforce, archive older ones externally or in big objects, and push analytics to a warehouse or analytics tool. Review indexes, selective filters, skew and sharing cost. Plan the archive so users can still reach history when needed.",
+   "topic": "Data Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep a consistent customer view across multiple orgs?",
+   "a": "Use a shared customer identifier and replicate or virtualise key data through middleware or a data platform. Define ownership rules to avoid conflicting updates. Consider Data Cloud or MDM for unification, checking current capabilities.",
+   "topic": "Multi-org",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build an automation framework to avoid conflicting flows and triggers?",
+   "a": "Define a standard per object, for example one record-triggered flow per context or a trigger framework dispatching to handlers, and document entry criteria. Use bypass switches via custom metadata for data loads. Review changes through the design authority.",
+   "topic": "Solution Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the principle of least privilege and how do you implement it with permission sets?",
+   "a": "Give users only the access needed for their job. Use minimal profiles and compose capability through permission sets and permission set groups aligned to job functions. Review and retire unused permissions regularly.",
+   "topic": "Identity & Access",
+   "level": "Mid"
+  },
+  {
+   "q": "Argue for or against a multi-org strategy for a company with separate B2B and B2C businesses.",
+   "a": "For: different processes, data volumes, release cadence and security. Against: shared customers, duplicated admin and integration cost and weaker 360 view. Decision hinges on the amount of shared data and process, with Data Cloud or middleware able to bridge if split.",
+   "topic": "Multi-org",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the architectural trade-offs of using record types extensively?",
+   "a": "They allow different layouts, picklist values and processes on one object but multiply configuration and test cases. Overuse leads to complex permission and automation logic. Use them for genuine process variation, not for minor cosmetic differences.",
+   "topic": "System Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hub-and-spoke or Salesforce-to-Salesforce style org connection pattern?",
+   "a": "One org may act as a central hub that shares selected data with spoke orgs, or orgs may share via integration. Native sharing options have changed over time, so check current documentation. Often middleware or a data platform is used instead.",
+   "topic": "Multi-org",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect and handle org drift between environments?",
+   "a": "Compare metadata between orgs regularly through retrieval and diff tooling and restrict manual changes in higher environments. Treat version control as the source of truth. Fix drift by merging rather than ad hoc edits.",
+   "topic": "Dev Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you architect a file-heavy solution with large documents?",
+   "a": "Consider Salesforce Files storage cost and limits against an external store linked by reference, with secure access via signed URLs. Think about virus scanning, retention and search. Storage allocation depends on edition, so check documentation.",
+   "topic": "Solution Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Discuss the architectural implications of adopting event-driven design on the platform.",
+   "a": "Events decouple systems and improve scalability but bring eventual consistency, ordering, duplicate and replay concerns. You need schemas, versioning, monitoring and consumer idempotency. Retention and delivery allocations are bounded, so check current documentation.",
+   "topic": "System Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is a custom sharing implementation via Apex justified over declarative sharing, and what is the maintenance cost?",
+   "a": "When access depends on relationships or logic that rules cannot express. Cost includes code to maintain share records, recalculation on changes, bulk and test requirements and debugging difficulty. Document the design and monitor row counts.",
+   "topic": "Sharing Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "A client says their org is slow after a data load of 5 million records. How do you begin?",
+   "a": "Identify what is slow (reports, list views, triggers, sharing recalculation) and look for skew and non-selective queries. Check whether defer sharing was used for the load and whether automations ran on the load. Then fix the specific cause, such as indexing, partitioning ownership or adjusting automation.",
+   "topic": "Scenarios",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide whether a new capability belongs in Salesforce, in middleware or in a custom external service?",
+   "a": "Place logic where its data and users are: customer-facing process and CRM data in Salesforce, cross-system orchestration in middleware, compute-heavy or non-CRM logic in an external service. Weigh limits, skills, cost and coupling. Avoid putting integration logic in triggers.",
+   "topic": "System Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use asynchronous processing to scale without losing correctness?",
+   "a": "Break work into idempotent units, use queueable or batch with clear retry semantics and store progress state. Handle ordering explicitly. Monitor queue depth and failures.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an integration where an ERP sends 500,000 order updates nightly into Salesforce.",
+   "a": "Use Bulk API 2.0 or an integration platform with batching, upsert on an external ID and an error report per batch. Throttle automations during the load and consider ordering and parent resolution. Monitor job results and alert on failure threshold.",
+   "topic": "Integration Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure an integration endpoint that Salesforce calls?",
+   "a": "Use named credentials with OAuth or certificate-based authentication, TLS and IP allowlisting where appropriate. Keep secrets out of code. Limit scope on the receiving side and log calls.",
+   "topic": "Integration Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use point-to-point integration versus middleware?",
+   "a": "Point-to-point can be fine for one or two simple, stable integrations. As the number of systems grows, middleware or an integration platform centralises transformation, monitoring, retry and security. The trade-off is added cost and a new component to run.",
+   "topic": "Integration Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you document an architecture so that it stays useful?",
+   "a": "Keep a small set of living artefacts: context diagram, data model, integration map, security model, environment strategy and ADRs. Store them with the code and review them at milestones. Avoid exhaustive documents nobody reads.",
+   "topic": "Certification Reasoning",
+   "level": "Advanced"
+  },
+  {
+   "q": "List the layers of Salesforce record access in order of increasing openness.",
+   "a": "Start with organization-wide defaults as the baseline, then role hierarchy, sharing rules, manual sharing, teams and Apex managed sharing open access further. Object and field permissions are separate and can deny access even when records are shared. Restriction rules and scoping rules can narrow what users see.",
+   "topic": "Sharing Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design the identity architecture for a company with employees, partners and consumers across several Salesforce orgs.",
+   "a": "Use a central identity provider for employees and a separate customer identity service for consumers. Federate using SAML or OIDC, map attributes and provisioning, and consider orgs acting as identity provider for portals. Define lifecycle management for joiners, movers and leavers.",
+   "topic": "Identity & Access",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the approaches for reducing record locking errors in high-concurrency integrations?",
+   "a": "Order records by parent, batch by parent where possible, reduce parallelism on contended parents and retry with backoff. Avoid triggers that update parents unnecessarily. Check for master-detail rollup contention.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main Salesforce clouds and platform building blocks an architect should be able to position?",
+   "a": "Typical areas are Sales, Service, Experience, Marketing, Commerce, Data Cloud, the Platform with Apex/LWC/Flow, integration through MuleSoft and APIs, and Agentforce for AI. The architect decides which products solve which problem and how they share a data model and identity. Product names and packaging change, so confirm current offerings in Salesforce documentation.",
+   "topic": "System Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design Lightning and LWC architecture for reuse across several apps?",
+   "a": "Establish a component library with shared services for data access, error handling and logging, style via design tokens and clear contracts through public properties and events. Version and test components and minimise duplicated wire calls. Governance matters to prevent forks.",
+   "topic": "System Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a design authority board?",
+   "a": "It is a group that reviews significant designs against standards and risk before build. It keeps quality consistent across teams. To avoid becoming a bottleneck, define clear thresholds for what needs review.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do data retention and privacy requirements such as deletion requests affect design?",
+   "a": "You must be able to locate personal data across objects, files and integrated systems and delete or anonymise on request. Design identifiers and lineage so downstream copies can be found. Confirm legal requirements with the customer's compliance team.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose synchronous callouts from Salesforce versus asynchronous patterns?",
+   "a": "Synchronous suits user-facing lookups needing an immediate answer and short response time. Asynchronous patterns suit long-running or high-volume work and avoid holding users or transactions. Callout limits and timeouts apply, so check current documentation.",
+   "topic": "Integration Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main integration patterns in Salesforce?",
+   "a": "Common patterns are request and reply, fire and forget, batch data synchronization, remote call-in, UI update based on data changes, and data virtualization. Choose based on whether the call is synchronous, volume, latency tolerance and failure handling. Salesforce publishes an integration patterns guide as a reference.",
+   "topic": "Integration Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you consolidate three Salesforce orgs from acquisitions into one?",
+   "a": "Assess overlap in data, processes and customisation, define the target data model and migration waves, then map users and security. Run a pilot with one org first and plan integration for any left behind. Communicate change to users.",
+   "topic": "Multi-org",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the impact of the 'defer sharing calculations' option during large loads?",
+   "a": "It suspends sharing recalculation so loads run faster, after which you resume and the system recalculates. This avoids per-record sharing work in the middle of the load. Schedule it in maintenance windows and check current documentation on when it is available.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plan a data migration for 40 million records with minimal downtime?",
+   "a": "Stage and clean data externally, load in dependency order with Bulk API, disable or bypass non-essential automation, and consider deferred sharing calculations. Rehearse loads, measure throughput and plan an incremental delta load for cutover. Check current Bulk API limits in the documentation.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do integration users and service accounts fit into the security model?",
+   "a": "They should be dedicated, named for purpose, with minimal permission and no human login. Prefer OAuth flows with scoped access over shared credentials. Monitor their activity and handle their sharing carefully to avoid skew.",
+   "topic": "Identity & Access",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you architect for resilience and disaster recovery on Salesforce?",
+   "a": "The platform provides infrastructure resilience, so focus on your data and integrations: regular backups and the ability to restore, replayable event streams, queued integration so downstream outages do not lose data, and documented recovery objectives. Test restore procedures. Check current documentation and available backup products.",
+   "topic": "System Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for internationalisation across languages, currencies and time zones?",
+   "a": "Use translation workbench, multi-currency with dated exchange rates if needed and locale-aware formatting. Plan for translated picklists, labels and templates. Multi-currency cannot easily be reversed, so decide early.",
+   "topic": "Solution Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale governance without slowing delivery?",
+   "a": "Tier changes by risk, automate checks in pipelines, publish reusable patterns and delegate approval to trained teams. Keep a central body for cross-cutting decisions. Measure cycle time and defects to tune the process.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use big objects or an external data store for history data?",
+   "a": "When volume is high and records are written once and rarely changed, such as logs or audit history. Big objects have restricted query patterns defined by index, so access patterns must be known upfront. If rich querying and reporting are needed, an external warehouse may fit better.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a multi-step, long-running business process with human tasks and external callouts?",
+   "a": "Model the state machine explicitly, use orchestration capabilities or a workflow in middleware, persist state, handle timeouts and compensations and expose status to users. Avoid chaining many asynchronous jobs implicitly. Check capabilities of current orchestration tools.",
+   "topic": "Solution Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is your approach to delegated administration and separation of duties?",
+   "a": "Use permission sets for delegated admin tasks and avoid broad system admin access, separate who can build, who can deploy and who can approve. Log setup changes through setup audit trail. Review access periodically.",
+   "topic": "Identity & Access",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a custom object, big object and external object, and when would each be used?",
+   "a": "Custom objects hold standard transactional data inside the org. Big objects are designed for very large append-style datasets with limited query and feature support. External objects reference data that stays in another system via a connector such as OData or Salesforce Connect. Check current documentation for feature support and limits of each.",
+   "topic": "System Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between role hierarchy and territory management for access?",
+   "a": "Role hierarchy is a single org-wide tree that mostly reflects reporting structure. Enterprise Territory Management models sales coverage separately and allows a user to be in many territories. If sales coverage differs from reporting lines, territories are a better fit than complex role design.",
+   "topic": "Sharing Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent integration loops and conflicting updates in bidirectional sync?",
+   "a": "Define system-of-record per field, tag updates with an origin or modification source, compare timestamps or versions and suppress echoes. Use event deduplication and conflict resolution rules. Test concurrent edit scenarios.",
+   "topic": "Integration Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate from legacy outbound messages and point-to-point SOAP to an event-driven approach?",
+   "a": "Inventory interfaces, identify their consumers, introduce events alongside the old path, migrate consumers one by one with parallel runs and reconciliation, then retire the legacy. Version schemas and monitor. Plan rollback for each cutover.",
+   "topic": "Integration Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a deduplication strategy across systems?",
+   "a": "Define match keys and rules, decide survivorship per field, and run matching at ingestion and periodically in bulk. Use duplicate and matching rules for in-org prevention and an external MDM or Data Cloud identity resolution for cross-system. Include a manual review process for uncertain matches.",
+   "topic": "Data Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for a mixed Sales and Service org used by two business units with different processes?",
+   "a": "Share the core data model such as accounts and contacts but separate processes using record types, page layouts, apps and permission sets. Use a consistent naming and automation framework so units do not collide. Reassess if differences grow so large that a multi-org split is warranted.",
+   "topic": "System Architecture",
+   "level": "Mid"
+  }
+ ]
+}

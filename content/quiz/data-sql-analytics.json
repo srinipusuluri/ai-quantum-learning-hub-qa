@@ -1,0 +1,115 @@
+{
+ "title": "SQL for Data & Analytics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does an INNER JOIN return?",
+   "options": [
+    "All rows from the left table, plus matches from the right",
+    "Only rows that have matching values in both tables",
+    "All rows from both tables",
+    "Every combination of rows from both tables"
+   ],
+   "answer": 1,
+   "explain": "INNER JOIN keeps only rows satisfying the join condition on both sides."
+  },
+  {
+   "q": "Which clause filters groups after aggregation?",
+   "options": [
+    "WHERE",
+    "ORDER BY",
+    "HAVING",
+    "DISTINCT"
+   ],
+   "answer": 2,
+   "explain": "WHERE filters rows before grouping; HAVING filters aggregated groups."
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL?",
+   "options": [
+    "UNION keeps duplicates; UNION ALL removes them",
+    "UNION needs the same table name; UNION ALL does not",
+    "UNION sorts descending; UNION ALL ascending",
+    "UNION removes duplicate rows; UNION ALL keeps them"
+   ],
+   "answer": 3,
+   "explain": "UNION performs a duplicate-eliminating step, so UNION ALL is usually faster."
+  },
+  {
+   "q": "COUNT(column) differs from COUNT(*) because COUNT(column)...",
+   "options": [
+    "ignores rows where the column is NULL",
+    "counts only distinct values in that column",
+    "counts rows in the whole database",
+    "fails when the column is indexed"
+   ],
+   "answer": 0,
+   "explain": "COUNT(*) counts all rows while COUNT(col) counts non-NULL values."
+  },
+  {
+   "q": "Which query pattern finds customers with no orders?",
+   "options": [
+    "INNER JOIN orders and keep the rows where the order key IS NULL",
+    "LEFT JOIN orders and keep rows where the order key IS NULL",
+    "CROSS JOIN orders and take the first row",
+    "GROUP BY customer and use SUM(order_id)"
+   ],
+   "answer": 1,
+   "explain": "The left anti-join pattern keeps customers with no matching order row."
+  },
+  {
+   "q": "Why can NOT IN return no rows when the subquery contains a NULL?",
+   "options": [
+    "NULL is silently converted to zero during the comparison",
+    "NOT IN ignores the subquery and returns every row anyway",
+    "Comparison with NULL yields unknown, so no row is evaluated true",
+    "NULL values are automatically removed from the subquery result"
+   ],
+   "answer": 2,
+   "explain": "Three-valued logic makes x NOT IN (…, NULL) never true; NOT EXISTS avoids this."
+  },
+  {
+   "q": "Which expression computes a running total of amount by date?",
+   "options": [
+    "SUM(amount) GROUP BY date",
+    "COUNT(amount) OVER (PARTITION BY date)",
+    "MAX(amount) OVER ()",
+    "SUM(amount) OVER (ORDER BY date)"
+   ],
+   "answer": 3,
+   "explain": "A window SUM with ORDER BY accumulates across the ordered rows."
+  },
+  {
+   "q": "Which approach finds duplicate rows by a key?",
+   "options": [
+    "SELECT DISTINCT key with no grouping",
+    "GROUP BY key with HAVING COUNT(*) > 1",
+    "ORDER BY key LIMIT 1",
+    "JOIN the table to a different table on key"
+   ],
+   "answer": 1,
+   "explain": "Grouping on the key and filtering counts above one exposes duplicates."
+  },
+  {
+   "q": "A composite index is on (country, city). Which filter can use it most effectively?",
+   "options": [
+    "WHERE city = 'Austin' with no filter on country at all",
+    "WHERE city LIKE '%tin' using a leading wildcard pattern",
+    "WHERE country = 'US' AND city = 'Austin'",
+    "WHERE UPPER(country) = 'US' using a function on the column"
+   ],
+   "answer": 2,
+   "explain": "Composite indexes are used left to right; leading column filters are required, and functions on columns block use."
+  },
+  {
+   "q": "How does ROW_NUMBER() differ from RANK()?",
+   "options": [
+    "ROW_NUMBER gives unique sequential numbers even for ties",
+    "ROW_NUMBER leaves gaps in the numbering after tied rows",
+    "RANK cannot be combined with an ORDER BY clause at all",
+    "RANK restarts from one for every single row returned"
+   ],
+   "answer": 0,
+   "explain": "RANK gives ties the same rank and leaves gaps; ROW_NUMBER always assigns distinct numbers."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "MongoDB — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a replica set in MongoDB?",
+   "options": [
+    "A set of collections that all share exactly one common schema",
+    "A group of shards that each hold a different portion of the data",
+    "mongod servers holding the same data, with failover",
+    "A backup file that contains a full copy of the whole database"
+   ],
+   "answer": 2,
+   "explain": "One primary accepts writes while secondaries replicate it, and a new primary is elected if it fails."
+  },
+  {
+   "q": "Why are indexes important in MongoDB?",
+   "options": [
+    "They must exist before any document is allowed to be inserted",
+    "Without them, queries scan the whole collection",
+    "They convert the documents into one fixed relational table schema",
+    "They encrypt selected fields before the data is written to disk"
+   ],
+   "answer": 1,
+   "explain": "Indexes let the server find matching documents without a full collection scan."
+  },
+  {
+   "q": "What is the aggregation pipeline?",
+   "options": [
+    "A queue of client writes that are waiting to reach the primary",
+    "A tool for copying data over between replica set members",
+    "A way of defining the validation rules for a collection",
+    "Stages that transform documents, like $match and $group"
+   ],
+   "answer": 3,
+   "explain": "Each stage receives the output of the previous one, supporting filtering, grouping and reshaping."
+  },
+  {
+   "q": "What is a covered query?",
+   "options": [
+    "A query answered entirely from an index without reading documents",
+    "A query that is protected by a read concern of majority",
+    "A query that runs inside a multi-document transaction block",
+    "A query that returns its documents without the _id field shown"
+   ],
+   "answer": 0,
+   "explain": "All filtered and returned fields are in the index, so no documents are fetched."
+  },
+  {
+   "q": "What is the maximum size of a single BSON document in MongoDB?",
+   "options": [
+    "2 MB",
+    "16 MB",
+    "64 MB",
+    "1 GB"
+   ],
+   "answer": 1,
+   "explain": "The 16 MB limit shapes schema design, for example by preventing unbounded embedded arrays."
+  },
+  {
+   "q": "Why are unbounded arrays inside a document an anti-pattern?",
+   "options": [
+    "Arrays cannot be indexed anywhere in MongoDB under any option",
+    "Arrays force the whole collection to become a sharded collection",
+    "Arrays are always stored as plain text strings inside the document",
+    "The document keeps growing and nears the size limit"
+   ],
+   "answer": 3,
+   "explain": "Move growing data to a separate collection or use bucketing to keep documents bounded."
+  },
+  {
+   "q": "What does write concern control?",
+   "options": [
+    "How many documents may be inserted into a collection per second",
+    "Which fields are indexed automatically right after a given write",
+    "How many members must acknowledge a write first",
+    "How long a document is retained in a collection before expiry"
+   ],
+   "answer": 2,
+   "explain": "For example w: 'majority' waits until most replica set members have the write."
+  },
+  {
+   "q": "Why is a monotonically increasing shard key, such as a timestamp, problematic?",
+   "options": [
+    "All new inserts hit one chunk, creating a hotspot",
+    "It prevents any document in the collection from ever being updated",
+    "It forces every query in the cluster to scan all of the shards",
+    "It is simply not allowed to be used as a shard key at all"
+   ],
+   "answer": 0,
+   "explain": "A hashed shard key or a compound key spreads inserts across shards."
+  },
+  {
+   "q": "What makes a query targeted rather than scatter-gather in a sharded cluster?",
+   "options": [
+    "It uses only the _id field and has no other filter conditions",
+    "It is run using the highest read concern level available",
+    "It returns fewer than one hundred documents in its result set",
+    "It includes the shard key, so mongos routes it directly"
+   ],
+   "answer": 3,
+   "explain": "Without the shard key, mongos must broadcast the query to all shards and merge results."
+  },
+  {
+   "q": "What happens when the primary of a replica set becomes unreachable?",
+   "options": [
+    "All members stop and wait until an administrator restarts them",
+    "Secondaries hold an election and a majority picks a primary",
+    "The node holding the oldest document is chosen as the new primary",
+    "The secondary that holds the least data is promoted automatically"
+   ],
+   "answer": 1,
+   "explain": "Elections require a majority of voting members, which is why replica sets use an odd number of voters."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Apache Airflow Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a DAG in Airflow?",
+   "options": [
+    "A database table in which the task logs are stored",
+    "A long-running scheduler process that executes the tasks in order",
+    "A plugin used to send alert emails when a task fails",
+    "A directed acyclic graph of tasks with defined dependencies"
+   ],
+   "answer": 3,
+   "explain": "A DAG defines tasks and their ordering, with no cycles allowed."
+  },
+  {
+   "q": "Which syntax sets task_a to run before task_b?",
+   "options": [
+    "task_a >> task_b",
+    "task_a << task_b",
+    "task_a == task_b",
+    "task_a | task_b"
+   ],
+   "answer": 0,
+   "explain": "The >> operator sets downstream dependency; << is the reverse."
+  },
+  {
+   "q": "What is the main purpose of XCom?",
+   "options": [
+    "Sharing large intermediate datasets between DAG runs",
+    "Passing small pieces of data between tasks",
+    "Encrypting connection passwords",
+    "Scheduling DAGs on a cron expression"
+   ],
+   "answer": 1,
+   "explain": "XComs are for small metadata exchanged between tasks, not bulk data."
+  },
+  {
+   "q": "What does the templated value {{ ds }} provide in a task?",
+   "options": [
+    "The current wall-clock date and time when the task instance starts",
+    "The DAG's unique database id",
+    "The logical date of the run in YYYY-MM-DD format",
+    "The name of the executor in use"
+   ],
+   "answer": 2,
+   "explain": "ds renders the run's logical date, which makes tasks reproducible and idempotent."
+  },
+  {
+   "q": "Why should you avoid calling datetime.now() in task logic?",
+   "options": [
+    "It returns UTC on workers, which breaks timezone-aware DAGs",
+    "It slows down the scheduler heartbeat",
+    "It changes the DAG's start_date",
+    "It makes reruns and backfills non-reproducible"
+   ],
+   "answer": 3,
+   "explain": "Using the logical date instead keeps results deterministic when a run is retried or backfilled."
+  },
+  {
+   "q": "Which component decides when DAG runs and task instances should be started?",
+   "options": [
+    "The web server",
+    "The scheduler",
+    "The metadata database alone",
+    "The triggerer"
+   ],
+   "answer": 1,
+   "explain": "The scheduler parses DAGs and queues task instances whose dependencies are met."
+  },
+  {
+   "q": "What does the trigger rule all_done allow?",
+   "options": [
+    "A task runs only if every one of its upstream tasks succeeded",
+    "A task runs only when exactly one upstream task has failed",
+    "A task runs once all upstream tasks finish, regardless of success or failure",
+    "A task is always skipped after any upstream task is skipped"
+   ],
+   "answer": 2,
+   "explain": "all_done fires after upstream tasks complete in any terminal state, useful for cleanup."
+  },
+  {
+   "q": "What problem does a sensor with mode='reschedule' help with?",
+   "options": [
+    "It frees the worker slot between checks while waiting",
+    "It makes the sensor retry forever without a timeout",
+    "It runs the sensor on the scheduler itself",
+    "It stores the sensed value in an XCom"
+   ],
+   "answer": 0,
+   "explain": "Reschedule mode releases the slot between pokes, saving resources on long waits."
+  },
+  {
+   "q": "Which design makes a daily warehouse load idempotent?",
+   "options": [
+    "Append all of the rows again every time the task is retried",
+    "Overwrite or merge the partition for the run's logical date",
+    "Truncate the entire target table at the start of each run",
+    "Insert the rows using the current timestamp as the unique key"
+   ],
+   "answer": 1,
+   "explain": "Replacing a date-scoped partition means retries and reruns produce the same final state."
+  },
+  {
+   "q": "Tasks are stuck in the queued state with workers apparently idle. Which is a sensible first check?",
+   "options": [
+    "Whether the DAG file name is written entirely in lowercase letters",
+    "The total size of the XCom table in the metadata database",
+    "Pool, concurrency and parallelism limits, plus executor and worker health",
+    "Whether the start_date of the DAG lies in the past already"
+   ],
+   "answer": 2,
+   "explain": "Queued tasks usually wait on slots limited by pools, DAG/task concurrency, or unhealthy workers."
+  }
+ ]
+}

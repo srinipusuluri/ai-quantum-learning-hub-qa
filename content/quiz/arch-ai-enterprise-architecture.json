@@ -1,0 +1,115 @@
+{
+ "title": "AI Architecture: Enterprise Reference Architectures — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the role of an AI platform team?",
+   "options": [
+    "Provide shared, governed building blocks for product teams",
+    "Build and own every AI feature across the company itself",
+    "Review and approve each model prompt before it is deployed",
+    "Train a single in-house foundation model for all use cases"
+   ],
+   "answer": 0,
+   "explain": "Platform teams offer paved roads such as gateways, evaluation tooling and guardrails."
+  },
+  {
+   "q": "What is a model registry used for?",
+   "options": [
+    "Storing training datasets and their feature values",
+    "Versioning models with metadata, lineage and stages",
+    "Routing inference traffic between model endpoints",
+    "Serving low-latency features to online applications"
+   ],
+   "answer": 1,
+   "explain": "A registry gives traceability and controlled promotion from staging to production."
+  },
+  {
+   "q": "What is training-serving skew?",
+   "options": [
+    "Accuracy dropping because the model has too few parameters",
+    "Latency rising because serving hardware differs from training",
+    "A mismatch between training features and production inputs",
+    "A gap between offline benchmark scores and user ratings"
+   ],
+   "answer": 2,
+   "explain": "Shared feature pipelines and consistent preprocessing reduce skew."
+  },
+  {
+   "q": "Why is a vector database not the whole retrieval layer?",
+   "options": [
+    "Vector databases cannot store the original source text at all",
+    "They only support offline batch similarity queries",
+    "Embeddings make keyword search and filtering unnecessary",
+    "Retrieval also needs chunking, filters, ACLs and reranking"
+   ],
+   "answer": 3,
+   "explain": "Retrieval quality depends on the full pipeline, not just the similarity index."
+  },
+  {
+   "q": "What is durable execution in AI workflows?",
+   "options": [
+    "State is persisted so long workflows resume after failures",
+    "Every step runs twice so one result survives a crash",
+    "Models are served at lower precision to stay available",
+    "Each prompt and response is cached permanently for reuse"
+   ],
+   "answer": 0,
+   "explain": "Durable engines checkpoint progress, which suits multi-step, long-running agent workflows."
+  },
+  {
+   "q": "Which architectural lever commonly reduces LLM cost the most without hurting quality?",
+   "options": [
+    "Moving every request to the largest, most accurate model",
+    "Routing simple requests to smaller models, plus caching",
+    "Dropping system prompts and examples from every request",
+    "Fine-tuning a dedicated model for each product team"
+   ],
+   "answer": 1,
+   "explain": "Model tiering and caching cut spend while keeping quality where it matters."
+  },
+  {
+   "q": "What is graceful degradation for an AI feature?",
+   "options": [
+    "The feature fails fast and shows the user a clear error message",
+    "The model is retrained quietly in the background",
+    "The product keeps working in a reduced form if the model fails",
+    "Requests queue until the model service is healthy again"
+   ],
+   "answer": 2,
+   "explain": "Fallbacks such as cached answers or non-AI paths preserve availability."
+  },
+  {
+   "q": "What should be version controlled in an AI system beyond application code?",
+   "options": [
+    "Only the README and the deployment runbooks",
+    "Model weights only, since prompts change too often",
+    "Cloud credentials and API keys for each provider",
+    "Prompts, model versions, eval sets and configuration"
+   ],
+   "answer": 3,
+   "explain": "Reproducibility requires tracking every artifact that influences outputs."
+  },
+  {
+   "q": "What is the main purpose of human-in-the-loop controls in agent architecture?",
+   "options": [
+    "Route every request to a human reviewer instead of the model",
+    "Require human approval for high-risk, irreversible actions",
+    "Let humans label production data for later retraining",
+    "Give users a button to rate each answer the model gives"
+   ],
+   "answer": 1,
+   "explain": "Approval gates manage risk where errors are costly."
+  },
+  {
+   "q": "What does model drift monitoring detect?",
+   "options": [
+    "Network packet loss between the app and the model API",
+    "Unexpected spikes in token cost from a single tenant's traffic",
+    "Degrading quality or shifting inputs over time in production",
+    "Expired API keys and certificates on model endpoints"
+   ],
+   "answer": 2,
+   "explain": "Monitoring input distributions and quality metrics shows when retraining or prompt updates are needed."
+  }
+ ]
+}

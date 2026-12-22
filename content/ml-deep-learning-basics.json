@@ -1,0 +1,606 @@
+{
+ "title": "Deep Learning Basics — 100 Questions",
+ "category": "Machine Learning, Deep Learning & Data",
+ "questions": [
+  {
+   "q": "What is deep learning?",
+   "a": "Deep learning is a branch of machine learning that uses neural networks with many layers to learn hierarchical representations from data. It drives progress in vision, speech, language and more.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is deep learning different from traditional machine learning?",
+   "a": "Traditional ML often needs hand-crafted features, while deep networks learn features directly from raw data. Deep models need more data and compute but scale better with both.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an artificial neuron?",
+   "a": "A unit that computes a weighted sum of its inputs plus a bias and passes it through an activation function to produce an output.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a neural network layer?",
+   "a": "A group of neurons that process inputs in parallel. Networks have an input layer, one or more hidden layers and an output layer.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an activation function and why is it needed?",
+   "a": "A non-linear function applied to a neuron's output. Without it, stacked layers would collapse into a single linear transformation and could not learn complex patterns.",
+   "topic": "Activation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare sigmoid, tanh and ReLU.",
+   "a": "Sigmoid squashes to 0-1 and tanh to -1 to 1, but both saturate and cause vanishing gradients. ReLU outputs max(0,x), is cheap and trains faster, though neurons can die.",
+   "topic": "Activation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Leaky ReLU, GELU and Swish?",
+   "a": "Variants that fix or smooth ReLU: Leaky ReLU keeps a small slope for negatives, while GELU and Swish are smooth activations commonly used in transformers and modern networks.",
+   "topic": "Activation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is softmax?",
+   "a": "A function that converts a vector of scores into probabilities that sum to 1. It is used in the output layer of multi-class classifiers.",
+   "topic": "Activation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is forward propagation?",
+   "a": "Passing input through the layers, applying weights and activations, to compute the network's output and loss.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is backpropagation?",
+   "a": "An algorithm that computes the gradient of the loss with respect to each weight by applying the chain rule backward through the network, enabling gradient-based training.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient descent and its variants?",
+   "a": "It updates weights opposite to the gradient to reduce loss. Batch uses all data, stochastic one sample, and mini-batch a small subset, the usual choice.",
+   "topic": "Optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Adam and SGD with momentum?",
+   "a": "Momentum smooths updates using past gradients. Adam combines momentum with adaptive per-parameter learning rates and is a robust default, though SGD with momentum can generalise well on some tasks.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the learning rate schedule?",
+   "a": "Changing the learning rate during training, for example warm-up then cosine or step decay, to speed early progress and settle into good minima.",
+   "topic": "Optimisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the vanishing gradient problem?",
+   "a": "Gradients shrink as they pass back through many layers, so early layers learn very slowly. ReLU, residual connections, normalisation and careful initialisation mitigate it.",
+   "topic": "Training issues",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the exploding gradient problem?",
+   "a": "Gradients grow very large and make training unstable. Gradient clipping, careful initialisation and normalisation help.",
+   "topic": "Training issues",
+   "level": "Mid"
+  },
+  {
+   "q": "What is weight initialisation and why does it matter?",
+   "a": "Setting starting weights so signals neither vanish nor explode, using schemes such as Xavier/Glorot for tanh and He for ReLU.",
+   "topic": "Training issues",
+   "level": "Mid"
+  },
+  {
+   "q": "What is batch normalisation?",
+   "a": "A layer that normalises activations over a mini-batch and then rescales them with learned parameters. It stabilises and speeds up training and allows higher learning rates.",
+   "topic": "Regularisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is layer normalisation?",
+   "a": "Normalising across the features of each example instead of the batch, which works well for sequences and is standard in transformers.",
+   "topic": "Regularisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dropout?",
+   "a": "Randomly zeroing a fraction of neurons during training so the network cannot rely on specific units. It reduces overfitting and is switched off at inference.",
+   "topic": "Regularisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is early stopping?",
+   "a": "Stopping training when validation performance stops improving, to avoid overfitting.",
+   "topic": "Regularisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data augmentation?",
+   "a": "Creating modified copies of training data, such as flips, crops or noise, to increase diversity and reduce overfitting.",
+   "topic": "Regularisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is weight decay?",
+   "a": "An L2 penalty on weights that discourages large values and improves generalisation.",
+   "topic": "Regularisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a loss function and which ones are common?",
+   "a": "It measures prediction error. Mean squared error is used for regression, cross-entropy for classification, and specialised losses such as contrastive or focal loss for other tasks.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cross-entropy loss?",
+   "a": "A loss comparing predicted probabilities with true labels, penalising confident wrong predictions strongly. It is the standard loss for classification.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an epoch, batch and iteration?",
+   "a": "An epoch is one pass through the whole dataset, a batch is the group of samples processed together, and an iteration is one update step on a batch.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CNN?",
+   "a": "A convolutional neural network uses learnable filters that slide over the input to detect local patterns, sharing weights across positions. It is the standard architecture for images.",
+   "topic": "Architectures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do convolution, stride, padding and pooling do?",
+   "a": "Convolution extracts local features, stride controls the step size, padding preserves border information and size, and pooling downsamples to add invariance and reduce computation.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What are well-known CNN architectures?",
+   "a": "LeNet, AlexNet, VGG, Inception, ResNet, EfficientNet and MobileNet, each advancing depth, efficiency or accuracy.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a residual connection?",
+   "a": "A skip connection that adds a layer's input to its output, as in ResNet. It eases gradient flow and enables very deep networks.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an RNN?",
+   "a": "A recurrent neural network processes sequences step by step while keeping a hidden state that carries information from earlier steps. It suffers from vanishing gradients on long sequences.",
+   "topic": "Architectures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are LSTM and GRU?",
+   "a": "Gated recurrent units that use gates to control what to remember and forget, which lets them capture longer dependencies than plain RNNs.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an autoencoder?",
+   "a": "A network that compresses input to a small latent representation and reconstructs it. It is used for dimensionality reduction, denoising and anomaly detection.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a GAN?",
+   "a": "A generative adversarial network trains a generator to create fake data and a discriminator to tell real from fake, improving both through competition.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a transformer?",
+   "a": "An architecture based on self-attention that processes all tokens in parallel and models long-range dependencies. It underlies modern language and many vision models.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is transfer learning?",
+   "a": "Reusing a model pre-trained on a large dataset as the starting point for a new task, often by fine-tuning, which saves data and compute.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is fine-tuning versus feature extraction?",
+   "a": "Feature extraction freezes the pre-trained layers and trains only a new head. Fine-tuning also updates some or all pre-trained weights, usually with a small learning rate.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an embedding layer?",
+   "a": "A learnable lookup table that maps discrete items, such as words or IDs, to dense vectors that capture similarity.",
+   "topic": "Architectures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of GPUs in deep learning?",
+   "a": "GPUs perform many matrix operations in parallel, making training of large networks far faster than on CPUs. TPUs and other accelerators serve a similar purpose.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is mixed precision training?",
+   "a": "Using 16-bit floats for most computations and 32-bit where needed, reducing memory and increasing speed with little accuracy loss.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are popular deep learning frameworks?",
+   "a": "PyTorch, TensorFlow with Keras and JAX. PyTorch is widely used in research and production for its dynamic graphs and ecosystem.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between static and dynamic computation graphs?",
+   "a": "Static graphs are defined before running and optimised, as in classic TensorFlow; dynamic graphs are built as code executes, as in PyTorch, making debugging easier.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a model that does not learn?",
+   "a": "Check data and labels, overfit a tiny batch first, verify the loss and shapes, tune the learning rate, inspect gradients and activations and simplify the model.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is class imbalance and how do you handle it in deep learning?",
+   "a": "When some classes are much rarer. Use weighted loss, resampling, focal loss, augmentation and metrics like precision, recall and F1.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is knowledge distillation?",
+   "a": "Training a small student model to imitate a large teacher's outputs, producing a faster model with much of the teacher's accuracy.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model quantisation and pruning?",
+   "a": "Quantisation stores weights in fewer bits and pruning removes unimportant weights or neurons. Both shrink models and speed up inference with small accuracy loss.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is attention?",
+   "a": "A mechanism that lets a model weight different parts of the input by relevance when producing each output, forming the core of transformers.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between generative and discriminative models?",
+   "a": "Discriminative models learn the boundary between classes, p(y|x); generative models learn how data is produced, p(x) or p(x,y), and can create new samples.",
+   "topic": "Theory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an inference versus training workload?",
+   "a": "Training updates weights with forward and backward passes over lots of data and needs heavy compute; inference runs only the forward pass, often with latency and cost constraints.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the ethical concerns around deep learning?",
+   "a": "Bias in data, privacy, opaque decisions, energy use and misuse such as deepfakes. Responsible practice includes auditing data, documenting models and keeping humans accountable.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a hyperparameter in deep learning, with examples?",
+   "a": "A setting chosen before training, such as learning rate, batch size, number of layers, dropout rate or optimiser. They are tuned using validation performance.",
+   "topic": "Optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a tensor?",
+   "a": "A tensor is a multi-dimensional array of numbers that generalises scalars, vectors and matrices. Deep learning frameworks represent data, weights and gradients as tensors so they can run on GPUs.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a parameter versus a hyperparameter?",
+   "a": "Parameters, such as weights and biases, are learned during training. Hyperparameters, such as learning rate and layer count, are set before training and tuned using validation performance.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the input, hidden and output layers?",
+   "a": "The input layer receives features, hidden layers learn intermediate representations, and the output layer produces the prediction. Depth refers to the number of hidden layers.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a multilayer perceptron?",
+   "a": "An MLP is a feedforward network of fully connected layers with non-linear activations. It is the simplest deep network and works well on tabular data.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is overfitting in a neural network?",
+   "a": "Overfitting occurs when the model fits noise in the training data so training loss keeps dropping while validation loss rises. Regularisation, more data and early stopping help.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do we split data into train, validation and test sets?",
+   "a": "Training fits weights, validation guides tuning and early stopping, and the untouched test set gives an unbiased final estimate. Using the test set for tuning leaks information.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a bias term?",
+   "a": "The bias is a learnable constant added to a neuron weighted sum, letting it shift the activation function. Without it, the layer output is forced through the origin.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the learning rate and what happens if it is too high or too low?",
+   "a": "It scales the size of each weight update. Too high causes divergence or oscillation, and too low makes training slow or stuck in poor minima.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is gradient clipping?",
+   "a": "It rescales gradients whose norm exceeds a threshold before the update. It stabilises training, especially for RNNs and transformers, by preventing exploding gradients.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the chain rule's role in backpropagation?",
+   "a": "The chain rule decomposes the derivative of the loss with respect to a weight into a product of local derivatives through the layers. Autograd frameworks apply it automatically over the computation graph.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is automatic differentiation?",
+   "a": "Autodiff records operations on tensors and computes exact gradients by applying the chain rule, unlike numeric approximation. Reverse mode is efficient when there are many parameters and one scalar loss.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between batch size effects on training?",
+   "a": "Larger batches give smoother gradients and better hardware use but may generalise worse and need a higher learning rate. Smaller batches add noise that can help generalisation but train slower per epoch.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient accumulation?",
+   "a": "It sums gradients over several small batches before taking an optimiser step, simulating a larger batch when memory is limited. Remember to scale the loss and step the scheduler correctly.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is learning rate warmup?",
+   "a": "Warmup starts with a small learning rate and increases it over the first steps. It prevents unstable updates early in training, which is common for transformers and Adam.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is label smoothing?",
+   "a": "It replaces hard one-hot targets with slightly softened ones, such as 0.9 and 0.1 spread over other classes. It reduces overconfidence and can improve calibration.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between L1 and L2 regularisation?",
+   "a": "L1 adds the sum of absolute weights and encourages sparsity, while L2 adds the sum of squared weights and shrinks weights smoothly. L2 is the common default in deep networks.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a saddle point and why does it matter?",
+   "a": "A saddle point has zero gradient but is a minimum in some directions and a maximum in others. In high dimensions these are more common than bad local minima, and momentum helps escape them.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the loss landscape and what does flat versus sharp minima mean?",
+   "a": "The loss landscape is the loss as a function of the weights. Flatter minima are believed to generalise better because small weight perturbations change the loss less, though the theory is debated.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you tune hyperparameters efficiently?",
+   "a": "Random search or Bayesian optimisation usually beats grid search, and early-stopping methods like successive halving save compute. Tune learning rate first on a log scale.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the double descent phenomenon?",
+   "a": "Test error can decrease, rise near the interpolation threshold, then fall again as model size grows. It shows that very large overparameterised models can generalise well.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a feedforward network versus a recurrent network?",
+   "a": "A feedforward network passes data one way with no memory of earlier inputs, while an RNN carries a hidden state across time steps. RNNs suit sequences, though transformers now dominate.",
+   "topic": "Architectures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a convolutional filter or kernel?",
+   "a": "A small learnable weight matrix slid across the input to detect local patterns such as edges. Sharing the same weights across positions greatly reduces parameters.",
+   "topic": "Architectures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a 1x1 convolution used for?",
+   "a": "It mixes channels at each position without looking at neighbours. It is used to reduce or expand channel count cheaply, as in bottleneck blocks.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is global average pooling?",
+   "a": "It averages each feature map to a single value, replacing large fully connected layers before classification. It cuts parameters and reduces overfitting.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is object detection versus image classification versus segmentation?",
+   "a": "Classification labels the whole image, detection finds and labels objects with bounding boxes, and segmentation labels each pixel. Models such as YOLO, Faster R-CNN and U-Net represent each task.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a U-Net?",
+   "a": "U-Net is an encoder-decoder CNN with skip connections that copy high-resolution features to the decoder. It is widely used for segmentation, and variants appear in diffusion models.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the vanishing gradient problem in RNNs and how do LSTMs help?",
+   "a": "Gradients shrink across many time steps, so early inputs are forgotten. LSTM gates and a cell state provide a mostly additive path that preserves gradients longer.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sequence-to-sequence model?",
+   "a": "It uses an encoder to compress an input sequence and a decoder to generate an output sequence, as in translation. Attention was added so the decoder can look at all encoder states.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is self-attention?",
+   "a": "Each token computes query, key and value vectors and attends to all other tokens through scaled dot-product weights. It captures long-range dependencies in parallel, at quadratic cost in sequence length.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is positional encoding?",
+   "a": "Transformers have no inherent order, so position information is added using sinusoidal or learned encodings, or rotary embeddings. Without it the model sees a bag of tokens.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a variational autoencoder?",
+   "a": "A VAE encodes inputs into a probability distribution over a latent space and is trained with reconstruction loss plus a KL term. Sampling the latent space allows generation.",
+   "topic": "Architectures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do diffusion models generate images?",
+   "a": "They are trained to denoise data corrupted by gradually added noise, then generate by starting from noise and iteratively denoising, often conditioned on text. They are slower than GANs per sample but more stable to train.",
+   "topic": "Architectures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-head attention and why use several heads?",
+   "a": "It runs several attention operations in parallel with different learned projections and concatenates the results. Different heads can capture different relationships such as syntax and coreference.",
+   "topic": "Architectures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between encoder-only, decoder-only and encoder-decoder transformers?",
+   "a": "Encoder-only models like BERT suit understanding tasks, decoder-only models like GPT generate text autoregressively, and encoder-decoder models like T5 suit translation and summarisation.",
+   "topic": "Architectures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a pretrained model?",
+   "a": "A pretrained model has already been trained on a large dataset and can be reused or fine-tuned. It saves compute and data for new tasks.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between training from scratch and fine-tuning?",
+   "a": "Fine-tune when a relevant pretrained model exists and you have limited data. Train from scratch only with plenty of data, a very different domain, or special constraints.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data leakage in deep learning?",
+   "a": "Information from validation or test data leaks into training, for example through normalising on the full dataset or duplicate samples across splits. It inflates metrics and fails in production.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model calibration?",
+   "a": "A calibrated model has predicted probabilities that match true frequencies. Modern networks are often overconfident, and temperature scaling is a simple post-hoc fix.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics would you use for a classification model besides accuracy?",
+   "a": "Precision, recall, F1, ROC-AUC and PR-AUC, chosen by class balance and cost of errors. Report a confusion matrix to see error types.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between model parallelism and data parallelism?",
+   "a": "Data parallelism copies the model to each device and splits the batch, while model parallelism splits the model across devices. Large models combine both with pipeline and tensor parallelism.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is overfitting a single batch used for?",
+   "a": "Training on one tiny batch until loss reaches near zero is a sanity check that the model, loss and optimiser work. If it cannot, there is a bug in the pipeline.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LoRA?",
+   "a": "Low-Rank Adaptation freezes the base weights and trains small low-rank matrices added to selected layers. It cuts trainable parameters and memory dramatically while achieving close to full fine-tuning quality.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is catastrophic forgetting?",
+   "a": "Fine-tuning on new data can overwrite knowledge from earlier training. Mitigations include lower learning rates, replay of old data, regularisation and parameter-efficient methods.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you serve a deep learning model with low latency?",
+   "a": "Use quantisation, batching, optimised runtimes such as ONNX Runtime or TensorRT, and caching. Profile to decide whether the bottleneck is compute, memory or I/O.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between training loss curves that signal underfitting versus overfitting?",
+   "a": "Underfitting shows high loss on both training and validation, so add capacity or train longer. Overfitting shows a growing gap with validation loss rising, so add regularisation or data.",
+   "topic": "Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a batch in training data?",
+   "a": "A batch is a subset of the training set processed together in one forward and backward pass. It balances gradient quality against memory use.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of the validation loss curve in deciding when to stop training?",
+   "a": "Training should stop or the best checkpoint be restored when validation loss stops improving for several epochs. This guards against overfitting.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a transformer used for in practice?",
+   "a": "Transformers power language models, translation, vision transformers, speech and multimodal systems. Their parallelism and attention scale well with data and compute.",
+   "topic": "Architectures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data normalisation or standardisation for inputs?",
+   "a": "Scaling inputs to zero mean and unit variance, or to a fixed range, helps optimisers converge faster. Use statistics computed from the training set only.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient checkpointing?",
+   "a": "It saves memory by storing only some activations and recomputing the rest during backpropagation. It trades extra compute for the ability to train larger models.",
+   "topic": "Practice",
+   "level": "Advanced"
+  }
+ ]
+}

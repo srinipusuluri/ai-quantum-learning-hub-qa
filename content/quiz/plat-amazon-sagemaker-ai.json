@@ -1,0 +1,115 @@
+{
+ "title": "Amazon SageMaker AI — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Amazon SageMaker AI?",
+   "options": [
+    "An AWS service for running SQL queries directly over data in S3",
+    "An AWS service for orchestrating serverless workflows of functions",
+    "A managed AWS service to build, train and deploy ML models",
+    "An AWS service for streaming and buffering real-time event data"
+   ],
+   "answer": 2,
+   "explain": "SageMaker covers the ML lifecycle from data prep to hosted inference."
+  },
+  {
+   "q": "What is script mode in SageMaker training?",
+   "options": [
+    "Running your own training script inside a managed framework container",
+    "Converting a notebook into a scheduled shell script on a local machine",
+    "Building and pushing a fully custom Docker image for every training job",
+    "Generating training code automatically from a dataset with no coding"
+   ],
+   "answer": 0,
+   "explain": "Script mode runs your framework code in AWS-provided containers, so you do not need to build your own image."
+  },
+  {
+   "q": "What is SageMaker Asynchronous Inference best suited for?",
+   "options": [
+    "Ultra-low-latency responses on small payloads for interactive apps",
+    "Large payloads or long processing where results need not be instant",
+    "Scoring an entire S3 dataset offline without any persistent endpoint",
+    "Spiky traffic with idle periods where you pay only per invocation"
+   ],
+   "answer": 1,
+   "explain": "Async endpoints queue individual requests and suit large payloads or long runtimes; whole-dataset offline scoring is Batch Transform and pay-per-invocation spiky traffic is Serverless Inference."
+  },
+  {
+   "q": "What does shadow testing do?",
+   "options": [
+    "Routing a small share of users to a new variant to see its impact",
+    "Encrypting traffic between endpoints in different AWS regions",
+    "Training a backup copy of the model in a second AWS region",
+    "Copying production traffic to a new variant without affecting users"
+   ],
+   "answer": 3,
+   "explain": "Shadow variants receive copies of requests but their responses are not returned, so you can compare before promoting; routing real users is a canary or A/B test."
+  },
+  {
+   "q": "What does SageMaker Model Monitor do?",
+   "options": [
+    "Detects data quality, model quality, bias and drift issues in production",
+    "Tracks training metrics in real time and stops jobs that start to diverge",
+    "Records the CPU and memory cost of each endpoint for internal chargeback",
+    "Retrains and redeploys the model automatically whenever accuracy drops"
+   ],
+   "answer": 0,
+   "explain": "Model Monitor compares live data to baselines and raises alerts."
+  },
+  {
+   "q": "Which approach reduces SageMaker training cost for fault-tolerant jobs?",
+   "options": [
+    "Choosing the largest GPU instance available",
+    "Leaving notebook instances running overnight",
+    "Using managed spot training",
+    "Disabling checkpoints to save storage"
+   ],
+   "answer": 2,
+   "explain": "Spot capacity is cheaper; checkpoints let jobs resume after interruption."
+  },
+  {
+   "q": "In SageMaker hosting, what is the difference between a model, endpoint configuration and endpoint?",
+   "options": [
+    "They are three names for the same deployed object in SageMaker",
+    "Endpoint stores training data, while the model stores the logs",
+    "Endpoint config defines the training job; the model holds the code",
+    "Model is the artifact; config sets instances; endpoint is the service"
+   ],
+   "answer": 3,
+   "explain": "A model is combined with an endpoint config to create the live endpoint."
+  },
+  {
+   "q": "What do inference handlers like model_fn and predict_fn do?",
+   "options": [
+    "Schedule training jobs and pass hyperparameters to each run",
+    "Load the model and run predictions in a custom inference script",
+    "Define the training loop and save checkpoints during training",
+    "Register the trained model in the model registry after approval"
+   ],
+   "answer": 1,
+   "explain": "They are customisation hooks used by the inference toolkit."
+  },
+  {
+   "q": "What are SageMaker Pipelines?",
+   "options": [
+    "A workflow service to orchestrate ML steps for CI/CD of models",
+    "A data streaming service that feeds real-time events into models",
+    "A visual tool for preparing and transforming data without code",
+    "A managed workforce service for labelling training datasets"
+   ],
+   "answer": 0,
+   "explain": "Pipelines define DAGs of steps such as processing, training and registration."
+  },
+  {
+   "q": "How should data be encrypted in SageMaker?",
+   "options": [
+    "Rely on IAM policies alone, since they also encrypt stored data",
+    "Encrypt only model artifacts, as training data is not sensitive",
+    "Use KMS keys for data at rest and TLS for data in transit",
+    "Use network isolation, which removes the need for encryption"
+   ],
+   "answer": 2,
+   "explain": "KMS-managed encryption plus TLS is the standard protection approach."
+  }
+ ]
+}

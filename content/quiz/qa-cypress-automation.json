@@ -1,0 +1,115 @@
+{
+ "title": "Cypress Test Automation — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "How does Cypress differ architecturally from Selenium?",
+   "options": [
+    "It runs inside the browser alongside the app",
+    "It controls browsers via remote WebDriver only",
+    "It runs only on the server side",
+    "It cannot access the DOM"
+   ],
+   "answer": 0,
+   "explain": "Cypress executes in the same run loop as the app, giving direct DOM and network access."
+  },
+  {
+   "q": "What does cypress open do compared to cypress run?",
+   "options": [
+    "Runs tests headlessly, while run opens the interactive Test Runner",
+    "Opens the interactive Test Runner, while run executes headlessly",
+    "Installs the Cypress binary, while run executes the test specs",
+    "Opens a browser for recording, while run uploads videos to the cloud"
+   ],
+   "answer": 1,
+   "explain": "open is for development; run is typically used in CI."
+  },
+  {
+   "q": "Are Cypress commands synchronous like normal JavaScript?",
+   "options": [
+    "Yes, each command returns its value immediately",
+    "Only cy.get is queued; other commands run at once",
+    "No, they are queued and run asynchronously",
+    "No, they all run in parallel as soon as they are called"
+   ],
+   "answer": 2,
+   "explain": "Commands are enqueued and executed in order, so you cannot assign their results directly."
+  },
+  {
+   "q": "What does cy.intercept enable?",
+   "options": [
+    "Reading and writing files on the test machine",
+    "Switching the browser version during a run",
+    "Recording the network traffic as a video",
+    "Spying on or stubbing network requests"
+   ],
+   "answer": 3,
+   "explain": "intercept can observe, modify or fake HTTP responses."
+  },
+  {
+   "q": "Why use cy.session?",
+   "options": [
+    "To share one browser tab across parallel specs",
+    "To cache and restore login state across tests",
+    "To keep the same page open between test files",
+    "To record each test's network session for replay"
+   ],
+   "answer": 1,
+   "explain": "cy.session saves cookies and storage so login is not repeated per test."
+  },
+  {
+   "q": "What is cy.task used for?",
+   "options": [
+    "Running a group of commands in the browser as one step",
+    "Scheduling a test to run again after a set delay",
+    "Running Node.js code such as DB seeding from a test",
+    "Stubbing the browser clock to control timers in a test"
+   ],
+   "answer": 2,
+   "explain": "Tasks execute in the Node process via setupNodeEvents, giving access to the OS and databases."
+  },
+  {
+   "q": "Why is cy.wait('@getUsers') on an intercepted alias preferred over cy.wait(5000)?",
+   "options": [
+    "It retries the matching request up to five times before failing",
+    "It disables stubbing so the real server response is returned",
+    "It skips the request entirely so the test does not depend on it",
+    "It waits for that request to complete rather than a fixed delay"
+   ],
+   "answer": 3,
+   "explain": "An aliased wait resolves as soon as the matching request completes, so tests are faster and less flaky than with arbitrary sleeps."
+  },
+  {
+   "q": "Why does Cypress not support async/await on its commands?",
+   "options": [
+    "Commands return chainable queued objects, not promises",
+    "Commands are synchronous, so there is nothing to await",
+    "The test runner transpiles away all async keywords",
+    "Mocha, which Cypress uses, cannot run async functions"
+   ],
+   "answer": 0,
+   "explain": "Use .then() or aliases to work with yielded values instead."
+  },
+  {
+   "q": "How do you test a 500 error state in the UI?",
+   "options": [
+    "Stop the backend server before the test reaches the page",
+    "Set a cookie that tells the API to return an error",
+    "Stub the API response with a 500 status using intercept",
+    "Turn off command retries so the request times out"
+   ],
+   "answer": 2,
+   "explain": "Stubbing makes error paths deterministic."
+  },
+  {
+   "q": "What does Cypress verify before a click action?",
+   "options": [
+    "That the page URL has not changed since the last command",
+    "That the element is visible, enabled and not covered",
+    "That the element has a data-cy attribute for selection",
+    "That no network requests are still pending on the page"
+   ],
+   "answer": 1,
+   "explain": "Actionability checks wait until the element can be interacted with, or time out."
+  }
+ ]
+}

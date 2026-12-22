@@ -1,0 +1,606 @@
+{
+ "title": "Data Analyst Interview Prep — 100 Questions",
+ "category": "Machine Learning, Deep Learning & Data",
+ "questions": [
+  {
+   "q": "What does a data analyst do?",
+   "a": "Collects, cleans, analyses and visualises data to answer business questions and support decisions.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the data analysis process?",
+   "a": "Define the question, gather data, clean it, explore and analyse, visualise and communicate insights and recommendations.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a data analyst and data scientist?",
+   "a": "Analysts focus on descriptive and diagnostic insight and reporting; scientists lean on predictive modelling and experimentation, though the roles overlap.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data cleaning?",
+   "a": "Fixing errors, duplicates, missing values and inconsistent formats so analysis is reliable.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle missing data?",
+   "a": "First find out why values are missing: random, systematic or a pipeline defect. Then choose: drop rows only if few and missing at random, impute with the mean, median, mode or a model for numeric gaps, or fill with an 'Unknown' category and a missing flag when the missingness is itself informative. Document the choice, since imputing shrinks variance and can bias results.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is regression to the mean and how can it mislead an analysis?",
+   "a": "Extreme observations tend to be followed by less extreme ones because part of the extreme was random noise. If you target the worst-performing stores and they improve next quarter, the intervention may get credit that is really regression to the mean. Use a control group or randomised comparison to separate real effects from this artefact.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an outlier?",
+   "a": "A data point far from the bulk of the distribution, commonly flagged by the 1.5xIQR rule or a z-score above about 3. It may be an error such as a typo or unit mismatch, or a genuine rare event such as a huge enterprise order. Check the source before removing it, and consider reporting with and without it or using robust measures like the median.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between mean, median and mode?",
+   "a": "Mean is the average, median the middle value and mode the most frequent; the median resists outliers.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are standard deviation and variance?",
+   "a": "Measures of spread: variance is the average squared deviation and standard deviation its square root.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is correlation?",
+   "a": "A measure of linear association between two variables from -1 to 1; it does not prove causation.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a normal distribution?",
+   "a": "A symmetric bell-shaped distribution fully described by its mean and standard deviation, with about 68%, 95% and 99.7% of values within 1, 2 and 3 standard deviations. Many tests assume normality of the sampling distribution or residuals. Real business data such as revenue is often skewed, so check a histogram or Q-Q plot first.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is hypothesis testing?",
+   "a": "A framework for judging whether an observed difference is likely real or just noise. You state a null hypothesis (no effect) and an alternative, choose a significance level such as 0.05, compute a test statistic and p-value, and reject the null if the p-value is below the threshold. Failing to reject does not prove the null; it means the evidence was insufficient.",
+   "topic": "Stats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a p-value?",
+   "a": "The probability of observing a result at least as extreme as yours if the null hypothesis were true. It is not the probability that the null is true or that the result is due to chance, and it says nothing about effect size. A small p-value is evidence against the null; report it alongside an effect size and confidence interval.",
+   "topic": "Stats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an A/B test?",
+   "a": "A randomised controlled experiment where users are randomly split into control (A) and variant (B) and compared on a predefined metric such as conversion rate. Randomisation makes the groups comparable so differences can be attributed to the change. Fix the sample size and duration in advance and test significance before deciding to ship.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SQL?",
+   "a": "Structured Query Language, the standard language for querying and managing data in relational databases. Analysts mainly use SELECT with filters, joins, GROUP BY aggregates, CTEs and window functions to pull and shape data. Dialects differ slightly across PostgreSQL, MySQL, BigQuery and Snowflake.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the types of SQL joins?",
+   "a": "INNER, LEFT, RIGHT and FULL joins plus CROSS joins, differing in which unmatched rows are kept.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between WHERE and HAVING?",
+   "a": "WHERE filters rows before grouping; HAVING filters groups after aggregation.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is GROUP BY?",
+   "a": "Groups rows with the same values so aggregate functions can be applied per group.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are window functions?",
+   "a": "Functions such as ROW_NUMBER, RANK and SUM() OVER that calculate across related rows without collapsing them.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CTE?",
+   "a": "A common table expression, a named temporary result defined with WITH to make queries readable.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between RANK and DENSE_RANK?",
+   "a": "RANK leaves gaps after ties; DENSE_RANK does not.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "Write a query to find duplicate emails.",
+   "a": "SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you calculate month-over-month growth in SQL?",
+   "a": "Aggregate by month, use LAG() to fetch the previous month and compute (current - previous) / previous.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are primary and foreign keys?",
+   "a": "A primary key uniquely identifies rows; a foreign key references another table's key.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is normalisation?",
+   "a": "Structuring tables so each fact is stored once, following normal forms (1NF to 3NF): atomic columns, no partial dependencies and no transitive dependencies. It reduces redundancy and update anomalies and protects integrity in transactional systems. Analytics warehouses often denormalise on purpose to reduce joins and speed reads.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Excel's VLOOKUP and its limits?",
+   "a": "VLOOKUP searches for a value in the first column of a range and returns a value from a column to its right. Its limits: it cannot look left, the column index breaks when columns are inserted, older versions default to approximate match unless FALSE is given, and it is slow on large ranges. XLOOKUP or INDEX/MATCH avoid these problems.",
+   "topic": "Excel",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are pivot tables?",
+   "a": "Interactive summaries that aggregate and cross-tabulate data by dimensions.",
+   "topic": "Excel",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Goodhart's law and how does it affect metric design?",
+   "a": "When a measure becomes a target it stops being a good measure, because people optimise the number rather than the underlying goal. Mitigate by pairing each target metric with guardrails (for example conversion with refund rate), reviewing metrics periodically and favouring long-term outcomes. Audit metrics for gaming and unintended side effects.",
+   "topic": "Business",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is pandas?",
+   "a": "A Python library for data manipulation with DataFrames.",
+   "topic": "Python",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you merge tables in pandas?",
+   "a": "pd.merge(df1, df2, on='key', how='left') for SQL-style joins.",
+   "topic": "Python",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between loc and iloc?",
+   "a": "loc selects by label; iloc selects by integer position.",
+   "topic": "Python",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between the randomisation unit and the analysis unit, and why does it matter?",
+   "a": "If users are randomised but you analyse sessions or page views, observations from the same user are correlated, so a naive t-test understates variance and inflates false positives. Analyse at the randomisation unit, or use the delta method, bootstrap or cluster-robust standard errors for ratio metrics. The unit also affects interference and consistency of user experience.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose a chart type?",
+   "a": "Line for trends, bar for comparisons, scatter for relationships, histogram for distributions and tables for exact values.",
+   "topic": "Visualisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a good dashboard?",
+   "a": "Clear purpose, key metrics first, consistent design, minimal clutter, appropriate filters and context.",
+   "topic": "Visualisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Tableau or Power BI?",
+   "a": "Business intelligence tools for building interactive dashboards and reports.",
+   "topic": "Visualisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a KPI?",
+   "a": "A key performance indicator is a measurable value that shows progress towards a specific business objective, such as monthly recurring revenue or conversion rate. A good KPI is tied to a goal, has a clear definition and owner, and is actionable. It differs from an ordinary metric because it is chosen to signal success or failure of a goal.",
+   "topic": "Business",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are leading and lagging indicators?",
+   "a": "Leading indicators predict future results; lagging indicators confirm past outcomes.",
+   "topic": "Business",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cohort analysis?",
+   "a": "Grouping users by shared start period or trait and tracking behaviour over time.",
+   "topic": "Business",
+   "level": "Mid"
+  },
+  {
+   "q": "What is funnel analysis?",
+   "a": "Measuring conversion between steps in a process to find drop-offs.",
+   "topic": "Business",
+   "level": "Mid"
+  },
+  {
+   "q": "What is retention versus churn?",
+   "a": "Retention is the share of users who stay; churn is the share who leave.",
+   "topic": "Business",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define a metric?",
+   "a": "State the numerator, denominator, time window, filters and owner so everyone calculates it the same way.",
+   "topic": "Business",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you investigate a sudden drop in sales?",
+   "a": "Verify data, segment by product, region and channel, check recent changes and external factors, and quantify the drivers.",
+   "topic": "Case",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you measure the success of a new feature?",
+   "a": "Define goals, choose primary and guardrail metrics, compare against a control and analyse segments.",
+   "topic": "Case",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle conflicting data sources?",
+   "a": "Reconcile definitions and timing, trace lineage, document the source of truth and flag discrepancies.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate your analysis?",
+   "a": "Sanity-check totals, cross-check with other sources, test edge cases and peer review.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you present findings to non-technical stakeholders?",
+   "a": "Lead with the answer, support with simple visuals and clear recommendations, and avoid jargon.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prioritise multiple requests?",
+   "a": "Clarify business impact and urgency, align with stakeholders and communicate timelines.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about an analysis that changed a decision.",
+   "a": "Describe the question, data, insight, recommendation and outcome with numbers.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle multiple comparisons when an experiment tracks many metrics or segments?",
+   "a": "Testing many metrics or slices inflates false positives: 20 independent tests at 0.05 give about a 64% chance of at least one false hit. Declare one primary metric in advance, then apply Bonferroni or Holm to control family-wise error, or Benjamini-Hochberg to control false discovery rate for exploratory slices. Treat unplanned segment findings as hypotheses to confirm.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data storytelling?",
+   "a": "Structuring analysis as a narrative with context, insight and recommended action so audiences understand and act.",
+   "topic": "Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data profiling?",
+   "a": "Examining a dataset's structure, types, distributions, nulls and unique values before analysis. It reveals quality problems early.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between structured and unstructured data?",
+   "a": "Structured data fits rows and columns like tables, while unstructured data such as text, images and audio lacks a fixed schema. Analysts mostly work with structured data and increasingly extract structure from text.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ETL versus ELT?",
+   "a": "ETL transforms data before loading to the warehouse, while ELT loads raw data first and transforms inside the warehouse. ELT is common with modern cloud warehouses.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data warehouse?",
+   "a": "A central store of cleaned, modelled data optimised for analytics queries. It integrates data from multiple source systems.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a star schema?",
+   "a": "A model with a central fact table of measurable events joined to dimension tables like customer or date. It simplifies queries and performance for reporting.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do hash, merge and nested loop joins differ, and how do you read them in a query plan?",
+   "a": "A nested loop join probes the inner table per outer row and suits small or indexed inputs; a hash join builds a hash table on the smaller input and suits large unsorted equality joins; a merge join walks two sorted inputs and is efficient when they are already ordered. In the plan check join type, estimated versus actual rows, scans versus seeks and spills. Large estimate errors usually mean stale statistics or missing indexes.",
+   "topic": "SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL?",
+   "a": "UNION removes duplicate rows, while UNION ALL keeps them and is faster. Use UNION ALL unless you need de-duplication.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the second highest salary in SQL?",
+   "a": "Use DENSE_RANK or a subquery such as selecting the max salary below the overall max. The window approach handles ties cleanly.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does COALESCE do?",
+   "a": "It returns the first non-null value from its arguments. It is used to replace nulls with defaults.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do NULLs behave in comparisons and aggregates?",
+   "a": "Comparisons with NULL yield unknown, so you must use IS NULL, and aggregates like COUNT(column) and AVG ignore NULLs. COUNT(*) counts all rows.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between COUNT(*) and COUNT(DISTINCT column)?",
+   "a": "COUNT(*) counts all rows, while COUNT(DISTINCT column) counts unique non-null values. Mixing them up is a frequent source of wrong metrics.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute a running total in SQL?",
+   "a": "Use SUM() OVER with ORDER BY and a frame such as unbounded preceding to current row. It gives a cumulative value per row.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute a moving average?",
+   "a": "Use AVG() OVER with ORDER BY and a frame such as the 6 preceding rows to the current row. It smooths short-term fluctuations.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does LAG and LEAD do?",
+   "a": "They access the previous or next row's value within a partition. They are used for period-over-period comparisons.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a self join and when would you use it?",
+   "a": "Joining a table to itself, for example to match employees with their managers. Aliases distinguish the two instances.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a view and a materialised view?",
+   "a": "A view is a stored query run on demand, while a materialised view stores its results and refreshes periodically. Materialised views speed up heavy aggregations.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you optimise a slow SQL query?",
+   "a": "Check the execution plan, add or use indexes, filter early, avoid selecting unneeded columns and avoid functions on indexed columns in WHERE. Reduce join sizes by pre-aggregating.",
+   "topic": "SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an index and its trade-off?",
+   "a": "An index speeds up lookups by organising column values, but it slows writes and uses storage. Index columns used often in filters and joins.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you remove duplicates while keeping the latest record?",
+   "a": "Use ROW_NUMBER partitioned by the key and ordered by timestamp descending, then keep row number 1. This is common in cleanup pipelines.",
+   "topic": "SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a weekly retention cohort table in SQL?",
+   "a": "Assign each user a cohort week from their first activity using MIN() in a CTE, join to later activity, compute weeks since signup with a date difference, then COUNT(DISTINCT user_id) by cohort and week offset and divide by cohort size. Pivot into a triangle for a heatmap. Define 'active' clearly and decide between exact-week and rolling retention.",
+   "topic": "SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a population and a sample?",
+   "a": "A population is everything of interest, while a sample is a subset used to infer about it. Sampling method determines how reliable inferences are.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is statistical significance versus practical significance?",
+   "a": "Significance says an effect is unlikely due to chance, while practical significance asks whether it is large enough to matter. A tiny effect can be significant with large samples.",
+   "topic": "Stats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a confidence interval?",
+   "a": "A range that, under repeated sampling, would contain the true value a stated percentage of the time. Wider intervals reflect more uncertainty.",
+   "topic": "Stats",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you estimate the causal impact of a change when you cannot run an A/B test?",
+   "a": "Use quasi-experimental methods: difference-in-differences with a comparable control group (needs parallel trends), regression discontinuity around a cutoff, synthetic control, or propensity matching. Each relies on untestable assumptions, so check pre-trends, run placebo tests and report sensitivity. Be clear that this is weaker evidence than randomisation.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Simpson's paradox?",
+   "a": "A trend appearing in several groups reverses when the groups are combined. It shows why segmenting data matters.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is selection bias and survivorship bias?",
+   "a": "Selection bias arises when the sample is not representative, and survivorship bias when you only see successes that survived a filter. Both distort conclusions.",
+   "topic": "Stats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sample size and statistical power in A/B testing?",
+   "a": "Power is the chance to detect a real effect, which depends on sample size, effect size and variance. Calculate the required sample before running the test.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common A/B testing pitfalls?",
+   "a": "Peeking and stopping early, multiple comparisons, novelty effects and unbalanced groups. Predefine metrics and duration.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is skewness?",
+   "a": "A measure of the asymmetry of a distribution. With right-skewed data, the mean exceeds the median, so the median is often preferred.",
+   "topic": "Stats",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect outliers?",
+   "a": "Use box plots with the IQR rule, z-scores or domain thresholds. Investigate before removing, since outliers may be real events.",
+   "topic": "Stats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a bar chart and a histogram?",
+   "a": "A bar chart compares categories, while a histogram shows the distribution of a continuous variable using bins. Bars in histograms touch.",
+   "topic": "Visualisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you avoid a pie chart?",
+   "a": "When there are many categories or similar slice sizes, since angles are hard to compare. A sorted bar chart is usually clearer.",
+   "topic": "Visualisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you avoid misleading charts?",
+   "a": "Use honest axes starting at zero for bars, consistent scales, clear labels and no cherry-picked ranges. Choose colours accessibly.",
+   "topic": "Visualisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a calculated field or measure in BI tools?",
+   "a": "A custom metric defined by a formula, such as profit margin, computed from data fields. In Power BI these are DAX measures.",
+   "topic": "Visualisation",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you detect anomalies in a daily metric that has weekly seasonality?",
+   "a": "Model the expected value first, by comparing to the same weekday baseline or decomposing with STL into trend, seasonality and residual. Flag points where the residual exceeds a robust threshold such as several median absolute deviations, and account for holidays. Rule out pipeline issues before declaring a real business anomaly, and tune alerts to limit noise.",
+   "topic": "Business",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is an average of averages misleading, and how does it relate to ratio metrics?",
+   "a": "Averaging group averages gives every group equal weight regardless of size, so it differs from the true overall average, which is total divided by total. The same trap affects rates such as conversion or average order value, which should be computed from summed numerators and denominators. This weighting issue is also the mechanism behind Simpson's paradox.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle time zones and date issues in analysis?",
+   "a": "Store timestamps in UTC, convert for reporting, and define clear week and month boundaries. Inconsistent handling causes off-by-one-day errors.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the pandas groupby operation?",
+   "a": "It splits data into groups, applies an aggregation, and combines results. It is the pandas equivalent of SQL GROUP BY.",
+   "topic": "Python",
+   "level": "Mid"
+  },
+  {
+   "q": "How do network effects and interference break A/B tests and what alternatives exist?",
+   "a": "Standard tests assume one unit's treatment does not affect another's (SUTVA). In marketplaces and social products, treated users influence controls and bias the estimate. Alternatives include cluster or geo randomisation, switchback tests over time slices and ego-network designs. These reduce effective sample size, so power calculations must account for it.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between apply, map and vectorised operations in pandas?",
+   "a": "Vectorised operations work on whole columns quickly in C, while apply and map run Python functions row by row and are slower. Prefer vectorisation.",
+   "topic": "Python",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pivot data in pandas?",
+   "a": "Use pivot_table with index, columns and values and an aggregation function. Use melt to go the opposite way, from wide to long.",
+   "topic": "Python",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sample ratio mismatch in an A/B test and how do you detect it?",
+   "a": "SRM occurs when the observed split between variants differs from the intended allocation, for example 50.8/49.2 on a large sample, which signals a bug in assignment, logging, bot filtering or redirects. Detect it with a chi-square goodness-of-fit test on assignment counts; a very small p-value (commonly below 0.001) means results are untrustworthy. Fix the root cause and rerun rather than analysing biased data.",
+   "topic": "Stats",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is survival analysis and why is it better than a simple churn rate for subscriptions?",
+   "a": "Survival analysis models time until an event such as churn while handling censoring, meaning users who have not churned yet. The Kaplan-Meier estimator gives the probability a customer is still active at each tenure, and Cox regression relates covariates to the hazard. A naive churn rate ignores differing observation windows and is biased by recent cohorts.",
+   "topic": "Business",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you decide which customers to target for retention?",
+   "a": "Segment by value and churn risk using behaviour data, then test interventions on those groups. Measure incremental lift against a holdout group.",
+   "topic": "Case",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you estimate a metric when data is unavailable?",
+   "a": "Use proxies, a small sample or a back-of-envelope estimate with stated assumptions, and then validate. Be explicit about uncertainty.",
+   "topic": "Case",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sessionise clickstream events in SQL?",
+   "a": "Order each user's events by timestamp, use LAG to get the previous event time, flag a new session when the gap exceeds a threshold such as 30 minutes, then take a running SUM of that flag over the user partition to create a session ID. This gaps-and-islands pattern uses only window functions. Aggregate by session ID for duration, pages and conversion.",
+   "topic": "SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data lineage and why do analysts care?",
+   "a": "It traces data from source through transformations to the report. It helps debug discrepancies and assess the impact of changes.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you document an analysis for reproducibility?",
+   "a": "Keep versioned queries or notebooks, state assumptions and data sources, and record metric definitions. Others should be able to rerun and get the same numbers.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a metric tree?",
+   "a": "Break a top-level metric into drivers, such as revenue as users times conversion times order value, so each branch can be owned and diagnosed. It guides which levers to analyse.",
+   "topic": "Business",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between descriptive, diagnostic, predictive and prescriptive analytics?",
+   "a": "Descriptive says what happened, diagnostic why, predictive what will happen and prescriptive what to do. Analysts mostly work in the first two and increasingly the third.",
+   "topic": "Process",
+   "level": "Beginner"
+  }
+ ]
+}

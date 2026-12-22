@@ -1,0 +1,606 @@
+{
+ "title": "Apache Kafka Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is Apache Kafka?",
+   "a": "A distributed, durable, partitioned commit-log platform for publishing, storing and processing streams of records. It is used for event streaming, data pipelines, and decoupling producers from consumers.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Kafka topic?",
+   "a": "A topic is a named, logical category or feed to which records are written and from which they are read. Each topic is split into one or more partitions.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Kafka broker?",
+   "a": "A broker is a server process that stores partition data on disk and serves produce and fetch requests from clients. A cluster is made up of multiple brokers.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Kafka record (message)?",
+   "a": "A record consists of an optional key, a value, a timestamp and optional headers. Keys and values are stored as byte arrays and interpreted by serializers.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a partition in Kafka?",
+   "a": "A partition is an ordered, immutable, append-only log that is the unit of parallelism and storage in a topic. Ordering is guaranteed only within a single partition.",
+   "topic": "Partitions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does a topic have multiple partitions?",
+   "a": "Partitions let a topic scale across brokers and let multiple consumers in a group read in parallel. More partitions increase throughput potential but also add overhead.",
+   "topic": "Partitions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the default producer choose a partition?",
+   "a": "If a record has a key, the partitioner hashes the key (murmur2) to pick a partition so the same key lands in the same partition. For null keys, recent clients use a sticky strategy that batches records to one partition before switching.",
+   "topic": "Partitions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an offset?",
+   "a": "An offset is a sequential integer that uniquely identifies a record's position within a partition. Consumers use offsets to track how far they have read.",
+   "topic": "Offsets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where are consumer offsets stored?",
+   "a": "Committed offsets are stored in the internal compacted topic `__consumer_offsets`. Consumers can also store offsets externally if they manage positions themselves.",
+   "topic": "Offsets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does auto.offset.reset do?",
+   "a": "It controls where a consumer starts when there is no committed offset or the offset is out of range: `earliest`, `latest` or `none` (throw an error). The default is `latest`.",
+   "topic": "Offsets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a consumer group?",
+   "a": "A set of consumers sharing a `group.id` that cooperatively consume a topic, with each partition assigned to exactly one member of the group at a time. Different groups each receive all records independently.",
+   "topic": "Consumers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens if a group has more consumers than partitions?",
+   "a": "The extra consumers sit idle because a partition can be assigned to only one consumer in a group. Parallelism is therefore capped by the partition count.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a consumer group rebalance?",
+   "a": "It is the process of redistributing partitions among group members when members join, leave, fail, or when subscriptions or partition counts change. Consumption may pause during an eager rebalance.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between auto-commit and manual commit?",
+   "a": "With `enable.auto.commit=true` the consumer commits offsets periodically in the background, which can lose or reprocess records on failure. Manual commit (`commitSync`/`commitAsync`) lets you commit only after processing succeeds.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What does poll() do in the Java consumer?",
+   "a": "`poll()` fetches records, sends heartbeats and coordinates group membership. It must be called regularly, within `max.poll.interval.ms`, or the consumer is considered failed.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the producer acks setting control?",
+   "a": "It sets how many acknowledgements the leader must receive before a write is considered successful: `0` (none), `1` (leader only) or `all` (all in-sync replicas). Stronger acks trade latency for durability.",
+   "topic": "Producers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a producer key used for?",
+   "a": "The key determines the partition (via hashing) and so preserves per-key ordering. It is also used for log compaction.",
+   "topic": "Producers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does linger.ms do?",
+   "a": "It makes the producer wait up to the given time to accumulate more records into a batch before sending. A small positive value improves throughput at the cost of slight latency.",
+   "topic": "Producers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are serializers and deserializers?",
+   "a": "Serializers convert keys and values to bytes on the producer side, and deserializers convert them back on the consumer side. Common choices are String, JSON, Avro and Protobuf.",
+   "topic": "Producers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the replication factor?",
+   "a": "It is the number of copies of each partition kept across brokers. A factor of 3 is common in production to tolerate broker failures.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the leader and follower replicas?",
+   "a": "For each partition one replica is the leader that handles all reads and writes, and the others are followers that replicate from it. If the leader fails, a follower in the ISR becomes the new leader.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the ISR?",
+   "a": "The in-sync replica set is the set of replicas, including the leader, that are fully caught up within `replica.lag.time.max.ms`. Only ISR members are eligible to become leader under clean election.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What does min.insync.replicas do?",
+   "a": "It sets the minimum number of ISR members required for a write with `acks=all` to succeed. If fewer are in sync, the producer receives a NotEnoughReplicas error.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How does time-based retention work?",
+   "a": "Kafka deletes old log segments once they exceed `retention.ms` (default 7 days). Deletion happens at segment granularity, not per record.",
+   "topic": "Retention",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is log compaction?",
+   "a": "With `cleanup.policy=compact`, Kafka keeps at least the latest value for each key and removes older ones. It is useful for changelog and state-restoration topics.",
+   "topic": "Retention",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a tombstone?",
+   "a": "A record with a key and a null value that signals deletion of that key in a compacted topic. It is retained for `delete.retention.ms` and then removed.",
+   "topic": "Retention",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Kafka Connect?",
+   "a": "A framework and runtime for scalably and reliably moving data between Kafka and external systems using reusable source and sink connectors. It is configured rather than coded.",
+   "topic": "Connect",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a source and a sink connector?",
+   "a": "A source connector pulls data from an external system into Kafka topics, while a sink connector pushes data from Kafka topics to an external system. Both run as tasks inside Connect workers.",
+   "topic": "Connect",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Kafka Streams?",
+   "a": "A Java client library for building stateful stream-processing applications that read from and write to Kafka. It runs inside your own application and needs no separate cluster.",
+   "topic": "Streams",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a KStream and a KTable?",
+   "a": "A KStream is an unbounded sequence of independent events, while a KTable is a changelog view holding the latest value per key. Table updates overwrite earlier values for the same key.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Schema Registry?",
+   "a": "A service that stores versioned schemas (Avro, Protobuf, JSON Schema) for Kafka topics and enforces compatibility rules. Messages carry a schema ID instead of the full schema.",
+   "topic": "Schema Registry",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is schema compatibility?",
+   "a": "Compatibility rules (backward, forward, full, or none and their transitive variants) define which schema changes are allowed so producers and consumers can evolve independently. The default is generally backward.",
+   "topic": "Schema Registry",
+   "level": "Mid"
+  },
+  {
+   "q": "What is KRaft mode?",
+   "a": "KRaft is Kafka's built-in Raft-based metadata quorum that replaces ZooKeeper for storing cluster metadata. ZooKeeper support has been removed in recent major versions, so check current documentation.",
+   "topic": "KRaft",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is traffic encrypted in Kafka?",
+   "a": "Kafka supports TLS (SSL listeners) for encryption in transit between clients, brokers and controllers. Data at rest is typically protected with disk or volume encryption.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What authentication mechanisms does Kafka support?",
+   "a": "Common mechanisms are SASL (PLAIN, SCRAM, GSSAPI/Kerberos, OAUTHBEARER) and mutual TLS. They are configured per listener.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Kafka ACLs?",
+   "a": "Access control lists grant principals permissions such as Read, Write, Create or Describe on resources like topics, groups and clusters. They require an authorizer to be enabled on the brokers.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is consumer lag?",
+   "a": "Lag is the difference between the latest offset in a partition and the consumer group's committed offset. Rising lag means consumers are falling behind producers.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you inspect consumer group lag from the CLI?",
+   "a": "Run `kafka-consumer-groups.sh --bootstrap-server <host> --describe --group <group>`. It shows current offset, log end offset and lag per partition.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What does batch.size control on the producer?",
+   "a": "It sets the maximum size in bytes of a per-partition batch of records. Larger batches generally improve throughput and compression efficiency.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Kafka fast?",
+   "a": "It relies on sequential disk I/O, the OS page cache, batching, zero-copy transfer with `sendfile`, and compression. Partitioning also spreads load across brokers.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "What does enable.idempotence=true provide?",
+   "a": "It makes the producer attach a producer ID and per-partition sequence numbers so brokers drop duplicate sends caused by retries. It guarantees no duplicates and preserved order per partition within a producer session.",
+   "topic": "Producers",
+   "level": "Mid"
+  },
+  {
+   "q": "What settings does idempotence require?",
+   "a": "It requires `acks=all`, `retries` greater than 0 and `max.in.flight.requests.per.connection` of 5 or fewer. Recent clients enable idempotence by default, so check current documentation.",
+   "topic": "Producers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Kafka transactions work for producers?",
+   "a": "A producer with a `transactional.id` calls `beginTransaction`, sends to multiple partitions, then `commitTransaction` or `abortTransaction` so all writes become visible atomically. A transaction coordinator tracks state in the `__transaction_state` topic.",
+   "topic": "Producers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does isolation.level=read_committed do?",
+   "a": "It makes consumers return only records from committed transactions and hide aborted ones. It reads up to the last stable offset, so open transactions can delay visibility.",
+   "topic": "Producers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a zombie producer and how is it fenced?",
+   "a": "A zombie is an old producer instance that is still running with the same `transactional.id` after a replacement started. Kafka fences it using the producer epoch, which is bumped on `initTransactions`.",
+   "topic": "Producers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is delivery.timeout.ms?",
+   "a": "It is the upper bound on the total time between `send()` returning and the record being acknowledged or failing, including retries and batching. It must be at least `linger.ms + request.timeout.ms`.",
+   "topic": "Producers",
+   "level": "Mid"
+  },
+  {
+   "q": "How can retries cause reordering, and how is it prevented?",
+   "a": "If multiple in-flight requests exist and one fails, a retry may land after a later batch. Idempotence (or `max.in.flight.requests.per.connection=1`) preserves order.",
+   "topic": "Producers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between session.timeout.ms and max.poll.interval.ms?",
+   "a": "`session.timeout.ms` is how long the coordinator waits without heartbeats before declaring a consumer dead. `max.poll.interval.ms` is the maximum time between `poll()` calls before the consumer is removed for being stuck.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cooperative incremental rebalancing?",
+   "a": "With the `CooperativeStickyAssignor`, only partitions that need to move are revoked, rather than all of them (stop-the-world). It reduces pause time during rebalances.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is static group membership?",
+   "a": "Setting `group.instance.id` gives a consumer a stable identity so a quick restart does not trigger a rebalance if it returns within `session.timeout.ms`. It is useful for stateful consumers and rolling deploys.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between commitSync and commitAsync?",
+   "a": "`commitSync` blocks and retries until success or a fatal error, while `commitAsync` returns immediately and does not retry to avoid out-of-order commits. A common pattern is async during processing and sync on shutdown.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you get at-least-once semantics in a consumer?",
+   "a": "Process the record first and commit the offset afterward, so a crash leads to reprocessing rather than loss. Downstream processing should therefore be idempotent.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What do fetch.min.bytes and fetch.max.wait.ms control?",
+   "a": "The broker holds a fetch response until `fetch.min.bytes` is available or `fetch.max.wait.ms` elapses. Raising them improves throughput and reduces requests at the cost of latency.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between assign() and subscribe()?",
+   "a": "`subscribe()` uses group management and automatic rebalancing, whereas `assign()` manually pins specific partitions with no rebalancing or group coordination. Manual assignment suits custom offset management.",
+   "topic": "Consumers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the high watermark?",
+   "a": "It is the offset up to which all ISR replicas have replicated, and consumers can only read up to it. This prevents consumers from seeing data that could be lost on leader failure.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is unclean leader election?",
+   "a": "Electing an out-of-sync replica as leader when no ISR member is available, controlled by `unclean.leader.election.enable`. It restores availability but can lose committed data.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is rack awareness?",
+   "a": "Setting `broker.rack` lets Kafka spread replicas across racks or availability zones for fault tolerance. Consumers can also fetch from the closest replica using `client.rack` and a rack-aware replica selector.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a typical durable producer configuration look?",
+   "a": "Use replication factor 3, `min.insync.replicas=2`, `acks=all` and idempotence enabled. This tolerates one broker failure without losing acknowledged writes.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What are log segments?",
+   "a": "Each partition log is split into segment files, rolled by `segment.bytes` or `segment.ms`. Retention and compaction operate on closed segments, not the active one.",
+   "topic": "Retention",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the log cleaner decide what to compact?",
+   "a": "It tracks a dirty ratio, controlled by `min.cleanable.dirty.ratio`, and compacts logs once the ratio of uncompacted to total is exceeded. The active segment is never compacted.",
+   "topic": "Retention",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Connect worker, task, and connector?",
+   "a": "A worker is a JVM process, a connector is the logical job configuration, and tasks are the units that do the actual data copying, spread across workers. `tasks.max` bounds parallelism.",
+   "topic": "Connect",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Single Message Transforms (SMTs)?",
+   "a": "SMTs are lightweight per-record transformations applied in a connector pipeline, such as `InsertField`, `ReplaceField` or `RegexRouter`. For complex logic, use Kafka Streams instead.",
+   "topic": "Connect",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between standalone and distributed Connect mode?",
+   "a": "Standalone runs one process and stores offsets in a local file, suited for development. Distributed mode runs a cluster of workers with offsets, configs and status stored in Kafka topics for scalability and fault tolerance.",
+   "topic": "Connect",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Connect dead letter queues work?",
+   "a": "For sink connectors, setting `errors.tolerance=all` with `errors.deadletterqueue.topic.name` routes failed records to a DLQ topic instead of stopping the task. Headers can describe the error context.",
+   "topic": "Connect",
+   "level": "Mid"
+  },
+  {
+   "q": "What are state stores in Kafka Streams?",
+   "a": "State stores, by default RocksDB, hold local state for operations like aggregations and joins. They are backed by compacted changelog topics so state can be restored after failures.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between tumbling, hopping, and session windows?",
+   "a": "Tumbling windows are fixed non-overlapping intervals, hopping windows are fixed size but overlap by an advance interval, and session windows are dynamic and close after a gap of inactivity. Each fits different aggregation needs.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Kafka Streams achieve exactly-once processing?",
+   "a": "With `processing.guarantee=exactly_once_v2` it wraps consume, process, state update and produce into a Kafka transaction. Check current documentation for the supported version details.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are standby replicas?",
+   "a": "Setting `num.standby.replicas` keeps hot copies of state stores on other instances. They shorten failover time because state need not be fully rebuilt from the changelog.",
+   "topic": "Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a subject naming strategy?",
+   "a": "It determines the subject under which a schema is registered, such as `TopicNameStrategy` (`<topic>-value`), `RecordNameStrategy` or `TopicRecordNameStrategy`. The choice affects whether a topic can hold multiple event types.",
+   "topic": "Schema Registry",
+   "level": "Mid"
+  },
+  {
+   "q": "How is the schema ID carried in messages?",
+   "a": "The Confluent serializers write a magic byte followed by a 4-byte schema ID before the payload. Deserializers fetch and cache the schema by that ID.",
+   "topic": "Schema Registry",
+   "level": "Mid"
+  },
+  {
+   "q": "What are controller and broker roles in KRaft?",
+   "a": "Nodes run with `process.roles` set to `broker`, `controller` or both. Dedicated controllers form the Raft quorum that stores metadata, and are recommended for production clusters.",
+   "topic": "KRaft",
+   "level": "Mid"
+  },
+  {
+   "q": "How is a KRaft cluster initialized?",
+   "a": "You generate a cluster ID with `kafka-storage.sh random-uuid` and format each node's log directories with `kafka-storage.sh format`. Then start the nodes with matching quorum configuration.",
+   "topic": "KRaft",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between listeners and advertised.listeners?",
+   "a": "`listeners` defines the interfaces and ports the broker binds to, while `advertised.listeners` is what it tells clients to connect to. Misconfiguring advertised listeners is a common cause of client connection failures.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "Which broker metrics are most important to monitor?",
+   "a": "Key ones are UnderReplicatedPartitions, OfflinePartitionsCount, ActiveControllerCount, request latency, disk usage and network handler idle ratio. Alerts on ISR shrinks help catch broker trouble early.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What does UnderReplicatedPartitions indicate?",
+   "a": "It counts partitions whose ISR is smaller than the replica set, often due to a slow or down broker or network issues. A sustained nonzero value risks reduced durability.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose a partition count?",
+   "a": "Estimate target throughput divided by per-partition throughput on both produce and consume sides, and consider the maximum consumer parallelism needed. Avoid overpartitioning because it increases memory, file handles and recovery time.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you reduce the partition count of a topic?",
+   "a": "No, Kafka only allows increasing partitions. Increasing them also changes key-to-partition mapping for new records, which can break per-key ordering assumptions.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common broker tuning settings for throughput?",
+   "a": "Tune `num.network.threads`, `num.io.threads`, socket buffer sizes, and use multiple log directories on fast disks. Rely on the page cache by leaving enough RAM free rather than a huge JVM heap.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you move partitions between brokers?",
+   "a": "Use `kafka-reassign-partitions.sh` with a reassignment JSON, optionally throttled to limit replication bandwidth. Tools like Cruise Control can automate balancing.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MirrorMaker 2?",
+   "a": "A Connect-based tool for replicating topics, configs and consumer group offsets between Kafka clusters. It is used for disaster recovery and multi-region setups.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the controller handle partition leader election?",
+   "a": "The active controller detects broker failures through session expiry or heartbeats and picks a new leader from each affected partition's ISR, then propagates metadata updates to brokers. In KRaft, this state is stored in the replicated metadata log.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the leader epoch and why does it matter?",
+   "a": "A leader epoch is a monotonically increasing number identifying a leader's term for a partition. Followers use it to truncate divergent logs safely after failover, avoiding the data inconsistencies that high-watermark truncation alone could cause.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Kafka provide exactly-once semantics end-to-end?",
+   "a": "It combines idempotent producers, transactions that atomically write outputs and consumer offsets (`sendOffsetsToTransaction`), and `read_committed` consumers. Side effects in external systems still need idempotent or transactional handling.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does a transaction with read_committed consumers show increased latency?",
+   "a": "Consumers can read only up to the last stable offset, which is held back by the earliest open transaction. A long-running or hung transaction blocks visibility of later records in that partition.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the zero-copy optimization work?",
+   "a": "Brokers use `sendfile` to transfer data from the page cache directly to the network socket without copying it into user space. It does not apply when TLS encryption is used because data must pass through user space.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are index files used in a log segment?",
+   "a": "Each segment has an offset index and a time index (sparse) that map offsets and timestamps to file positions. Consumers find a record by binary-searching the index, then scanning forward.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the group coordinator and how does the group protocol work?",
+   "a": "A broker acts as coordinator for a group, determined by hashing the group ID to a `__consumer_offsets` partition. Members join and sync through it, with one acting as group leader that computes assignments in the classic protocol, while newer versions move this server-side (check current documentation).",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Kafka avoid data loss when a leader fails right after acks=all?",
+   "a": "An `acks=all` write is acknowledged only after all current ISR members have it, so any ISR member elected leader holds it. Data loss occurs only if the ISR shrinks to just the leader and `min.insync.replicas` allows it, or on unclean election.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose a shrinking ISR?",
+   "a": "Look at follower fetch lag, broker GC pauses, disk or network saturation, and the `replica.lag.time.max.ms` setting. Check IsrShrinksPerSec and ReplicaFetcher metrics and broker logs to find the slow node.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you tune a consumer that frequently triggers rebalances?",
+   "a": "Reduce `max.poll.records` or processing time, increase `max.poll.interval.ms` and `session.timeout.ms`, use static membership and cooperative assignors, and avoid long GC pauses. Also check for flapping network or autoscaling churn.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you deal with hot partitions?",
+   "a": "Use a better key distribution, add a salt or composite key, or a custom partitioner so load spreads evenly. Remember that changing partitioning affects per-key ordering.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are joins handled in Kafka Streams and what is co-partitioning?",
+   "a": "Stream-stream and stream-table joins require both inputs to have the same partition count and partitioning strategy so matching keys land in the same task. Otherwise a repartition is needed, and KTable-to-KTable foreign key joins and GlobalKTable are alternatives.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are out-of-order and late records in Kafka Streams windowing?",
+   "a": "Records are placed into windows by event timestamp, and a grace period defines how long a window accepts late arrivals. After grace expires, late records are dropped, and stream time advances only with observed records.",
+   "topic": "Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Connect provide delivery guarantees for source connectors?",
+   "a": "Offsets are committed periodically, so default behavior is at-least-once with possible duplicates after a failure. Exactly-once source support exists in newer versions with connector support, so check current documentation.",
+   "topic": "Connect",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evolve a schema safely with Avro?",
+   "a": "Add fields with defaults for backward compatibility and remove only fields that have defaults, using a compatibility mode that matches your upgrade order. Consumers upgrade first for backward compatibility and producers first for forward.",
+   "topic": "Schema Registry",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design Kafka security for a multi-tenant cluster?",
+   "a": "Use TLS plus SASL or mTLS authentication, per-tenant principals with prefixed ACLs, quotas for bandwidth and request rate, and separate naming conventions. Add audit logging and secrets management for credentials.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you perform a rolling upgrade of a Kafka cluster?",
+   "a": "Upgrade brokers one at a time while keeping the inter-broker protocol or metadata version pinned at the old level, verify health, then bump the version after all are upgraded. Follow the upgrade notes for your version, as steps differ for KRaft and ZooKeeper clusters.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do client quotas work in Kafka?",
+   "a": "Quotas limit produce and fetch bandwidth and request time per user, client ID or both, and brokers throttle by delaying responses. They protect the cluster from noisy clients.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of the __consumer_offsets topic compaction and how can it cause problems?",
+   "a": "It is a compacted internal topic keeping the latest committed offset per group, topic and partition. Very large numbers of groups or commits, or a stalled log cleaner, can grow it and slow coordinator loading after failover.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you size and tune the page cache and JVM for a Kafka broker?",
+   "a": "Keep the JVM heap modest (often around 6 GB) and leave most RAM to the OS page cache, which serves recent reads and buffers writes. Use a low-pause collector such as G1 and monitor GC pauses, since long pauses can shrink the ISR.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  }
+ ]
+}

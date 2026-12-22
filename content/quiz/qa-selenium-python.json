@@ -1,0 +1,115 @@
+{
+ "title": "Selenium with Python — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "How do you locate an element by its id in Selenium Python?",
+   "options": [
+    "driver.find_element(By.ID, \"login\")",
+    "driver.find_element_by_name(\"login\").id",
+    "driver.get_id(\"login\")",
+    "driver.locate(ID=\"login\")"
+   ],
+   "answer": 0,
+   "explain": "Selenium 4 uses find_element with a By strategy such as By.ID."
+  },
+  {
+   "q": "What does a Python Selenium test use to take a screenshot?",
+   "options": [
+    "driver.take_picture(\"page.png\")",
+    "driver.screen(\"page.png\")",
+    "driver.capture_page_to_file(\"page.png\")",
+    "driver.save_screenshot(\"page.png\")"
+   ],
+   "answer": 3,
+   "explain": "save_screenshot writes the current viewport to a PNG file."
+  },
+  {
+   "q": "How do you accept a JavaScript alert in Python Selenium?",
+   "options": [
+    "driver.alert.click_ok()",
+    "driver.find_element(By.ALERT).accept()",
+    "driver.switch_to.alert.accept()",
+    "driver.accept_alert()"
+   ],
+   "answer": 2,
+   "explain": "Switch focus to the alert object and call accept() or dismiss()."
+  },
+  {
+   "q": "What does Selenium Manager do?",
+   "options": [
+    "Generates HTML execution reports for each test run automatically",
+    "Finds or downloads a driver matching the installed browser automatically",
+    "Distributes tests across Selenium Grid nodes based on capabilities",
+    "Records browser interactions and exports them as Python test scripts"
+   ],
+   "answer": 1,
+   "explain": "Since Selenium 4.6 it removes the need to download drivers manually."
+  },
+  {
+   "q": "What is the behaviour of driver.implicitly_wait(10)?",
+   "options": [
+    "Every command pauses for a fixed 10 seconds before it is executed",
+    "Element lookups poll for up to 10 seconds before raising an exception",
+    "The page load timeout is set to 10 seconds for every navigation",
+    "Only the next find_element call waits up to 10 seconds, then it resets"
+   ],
+   "answer": 1,
+   "explain": "An implicit wait is a global timeout applied to find_element calls."
+  },
+  {
+   "q": "Which is a typical explicit wait in Selenium Python?",
+   "options": [
+    "WebDriverWait(driver, 10).until(EC.visibility_of_element_located(locator))",
+    "driver.implicitly_wait(10) followed by driver.find_element(*locator)",
+    "driver.wait_until(10, EC.visibility_of_element_located(locator))",
+    "ExpectedCondition(driver, 10).wait(EC.visibility_of_element_located(locator))"
+   ],
+   "answer": 0,
+   "explain": "WebDriverWait with expected_conditions polls until the condition is met or times out."
+  },
+  {
+   "q": "How do you run Chrome headless with Selenium Python?",
+   "options": [
+    "Pass headless=True to webdriver.Chrome(); no options object is needed",
+    "Set options.headless = True, the recommended way in current Selenium 4",
+    "Call driver.set_window_size(0, 0) after launch so no window shows",
+    "Add options.add_argument(\"--headless=new\") and pass options to webdriver.Chrome"
+   ],
+   "answer": 3,
+   "explain": "Headless mode is enabled through Chrome options passed at driver creation."
+  },
+  {
+   "q": "How do you run only tests tagged with a marker such as smoke?",
+   "options": [
+    "Add smoke to the test file name and run pytest -r smoke",
+    "Call pytest.skip_unless('smoke') at the top of each test",
+    "Decorate with @pytest.mark.smoke and run pytest -m smoke",
+    "Decorate with @pytest.fixture('smoke') and run pytest smoke"
+   ],
+   "answer": 2,
+   "explain": "Markers label tests and -m selects by marker expression."
+  },
+  {
+   "q": "What can happen to a session-scoped fixture when using pytest-xdist?",
+   "options": [
+    "Each worker process creates its own copy, so it runs once per worker",
+    "It runs exactly once for the whole run and is shared by all workers",
+    "It is downgraded to function scope automatically for thread safety",
+    "It is skipped unless it is moved into a conftest.py at the root level"
+   ],
+   "answer": 0,
+   "explain": "xdist workers are separate processes, so session scope applies per worker."
+  },
+  {
+   "q": "Where should assertions normally live when using the Page Object pattern?",
+   "options": [
+    "Inside each page object method, so every action is verified at once",
+    "In a shared base page class that all page objects inherit from",
+    "In conftest.py fixtures, so that test functions stay assertion-free",
+    "In the test code, with page objects exposing actions and state"
+   ],
+   "answer": 3,
+   "explain": "Keeping assertions in tests keeps page objects reusable and focused on interaction."
+  }
+ ]
+}

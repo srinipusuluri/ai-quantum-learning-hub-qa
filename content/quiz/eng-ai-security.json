@@ -1,0 +1,115 @@
+{
+ "title": "AI Security — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which attack on LLM applications uses crafted input to override the system's instructions?",
+   "options": [
+    "Model inversion",
+    "Prompt injection",
+    "Data poisoning",
+    "Membership inference"
+   ],
+   "answer": 1,
+   "explain": "Prompt injection manipulates the model through untrusted input to change its behaviour."
+  },
+  {
+   "q": "What is data poisoning?",
+   "options": [
+    "Tampering with model weights on disk after deployment to change its outputs",
+    "Hiding malicious instructions in a web page that an agent later reads at runtime",
+    "Flooding an inference API with costly requests to exhaust the provider's budget",
+    "Corrupting training or fine-tuning data so the model learns harmful behaviour"
+   ],
+   "answer": 3,
+   "explain": "Attackers insert malicious samples to bias or backdoor a model."
+  },
+  {
+   "q": "What does 'excessive agency' mean for an LLM agent?",
+   "options": [
+    "The model has more tools, permissions or autonomy than its task needs",
+    "The model gives confident answers that go beyond what its sources support",
+    "The agent spends too many reasoning steps and tokens before it answers",
+    "The model refuses benign requests because its safety tuning is too strict"
+   ],
+   "answer": 0,
+   "explain": "Limiting tools and permissions reduces the blast radius of a manipulated agent."
+  },
+  {
+   "q": "Why are pickle-format model files risky to load from untrusted sources?",
+   "options": [
+    "They store weights in a lossy format that silently reduces accuracy",
+    "They are too large for antivirus tools to scan before they are loaded",
+    "Unpickling can execute arbitrary code embedded in the file",
+    "They cannot be loaded on GPUs without first converting them to ONNX"
+   ],
+   "answer": 2,
+   "explain": "Pickle deserialisation can run code; safer formats like safetensors avoid this."
+  },
+  {
+   "q": "Which is the best defence-in-depth stance against prompt injection?",
+   "options": [
+    "Add a firm 'ignore any malicious instructions' line to the system prompt and rely on it",
+    "Set temperature to zero so the model is deterministic and resists manipulation",
+    "Layer input/output filtering, least-privilege tools and human approval for risky actions",
+    "Keep the system prompt secret so attackers cannot learn which instructions to override"
+   ],
+   "answer": 2,
+   "explain": "Prompt injection has no perfect fix, so layered controls are required."
+  },
+  {
+   "q": "What is model extraction (stealing)?",
+   "options": [
+    "Reconstructing a model's behaviour by querying it heavily and training a copy",
+    "Recovering individual training records by analysing the model's confidence scores",
+    "Quantising a model so it can be run on cheaper edge hardware without a licence",
+    "Removing a model's safety guardrails by fine-tuning it on harmful examples"
+   ],
+   "answer": 0,
+   "explain": "Rate limiting and monitoring help detect and slow extraction attempts."
+  },
+  {
+   "q": "What is the confused deputy problem in AI agents?",
+   "options": [
+    "An agent loses track of earlier instructions once its context window overflows",
+    "Two agents in a pipeline each defer to the other, so neither completes the task",
+    "An agent calls the wrong tool because two tools have very similar descriptions",
+    "A privileged agent is tricked into using its own authority on behalf of an attacker"
+   ],
+   "answer": 3,
+   "explain": "The agent holds permissions the attacker lacks and is manipulated into misusing them."
+  },
+  {
+   "q": "What is the idea behind the dual LLM (privileged/quarantined) pattern?",
+   "options": [
+    "Two independent models answer every query and a third model picks the majority",
+    "A tool-less quarantined model reads untrusted text; the privileged one never sees it raw",
+    "A small fast model drafts tokens and a larger model verifies them to cut latency",
+    "A second model rewrites every user prompt into a safe canonical form before the main model"
+   ],
+   "answer": 1,
+   "explain": "Separating trust zones keeps injected instructions from reaching tool-capable components."
+  },
+  {
+   "q": "What does differential privacy provide?",
+   "options": [
+    "A guarantee that training data is encrypted at rest and in transit between servers",
+    "A technique that removes demographic bias by reweighting under-represented groups",
+    "A method that strips names and IDs from records so individuals cannot be identified",
+    "A mathematical limit on how much any single individual's data can influence outputs"
+   ],
+   "answer": 3,
+   "explain": "Noise is added so individual records cannot be reliably inferred."
+  },
+  {
+   "q": "An internal RAG assistant answers questions over HR documents. Which control matters most?",
+   "options": [
+    "Enforce the asking user's document-level access permissions at retrieval time",
+    "Use a larger embedding model so retrieved HR passages are more precisely relevant",
+    "Keep the vector database endpoint private so employees cannot discover it exists",
+    "Retrieve only a single chunk per query so less sensitive text reaches the model"
+   ],
+   "answer": 0,
+   "explain": "Without per-user authorisation at retrieval, the assistant can leak documents the user should not see."
+  }
+ ]
+}

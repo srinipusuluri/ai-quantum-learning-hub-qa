@@ -1,0 +1,115 @@
+{
+ "title": "Quantum Machine Learning — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a variational quantum circuit?",
+   "options": [
+    "A parameterized circuit whose angles a classical optimizer tunes to cut a cost",
+    "A circuit whose number of qubits is varied at random between separate training runs",
+    "A fixed circuit whose gates are chosen once by a compiler and never trained",
+    "A circuit emulated on classical hardware using variational Monte Carlo"
+   ],
+   "answer": 0,
+   "explain": "Variational circuits form the quantum part of hybrid quantum-classical training loops."
+  },
+  {
+   "q": "What does the swap test estimate?",
+   "options": [
+    "The ground-state energy of a Hamiltonian of interest",
+    "The period of a modular exponentiation function",
+    "The overlap (fidelity) between two quantum states",
+    "The number of qubits needed to store a given state"
+   ],
+   "answer": 2,
+   "explain": "The ancilla's measurement probability depends on |<psi|phi>|^2, giving a state similarity estimate."
+  },
+  {
+   "q": "What is a barren plateau?",
+   "options": [
+    "A region of the chip where qubits are shielded from all noise sources",
+    "A flat-topped error-correcting code layout used on square lattices",
+    "A warm-start strategy that skips the early phase of optimization",
+    "A loss region where gradients vanish exponentially with system size"
+   ],
+   "answer": 3,
+   "explain": "Barren plateaus make gradients exponentially small, so optimization needs exponentially many shots."
+  },
+  {
+   "q": "How does a local cost function compared with a global one affect barren plateaus?",
+   "options": [
+    "Global costs avoid barren plateaus at any depth, while local ones cause them",
+    "Local costs can avoid barren plateaus at shallow depth; global ones often cannot",
+    "Locality changes only the shot count needed, not how gradients scale",
+    "Local costs guarantee an exponential speedup over classical neural networks"
+   ],
+   "answer": 1,
+   "explain": "Cost locality is linked to gradient scaling, so local observables help trainability in shallow circuits."
+  },
+  {
+   "q": "What is the parameter-shift rule used for?",
+   "options": [
+    "Moving logical qubits across the chip to reduce SWAP overhead in routing",
+    "Shifting measurement thresholds to reduce readout error to zero",
+    "Computing analytic gradients by running the circuit at shifted angles",
+    "Compiling parameterized gates into the device's native gate set"
+   ],
+   "answer": 2,
+   "explain": "Parameter shift gives analytic gradients that work on real hardware where backpropagation is unavailable."
+  },
+  {
+   "q": "What lesson does dequantization give QML researchers?",
+   "options": [
+    "Every exponential QML speedup is guaranteed once error correction exists",
+    "Claimed speedups can vanish given comparable classical data access",
+    "Quantum ML is proven unable to beat classical methods on any task",
+    "Classical data access assumptions have no bearing on speedup claims"
+   ],
+   "answer": 1,
+   "explain": "Tang-style results show classical sampling access can match some quantum algorithms, demanding careful comparisons."
+  },
+  {
+   "q": "What is the kernel trick's link to QML?",
+   "options": [
+    "Kernels replace every quantum gate with an equivalent classical matrix",
+    "It removes the need to encode classical data into quantum states at all",
+    "It makes quantum training exponentially faster than classical by default",
+    "Circuits embed data in Hilbert space so state overlaps form an SVM kernel"
+   ],
+   "answer": 3,
+   "explain": "Quantum feature maps define kernels as inner products of encoded states, used with classical kernel methods."
+  },
+  {
+   "q": "How does shot noise affect gradient estimation?",
+   "options": [
+    "Finite shots add statistical error scaling as 1/sqrt(shots)",
+    "It biases gradients in a fixed direction that more shots cannot remove",
+    "It affects only simulations of noiseless states, not real hardware runs",
+    "It makes gradients exact when few shots are taken per evaluation"
+   ],
+   "answer": 0,
+   "explain": "Estimating expectation values with N shots gives error about 1/sqrt(N), which can swamp small gradients."
+  },
+  {
+   "q": "How would you design a fair experiment to test whether a quantum model has any benefit?",
+   "options": [
+    "Compare only against an untuned linear model trained on a data subset",
+    "Compare with well-tuned classical baselines on the same data and budget",
+    "Report the quantum model's training accuracy without a held-out test set",
+    "Run the quantum model on hardware and skip any classical baseline"
+   ],
+   "answer": 1,
+   "explain": "Credible claims need strong, comparable classical baselines and held-out evaluation."
+  },
+  {
+   "q": "What is quantum singular value transformation (QSVT)?",
+   "options": [
+    "A method to measure singular qubits that sit isolated at the edge of the chip lattice",
+    "A classical SVD routine used to compress large datasets before encoding",
+    "A framework applying polynomials to singular values of block-encoded matrices",
+    "A technique for correcting readout errors using singular value cutoffs"
+   ],
+   "answer": 2,
+   "explain": "QSVT unifies Grover, Hamiltonian simulation and HHL-type algorithms under one polynomial framework."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "AWS DevOps & Infrastructure as Code Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "What is a CloudFormation stack and how does it differ from a template?",
+   "a": "A template is the JSON or YAML declaration of resources. A stack is the deployed instance of a template, and CloudFormation creates, updates and deletes all its resources as one unit. One template can produce many stacks, for example dev and prod.",
+   "topic": "CloudFormation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a change set and why would you use one?",
+   "a": "A change set previews what CloudFormation will add, modify or replace before you execute an update. It lets you spot replacements of stateful resources such as RDS instances before they cause data loss. Use it in production pipelines with a manual approval step.",
+   "topic": "CloudFormation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Parameters, Mappings, Conditions and Outputs used for?",
+   "a": "Parameters take input at deploy time, Mappings are static lookup tables (such as AMI per region), Conditions toggle resources or properties, and Outputs expose values such as ARNs or can be exported for other stacks. Together they make one template reusable across environments.",
+   "topic": "CloudFormation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when a CloudFormation stack creation fails?",
+   "a": "By default the stack rolls back and deletes the resources created so far, ending in ROLLBACK_COMPLETE. You can disable rollback to keep resources for debugging. A stack in ROLLBACK_COMPLETE cannot be updated and must be deleted and recreated.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is stack drift detection?",
+   "a": "Drift detection compares the actual resource configuration with the template's expected state and reports resources changed outside CloudFormation. It helps find manual console changes. Not every resource type supports drift detection, so check current AWS documentation.",
+   "topic": "CloudFormation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reference another resource in a template using Ref and Fn::GetAtt?",
+   "a": "Ref returns the main identifier of a resource (for example the bucket name or instance ID) or a parameter value. Fn::GetAtt returns a specific attribute such as a bucket's ARN or an ALB's DNS name. Which attributes exist depends on the resource type.",
+   "topic": "CloudFormation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a DeletionPolicy and when would you set it to Retain or Snapshot?",
+   "a": "DeletionPolicy controls what happens to a resource when the stack is deleted or the resource is removed from the template. Retain keeps the resource, and Snapshot takes a final snapshot for supported types such as RDS and EBS. Use them on databases and buckets holding data you cannot lose.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the AWS CDK and how does it relate to CloudFormation?",
+   "a": "CDK lets you define infrastructure in languages such as TypeScript or Python and synthesizes it into CloudFormation templates. Deployment is still done by CloudFormation, so you get its rollback and drift features. It adds loops, abstractions and type checking.",
+   "topic": "CDK",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are CDK constructs and what are the L1, L2 and L3 levels?",
+   "a": "L1 constructs (Cfn*) map one-to-one to CloudFormation resources. L2 constructs offer higher-level APIs with sensible defaults and helper methods like grantRead. L3 constructs (patterns) combine several resources into a complete solution, such as an ALB-fronted Fargate service.",
+   "topic": "CDK",
+   "level": "Mid"
+  },
+  {
+   "q": "What do cdk synth, cdk diff, cdk deploy and cdk bootstrap do?",
+   "a": "synth generates the CloudFormation template, diff compares it with the deployed stack, and deploy provisions it. bootstrap creates the staging resources (S3 bucket, ECR repo, IAM roles) CDK needs in an account and region. Bootstrapping is required once per environment.",
+   "topic": "CDK",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Terraform state and why is it important?",
+   "a": "State maps your configuration to the real resources Terraform manages and stores their attributes. Terraform uses it to compute plans. Losing or corrupting state can cause duplicate or orphaned resources, so it must be stored remotely and protected.",
+   "topic": "Terraform",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you store Terraform state on AWS safely for a team?",
+   "a": "Use the S3 backend with versioning and encryption enabled, and lock state to prevent concurrent runs. Locking was traditionally done with a DynamoDB table, and newer Terraform versions support S3 native locking, so check current Terraform documentation. Restrict access with IAM.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between terraform plan and terraform apply?",
+   "a": "plan computes and displays the changes needed to reach the desired configuration without altering anything. apply executes those changes, and it can consume a saved plan file to guarantee what is applied matches what was reviewed. CI pipelines commonly run plan on pull requests and apply on merge.",
+   "topic": "Terraform",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use CloudFormation over Terraform on AWS, and vice versa?",
+   "a": "CloudFormation is AWS-native, has no state file to manage, and supports new AWS features and StackSets directly. Terraform is multi-cloud with a large provider ecosystem and a strong plan workflow. Choose based on team skills, multi-cloud needs and governance tooling.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the four main AWS Code* services and what does each do?",
+   "a": "CodeCommit hosted git repos, CodeBuild runs builds and tests, CodeDeploy automates deployments to EC2, Lambda and ECS, and CodePipeline orchestrates the stages. Note that CodeCommit is closed to new customers, so many teams use GitHub or GitLab as the source, so check current AWS documentation.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a buildspec.yml file?",
+   "a": "It is the file that tells CodeBuild how to build, with phases such as install, pre_build, build and post_build, plus artifacts and cache definitions. It lives in the repo root by default or can be provided inline in the project. Environment variables and secrets can be pulled from Parameter Store or Secrets Manager.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an appspec file in CodeDeploy?",
+   "a": "The appspec file defines how CodeDeploy deploys a revision. For EC2 it maps files to destinations and defines lifecycle hooks such as BeforeInstall and ValidateService. For Lambda and ECS it specifies the target version or task set and validation hook functions.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are stages, actions and artifacts in CodePipeline?",
+   "a": "A pipeline has stages (Source, Build, Test, Deploy), each containing actions that run in order or in parallel. Artifacts are the files passed between actions, stored in an S3 artifact bucket. Transitions and manual approval actions can gate stages.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between continuous integration, continuous delivery and continuous deployment?",
+   "a": "CI merges and tests code frequently. Continuous delivery keeps every build in a releasable state with a manual approval before production. Continuous deployment removes the approval and releases every passing change automatically.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain a rolling deployment versus an all-at-once deployment.",
+   "a": "All-at-once updates every instance simultaneously, which is fastest but causes downtime if it fails. Rolling updates in batches, so capacity is reduced during the deploy and a bad version affects part of the fleet. Rolling is safer, but rollback means redeploying.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is blue/green deployment and what is its main benefit?",
+   "a": "You stand up a full new environment (green) next to the old one (blue) and shift traffic once it is validated. Rollback is just shifting traffic back, with little downtime. The cost is temporary double capacity.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a canary deployment?",
+   "a": "A canary sends a small percentage of traffic to the new version first, then increases it if metrics stay healthy. It limits the blast radius of bad releases. CodeDeploy supports canary configurations for Lambda and ECS.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the CloudWatch Metrics, Logs and Alarms components?",
+   "a": "Metrics are time-series data points such as CPU utilization. Logs collect and store log events in log groups and streams. Alarms watch a metric or expression and trigger actions such as SNS notifications or Auto Scaling policies.",
+   "topic": "CloudWatch",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics does EC2 not publish by default to CloudWatch?",
+   "a": "Memory and disk-space usage are not reported by the hypervisor-level metrics. You need the CloudWatch agent installed on the instance to collect them. Basic monitoring is 5-minute granularity and detailed monitoring is 1-minute.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CloudWatch Logs metric filter?",
+   "a": "A metric filter scans incoming log events for a pattern and increments a custom metric, for example counting ERROR lines. You can then alarm on that metric. It converts unstructured logs into alertable signals.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CloudWatch Synthetics canaries?",
+   "a": "Canaries are scripts that run on a schedule to probe your endpoints and workflows, such as an API call or a login flow, and report success, latency and screenshots. They detect outages before users report them. Alarm on canary failures like any other metric.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "What does CloudTrail log and how long is event history available by default?",
+   "a": "It logs management events (and optionally data events and Insights events) for API activity across the console, CLI and SDKs. Event history in the console covers a limited recent window of management events, so check current AWS documentation. For long-term retention create a trail delivering to S3.",
+   "topic": "CloudTrail",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does AWS Config do?",
+   "a": "Config records resource configuration changes over time and evaluates them against rules. It answers questions like what a security group looked like last Tuesday and whether all buckets are encrypted. It can also trigger remediation actions.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Systems Manager and name three of its capabilities?",
+   "a": "Systems Manager is an operations hub for managing instances and applications at scale. Capabilities include Session Manager for shell access, Run Command, Patch Manager, Parameter Store and Automation. It uses the SSM Agent on managed nodes.",
+   "topic": "Systems Manager",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Parameter Store and how does it differ from Secrets Manager?",
+   "a": "Parameter Store holds configuration values and secrets, optionally encrypted with KMS, in a hierarchy. Secrets Manager is purpose-built for secrets, with automatic rotation and cross-region replication, and costs more per secret. Use Parameter Store for plain config and Secrets Manager when you need rotation.",
+   "topic": "Systems Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use Session Manager instead of SSH?",
+   "a": "Session Manager gives shell access through IAM permissions with no open inbound ports, no bastion host and no key management. Sessions can be logged to S3 or CloudWatch and actions are audited in CloudTrail. The instance only needs the SSM Agent and an instance profile.",
+   "topic": "Systems Manager",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problem does AWS X-Ray solve?",
+   "a": "X-Ray traces requests as they travel through distributed services, producing a service map and per-segment latency. It helps find which downstream call causes slowness or errors. You instrument code with the SDK or use the OpenTelemetry-based tooling.",
+   "topic": "X-Ray",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should CI/CD service roles follow least privilege?",
+   "a": "A pipeline role can create or change production resources, so a compromised pipeline becomes a path to account takeover. Scope each role to the specific services, resources and actions needed. Use separate roles for build and deploy stages.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How does an Auto Scaling group support deployments?",
+   "a": "An ASG maintains a desired number of instances from a launch template. Deployments can replace instances using instance refresh, or CodeDeploy can deploy in place to the group. Health checks cause unhealthy instances to be replaced automatically.",
+   "topic": "Auto Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What deployment policies does Elastic Beanstalk offer?",
+   "a": "Options include all at once, rolling, rolling with additional batch, immutable and traffic splitting, plus blue/green via swapping CNAMEs. Immutable launches a fresh set of instances and is safer than rolling. Choose based on tolerance for reduced capacity versus cost.",
+   "topic": "Elastic Beanstalk",
+   "level": "Mid"
+  },
+  {
+   "q": "Where do you store container images for ECS or EKS deployments?",
+   "a": "Amazon ECR is the managed container registry, integrated with IAM and image scanning. A CodeBuild project typically builds the image and pushes it to ECR. The deployment stage then updates the task definition or Kubernetes manifest.",
+   "topic": "ECR/ECS",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a tagging strategy important for DevOps and cost management?",
+   "a": "Tags enable cost allocation, ownership tracking, automation targeting and access control via attribute-based policies. Enforce them with Config rules, tag policies or CloudFormation tag propagation. Inconsistent tags make cost reports and automation unreliable.",
+   "topic": "Tagging",
+   "level": "Beginner"
+  },
+  {
+   "q": "A stack update is stuck in UPDATE_ROLLBACK_FAILED. How do you recover?",
+   "a": "Look at the stack events for the resource that failed to roll back, fix the underlying cause (such as a manually deleted resource or missing permission), and run ContinueUpdateRollback. If a resource cannot be recovered you can skip it in that call. Afterwards, investigate why the original update failed.",
+   "topic": "CloudFormation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you share values between stacks, and what are the trade-offs of Export/ImportValue?",
+   "a": "Exports from one stack can be imported by others with Fn::ImportValue. The tight coupling means you cannot change or delete an export while it is imported. Alternatives are SSM parameters, nested stacks or passing parameters from the pipeline for looser coupling.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are nested stacks and when would you use them instead of StackSets?",
+   "a": "Nested stacks compose reusable templates inside a parent stack in one account and region and are managed as a unit. StackSets deploy the same stack across multiple accounts and regions. Use nested for modularity and StackSets for multi-account governance.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CloudFormation custom resources and why use them?",
+   "a": "They let a template invoke a Lambda function or SNS topic during stack operations to do things CloudFormation does not support natively. The function must send a response to the pre-signed URL or the stack hangs until timeout. Prefer registry extensions or native resources where available.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you import existing resources into a CloudFormation stack?",
+   "a": "Use resource import with a change set of type IMPORT, providing the resource identifiers and a template that includes the resource with a DeletionPolicy. This brings manually created resources under management without recreating them. Not all resource types support import.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes a resource replacement during a stack update and how do you avoid unexpected ones?",
+   "a": "Changing properties marked as \"Update requires: Replacement\", such as an RDS DB identifier or a logical ID, causes a new resource to be created and the old one deleted. Review change sets, set UpdateReplacePolicy and DeletionPolicy, and use stack policies to protect critical resources.",
+   "topic": "CloudFormation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do creation policies and wait conditions work?",
+   "a": "They make CloudFormation wait for a signal, via cfn-signal, before marking a resource complete, ensuring an instance finished bootstrapping. Without a signal in the timeout window the resource fails and rolls back. Use CreationPolicy with ASGs or EC2 for reliable application readiness.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy a CDK app across multiple environments and accounts?",
+   "a": "Define stacks with explicit env account and region values, bootstrap each target environment, and use CDK Pipelines or a CI job to deploy. Cross-account deploys rely on trust relationships created by bootstrap. Keep config in code or context, not hard-coded secrets.",
+   "topic": "CDK",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CDK Pipelines and how does it differ from a hand-built CodePipeline?",
+   "a": "CDK Pipelines is a construct library that creates a self-mutating pipeline: it updates itself when you change the pipeline definition. It models stages as application deployments to different environments. A hand-built pipeline requires manual updates to its structure.",
+   "topic": "CDK",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test CDK code?",
+   "a": "Use snapshot tests to detect unexpected template changes and fine-grained assertions to verify specific resources and properties. Add cdk-nag or similar checks for security policy, and run cdk diff in CI. Integration tests can deploy to a sandbox account.",
+   "topic": "CDK",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an escape hatch in CDK and when do you need one?",
+   "a": "It means accessing the underlying L1 construct via node.defaultChild to set a property the L2 abstraction does not yet expose. Use it sparingly because it bypasses the higher-level API guarantees. It is a normal workaround when new CloudFormation features lag in L2s.",
+   "topic": "CDK",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure Terraform for multiple environments and accounts on AWS?",
+   "a": "Use reusable modules with separate state per environment, using directories, workspaces or a tool like Terragrunt. Each environment assumes a role in its target account via the provider. Separate state limits blast radius and allows independent permissions.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "Someone changed a security group in the console. How does Terraform handle this and what do you do?",
+   "a": "The next plan detects the drift from the refreshed state and proposes reverting it to match the code. You decide whether to apply (enforce code) or update the code to match the intended change. Prevent recurrence with restrictive IAM and Config drift rules.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "What does terraform import do and how has the workflow evolved?",
+   "a": "It adds an existing resource to state so Terraform can manage it, and you must write matching configuration. Newer versions support import blocks and config generation to make this declarative and reviewable. Always run plan afterwards to confirm no changes are proposed.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle secrets in Terraform on AWS?",
+   "a": "Avoid hard-coding them in code or variables. Reference Secrets Manager or Parameter Store through data sources or have applications fetch them at runtime, and note that values read this way can still land in state. Encrypt and restrict the state backend, and mark outputs sensitive.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a cross-account deployment with CodePipeline?",
+   "a": "The pipeline account assumes a deployment role in the target account, and the artifact bucket and its KMS key must allow access from that account. The target role trusts the pipeline's role. Cross-account issues are most often KMS key policy or bucket policy gaps.",
+   "topic": "CodePipeline",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you add manual approval and automated rollback to a pipeline?",
+   "a": "Add a manual approval action before production with SNS notification to approvers. For automated rollback, configure CodeDeploy to roll back on failed deployments or CloudWatch alarm triggers. Pipelines themselves can be re-run with the last known good revision.",
+   "topic": "CodePipeline",
+   "level": "Mid"
+  },
+  {
+   "q": "A CodeBuild job is slow. What would you do to speed it up?",
+   "a": "Enable caching (local Docker layer or S3 cache for dependencies), use a larger compute type if CPU-bound, and split independent test suites into batch builds. Pre-bake a custom build image with tools installed. Avoid pulling large images from Docker Hub due to rate limits by using ECR.",
+   "topic": "CodeBuild",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give CodeBuild access to private resources such as an RDS database or private registry?",
+   "a": "Configure the project to run in your VPC with subnets and security groups. For internet access from private subnets add a NAT gateway or VPC endpoints for AWS services. Without that the build times out downloading dependencies.",
+   "topic": "CodeBuild",
+   "level": "Mid"
+  },
+  {
+   "q": "How does CodeDeploy perform a blue/green deployment on ECS?",
+   "a": "It creates a replacement task set behind a second target group, shifts ALB listener traffic according to a canary, linear or all-at-once configuration, and runs lifecycle hook Lambdas for validation. If alarms fire or a hook fails, traffic returns to the original task set. The old tasks are terminated after a wait period.",
+   "topic": "CodeDeploy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Lambda deployments with aliases and CodeDeploy provide safe releases?",
+   "a": "You publish a new version and CodeDeploy gradually shifts the alias weight from the old version to the new one in canary or linear steps. Pre- and post-traffic hook functions validate the release, and CloudWatch alarms can trigger automatic rollback. SAM supports this through DeploymentPreference.",
+   "topic": "CodeDeploy",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you alarm on application errors without being flooded by noise?",
+   "a": "Use metric math or composite alarms, require several datapoints in a window (M out of N), and alarm on rates or percentiles rather than single events. Set treat-missing-data correctly. Route severities to different SNS topics.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CloudWatch Logs Insights and when would you use it over metric filters?",
+   "a": "Insights is an interactive query language to analyze log data ad hoc, with aggregation, filtering and parsing. Use it for investigation, while metric filters suit continuous alerting. Queries are charged by data scanned, so scope time ranges and log groups.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce CloudWatch Logs costs?",
+   "a": "Set retention periods on log groups, log at appropriate levels, filter noisy logs at the source, and consider the infrequent access log class for rarely queried data. Export old logs to S3 if long retention is needed. Check current AWS pricing for specifics.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between standard and high-resolution metrics and when does it matter?",
+   "a": "Standard custom metrics are stored at 1-minute resolution, while high-resolution metrics can be reported at sub-minute granularity such as 1 second. Use them for spiky workloads where one-minute averages hide issues. They cost more and alarms on them can evaluate at higher frequency.",
+   "topic": "CloudWatch",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use X-Ray and CloudWatch together to troubleshoot high latency in a microservices API?",
+   "a": "Use the X-Ray service map to find the slow node, then drill into traces to see which segment or subsegment contributes the time. Correlate with CloudWatch metrics and logs using trace IDs. Sampling rules control volume and cost.",
+   "topic": "X-Ray",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you patch a fleet of EC2 instances with minimal disruption?",
+   "a": "Use Patch Manager with patch baselines and patch groups, scheduled in maintenance windows with rate or concurrency limits. Patch in waves, for example by tag, and check health between waves. For immutable setups bake patched AMIs instead.",
+   "topic": "Systems Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SSM Automation and how does it differ from Run Command?",
+   "a": "Automation runs multi-step runbooks that can call AWS APIs, wait, branch and approve, for example creating an AMI and updating a launch template. Run Command executes a command document on instances. Automation is for orchestrated workflows and remediation.",
+   "topic": "Systems Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you enforce and auto-remediate that all S3 buckets block public access?",
+   "a": "Deploy a managed Config rule that flags non-compliant buckets and attach an SSM Automation remediation to enable block public access. Better still, enforce it preventatively with an SCP or account-level block public access setting. Use an aggregator for multi-account visibility.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "Someone deleted a production resource. How do you find out who and when?",
+   "a": "Search CloudTrail event history or query the trail in S3 with Athena or CloudTrail Lake for the delete API call, filtering by resource name and event name. The event shows the principal, source IP and time. Config timeline helps see the resource's prior state.",
+   "topic": "CloudTrail",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle database schema changes during zero-downtime deployments?",
+   "a": "Use backward-compatible, expand-and-contract migrations: add new columns first, deploy code that works with both schemas, then remove old structures later. Never ship a change that breaks the currently running version. Run migrations as a controlled pipeline step with rollback plans.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement feature flags and why pair them with deployments?",
+   "a": "Feature flags decouple deploying code from releasing a feature, enabling gradual rollout and instant disable. On AWS you can use AppConfig feature flags with validation and gradual deployment. This lowers risk compared to relying on rollbacks alone.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How does ECS rolling update differ from CodeDeploy blue/green and which would you pick?",
+   "a": "The native ECS rolling update replaces tasks according to minimum healthy percent and maximum percent with a circuit breaker option. Blue/green gives pre-production traffic testing, instant rollback and traffic shifting but needs extra setup. Pick rolling for simplicity and blue/green for critical services.",
+   "topic": "ECS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you inject secrets into CodeBuild or ECS tasks securely?",
+   "a": "Reference Secrets Manager or Parameter Store values in the buildspec env section or the ECS task definition secrets field so they are resolved at runtime. Grant the execution role read access to only those secrets. Avoid plain-text environment variables and logging them.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement a GitOps workflow for EKS on AWS?",
+   "a": "Keep manifests in git and use Argo CD or Flux in the cluster to reconcile the desired state, with the pipeline only building images and updating manifests. This gives audit history and drift correction. Use IAM roles for service accounts or Pod Identity for AWS access.",
+   "topic": "GitOps",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a multi-account strategy for rolling out baseline infrastructure with CloudFormation. What are the pitfalls?",
+   "a": "Use StackSets with service-managed permissions integrated with AWS Organizations to auto-deploy to new accounts in target OUs, with failure tolerance and max concurrency set for controlled rollouts. Pitfalls include region-by-region ordering, drift, and a failed account blocking operations. Keep baseline stacks minimal and use a delegated administrator account.",
+   "topic": "CloudFormation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you safely refactor a CloudFormation stack that has grown near resource limits without recreating production resources?",
+   "a": "Split the template using resource import and removal with DeletionPolicy Retain: retain the resource in the old stack, then import it into a new stack, using change sets and a stack refactoring feature where available (check current AWS documentation). Validate with drift detection afterwards. Plan around dependencies and exports.",
+   "topic": "CloudFormation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do CloudFormation hooks and guard rules help governance, and how do they differ from SCPs?",
+   "a": "Hooks run proactive checks before resource provisioning and can fail non-compliant stack operations, and Guard policy-as-code can validate templates in CI. SCPs restrict what API actions principals can take regardless of tool. Hooks and Guard shift compliance left, while SCPs are the hard backstop.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "Your team has a shared CDK construct library consumed by many teams. How do you version and release it without breaking consumers?",
+   "a": "Publish it as a versioned package with semantic versioning, snapshot and unit tests, and changelogs. Avoid changing logical IDs, because that forces replacement of resources in consumer stacks. Use feature flags for behavior changes and deprecation periods.",
+   "topic": "CDK",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do logical ID changes in CDK cause outages, and how do you prevent them?",
+   "a": "Logical IDs derive from construct paths, so renaming or moving a construct changes the ID and CloudFormation replaces the resource. For stateful resources this means data loss or downtime. Use cdk diff in CI, override logical IDs when refactoring, and set RemovalPolicy.RETAIN.",
+   "topic": "CDK",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate an existing CloudFormation-managed environment to Terraform with minimal risk?",
+   "a": "Inventory resources, import them into Terraform state incrementally by stack, and verify with plan showing no diff. Set DeletionPolicy Retain in CloudFormation and delete the stacks last so resources are not destroyed. Migrate in small slices, starting with stateless components.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "Two engineers ran terraform apply at the same time and state is corrupted. How do you recover and prevent it?",
+   "a": "Restore the prior state version from S3 versioning, reconcile with real infrastructure through plan, import, or state rm as needed, and re-run. Prevent it with state locking and by running applies only from a serialized CI pipeline with restricted human access.",
+   "topic": "Terraform",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a CI/CD pipeline for a regulated workload requiring separation of duties, audit trails and artifact immutability.",
+   "a": "Use separate accounts for build, staging and production, with a pipeline role that assumes least-privilege deploy roles. Sign and store immutable artifacts in ECR or S3 with versioning and object lock, enforce approval gates by a role distinct from the committer, and log everything in CloudTrail to a protected account. Add security scans and policy checks as required stages.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you secure the software supply chain in a pipeline on AWS?",
+   "a": "Pin and scan dependencies, use ECR image scanning and Inspector, sign artifacts or images, and generate SBOMs. Restrict who can modify the pipeline and buildspec, use short-lived credentials via OIDC and roles, and block deployment of unsigned or vulnerable artifacts.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "You deploy to an Auto Scaling group and a bad release passes health checks but causes elevated 5xx errors. How would you detect and auto-roll back?",
+   "a": "Create CloudWatch alarms on ALB 5xx rate and target latency and attach them to the CodeDeploy deployment group for automatic rollback. For ASG instance refresh, configure alarm-based auto rollback too. Improve health checks so they exercise dependencies and add canary traffic first.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-region active-active deployment pipeline with ordered rollouts?",
+   "a": "Deploy to one region first as a canary, bake while watching alarms, then proceed region by region with automated gates. Keep artifacts replicated across regions and keep configuration per region. Failure in any stage halts the rollout, and Route 53 can drain a region if needed.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design observability for hundreds of microservices across many accounts.",
+   "a": "Use CloudWatch cross-account observability to centralize metrics, logs and traces in a monitoring account, plus structured logging with correlation IDs and OpenTelemetry instrumentation. Define SLOs and alert on burn rates. Control cost with sampling, retention policies and metric dimensions with bounded cardinality.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the cost and performance risks of high-cardinality custom metrics and how do you mitigate them?",
+   "a": "Each unique dimension combination is a separate metric billed individually, so dimensions like user ID can explode cost. Use embedded metric format with only bounded dimensions and keep high-cardinality fields in logs queried by Logs Insights. Review metric counts regularly.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you do continuous compliance across 200 accounts?",
+   "a": "Use Config with an organization aggregator and organization conformance packs, Security Hub for findings, and delegated administrators. Combine with SCPs for prevention and automated remediation for detection. Report posture to a central dashboard and route findings to ticketing.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you remove SSH and bastion access across an enterprise and still provide break-glass access?",
+   "a": "Standardize on Session Manager with VPC endpoints so instances need no inbound access or public IPs, enforce via SCPs and security group rules, and log sessions to S3 and CloudWatch. Break-glass uses a tightly scoped, time-limited IAM role with alerts on use and approval workflow.",
+   "topic": "Systems Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "A deployment broke production at 2am. Walk through your response and how you improve the process after.",
+   "a": "Mitigate first: roll back or shift traffic to the last good version, then communicate status. Gather evidence from CloudTrail, CloudWatch and deployment events, and then run a blameless post-incident review. Fix root causes with better tests, canary stages, alarms and automated rollback.",
+   "topic": "Incident",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you detect and handle configuration drift at scale, and when is auto-remediation a bad idea?",
+   "a": "Use CloudFormation drift detection, Config rules, and scheduled terraform plan runs in CI to report differences. Auto-remediation suits clearly safe fixes such as re-enabling encryption, but it can be dangerous for stateful or emergency changes made during incidents. Include an exception process and alert before reverting.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS SAM and how does it relate to CloudFormation?",
+   "a": "SAM is a CloudFormation extension with shorthand resource types such as AWS::Serverless::Function and a CLI for building, testing locally and deploying. A SAM template is transformed into plain CloudFormation at deploy time. It is aimed at serverless applications.",
+   "topic": "SAM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CloudFormation stack policy?",
+   "a": "A stack policy is a JSON document that prevents specified resources from being updated or deleted during stack updates. It protects critical resources such as databases from accidental changes. You can temporarily override it for an intentional update.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "How is CodeBuild billed and why is it convenient compared to running Jenkins?",
+   "a": "CodeBuild is fully managed and charges for build minutes by compute type, with no servers to patch or idle capacity. Builds run in fresh containers that scale in parallel. Check current AWS pricing for details.",
+   "topic": "CodeBuild",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent a CloudFormation stack deletion from failing because an S3 bucket is not empty?",
+   "a": "CloudFormation cannot delete a non-empty bucket. Empty it first, or use a custom resource or CDK autoDeleteObjects to empty it on delete, or set DeletionPolicy Retain. Choose according to whether the data may be destroyed.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do dynamic references to Secrets Manager and SSM work in templates?",
+   "a": "Syntax like {{resolve:secretsmanager:name:SecretString:key}} is resolved by CloudFormation at deploy time, so the secret is not stored in the template or parameters. This keeps secrets out of source control. Be aware that some resource properties then hold the resolved value in the service itself.",
+   "topic": "CloudFormation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you trigger a pipeline from GitHub and what authentication is used?",
+   "a": "Use a CodeStar Connection (CodeConnections) to GitHub, which authorizes via the GitHub App, and the pipeline starts on pushes. Filter triggers by branch or tag. This replaces older OAuth token and polling approaches.",
+   "topic": "CodePipeline",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the risk of using count versus for_each when managing lists of resources?",
+   "a": "With count, resources are indexed by position, so removing an item in the middle shifts indexes and causes unwanted destroy and recreate. for_each keys resources by stable identifiers, avoiding that. Prefer for_each for collections that change.",
+   "topic": "Terraform",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you let GitHub Actions deploy to AWS without storing long-lived access keys?",
+   "a": "Configure an IAM OIDC identity provider for GitHub and a role whose trust policy restricts the token subject to your repo and branch. The workflow assumes the role and gets short-lived credentials. This removes stored keys that can leak.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test that your deployment pipeline and rollback really work before an incident?",
+   "a": "Run game days that deploy deliberately faulty releases to staging and verify alarms trigger automatic rollback within the expected time. Use AWS Fault Injection Service for failures during deploys. Track change failure rate and time to restore as measures.",
+   "topic": "Resilience",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your stack deploy hangs for an hour on a custom resource. What happened and how do you prevent it?",
+   "a": "The Lambda most likely failed or crashed without sending the response to the pre-signed S3 URL, so CloudFormation waits for the timeout. Always wrap handler logic in try/catch and send FAILED responses, set a ServiceTimeout on the resource, and use cfn-response or the CDK provider framework that handles this.",
+   "topic": "CloudFormation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build guardrails so IaC changes cannot unexpectedly increase cost?",
+   "a": "Add cost estimation to the PR pipeline with tools such as Infracost, use policy-as-code to block oversized instance types, set budgets with alerts and anomaly detection, and enforce tags. Use SCPs to deny expensive services or regions where appropriate.",
+   "topic": "Cost",
+   "level": "Advanced"
+  }
+ ]
+}

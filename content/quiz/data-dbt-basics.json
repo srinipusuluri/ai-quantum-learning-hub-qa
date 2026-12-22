@@ -1,0 +1,115 @@
+{
+ "title": "dbt Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does dbt primarily do in the ELT workflow?",
+   "options": [
+    "Transforms data already loaded in the warehouse using SQL",
+    "Extracts raw data out of the operational source systems",
+    "Loads raw files from storage into the cloud warehouse",
+    "Hosts BI dashboards and reports for business users to explore"
+   ],
+   "answer": 0,
+   "explain": "dbt is the T in ELT: it compiles and runs SQL models inside the warehouse."
+  },
+  {
+   "q": "Which function creates a dependency between two dbt models?",
+   "options": [
+    "source()",
+    "ref()",
+    "config()",
+    "var()"
+   ],
+   "answer": 1,
+   "explain": "ref() references another model and lets dbt build the lineage graph and run order."
+  },
+  {
+   "q": "Which is a built-in dbt materialization?",
+   "options": [
+    "streaming",
+    "partitioned",
+    "incremental",
+    "snapshotted_view"
+   ],
+   "answer": 2,
+   "explain": "dbt ships table, view, incremental and ephemeral materializations; snapshots are a separate resource."
+  },
+  {
+   "q": "Which set contains dbt's four built-in generic tests?",
+   "options": [
+    "unique, primary_key, foreign_key, check_constraint",
+    "not_null, regex, range, length",
+    "positive, negative, equal, distinct",
+    "unique, not_null, accepted_values, relationships"
+   ],
+   "answer": 3,
+   "explain": "These four are available out of the box and configured in YAML."
+  },
+  {
+   "q": "What does dbt build do differently from dbt run?",
+   "options": [
+    "It compiles and runs models in parallel without running any tests",
+    "It runs models, tests, seeds and snapshots in dependency order",
+    "It deletes unused models from the warehouse schemas",
+    "It runs only the tests defined in the project"
+   ],
+   "answer": 1,
+   "explain": "build combines run, test, seed and snapshot into one DAG-ordered command."
+  },
+  {
+   "q": "What is a seed in dbt?",
+   "options": [
+    "A random sample drawn from one of a model's tables",
+    "A hook that runs before each model is built",
+    "A CSV file in the project that dbt loads into the warehouse",
+    "A Jinja macro that generates surrogate keys from a set of columns"
+   ],
+   "answer": 2,
+   "explain": "Seeds suit small, static reference data such as mappings."
+  },
+  {
+   "q": "In an incremental model, what does the is_incremental() check control?",
+   "options": [
+    "Logic applied only on runs after the table already exists",
+    "Whether the project's tests are executed as part of the same run",
+    "Which warehouse profile the run connects to by default",
+    "Whether the model has been documented in its YAML file"
+   ],
+   "answer": 0,
+   "explain": "It lets you filter to new rows on later runs while the first run builds the full table."
+  },
+  {
+   "q": "What is the purpose of a dbt snapshot?",
+   "options": [
+    "Back up the whole warehouse to external storage",
+    "Track how mutable source rows change over time (type-2 history)",
+    "Cache query results in the warehouse so that later runs finish faster",
+    "Create a copy of the project folder for deployment"
+   ],
+   "answer": 1,
+   "explain": "Snapshots record changes to rows using a strategy like timestamp or check columns."
+  },
+  {
+   "q": "An incremental model keeps stale rows when source rows are hard-deleted. What is a common remedy?",
+   "options": [
+    "Switch the severity of the tests from error to warn",
+    "Rename the model so that dbt drops and rebuilds it from scratch",
+    "Run a periodic full refresh or add delete-handling logic",
+    "Add more generic tests to the model YAML file"
+   ],
+   "answer": 2,
+   "explain": "Incremental logic only sees new or changed rows, so deletes need explicit handling or a full refresh."
+  },
+  {
+   "q": "What does manifest.json contain after a dbt run or compile?",
+   "options": [
+    "Only the results of tests that failed in the last run",
+    "The raw query logs and timings recorded by the data warehouse",
+    "The credentials stored inside the profiles.yml file",
+    "The project's full graph of nodes, configs and dependencies"
+   ],
+   "answer": 3,
+   "explain": "The manifest artifact describes every resource and is used by tools for slim CI and docs."
+  }
+ ]
+}

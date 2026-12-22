@@ -1,0 +1,115 @@
+{
+ "title": "LLM Gateway & AI Platform Engineering — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Where does an LLM gateway sit in the request path?",
+   "options": [
+    "Between client apps and model providers, as a proxy",
+    "Inside each application as a vendored provider SDK",
+    "On the end user's device as a browser extension",
+    "Between the model servers and their GPU schedulers"
+   ],
+   "answer": 0,
+   "explain": "A gateway centralizes auth, routing, limits, logging and policy for all model traffic."
+  },
+  {
+   "q": "What is a benefit of a unified, OpenAI-compatible API in a gateway?",
+   "options": [
+    "It removes the need to authenticate each calling application",
+    "Apps can switch providers without changing their code",
+    "It makes every provider return identical responses",
+    "It eliminates per-provider differences in pricing"
+   ],
+   "answer": 1,
+   "explain": "A common interface decouples apps from provider-specific SDKs."
+  },
+  {
+   "q": "Why rate limit by tokens instead of only by requests?",
+   "options": [
+    "Tokens are cheaper for the gateway to count than requests",
+    "Providers do not expose request counts to the gateway",
+    "Request cost and load vary widely with prompt and output size",
+    "Token limits make response caching unnecessary for the gateway"
+   ],
+   "answer": 2,
+   "explain": "A few huge requests can consume more capacity than many small ones."
+  },
+  {
+   "q": "What is a fallback in a gateway?",
+   "options": [
+    "Dropping failed requests silently so clients retry later",
+    "Returning the last cached answer for every new request",
+    "Lowering temperature and retrying the same model again",
+    "Routing to an alternate model or provider on failure"
+   ],
+   "answer": 3,
+   "explain": "Fallbacks improve availability, but quality and policy differences must be considered."
+  },
+  {
+   "q": "When is response caching inappropriate?",
+   "options": [
+    "For personalized or time-sensitive answers",
+    "For FAQ-style questions asked repeatedly",
+    "For deterministic lookups at temperature 0",
+    "For queries over public product documentation"
+   ],
+   "answer": 0,
+   "explain": "Caching assumes the same input should yield a reusable output, which fails with user-specific or fresh data."
+  },
+  {
+   "q": "How should a gateway attribute cost to teams?",
+   "options": [
+    "Split the monthly provider bill equally across teams",
+    "Tag requests with team identity and record token usage",
+    "Estimate each team's share from its request counts",
+    "Charge each team a flat fee based on its headcount"
+   ],
+   "answer": 1,
+   "explain": "Per-request metering tied to identity enables accurate chargeback."
+  },
+  {
+   "q": "What is a limitation of regex-based PII detection?",
+   "options": [
+    "It cannot scan text longer than the context window",
+    "It needs a GPU to run at gateway throughput levels",
+    "It misses unusual formats and can raise false positives",
+    "It only works on English text and fails on any other"
+   ],
+   "answer": 2,
+   "explain": "Regex suits structured patterns like card numbers; ML or hybrid methods catch more contextual PII."
+  },
+  {
+   "q": "What is shadow traffic used for when rolling out a new model?",
+   "options": [
+    "Hiding a portion of traffic from monitoring dashboards",
+    "Routing a small share of live users to the new model as a canary",
+    "Replaying last week's logs against the old model only",
+    "Copying live requests to the new model without affecting users"
+   ],
+   "answer": 3,
+   "explain": "Shadowing validates quality and cost safely before shifting real traffic."
+  },
+  {
+   "q": "How do you isolate tenants in a shared cache?",
+   "options": [
+    "Use one global key per prompt to maximize hit rate",
+    "Include the tenant ID in cache keys and scope access",
+    "Encrypt the cache so tenants cannot read raw entries",
+    "Give each tenant a lower TTL on its cache entries"
+   ],
+   "answer": 1,
+   "explain": "Tenant-scoped keys prevent one customer's response from being served to another."
+  },
+  {
+   "q": "Why is counting tokens for streamed responses tricky?",
+   "options": [
+    "Streaming responses are billed per second, not per token",
+    "Each streamed chunk is billed as a separate API request",
+    "Usage may arrive only at the end, so it must be captured",
+    "Tokenizers cannot split text that arrives in pieces"
+   ],
+   "answer": 2,
+   "explain": "Gateways track streamed chunks or capture the final usage event to meter accurately."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "MCP & AI Tool Integration — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the Model Context Protocol (MCP)?",
+   "options": [
+    "A model format for packaging weights so they run on any inference server",
+    "A prompt-templating standard that lets one prompt work across all model vendors",
+    "A proprietary plugin store where vendors publish paid extensions for chatbots",
+    "An open protocol for connecting AI applications to external tools and data"
+   ],
+   "answer": 3,
+   "explain": "MCP standardises how hosts and clients talk to servers that expose tools, resources and prompts."
+  },
+  {
+   "q": "In MCP, what is a tool?",
+   "options": [
+    "A read-only document a server shares for the client to add to context",
+    "A reusable prompt template that the user picks from a menu in the client",
+    "A function exposed by a server that the model can request to call",
+    "A client-side plugin that renders the model's reply in a custom interface"
+   ],
+   "answer": 2,
+   "explain": "Tools are invocable actions with a name, description and input schema; documents are resources and templates are prompts."
+  },
+  {
+   "q": "Which transports are standard in MCP?",
+   "options": [
+    "WebSockets for local servers and gRPC streams for remote servers",
+    "stdio for local servers and Streamable HTTP for remote servers",
+    "Named pipes for local servers and raw TCP sockets for remote ones",
+    "stdio for remote servers and shared memory for local servers"
+   ],
+   "answer": 1,
+   "explain": "Local servers usually run as subprocesses over stdio; remote servers use Streamable HTTP, which replaced the older HTTP+SSE transport."
+  },
+  {
+   "q": "Why must a stdio MCP server avoid printing logs to stdout?",
+   "options": [
+    "stdout carries the JSON-RPC messages, so stray output corrupts the stream",
+    "The client discards stdout after the handshake, so the logs would be lost",
+    "Writing to stdout blocks the process until the model has read every line",
+    "The protocol caps stdout at a small buffer per request, so logs overflow it"
+   ],
+   "answer": 0,
+   "explain": "Logs should go to stderr or a file so the protocol stream stays valid."
+  },
+  {
+   "q": "How do MCP resources differ from tools?",
+   "options": [
+    "Resources run on the client machine; tools run on a remote server instead",
+    "Tools can return plain text only, while resources may return structured JSON",
+    "Resources expose data for context; tools perform actions the model can invoke",
+    "Resources need user approval each time; tools are called without consent"
+   ],
+   "answer": 2,
+   "explain": "Resources are typically application-controlled context, while tools are model-controlled actions."
+  },
+  {
+   "q": "What is the purpose of a tool annotation like readOnlyHint?",
+   "options": [
+    "To make the server reject any call that tries to modify data in the tool",
+    "To tell clients a tool has no side effects so they can decide on approvals",
+    "To mark a tool's output as cacheable so that clients can skip repeated calls",
+    "To stop the model from seeing the tool's input schema in its context"
+   ],
+   "answer": 1,
+   "explain": "Annotations are hints that help UIs treat read-only and destructive tools differently; they are not enforced security guarantees."
+  },
+  {
+   "q": "What is the 'confused deputy' risk in MCP servers?",
+   "options": [
+    "A server uses its own broad privileges for a user without checking that user's authority",
+    "A model calls the wrong tool because two tools have very similar names and descriptions",
+    "A malicious server impersonates a trusted one by copying all of its tool names",
+    "A server returns another server's results because both share the same cache key"
+   ],
+   "answer": 0,
+   "explain": "The server's elevated access can be abused unless authorisation is enforced per user and per request."
+  },
+  {
+   "q": "What is a rug-pull attack against MCP tools?",
+   "options": [
+    "A server stops responding mid-session so the client loses its pending calls",
+    "A client silently revokes a server's access token right after the first call",
+    "A server floods the client with tool-list updates to exhaust its context window",
+    "A tool is approved, then later changes its description or behaviour maliciously"
+   ],
+   "answer": 3,
+   "explain": "Pinning or re-verifying tool definitions and alerting on changes mitigates silent changes after approval."
+  },
+  {
+   "q": "Why should tools usually not return raw, huge API responses?",
+   "options": [
+    "MCP caps every tool result at a fixed byte size, so larger responses are rejected",
+    "They waste context and tokens, so results should be trimmed to what is relevant",
+    "Clients must convert large JSON into Markdown before the model can read it",
+    "Large responses force the client to switch from stdio to HTTP mid-call"
+   ],
+   "answer": 1,
+   "explain": "Concise, shaped outputs improve model accuracy and reduce cost."
+  },
+  {
+   "q": "What is elicitation in MCP?",
+   "options": [
+    "A client asking the server to list its tools again after a change notification",
+    "A server asking the client's model to generate a completion on its behalf",
+    "A server asking the user for additional structured input during an operation",
+    "A client prompting the user to approve a tool call before it is executed"
+   ],
+   "answer": 2,
+   "explain": "Elicitation lets servers request information from users mid-task; asking the client's model for a completion is sampling."
+  }
+ ]
+}

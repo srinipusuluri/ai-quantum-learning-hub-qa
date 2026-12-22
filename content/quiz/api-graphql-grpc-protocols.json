@@ -1,0 +1,115 @@
+{
+ "title": "GraphQL, gRPC & API Protocols — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What main problem does GraphQL address compared with typical REST endpoints?",
+   "options": [
+    "Clients request just the fields they need in one call",
+    "It replaces HTTP with a faster binary transport protocol",
+    "It removes the need for any schema on the server side",
+    "It encrypts every payload automatically between services"
+   ],
+   "answer": 0,
+   "explain": "GraphQL lets clients specify the shape of the response, reducing over- and under-fetching."
+  },
+  {
+   "q": "Which gRPC call type lets both client and server send streams of messages independently?",
+   "options": [
+    "Unary request and response",
+    "Server-side streaming",
+    "Bidirectional streaming",
+    "Client-side streaming"
+   ],
+   "answer": 2,
+   "explain": "Bidirectional streaming keeps both directions open so each side can send messages at any time."
+  },
+  {
+   "q": "Why should GraphQL operations use variables rather than string-building values into the query?",
+   "options": [
+    "It lets the server skip schema validation for speed",
+    "It avoids injection and enables reuse and caching",
+    "It forces the operation to run as a mutation instead",
+    "It lets the client bypass the field authorization checks"
+   ],
+   "answer": 1,
+   "explain": "Variables keep data separate from the query document, which is safer and enables caching and persisted queries."
+  },
+  {
+   "q": "Which wire format does gRPC use by default for messages?",
+   "options": [
+    "Plain JSON text",
+    "XML documents",
+    "MessagePack binary",
+    "Protocol Buffers"
+   ],
+   "answer": 3,
+   "explain": "gRPC uses Protocol Buffers, a compact binary format, over HTTP/2."
+  },
+  {
+   "q": "What problem does a DataLoader typically solve in a GraphQL server?",
+   "options": [
+    "Cross-site request forgery against browser sessions",
+    "Client cache invalidation after mutations run",
+    "The N+1 query problem, via batching and caching",
+    "Schema versioning across independent teams"
+   ],
+   "answer": 2,
+   "explain": "DataLoader collects keys within a tick and fetches them in one batch, avoiding one query per item."
+  },
+  {
+   "q": "Where should authorization for GraphQL data be enforced?",
+   "options": [
+    "In resolvers or a layer beneath, near the data",
+    "In the client application before it sends queries",
+    "At the gateway only, by checking the query string",
+    "By hiding sensitive fields from the documentation"
+   ],
+   "answer": 0,
+   "explain": "Because any client can craft any query, access checks must live on the server near data access."
+  },
+  {
+   "q": "Why can a plain browser not call a gRPC service directly?",
+   "options": [
+    "Browsers forbid binary payloads in fetch and XHR requests",
+    "gRPC runs on UDP, which browser JavaScript cannot open",
+    "Browsers strip every custom header from cross-origin POST requests",
+    "Browsers cannot control HTTP/2 framing and trailers as gRPC needs"
+   ],
+   "answer": 3,
+   "explain": "gRPC-Web with a proxy is used to bridge this limitation."
+  },
+  {
+   "q": "Why does gRPC over HTTP/2 often need L7 or client-side load balancing instead of simple connection-level balancing?",
+   "options": [
+    "HTTP/2 does not allow more than one server behind one address",
+    "Long-lived multiplexed connections pin many requests to one backend",
+    "Protobuf messages cannot be routed by IP address at layer four",
+    "gRPC opens a brand new TCP connection for every single request"
+   ],
+   "answer": 1,
+   "explain": "With multiplexing, an L4 balancer distributes connections, not requests, so load can become uneven."
+  },
+  {
+   "q": "An attacker batches hundreds of login attempts into one GraphQL request using aliases. What defence best addresses this?",
+   "options": [
+    "Limit operations per request and cap aliases and query cost",
+    "Disable HTTP keep-alive so each request uses a new connection",
+    "Rate-limit by IP address only, counting HTTP requests",
+    "Return verbose error messages so clients can self-correct"
+   ],
+   "answer": 0,
+   "explain": "Per-request rate limiting misses aliased operations, so limits must count operations or query cost."
+  },
+  {
+   "q": "In a chain of gRPC services, how should a caller's time limit be handled downstream?",
+   "options": [
+    "Each service applies its own fixed timeout, unrelated to the caller",
+    "Drop deadlines downstream and rely on automatic retries",
+    "Propagate the remaining deadline so work stops at expiry",
+    "Reset the deadline to a fresh full value at every hop"
+   ],
+   "answer": 2,
+   "explain": "Deadline propagation prevents wasted work and cascading slowness once the original caller has given up."
+  }
+ ]
+}

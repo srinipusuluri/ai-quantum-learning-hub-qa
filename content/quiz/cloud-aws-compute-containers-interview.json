@@ -1,0 +1,115 @@
+{
+ "title": "AWS Compute & Containers Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What happens to data on an EC2 instance store volume when the instance is stopped?",
+   "options": [
+    "It is lost",
+    "It is kept indefinitely",
+    "It is moved to S3",
+    "It is copied to EBS"
+   ],
+   "answer": 0,
+   "explain": "Instance store is ephemeral and does not persist across stop or termination."
+  },
+  {
+   "q": "What does an Auto Scaling group do?",
+   "options": [
+    "Distributes incoming traffic evenly across the healthy EC2 instances in every AZ",
+    "Maintains and adjusts the number of EC2 instances based on policies and health",
+    "Resizes running EC2 instances to larger types when CPU stays high",
+    "Schedules container tasks onto EC2 hosts based on available resources"
+   ],
+   "answer": 1,
+   "explain": "ASGs launch and terminate instances to meet capacity targets."
+  },
+  {
+   "q": "Which load balancer type suits HTTP path-based routing?",
+   "options": [
+    "Network Load Balancer",
+    "Gateway Load Balancer",
+    "Application Load Balancer",
+    "Classic Load Balancer"
+   ],
+   "answer": 2,
+   "explain": "ALB operates at layer 7 with host and path rules."
+  },
+  {
+   "q": "What is connection draining (deregistration delay)?",
+   "options": [
+    "Closing all open connections as soon as a target fails a health check",
+    "Moving active sessions to a new target so users stay logged in",
+    "Delaying health checks on new targets until their application starts",
+    "Letting in-flight requests finish before a target is deregistered"
+   ],
+   "answer": 3,
+   "explain": "It gives existing connections time to complete during deregistration."
+  },
+  {
+   "q": "What is an ECS task definition?",
+   "options": [
+    "A blueprint describing containers, resources and settings for a task",
+    "A running copy of a container scheduled on an EC2 or Fargate host",
+    "A group of EC2 hosts registered to run containerized workloads",
+    "A rule that keeps a desired number of containers running in a cluster"
+   ],
+   "answer": 0,
+   "explain": "Tasks are instances of a task definition; services keep a desired number running."
+  },
+  {
+   "q": "How should a Lambda function be granted access to other AWS services?",
+   "options": [
+    "Store an IAM user's access keys in encrypted environment variables",
+    "Add a resource-based policy to the function itself",
+    "Use the account root user's credentials from Secrets Manager",
+    "Attach an IAM execution role with the needed permissions"
+   ],
+   "answer": 3,
+   "explain": "The execution role supplies temporary credentials."
+  },
+  {
+   "q": "An EC2 instance in a private subnet cannot reach the internet. What should you check first?",
+   "options": [
+    "Whether an Elastic IP is attached directly to the private instance's network interface",
+    "The route to a NAT gateway in a public subnet, plus security group and NACL rules",
+    "Whether the AMI includes the drivers needed for enhanced networking support",
+    "Whether the instance type supports outbound internet traffic and IPv4 addressing"
+   ],
+   "answer": 1,
+   "explain": "Private subnets need a route to NAT; checks include routes, SGs and NACLs."
+  },
+  {
+   "q": "How does Lambda reserved concurrency protect downstream systems?",
+   "options": [
+    "It keeps instances initialized so cold starts are avoided",
+    "It queues events durably until downstream systems recover",
+    "It caps the maximum concurrent executions of a function",
+    "It raises the memory limit so each invocation finishes faster"
+   ],
+   "answer": 2,
+   "explain": "Capping concurrency limits load on databases or APIs."
+  },
+  {
+   "q": "A pod on EKS cannot pull an image from ECR. What do you check?",
+   "options": [
+    "The pod's CPU and memory limits in the deployment manifest",
+    "The Route 53 private hosted zone attached to the cluster",
+    "The node or pod IAM permissions and network path to ECR",
+    "The cluster's Kubernetes version and the kubelet log level"
+   ],
+   "answer": 2,
+   "explain": "Pulls require ECR authorization and connectivity via NAT or VPC endpoints."
+  },
+  {
+   "q": "How can a Spot interruption be handled gracefully?",
+   "options": [
+    "Watch for the two-minute notice, drain work and use diversified instance pools",
+    "Request a longer interruption notice so each instance can finish all current work",
+    "Run all Spot capacity in one AZ and instance type to simplify recovery",
+    "Turn off checkpointing so restarted jobs begin from a clean state"
+   ],
+   "answer": 0,
+   "explain": "Notices and capacity diversification reduce disruption."
+  }
+ ]
+}

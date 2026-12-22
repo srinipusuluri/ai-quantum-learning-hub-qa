@@ -1,0 +1,115 @@
+{
+ "title": "Datadog Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the Datadog Agent?",
+   "options": [
+    "A browser extension that renders Datadog dashboards on any internal web page",
+    "A hosted service in Datadog's cloud that pulls metrics from your hosts over SSH",
+    "Software on your hosts that collects metrics, logs and traces and forwards them",
+    "A Datadog support engineer assigned to configure integrations for your account"
+   ],
+   "answer": 2,
+   "explain": "The Agent runs on your infrastructure, collecting and forwarding telemetry to the Datadog platform."
+  },
+  {
+   "q": "What does a gauge metric represent?",
+   "options": [
+    "A value at a point in time that can go up or down, such as memory in use",
+    "A running total that only increases, such as the number of requests served",
+    "A count of events that is automatically divided by the flush interval",
+    "A statistical distribution of values, such as request latency percentiles"
+   ],
+   "answer": 0,
+   "explain": "Gauges sample a current value, unlike counters that accumulate."
+  },
+  {
+   "q": "What is DogStatsD used for?",
+   "options": [
+    "Running scheduled API and browser checks from Datadog's managed locations",
+    "Shipping application log files to Datadog with multiline parsing",
+    "Rendering Datadog dashboards as images for public status pages",
+    "Sending custom metrics from application code to the local Agent"
+   ],
+   "answer": 3,
+   "explain": "DogStatsD is the StatsD-compatible server built into the Agent that receives custom metrics from your code, usually over UDP or a Unix socket."
+  },
+  {
+   "q": "Why can high tag cardinality be a problem?",
+   "options": [
+    "Tags with many unique values are dropped by the Agent, so data silently disappears",
+    "Each unique tag combination is a separate custom metric series, raising cost",
+    "High-cardinality tags cannot be used in monitors or in dashboard filters at all",
+    "Each unique tag value forces the Agent to open a new connection to Datadog"
+   ],
+   "answer": 1,
+   "explain": "Tags with many unique values such as user IDs multiply time series and drive custom metric usage."
+  },
+  {
+   "q": "Which Datadog product runs scripted API and browser checks on a schedule from managed locations?",
+   "options": [
+    "Real User Monitoring",
+    "Synthetic Monitoring",
+    "Application Performance Monitoring",
+    "Network Performance Monitoring"
+   ],
+   "answer": 1,
+   "explain": "Synthetic Monitoring simulates API calls and user journeys to catch outages before users do; RUM instead measures real users' sessions."
+  },
+  {
+   "q": "Which are standard monitor alert states?",
+   "options": [
+    "Open, Acknowledged and Resolved",
+    "Healthy, Degraded and Down",
+    "Pending, Firing and Silenced",
+    "OK, Warn, Alert and No Data"
+   ],
+   "answer": 3,
+   "explain": "Monitors move between OK, Warning, Alert and No Data states depending on thresholds and data availability."
+  },
+  {
+   "q": "What does APM provide in Datadog?",
+   "options": [
+    "Distributed tracing and performance data for requests across services",
+    "Host-level CPU, memory and disk graphs collected from the Agent",
+    "Session replays and page load timings from real users' browsers",
+    "Cloud cost and usage reports broken down by team and cloud service account"
+   ],
+   "answer": 0,
+   "explain": "Application Performance Monitoring captures traces and spans to find slow or failing services."
+  },
+  {
+   "q": "What do log exclusion filters on an index do?",
+   "options": [
+    "Delete matching logs from the archive after the retention period ends",
+    "Hide matching logs from users who lack the right role in Log Explorer",
+    "Stop matching logs from being indexed, cutting cost while archives can keep them",
+    "Stop matching logs from leaving the Agent, so they are never sent, stored or billed"
+   ],
+   "answer": 2,
+   "explain": "Exclusion filters control which logs are indexed, helping manage volume and spend."
+  },
+  {
+   "q": "How does Real User Monitoring link to backend APM traces?",
+   "options": [
+    "By matching browser and server log timestamps within a one-second window",
+    "By tagging both with the same host name and container ID automatically",
+    "By sharing the RUM session cookie with every backend service",
+    "By injecting trace headers so frontend requests link to backend traces"
+   ],
+   "answer": 3,
+   "explain": "Trace headers connect a browser request to the backend trace for end-to-end visibility."
+  },
+  {
+   "q": "What is a good way to reduce alert fatigue from a flapping monitor?",
+   "options": [
+    "Use a longer evaluation window or recovery thresholds to ignore brief spikes",
+    "Lower the alert threshold so the monitor fires earlier and more consistently",
+    "Route the alert to a wider channel so more people can triage each flap",
+    "Mute the monitor until the next release and revisit it afterwards"
+   ],
+   "answer": 0,
+   "explain": "Tuning windows, thresholds and recovery conditions stabilizes noisy monitors without losing real signal."
+  }
+ ]
+}

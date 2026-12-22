@@ -1,0 +1,115 @@
+{
+ "title": "AI/ML Engineer Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is data drift in a deployed model?",
+   "options": [
+    "The model's weights slowly changing after deployment",
+    "Live inputs shifting from the training distribution",
+    "A GPU memory error during serving",
+    "Gradual growth in serving latency as traffic increases"
+   ],
+   "answer": 1,
+   "explain": "Drift means live inputs differ from training data, which can quietly degrade performance."
+  },
+  {
+   "q": "What problem do residual connections mainly address in deep networks?",
+   "options": [
+    "Overfitting caused by too many parameters",
+    "Slow tokenisation of long documents",
+    "Poor gradient flow as depth increases",
+    "Class imbalance in the labels"
+   ],
+   "answer": 2,
+   "explain": "Skip connections let gradients pass through layers, making very deep networks trainable."
+  },
+  {
+   "q": "What is the main purpose of holding out a test set?",
+   "options": [
+    "To tune hyperparameters on unseen rows",
+    "To give the model extra data for the final epoch",
+    "To create additional labelled rows",
+    "To estimate performance on unseen data"
+   ],
+   "answer": 3,
+   "explain": "A separate test set prevents tuning decisions from leaking into the final performance estimate."
+  },
+  {
+   "q": "Which situation is classic target leakage?",
+   "options": [
+    "A feature only known after the outcome occurs",
+    "Using one-hot encoding for a high-cardinality category",
+    "Running k-fold cross-validation folds",
+    "Dropping exact duplicate rows early"
+   ],
+   "answer": 0,
+   "explain": "Leaky features contain future information, giving inflated offline scores that fail in production."
+  },
+  {
+   "q": "What is an embedding used for in search?",
+   "options": [
+    "Compressing documents so the index takes less disk space",
+    "Encrypting search queries in transit",
+    "Placing similar meanings near each other as vectors",
+    "Sorting results by publication date"
+   ],
+   "answer": 2,
+   "explain": "Dense vectors enable semantic nearest-neighbour retrieval beyond exact keyword match."
+  },
+  {
+   "q": "Which metrics are more informative than accuracy for a rare fraud class?",
+   "options": [
+    "Row count and file size",
+    "Precision and recall",
+    "Epoch count and batch size",
+    "Training time per step"
+   ],
+   "answer": 1,
+   "explain": "With heavy imbalance accuracy can be high while missing most fraud, so precision, recall and PR curves matter."
+  },
+  {
+   "q": "What does the gradient of softmax cross-entropy with respect to logits simplify to?",
+   "options": [
+    "The softmax probabilities multiplied by the loss value",
+    "The learning rate times the loss",
+    "The inverse of the batch size",
+    "Predicted probabilities minus one-hot labels"
+   ],
+   "answer": 3,
+   "explain": "The gradient is p minus y, which is simple and numerically stable to compute."
+  },
+  {
+   "q": "In a RAG system, what is a trade-off of very large chunks?",
+   "options": [
+    "Retrieval precision improves because each chunk holds more",
+    "Embeddings can no longer be computed",
+    "Context gets less focused and uses more tokens",
+    "Documents can no longer be indexed"
+   ],
+   "answer": 2,
+   "explain": "Large chunks dilute relevance and consume context window, while tiny chunks lose context."
+  },
+  {
+   "q": "How can you evaluate a clustering result without labels?",
+   "options": [
+    "Silhouette-style internal measures plus inspection",
+    "Computing test accuracy against labels",
+    "Comparing cluster sizes to make sure they are all equal",
+    "Checking the size of the saved model"
+   ],
+   "answer": 0,
+   "explain": "Without ground truth you rely on cohesion/separation metrics and business interpretability."
+  },
+  {
+   "q": "Why is prompt injection a risk for an LLM agent with tool access?",
+   "options": [
+    "It lowers accuracy on arithmetic",
+    "It makes the agent's tool calls run much more slowly",
+    "It corrupts the tokenizer vocabulary",
+    "Untrusted text can steer harmful tool calls"
+   ],
+   "answer": 3,
+   "explain": "Mitigate with least-privilege tools, input/output validation, confirmations and isolating untrusted content."
+  }
+ ]
+}

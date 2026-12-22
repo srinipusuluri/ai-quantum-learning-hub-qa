@@ -1,0 +1,115 @@
+{
+ "title": "Generative AI Engineer Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a context window?",
+   "options": [
+    "The maximum tokens a model can handle in one request, input plus output",
+    "The number of earlier chat sessions the model can remember about a user",
+    "The maximum time a single request may run before it is cancelled",
+    "The amount of text the model saw during its pretraining phase"
+   ],
+   "answer": 0,
+   "explain": "The window bounds how much prompt, retrieved context and generated text fit in one call."
+  },
+  {
+   "q": "What is an embedding?",
+   "options": [
+    "A sparse one-hot vector with one slot per vocabulary word",
+    "A compressed copy of the original file used for storage",
+    "A dense vector where similar meanings sit close together",
+    "A reusable prompt template stored for retrieval later on"
+   ],
+   "answer": 2,
+   "explain": "Embeddings map text or other data into a vector space where distance reflects semantic similarity."
+  },
+  {
+   "q": "When is RAG usually preferred over fine-tuning?",
+   "options": [
+    "When you want to change the model's tone and output style",
+    "When knowledge changes often or must be cited",
+    "When the model must reliably learn a new output format",
+    "When latency must be as low as possible on every request"
+   ],
+   "answer": 1,
+   "explain": "RAG injects current, attributable knowledge at query time, whereas fine-tuning bakes in static behaviour."
+  },
+  {
+   "q": "What does LoRA do?",
+   "options": [
+    "Retrains every parameter of the model on the new task data",
+    "Prunes low-importance tokens from prompts to save compute",
+    "Quantises the weights to 4-bit so the model fits in memory",
+    "Trains small low-rank adapters on frozen base weights"
+   ],
+   "answer": 3,
+   "explain": "Low-rank adapters add few trainable parameters, making fine-tuning cheaper and easier to swap."
+  },
+  {
+   "q": "What is the KV cache used for in LLM inference?",
+   "options": [
+    "Storing final answers keyed by the exact text of each query",
+    "Holding retrieved documents so RAG skips the vector search",
+    "Keeping the model's weights in GPU memory between requests",
+    "Storing attention keys and values to avoid recomputation"
+   ],
+   "answer": 3,
+   "explain": "Reusing keys and values speeds up autoregressive decoding at the expense of memory."
+  },
+  {
+   "q": "What is LLM-as-judge?",
+   "options": [
+    "A classifier that blocks unsafe prompts before they reach a model",
+    "Using an LLM to grade outputs, validated against humans",
+    "A model that picks which vendor API each request is routed to",
+    "Asking users to vote on which of two answers they prefer"
+   ],
+   "answer": 1,
+   "explain": "Model-based grading scales evaluation but should be calibrated against human judgment to avoid bias."
+  },
+  {
+   "q": "Which setup best reduces the risk of indirect prompt injection in a retrieval application?",
+   "options": [
+    "Tell the model in the system prompt to ignore any injected text",
+    "Grant the model broad tool access so it can verify sources itself",
+    "Treat retrieved text as untrusted and limit tool permissions",
+    "Retrieve only from websites with high search engine rankings"
+   ],
+   "answer": 2,
+   "explain": "Separating data from instructions and applying least privilege limits what injected text can accomplish."
+  },
+  {
+   "q": "What is HyDE in retrieval?",
+   "options": [
+    "Embedding a hypothetical answer to search for similar real documents",
+    "Hashing documents so that duplicates are removed before indexing",
+    "Splitting documents hierarchically into nested chunks for search",
+    "Expanding the query with synonyms before running keyword search"
+   ],
+   "answer": 0,
+   "explain": "A hypothetical answer often sits closer to relevant passages in embedding space than a short query does."
+  },
+  {
+   "q": "Which architecture type do most modern chat LLMs use?",
+   "options": [
+    "Encoder-only transformers like the original BERT",
+    "Encoder-decoder models that map one sequence to another",
+    "Recurrent networks such as LSTMs without any attention",
+    "Decoder-only transformers that predict the next token"
+   ],
+   "answer": 3,
+   "explain": "Autoregressive decoder-only transformers dominate generative chat models."
+  },
+  {
+   "q": "What is model distillation?",
+   "options": [
+    "Filtering toxic and low-quality text out of the training data",
+    "Training a smaller student model to reproduce a teacher's outputs",
+    "Splitting a large model's layers across several GPUs",
+    "Reducing weight precision to 8-bit integers after training"
+   ],
+   "answer": 1,
+   "explain": "The student learns from the teacher's behaviour, giving lower cost and latency with some quality trade-off."
+  }
+ ]
+}

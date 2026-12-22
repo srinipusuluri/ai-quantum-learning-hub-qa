@@ -1,0 +1,606 @@
+{
+ "title": "Power BI Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is Power BI?",
+   "a": "Power BI is Microsoft's business analytics platform for connecting to data, modelling it and building interactive reports and dashboards. It includes Power BI Desktop, the Power BI service and mobile apps.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Power BI Desktop and the Power BI service?",
+   "a": "Desktop is the free Windows authoring tool for queries, models and reports. The service is the cloud environment for publishing, sharing, scheduling refresh and governing content.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a report and a dashboard in Power BI?",
+   "a": "A report is a multi-page interactive set of visuals built on one semantic model. A dashboard is a single-page canvas of tiles pinned from one or more reports, with limited interactivity.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a semantic model (dataset)?",
+   "a": "It is the data model published to the service, including tables, relationships and measures, that reports connect to. Microsoft renamed datasets to semantic models, so check current documentation for naming.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What data sources can Power BI connect to?",
+   "a": "It connects to files, databases, online services, APIs and more through hundreds of connectors. Examples are Excel, SQL Server, SharePoint, Snowflake and web sources.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Import, DirectQuery and Live Connection?",
+   "a": "Import copies data into the model for fast in-memory queries, DirectQuery sends queries to the source at run time, and Live Connection uses an existing Analysis Services or published semantic model. Each trades freshness, speed and modelling capability.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Power Query?",
+   "a": "Power Query is the ETL experience in Power BI used to connect, clean and shape data before it loads into the model. Steps are recorded and written in the M language.",
+   "topic": "Power Query",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the M language?",
+   "a": "M is the functional language behind Power Query, where each applied step is a line of M code. You can edit it in the Advanced Editor for custom logic.",
+   "topic": "Power Query",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name some common Power Query transformations.",
+   "a": "Removing columns, filtering rows, changing data types, splitting columns, pivoting and unpivoting, merging and appending queries, and replacing values. Each becomes a step in Applied Steps.",
+   "topic": "Power Query",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Merge and Append queries?",
+   "a": "Merge joins two queries side by side on matching columns, like a SQL join. Append stacks rows of one query below another, like UNION.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does query folding matter?",
+   "a": "Folding translates Power Query steps into native source queries so the source does the work. It improves refresh speed and is lost when a non-foldable step is used.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Unpivot do?",
+   "a": "Unpivot turns column headers into attribute-value rows, converting wide tables into a long, tidy format. It is common for month columns or survey data.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a star schema and why is it recommended in Power BI?",
+   "a": "A star schema has a central fact table related to dimension tables. It gives simpler DAX, better compression and faster performance than flat or tangled models.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What are fact and dimension tables?",
+   "a": "Fact tables hold measurable events such as sales with foreign keys, while dimension tables hold descriptive attributes such as product or date. Dimensions filter facts.",
+   "topic": "Data model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What types of relationship cardinality exist?",
+   "a": "One-to-many, one-to-one and many-to-many. One-to-many from dimension to fact is the most common and preferred.",
+   "topic": "Data model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the filter direction of a relationship?",
+   "a": "Single direction means a filter on the one side flows to the many side. Both directions allow filtering both ways but can create ambiguity and slow performance, so use sparingly.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "Why create a dedicated Date table?",
+   "a": "A proper date table with contiguous dates enables time intelligence functions and consistent calendar attributes. It should be marked as the date table and related to fact date columns.",
+   "topic": "Data model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DAX?",
+   "a": "Data Analysis Expressions is the formula language for calculated columns, measures and tables in Power BI. It resembles Excel formulas but works on tables and filter context.",
+   "topic": "DAX",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a measure and a calculated column?",
+   "a": "A calculated column is computed per row at refresh and stored in the model. A measure is computed at query time based on filter context and takes no storage per row.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "Give an example of a simple DAX measure.",
+   "a": "`Total Sales = SUM(Sales[Amount])` is a basic measure that responds to whatever filters apply in the visual. Measures are the usual place for aggregations.",
+   "topic": "DAX",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does CALCULATE do?",
+   "a": "CALCULATE evaluates an expression after modifying the filter context with the filters you supply. It is the most important DAX function, such as `CALCULATE([Total Sales], Product[Color]=\"Red\")`.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between SUM and SUMX?",
+   "a": "SUM adds a single column, while SUMX is an iterator that evaluates an expression row by row over a table and sums the results. Use SUMX for things like `Quantity * Price`.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What does DIVIDE do and why use it?",
+   "a": "`DIVIDE(a, b, alt)` performs division and returns BLANK or an alternative on divide-by-zero. It is safer and cleaner than using `/` with IF.",
+   "topic": "DAX",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quick measure?",
+   "a": "Quick measures are prebuilt DAX patterns, such as running total or year-over-year change, created through a dialog. They help beginners and teach DAX patterns.",
+   "topic": "DAX",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name common Power BI visuals and when to use them.",
+   "a": "Bar and column charts compare categories, line charts show trends, cards show single KPIs, tables and matrices show detail, and maps show geography. Choose by the question being answered.",
+   "topic": "Visuals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a slicer?",
+   "a": "A slicer is an on-canvas filter control letting users select values such as dates or categories. It filters other visuals on the page by default.",
+   "topic": "Visuals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a table and a matrix visual?",
+   "a": "A table shows flat rows and columns, while a matrix supports row and column grouping with expand/collapse and subtotals, like a pivot table.",
+   "topic": "Visuals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do filters work at visual, page and report levels?",
+   "a": "Visual-level filters affect one visual, page-level filters affect all visuals on a page, and report-level filters apply to every page. The Filters pane manages them.",
+   "topic": "Visuals",
+   "level": "Mid"
+  },
+  {
+   "q": "What are drill down and drill through?",
+   "a": "Drill down moves through a hierarchy within a visual, such as year to quarter to month. Drill through navigates to a detail page filtered by the selected item.",
+   "topic": "Visuals",
+   "level": "Mid"
+  },
+  {
+   "q": "What are good report design practices?",
+   "a": "Keep layouts clean with a clear visual hierarchy, consistent colours and fonts, limited visuals per page and meaningful titles. Put key KPIs at top left and avoid clutter.",
+   "topic": "Report design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are bookmarks used for?",
+   "a": "Bookmarks capture a report's state, including filters and visibility, so you can navigate to it with buttons. They enable toggles and storytelling views.",
+   "topic": "Report design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are themes in Power BI?",
+   "a": "Themes are JSON-defined sets of colours and formatting applied across a report for brand consistency. You can import custom themes.",
+   "topic": "Report design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are tooltips and report page tooltips?",
+   "a": "Tooltips show extra details on hover, and report page tooltips use a custom hidden page as the tooltip content. They provide context without cluttering the page.",
+   "topic": "Report design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is row-level security (RLS)?",
+   "a": "RLS restricts which rows of data a user can see by applying DAX filter expressions defined in roles. For example, a sales rep sees only their own region.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set up RLS?",
+   "a": "Define roles with DAX table filters in Desktop, publish, then assign users or groups to the roles in the service. Test with View as role.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between static and dynamic RLS?",
+   "a": "Static RLS hard-codes filter values per role, while dynamic RLS uses `USERPRINCIPALNAME()` with a mapping table to filter by the signed-in user. Dynamic scales better.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a workspace in the Power BI service?",
+   "a": "A workspace is a collaborative container for datasets, reports and dashboards, with roles such as Admin, Member, Contributor and Viewer. It is the main unit for development and sharing.",
+   "topic": "Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Power BI app?",
+   "a": "An app packages content from a workspace into a polished bundle for distribution to a wider audience. Consumers get a curated experience without workspace access.",
+   "topic": "Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is scheduled refresh?",
+   "a": "Scheduled refresh updates an imported semantic model on a configured timetable, subject to licence limits on frequency. It needs credentials and, for on-premises sources, a gateway.",
+   "topic": "Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an on-premises data gateway?",
+   "a": "A gateway is software that securely connects the cloud service to on-premises data sources for refresh and DirectQuery. It can be run in standard or personal mode.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the simplest way to improve model performance?",
+   "a": "Remove unused columns and tables, prefer a star schema, use appropriate data types and reduce column cardinality. A smaller model compresses and queries faster.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between referencing and duplicating a query?",
+   "a": "Duplicate copies the query steps independently, while Reference creates a new query that starts from the output of the original. Reference avoids repeating logic.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "How do parameters help in Power Query?",
+   "a": "Parameters store values such as server names or date ranges that queries use, making them easy to change. They are also used for incremental refresh and deployment across environments.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of a Power Query step breaking breaking on refresh?",
+   "a": "Renamed or removed source columns, changed data types and altered file structures cause errors. Defensive steps and consistent source schemas help.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom function in Power Query?",
+   "a": "A function written in M that takes parameters and returns a value or table, invoked per row or file. It is used for combining many files or calling APIs.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid loading unnecessary queries into the model?",
+   "a": "Disable load on staging queries by unchecking Enable load. They still feed other queries without becoming model tables.",
+   "topic": "Power Query",
+   "level": "Mid"
+  },
+  {
+   "q": "What problem does a many-to-many relationship cause?",
+   "a": "It can produce ambiguous or unexpected totals since neither side has unique keys. A bridge table with two one-to-many relationships is usually cleaner.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between active and inactive relationships?",
+   "a": "Only one active relationship can exist between two tables, and others are inactive. Measures can use an inactive one via `USERELATIONSHIP`.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a role-playing dimension?",
+   "a": "A dimension, such as Date, related to a fact table through multiple columns like order date and ship date. Implement it with one active relationship and USERELATIONSHIP measures, or duplicate the dimension.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a snowflake and star schema in Power BI?",
+   "a": "Snowflake normalises dimensions into further tables, adding relationships and join depth. Flattening dimensions into a star usually simplifies DAX and improves speed.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cross-filter direction risk with bidirectional filtering?",
+   "a": "Bidirectional filters can create ambiguous paths, unexpected results and slower queries. Prefer single direction and use DAX like CROSSFILTER or a bridge for specific needs.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What is filter context and what creates it?",
+   "a": "Filter context is the set of filters applied when a measure evaluates, created by slicers, visuals' rows and columns, report filters and CALCULATE. A measure's result changes per cell because the context differs.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What is row context?",
+   "a": "Row context means evaluating an expression for one row, as in calculated columns and iterators. It does not automatically filter other tables unless converted by CALCULATE (context transition).",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context transition?",
+   "a": "When CALCULATE is used inside row context, it converts the current row's values into filter context. This is why a measure referenced inside an iterator works per row.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do ALL, ALLEXCEPT and REMOVEFILTERS do?",
+   "a": "They remove filters from a table or columns in context, such as for percent-of-total denominators. `REMOVEFILTERS` is clearer in intent than ALL when used as a CALCULATE modifier.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between FILTER and a Boolean filter in CALCULATE?",
+   "a": "Boolean filters like `Product[Color]=\"Red\"` are simple column filters and efficient. `FILTER(table, expr)` iterates a table, allowing complex conditions but with more cost.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are time intelligence functions?",
+   "a": "Functions like `TOTALYTD`, `SAMEPERIODLASTYEAR`, `DATEADD` and `DATESINPERIOD` manipulate date filters for period comparisons. They require a proper marked date table.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use variables (VAR) in DAX?",
+   "a": "Variables store a value once per evaluation, improving readability and performance by avoiding repeated calculation. They are evaluated in the context where defined.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between RELATED and RELATEDTABLE?",
+   "a": "RELATED fetches a value from the one side of a relationship into a many-side row context. RELATEDTABLE returns the related many-side rows for a one-side row.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What does SELECTEDVALUE do?",
+   "a": "It returns the single value of a column in the current filter context, or an alternate if there are zero or multiple values. It is common for dynamic titles and what-if parameters.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calculate a percentage of total?",
+   "a": "Divide a measure by the same measure with filters removed, for example `DIVIDE([Sales], CALCULATE([Sales], REMOVEFILTERS(Product)))`. The denominator ignores the product filter.",
+   "topic": "DAX",
+   "level": "Mid"
+  },
+  {
+   "q": "What is conditional formatting?",
+   "a": "It formats colours, data bars or icons based on rules, field values or measures. It highlights outliers and status in tables, matrices and cards.",
+   "topic": "Visuals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are field parameters?",
+   "a": "Field parameters let users switch the measures or dimensions shown in a visual via a slicer. They create flexible reports without duplicating visuals.",
+   "topic": "Visuals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control visual interactions?",
+   "a": "Use Edit interactions to set whether selecting one visual filters, highlights or does nothing to others. It prevents misleading cross-filtering.",
+   "topic": "Visuals",
+   "level": "Mid"
+  },
+  {
+   "q": "What are custom visuals?",
+   "a": "Custom visuals are extra visual types from AppSource or built with the developer SDK. Governance may restrict their use, so check organisational policy.",
+   "topic": "Visuals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design for different screen sizes?",
+   "a": "Use page size settings, a mobile layout view and consistent grid alignment. Test on target devices since a desktop layout may not suit phones.",
+   "topic": "Report design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a paginated report?",
+   "a": "A paginated report is a pixel-perfect, print-oriented report built in Power BI Report Builder, suited to invoices and long tables. It differs from interactive Power BI reports.",
+   "topic": "Report design",
+   "level": "Mid"
+  },
+  {
+   "q": "How does object-level security differ from RLS?",
+   "a": "OLS hides tables or columns from certain roles, while RLS hides rows. OLS is configured with external tools like Tabular Editor.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are sensitivity labels in Power BI?",
+   "a": "Labels from Microsoft Purview classify content and can enforce protection like encryption that persists on export. They help with governance and compliance.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is incremental refresh?",
+   "a": "Incremental refresh refreshes only recent partitions based on RangeStart and RangeEnd parameters, keeping history unchanged. It shortens refresh times for large tables.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Pro and Premium Per User licences?",
+   "a": "Pro lets users create and share content in shared capacity, while PPU adds Premium features like larger models and more refreshes per user. Check current documentation for pricing and features.",
+   "topic": "Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are deployment pipelines?",
+   "a": "Deployment pipelines move content through Development, Test and Production stages with rules for connections and parameters. They support ALM in the service.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a dataflow differ from a dataset?",
+   "a": "A dataflow holds reusable Power Query transformations stored in cloud storage for multiple models. A dataset (semantic model) is the modelled data with measures used by reports.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a shared versus certified or promoted semantic model?",
+   "a": "Promotion and certification are endorsement labels that mark trusted, reusable models to help discovery. Certified models are designated by authorised reviewers.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use Performance Analyzer?",
+   "a": "It records how long each visual takes to load, split into DAX query, visual display and other time. You can copy the DAX query to analyse in DAX Studio.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes slow DAX measures?",
+   "a": "Heavy iterators over large tables, nested row contexts, high-cardinality columns, bidirectional filters and repeated expression evaluation. Use variables and simplify the model.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are aggregations in Power BI?",
+   "a": "Aggregation tables store pre-summarised data, often in Import mode, so queries hit the small table before falling back to detail. They speed large DirectQuery models.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why reduce the number of visuals per page?",
+   "a": "Each visual runs queries, so many visuals slow page loading. Fewer, purposeful visuals or bookmark-based navigation improves responsiveness.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Microsoft Fabric?",
+   "a": "Fabric is Microsoft's unified analytics platform combining data engineering, warehousing, real-time analytics and Power BI over OneLake. Check current documentation for product details and naming.",
+   "topic": "Fabric",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Power BI Premium and how does Fabric relate?",
+   "a": "Premium provides dedicated capacity for larger models and enterprise features, and capacities are also used to run Fabric workloads. Licensing and SKU names change, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Direct Lake mode?",
+   "a": "Direct Lake lets a semantic model read Delta tables in OneLake directly into memory, combining Import-like speed with fresh data and no scheduled copy. Availability and limits evolve, so check current documentation.",
+   "topic": "Fabric",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the DAX evaluation engine process a query (formula and storage engines)?",
+   "a": "The formula engine handles DAX logic and single-threaded work, while the storage engine (VertiPaq) scans compressed columns and does simple aggregations quickly. Performance tuning aims to push more work to the storage engine.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are calculation groups and why use them?",
+   "a": "Calculation groups apply reusable calculation items, such as YTD or prior year, to any measure, avoiding measure explosion. They are built with Tabular Editor or the modelling view.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement a dynamic RLS with a mapping table securely?",
+   "a": "Create a security table mapping `USERPRINCIPALNAME()` to allowed keys, relate it to the dimension and filter on it. Ensure relationships propagate the filter and security table is hidden and not exposed through bidirectional filters.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between EARLIER and variables for row context?",
+   "a": "EARLIER accesses an outer row context in nested iterations, while variables capture the outer value more readably. Modern DAX prefers VAR.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a measure for rank within a category using RANKX?",
+   "a": "Use `RANKX(ALLSELECTED(Product[Name]), [Sales])` or ALL variants depending on whether slicer filters should apply. The choice of table expression determines which rows are ranked against.",
+   "topic": "DAX",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does VertiPaq compress data?",
+   "a": "VertiPaq stores columns with dictionary, run-length and value encoding, so low-cardinality sorted columns compress best. Reducing cardinality, such as splitting datetime into date and time, shrinks the model.",
+   "topic": "Data model",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are composite models?",
+   "a": "Composite models mix Import and DirectQuery sources, or other models, in one semantic model with storage modes per table. They add flexibility but relationship limitations and performance considerations apply.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a slowly changing dimension in a Power BI model?",
+   "a": "Load a Type 2 dimension with surrogate keys and effective dates, and relate facts through the surrogate key. Handle time-valid lookups in the ETL layer, not in DAX where possible.",
+   "topic": "Data model",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you troubleshoot a failing scheduled refresh?",
+   "a": "Check the refresh history error, credentials, gateway status, source availability, data privacy levels and query timeouts. Then reproduce in Desktop and review recent schema changes.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How do gateway clusters and security considerations work?",
+   "a": "Clusters add gateways for high availability and load balancing, using stored encrypted credentials. Restrict who can use data sources on a gateway and monitor access.",
+   "topic": "Service",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is XMLA endpoint and what does it enable?",
+   "a": "The XMLA endpoint allows external tools to read and write semantic models in Premium or Fabric capacity. It enables tools like Tabular Editor, ALM Toolkit and advanced deployment, subject to licence; check current documentation.",
+   "topic": "Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you govern a large Power BI tenant?",
+   "a": "Use workspace strategies, endorsement, sensitivity labels, tenant settings, usage and activity monitoring, and deployment pipelines. Define ownership and standards for certified models.",
+   "topic": "Service",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you analyse model size and bottlenecks with external tools?",
+   "a": "DAX Studio and VertiPaq Analyzer show column sizes, cardinality and query timings, and Tabular Editor helps with best-practice analysis. Use them to find large columns and slow queries.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does incremental refresh with a real-time DirectQuery partition work?",
+   "a": "Hybrid tables keep historical partitions imported and the latest partition in DirectQuery for near-real-time data. It requires Premium or Fabric capacity; check current documentation.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the effect of DirectQuery on DAX and modelling?",
+   "a": "DAX is translated to source queries, some functions are restricted, and performance depends on the source and its indexing. Reduce complexity and consider aggregations or Import for hot paths.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does OneLake simplify data access for Power BI?",
+   "a": "OneLake is a single logical data lake for Fabric where items store data in open Delta Parquet format and can be shared through shortcuts. This reduces duplication across workloads.",
+   "topic": "Fabric",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design accessible Power BI reports?",
+   "a": "Provide alt text, sufficient colour contrast, logical tab order, titles and not relying on colour alone. Use the accessibility checks and keyboard navigation testing.",
+   "topic": "Report design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you model many-to-many with a bridge table and avoid wrong totals?",
+   "a": "Create a bridge of unique keys with one-to-many relationships to each side, filtering in the intended direction. Check subtotals, since values allocated to multiple members can add to more than the grand total.",
+   "topic": "Data model",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use ISINSCOPE and SELECTEDVALUE to build hierarchy-aware measures?",
+   "a": "ISINSCOPE tests whether a column is the current grouping level in a matrix, letting a measure return different logic per level. It is useful for custom subtotals or showing values only at certain depths.",
+   "topic": "DAX",
+   "level": "Advanced"
+  }
+ ]
+}

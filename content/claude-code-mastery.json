@@ -1,0 +1,606 @@
+{
+ "title": "Claude Code Mastery — 100 Questions",
+ "category": "Claude & Anthropic",
+ "questions": [
+  {
+   "q": "How do you check that Claude Code is installed and working?",
+   "a": "Run `claude --version` to confirm the binary is on your PATH, then run `claude` in a project folder. Use `/doctor` inside a session to diagnose setup problems; check current Anthropic documentation for install methods.",
+   "topic": "Installation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you authenticate Claude Code?",
+   "a": "On first launch it walks you through logging in with a Claude account or configuring an API key or a supported cloud provider. Check current Anthropic documentation for supported plans and methods.",
+   "topic": "Installation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where should you launch `claude` from?",
+   "a": "From the root of the project you want to work on, because the working directory defines what Claude can read and edit by default. Launching from your home directory exposes far more than needed.",
+   "topic": "Installation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between interactive mode and print mode?",
+   "a": "Interactive mode opens a conversational session in the terminal, while print mode (`claude -p \"prompt\"`) runs one prompt, prints the result and exits, which suits scripts.",
+   "topic": "Modes",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you resume a previous conversation?",
+   "a": "Use `claude --continue` for the most recent session or `claude --resume` to pick from past sessions. Context from that conversation is restored.",
+   "topic": "Modes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do the permission modes such as default, accept edits and plan control?",
+   "a": "They set how much Claude can do before asking you: default prompts for most actions, accept-edits auto-approves file edits, and plan mode restricts it to read-only planning. Check current Anthropic documentation for the full list.",
+   "topic": "Modes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you switch permission modes during a session?",
+   "a": "Press the mode-cycle key (commonly Shift+Tab) to rotate between modes shown in the status area. The available modes depend on your version and settings.",
+   "topic": "Modes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kinds of things belong in CLAUDE.md?",
+   "a": "Build and test commands, code style rules, architecture notes, repo conventions and gotchas that Claude cannot infer from the code. Keep it short and actionable.",
+   "topic": "CLAUDE.md",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can CLAUDE.md files be layered?",
+   "a": "User-level memory applies everywhere, a project CLAUDE.md applies to the repo, and nested CLAUDE.md files in subfolders add directory-specific guidance. More specific files supplement the general ones.",
+   "topic": "CLAUDE.md",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pull other files into CLAUDE.md?",
+   "a": "Use import syntax such as `@path/to/file` so shared docs can be included without copy-pasting. Check current Anthropic documentation for exact syntax and limits.",
+   "topic": "CLAUDE.md",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you quickly add a rule to memory during a session?",
+   "a": "Use the memory shortcut or the `/memory` command to edit the relevant memory file, or ask Claude to add the instruction to CLAUDE.md. Review the diff afterwards.",
+   "topic": "CLAUDE.md",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can an overly long CLAUDE.md hurt results?",
+   "a": "It consumes context on every session and buries the important rules among noise, so adherence drops. Prune regularly, link to deeper docs and move task-specific procedures into skills or commands.",
+   "topic": "CLAUDE.md",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens the first time Claude wants to run a shell command?",
+   "a": "It asks you to approve, deny, or allow similar commands going forward. This is the default safety model for actions that can change your system.",
+   "topic": "Permissions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do allow, ask and deny rules differ in settings?",
+   "a": "Allow rules let matching tool calls run without a prompt, ask rules always prompt, and deny rules block them. Deny takes priority, so use it for secrets and dangerous commands.",
+   "topic": "Permissions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a permission rule for a specific command?",
+   "a": "Use a tool-pattern such as `Bash(npm run test:*)` or `Read(./.env)` in the `permissions` section of settings. Check current Anthropic documentation for the matching syntax.",
+   "topic": "Permissions",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are broad Bash allow rules risky?",
+   "a": "Prefix wildcards can allow chained or subtly different commands than intended, so a rule may admit more than you expect. Prefer narrow rules, deny-lists for destructive operations and a sandbox.",
+   "topic": "Permissions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a flag like `--dangerously-skip-permissions` do and when is it acceptable?",
+   "a": "It disables approval prompts so Claude acts without asking. Use only in isolated, disposable environments such as a container with no secrets, never on a machine with valuable data.",
+   "topic": "Permissions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the benefit of starting a task in plan mode?",
+   "a": "Claude researches and proposes a plan without editing files, so you can review and correct the approach before any change. It reduces wasted work on large tasks.",
+   "topic": "Plan mode",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should you review a plan from Claude?",
+   "a": "Check scope, affected files, ordering, test strategy and risks, then edit or reject it. Ask for alternatives if the approach looks heavier than needed.",
+   "topic": "Plan mode",
+   "level": "Mid"
+  },
+  {
+   "q": "Which built-in slash commands should every user know?",
+   "a": "`/help`, `/clear`, `/compact`, `/memory`, `/model`, `/permissions`, `/config` and `/doctor`. The exact set evolves, so check current Anthropic documentation.",
+   "topic": "Slash commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a custom slash command?",
+   "a": "Add a Markdown file to the project's or user's commands folder; the filename becomes the command and the content is the prompt. Arguments can be injected with a placeholder; check current documentation for syntax.",
+   "topic": "Slash commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where do you store commands to share with the team?",
+   "a": "In the project's `.claude/commands` directory committed to version control, so every teammate gets the same commands. Personal ones go in the user-level directory.",
+   "topic": "Slash commands",
+   "level": "Mid"
+  },
+  {
+   "q": "What can you do inside a custom command's frontmatter?",
+   "a": "You can set metadata such as a description, allowed tools, argument hints or model, depending on version. This limits what the command may do. Check current documentation for supported keys.",
+   "topic": "Slash commands",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a hook in Claude Code?",
+   "a": "A user-defined shell command that runs automatically at lifecycle events, such as before or after a tool call. Hooks give deterministic behaviour that prompts alone cannot guarantee.",
+   "topic": "Hooks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which events can hooks attach to?",
+   "a": "Common ones include `PreToolUse`, `PostToolUse`, `UserPromptSubmit`, `Notification`, `Stop` and `SubagentStop`. Check current Anthropic documentation for the current list.",
+   "topic": "Hooks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can a hook block a tool call?",
+   "a": "A `PreToolUse` hook can exit with a blocking status or return structured output denying the call, and its message is fed back to Claude. Exact exit-code semantics are in the current documentation.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "Give a practical use of a PostToolUse hook.",
+   "a": "Run a formatter or linter after every file edit so style is enforced automatically. It keeps diffs clean without relying on Claude to remember.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the security considerations when configuring hooks?",
+   "a": "Hooks run with your user's permissions, so a malicious or buggy project setting could execute arbitrary commands. Review shared settings before trusting a repo and keep hook scripts simple and audited.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a subagent?",
+   "a": "A specialised assistant with its own context window, prompt and tool set that Claude delegates tasks to. It returns a summary to the main session.",
+   "topic": "Subagents",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do subagents help with context management?",
+   "a": "They do noisy work such as searching or reading many files in a separate context and return only the conclusion, keeping the main conversation lean.",
+   "topic": "Subagents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define a custom subagent?",
+   "a": "Create a Markdown file with frontmatter (name, description, allowed tools, optionally model) and a system prompt, in the project or user agents folder. The description guides when Claude delegates to it.",
+   "topic": "Subagents",
+   "level": "Mid"
+  },
+  {
+   "q": "When are subagents a poor choice?",
+   "a": "For small, tightly coupled edits that need shared context, or where coordination overhead and token cost outweigh parallelism. Subagents also cannot see the main conversation unless you pass information.",
+   "topic": "Subagents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you limit a reviewer subagent from changing code?",
+   "a": "Restrict its tools to read-only ones such as Read, Grep and Glob in its definition. Least-privilege tool lists enforce the role technically.",
+   "topic": "Subagents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a skill in Claude Code?",
+   "a": "A folder with a `SKILL.md` and optional scripts or resources that teaches Claude a repeatable task. Claude loads it when the description matches the request.",
+   "topic": "Skills",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do skills differ from slash commands?",
+   "a": "Skills are invoked automatically by Claude based on their description and can bundle files and scripts, whereas slash commands are explicit prompts you trigger by name. Check current documentation, as the two have been converging.",
+   "topic": "Skills",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the skill description field so important?",
+   "a": "It is what Claude reads to decide whether to load the skill, so it must say clearly what the skill does and when to use it. Vague descriptions cause missed or false triggers.",
+   "topic": "Skills",
+   "level": "Mid"
+  },
+  {
+   "q": "What is progressive disclosure in the context of skills?",
+   "a": "Only the short name and description sit in context initially; the full instructions and supporting files load when needed. This lets you have many skills without bloating context.",
+   "topic": "Skills",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an MCP server in Claude Code?",
+   "a": "An external process or service exposing tools, resources or prompts over the Model Context Protocol, which Claude Code can call for things like databases, issue trackers or browsers.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add an MCP server?",
+   "a": "Use `claude mcp add` with a name and the command or URL, or define it in a project `.mcp.json`. Check current Anthropic documentation for transport and scope options.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are MCP scopes?",
+   "a": "Local, project and user scopes determine whether a server config is private to you in one project, shared with the team via `.mcp.json`, or available across all projects.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you see and manage connected MCP servers inside a session?",
+   "a": "Use the `/mcp` command to view status, authenticate and inspect available tools. It is also where you troubleshoot failed connections.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce risk when adding third-party MCP servers?",
+   "a": "Review the source, use minimal-scope credentials, pin versions, allowlist only needed tools in permissions, and treat tool outputs as untrusted since they can carry injection.",
+   "topic": "MCP",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can many MCP tools degrade Claude Code's performance?",
+   "a": "Tool definitions occupy context and a large menu makes tool choice harder. Keep servers focused and enable only the tools you need.",
+   "topic": "MCP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run Claude Code non-interactively in a script?",
+   "a": "Use `claude -p \"prompt\"`, optionally with an output format flag, and read the printed result. Pipe input into it for log or diff analysis.",
+   "topic": "Headless/CI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get machine-readable output from print mode?",
+   "a": "Use the output format option for JSON or streaming JSON so scripts can parse results and metadata. Check current documentation for flag names.",
+   "topic": "Headless/CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What permission setup is appropriate in a CI job?",
+   "a": "Explicitly allow only the tools needed, deny everything else, run in an ephemeral container with scoped credentials and no production secrets. Never rely on interactive prompts in CI.",
+   "topic": "Headless/CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a PR-review automation with Claude Code in CI?",
+   "a": "Trigger on pull request events, check out the diff, run `claude -p` with a review prompt and read-only tools, then post structured comments through the platform API. Limit scope, cap cost and treat PR content as untrusted.",
+   "topic": "Headless/CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you cap spend or turns in an automated run?",
+   "a": "Use options such as a maximum turns limit and budget controls where available, plus job timeouts. Check current documentation for available flags.",
+   "topic": "Headless/CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `/clear` do compared with `/compact`?",
+   "a": "`/clear` wipes the conversation context to start fresh, whereas `/compact` summarises the history to free space while keeping key information.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you see how much context you have used?",
+   "a": "Use the context or status display such as `/context`, to see usage by category. Check current documentation for the command in your version.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you start a new session instead of compacting?",
+   "a": "When switching to an unrelated task, or when the conversation has accumulated wrong turns that bias results. A clean session with a good prompt beats a long messy one.",
+   "topic": "Context",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you point Claude at specific files without it searching?",
+   "a": "Reference them with the `@` file mention in the prompt. This puts the file content in context directly and saves search steps.",
+   "topic": "Context",
+   "level": "Beginner"
+  },
+  {
+   "q": "What habits keep long agentic sessions from degrading?",
+   "a": "Give focused tasks, compact at natural breakpoints, save progress to files or notes, offload research to subagents and keep CLAUDE.md concise. Verify after each milestone.",
+   "topic": "Context",
+   "level": "Advanced"
+  },
+  {
+   "q": "What git tasks can Claude Code do for you?",
+   "a": "Review diffs, write commit messages, create branches, resolve merge conflicts and draft pull request descriptions, running git commands with your approval.",
+   "topic": "Git workflows",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep Claude's work easy to review and undo?",
+   "a": "Work on a feature branch, commit in small steps, and review `git diff` before committing. Checkpoints and version control make reverting simple.",
+   "topic": "Git workflows",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you run parallel Claude sessions on one repo safely?",
+   "a": "Use separate git worktrees so each session has its own working directory and branch, avoiding file clobbering. Merge via normal PRs.",
+   "topic": "Git workflows",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use Claude to resolve a merge conflict responsibly?",
+   "a": "Have it explain each conflicting side, propose a resolution, then run tests and review the resulting diff. Never accept without understanding intent of both branches.",
+   "topic": "Git workflows",
+   "level": "Mid"
+  },
+  {
+   "q": "Why avoid giving Claude unrestricted push or force-push ability?",
+   "a": "A mistaken or injected command could overwrite shared history or publish unreviewed code. Deny `git push --force` in permissions and require human-controlled pushes.",
+   "topic": "Git workflows",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why give Claude a way to run tests?",
+   "a": "A runnable check lets it verify its own work and iterate on failures instead of guessing. Tests turn vague correctness into a feedback loop.",
+   "topic": "Testing loops",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a good test-driven workflow with Claude Code?",
+   "a": "Have Claude write failing tests from the spec, confirm they fail, commit them, then implement until they pass without altering the tests. Review the tests yourself.",
+   "topic": "Testing loops",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop Claude from \"fixing\" a failing test by weakening it?",
+   "a": "State in the prompt and CLAUDE.md that tests must not be modified to pass, review test diffs, and consider a hook or permission that protects test files.",
+   "topic": "Testing loops",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle flaky tests during an agentic loop?",
+   "a": "Tell Claude about known flakes, have it re-run to confirm, and fix root causes separately. Otherwise it may chase failures that are nondeterministic.",
+   "topic": "Testing loops",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a linter, type checker or build step supplement tests?",
+   "a": "They provide fast, objective feedback; wire them into commands or hooks so Claude runs them after edits. Compile errors are especially clear signals.",
+   "topic": "Testing loops",
+   "level": "Mid"
+  },
+  {
+   "q": "What does IDE integration add to Claude Code?",
+   "a": "It shares open files, selection and diagnostics with the session and shows diffs in the editor. Check current Anthropic documentation for supported IDEs.",
+   "topic": "IDE integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do IDE diagnostics help the loop?",
+   "a": "Compiler and linter errors from the editor are visible to Claude, so it can fix issues without you pasting them. Use them as an automatic feedback channel.",
+   "topic": "IDE integration",
+   "level": "Mid"
+  },
+  {
+   "q": "Which files should Claude Code be told never to read?",
+   "a": "Secrets such as `.env`, private keys and credential files. Add deny rules like `Read(./.env)` in settings rather than relying on a prompt.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the threat from untrusted repositories?",
+   "a": "A cloned repo can contain malicious CLAUDE.md, hooks, MCP configs or prompt-injected comments. Trust prompts and manual review before running in unfamiliar code are essential.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How does sandboxing help?",
+   "a": "OS-level isolation restricts filesystem and network access for commands Claude runs, limiting damage if it is tricked. Check current Anthropic documentation for sandbox options.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you defend an agentic coding session against prompt injection in fetched web content?",
+   "a": "Limit network and fetch tools, keep sensitive credentials unavailable, require approval for outbound actions, and review what content is pulled in. Assume instructions inside data may be hostile.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What logging or audit approach suits enterprise use of Claude Code?",
+   "a": "Capture session telemetry, tool-use events and hook logs centrally, enforce managed policies, and review for policy violations. Check current documentation for enterprise features.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which settings file is meant to be shared with the team?",
+   "a": "`.claude/settings.json` committed to the repo. Personal overrides go in `.claude/settings.local.json`, which is normally git-ignored.",
+   "topic": "Team settings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the settings precedence from enterprise down to local?",
+   "a": "Managed enterprise policies take highest precedence, then command-line flags, then local project, shared project and user settings. Check current documentation for exact order.",
+   "topic": "Team settings",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you commit to a repo to onboard teammates to Claude Code?",
+   "a": "CLAUDE.md, shared settings with permission rules, custom commands, subagents and `.mcp.json`. New developers then get the same behaviour automatically.",
+   "topic": "Team settings",
+   "level": "Mid"
+  },
+  {
+   "q": "How can an organisation enforce policies that users cannot override?",
+   "a": "Use managed settings deployed to a system location that take precedence over user and project settings. This is how you enforce deny rules or disable features.",
+   "topic": "Team settings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the first thing to try when Claude Code behaves strangely?",
+   "a": "Run `/doctor` to diagnose installation and configuration issues, and check the version. Then try a fresh session.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Claude keeps ignoring a CLAUDE.md rule. What do you check?",
+   "a": "Confirm the file is loaded (via `/memory`), the rule is clear and not contradicted elsewhere, and that CLAUDE.md is not bloated. Move critical rules to hooks or permissions for enforcement.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "An MCP server shows as failed. What are likely causes?",
+   "a": "Wrong command or path, missing dependencies or environment variables, auth not completed, or a crash on startup. Run the command manually and review `/mcp` and debug logs.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a hook that is not firing?",
+   "a": "Check the matcher against the tool name, validate the JSON in settings, confirm the script is executable and test it manually. Debug output can show which hooks were registered.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose a session that burns through usage unusually fast?",
+   "a": "Check context size, large file reads, runaway loops, many MCP tool definitions or repeated subagent calls. Use status and cost views, compact earlier, and scope tasks tightly.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes a good first prompt for a coding task?",
+   "a": "State the goal, relevant files, constraints and how success is verified, for example which test must pass. Specific prompts need fewer correction rounds.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use Escape to interrupt Claude rather than waiting?",
+   "a": "If it heads in a wrong direction, interrupting early saves time and tokens, and you can steer with a follow-up. The context so far is preserved.",
+   "topic": "Prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you let Claude think harder about a hard problem?",
+   "a": "Ask for deeper reasoning using supported thinking keywords or settings, or choose a more capable model. Check current documentation for the exact mechanism.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `/model` command let you do?",
+   "a": "Switch the model used in the session, for example a stronger one for planning and a faster one for edits. Available models depend on your plan; check current documentation.",
+   "topic": "Prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a safe default workflow for a new feature?",
+   "a": "Explore and plan first, implement on a branch, run tests, review the diff, then commit. Repeat in small increments.",
+   "topic": "Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you give Claude an image such as a design mockup?",
+   "a": "Paste or drag the image into the prompt, or reference a file path, and ask it to implement or compare. It works best with a way to screenshot and check the result.",
+   "topic": "Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can Claude Code help with onboarding to an unfamiliar codebase?",
+   "a": "Ask it to map the architecture, trace a request path and explain conventions, with file references. Verify claims by opening the cited files.",
+   "topic": "Workflow",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a large refactor across many files?",
+   "a": "Plan first, split into independent chunks, commit each step, run tests continuously, and consider subagents or parallel worktrees. Avoid one giant unreviewable diff.",
+   "topic": "Workflow",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you structure a codemod-style migration with Claude Code?",
+   "a": "Have Claude write a deterministic script for the transformation, run it, then use Claude for the exceptions and for verifying with tests. Scripts are repeatable and cheaper than per-file edits.",
+   "topic": "Workflow",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you see what a session is costing?",
+   "a": "Use the cost or usage command such as `/cost` or the status line. Subscription plans may show usage differently; check current documentation.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name ways to reduce Claude Code usage cost.",
+   "a": "Keep context small, use `/compact` and `/clear`, use cheaper models for simple tasks, delegate searching to subagents, and avoid reading huge files unnecessarily.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the status line feature?",
+   "a": "A customisable line showing information such as model, directory, git branch or context use, driven by a script you configure. It gives continuous situational awareness.",
+   "topic": "Status line",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are checkpoints or rewind in Claude Code?",
+   "a": "A way to restore code and conversation to an earlier point in the session after a bad change. It does not replace git for changes made outside Claude's file tools.",
+   "topic": "Checkpoints",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you roll out a standard Claude Code config across hundreds of repositories?",
+   "a": "Create a template repo or shared plugin containing settings, commands and skills, distribute via managed settings or plugin marketplace, and version it. Allow local overrides but enforce deny rules centrally.",
+   "topic": "Settings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Claude Code plugin?",
+   "a": "A shareable bundle that can include commands, subagents, skills, hooks and MCP servers installed together. Check current Anthropic documentation for plugin management.",
+   "topic": "Plugins",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a long-running command like a dev server in a session?",
+   "a": "Run it as a background task so Claude can continue and read its output later, rather than blocking the session. Check current documentation for background task controls.",
+   "topic": "Background",
+   "level": "Mid"
+  },
+  {
+   "q": "Should you always use the strongest model in Claude Code?",
+   "a": "No. Stronger models cost more and are slower, so use them for planning and hard debugging while smaller ones suit routine edits. Check current documentation for available models.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate whether a Claude Code workflow is actually improving team productivity?",
+   "a": "Measure objective outcomes such as PR cycle time, defect rates, test pass rate and review effort against a baseline, plus developer feedback. Beware acceptance rate as a vanity metric.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you review AI-written code differently from human code?",
+   "a": "Check for plausible but wrong logic, invented APIs, missed edge cases and over-engineering, and run it. Require tests and read the whole diff, not only highlights.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you do if an edit applies to the wrong file or place?",
+   "a": "Interrupt, undo via rewind or git, and restate the target with explicit paths and context. Commit before big changes to make recovery easy.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make Claude Code behaviour reproducible for a CI task?",
+   "a": "Pin the CLI version and model, keep a fixed prompt and settings in the repo, restrict tools, and record outputs. Remember outputs remain nondeterministic, so verify with tests.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "AWS Data & Analytics Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "What is a data lake and why is S3 commonly used as its foundation?",
+   "a": "A data lake stores raw and curated data of any format at scale for many analytics tools. S3 offers durable, cheap, decoupled storage with broad integration across Athena, Glue, EMR, Redshift and others. Storage and compute scale independently.",
+   "topic": "S3 Data Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a data lake and a data warehouse?",
+   "a": "A warehouse stores structured, modeled data optimized for SQL analytics with schema-on-write. A lake stores raw, semi-structured and unstructured data with schema-on-read. Many architectures combine both, such as Redshift Spectrum over S3.",
+   "topic": "S3 Data Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the common zones or layers in an S3 data lake?",
+   "a": "Typically raw (landing), cleansed or curated, and consumption layers, sometimes called bronze, silver and gold. Each layer improves quality and structure and has its own access controls. Keeping raw data immutable allows reprocessing.",
+   "topic": "S3 Data Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are columnar formats like Parquet preferred for analytics?",
+   "a": "Columnar formats let engines read only the needed columns and compress well, reducing I/O and scanned bytes. They also store schema and statistics for predicate pushdown. This lowers cost and speeds up Athena, Redshift Spectrum and EMR queries.",
+   "topic": "S3 Data Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is partitioning in S3 data lakes?",
+   "a": "Partitioning organizes data into key prefixes such as year/month/day so queries can skip irrelevant data (partition pruning). Choose partition columns that are commonly filtered and have moderate cardinality. Too many tiny partitions hurts performance.",
+   "topic": "S3 Data Lake",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Glue?",
+   "a": "Glue is a serverless data integration service with ETL jobs on Spark or Python, a crawler-populated Data Catalog, workflows and a visual studio. It prepares data for analytics and moves it between stores. You pay for the compute used by jobs, so check current AWS pricing.",
+   "topic": "Glue",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Glue Data Catalog?",
+   "a": "A central metadata repository of databases, tables and schemas that is compatible with the Hive metastore. Athena, EMR, Redshift Spectrum and Glue jobs use it to find and interpret data in S3. Crawlers can populate it automatically.",
+   "topic": "Glue",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a Glue crawler do?",
+   "a": "It scans a data store, infers schema and partitions, and creates or updates tables in the Data Catalog. It can run on a schedule. For stable schemas, many teams define tables explicitly instead to avoid surprises.",
+   "topic": "Glue",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Amazon Athena?",
+   "a": "A serverless interactive query service that runs standard SQL directly on data in S3 using the Glue Data Catalog. You are charged by data scanned, so format and partitioning matter. It suits ad hoc analysis and log queries.",
+   "topic": "Athena",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce Athena query cost?",
+   "a": "Convert data to compressed Parquet or ORC, partition on commonly filtered columns, select only needed columns, and compact small files. Use partition projection or bucketing where suitable. Workgroups can enforce per-query data scan limits.",
+   "topic": "Athena",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon Redshift?",
+   "a": "A managed columnar data warehouse using massively parallel processing for complex analytic SQL. It comes as provisioned clusters or Serverless. It integrates with S3 through COPY, UNLOAD and Spectrum.",
+   "topic": "Redshift",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are distribution styles and sort keys in Redshift?",
+   "a": "Distribution style (KEY, EVEN, ALL, AUTO) decides how rows spread across nodes, affecting join data movement. Sort keys order data on disk so range filters can skip blocks. Good choices reduce shuffling and I/O.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you load data into Redshift efficiently?",
+   "a": "Use the COPY command from S3 with multiple files of similar size so slices load in parallel, preferably compressed. Avoid many single-row INSERTs. Zero-ETL integrations and streaming ingestion are options for continuous loads.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Redshift Spectrum?",
+   "a": "It lets Redshift query data in S3 without loading it, using external tables in the Data Catalog and a separate fleet of Spectrum compute. It extends the warehouse to the data lake. Performance is best with partitioned columnar data.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon EMR and when would you use it over Glue?",
+   "a": "EMR runs managed big data frameworks such as Spark, Hive, Presto and HBase on EC2, EKS or Serverless. Use it when you need framework control, custom libraries or long-running clusters. Glue is simpler for serverless ETL with less tuning.",
+   "topic": "EMR",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the EMR node types?",
+   "a": "The primary node coordinates the cluster, core nodes run tasks and store HDFS data, and task nodes run tasks only with no HDFS. Task nodes are good candidates for Spot Instances. Losing core nodes risks data loss on HDFS.",
+   "topic": "EMR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main Kinesis services?",
+   "a": "Kinesis Data Streams ingests real-time data in shards with replay, Data Firehose delivers streams to destinations such as S3, Redshift or OpenSearch, and Managed Service for Apache Flink processes streams with SQL or Flink. Kinesis Video Streams handles video. Check current names in AWS documentation.",
+   "topic": "Kinesis",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Kinesis Data Streams and Firehose?",
+   "a": "Data Streams is a low-level stream you build consumers for, offering retention and replay. Firehose is a fully managed delivery service that buffers and loads data to destinations with optional transformation, with no consumer code. Firehose is near-real-time rather than real-time.",
+   "topic": "Kinesis",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a shard and how is its capacity defined?",
+   "a": "A shard is the unit of throughput in provisioned Data Streams, with fixed read and write limits. Total capacity scales by adding shards, and the partition key determines which shard receives a record. Check current AWS documentation for exact limits, or use on-demand mode.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon MSK?",
+   "a": "Managed Streaming for Apache Kafka runs Kafka clusters with AWS handling provisioning, patching and recovery. You keep the Kafka APIs and ecosystem. It suits teams with existing Kafka workloads.",
+   "topic": "MSK",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does AWS Lake Formation provide?",
+   "a": "Centralized governance for the data lake: fine-grained permissions at database, table, column and row level on Glue Catalog data, plus simplified lake setup. Permissions are enforced for integrated engines like Athena and Redshift Spectrum. It simplifies cross-account sharing.",
+   "topic": "Lake Formation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Amazon QuickSight?",
+   "a": "A serverless BI service for dashboards and visualization with the SPICE in-memory engine and ML-powered insights. It connects to Athena, Redshift, RDS, S3 and more. It supports embedding dashboards into applications.",
+   "topic": "QuickSight",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Amazon OpenSearch Service used for?",
+   "a": "Search, log analytics and observability on managed OpenSearch clusters or serverless collections. It indexes JSON documents for full-text search and aggregation. Common uses include application logs and site search.",
+   "topic": "OpenSearch",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is change data capture?",
+   "a": "Change data capture records inserts, updates and deletes from a source database and streams them to a target. It keeps analytics systems nearly in sync without repeated full loads. On AWS, DMS is a common way to implement it.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between batch and streaming processing?",
+   "a": "Batch processes bounded data sets on a schedule with high throughput, while streaming processes unbounded data continuously with low latency. Streaming adds complexity around ordering, late data and state. Choose by latency requirements.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does AWS Data Pipeline, Step Functions and MWAA offer for orchestration?",
+   "a": "Step Functions orchestrates serverless workflows with state machines, MWAA runs managed Apache Airflow for complex DAGs, and Glue workflows chain Glue jobs. Data Pipeline is a legacy service. Choose based on complexity and existing skills.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is S3 versioning and why is it useful for data lakes?",
+   "a": "Versioning keeps multiple versions of an object, protecting against accidental overwrite or deletion. It supports recovery and auditing. Lifecycle rules should expire noncurrent versions to control cost.",
+   "topic": "S3",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the small files problem?",
+   "a": "Huge numbers of tiny files make query engines spend more time on listing and opening files than reading data, slowing Spark, Athena and EMR. Compact files into larger ones, often in the range of hundreds of MB. Tune producers or run compaction jobs.",
+   "topic": "S3",
+   "level": "Mid"
+  },
+  {
+   "q": "How does data move from DynamoDB into analytics systems?",
+   "a": "Options include DynamoDB export to S3, streams with Lambda or Kinesis, and zero-ETL integrations with Redshift or OpenSearch. Avoid running heavy scans on the table. Pick based on freshness needs.",
+   "topic": "DynamoDB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data quality and how can you enforce it in AWS pipelines?",
+   "a": "Data quality means accuracy, completeness, consistency and timeliness. Use Glue Data Quality rules, Deequ, schema validation and alerts, and quarantine bad records. Fail or flag pipelines when thresholds are breached.",
+   "topic": "Data Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure data in an S3 data lake?",
+   "a": "Encrypt with KMS, block public access, use bucket policies and Lake Formation permissions, enable access logging and CloudTrail data events, and use VPC endpoints. Use Macie to discover sensitive data. Apply least privilege per consumer.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common cost drivers in an analytics platform on AWS?",
+   "a": "Data scanned by Athena, Redshift cluster hours, EMR and Glue compute, S3 storage and requests, and data transfer. Streaming shards or provisioned capacity can idle expensively. Monitor with tags and budgets.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Hive-style partitions?",
+   "a": "They are S3 prefixes like year=2025/month=06/ that encode partition keys in the path so engines discover and prune partitions automatically. They are compatible with Glue Catalog and Athena. New partitions must be registered through crawlers, MSCK REPAIR or partition projection.",
+   "topic": "Catalog",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are DynamicFrames in Glue?",
+   "a": "A Glue abstraction similar to Spark DataFrames that is schema-flexible, tolerating inconsistent records with choice types. You can convert to and from Spark DataFrames. They help with messy data.",
+   "topic": "Glue",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Redshift Serverless and when is it useful?",
+   "a": "It runs warehouse workloads without managing clusters, scaling compute automatically and billing for use. It suits variable or unpredictable workloads. For steady heavy usage, provisioned with reservations may be cheaper, so check current AWS pricing.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CTAS query?",
+   "a": "CREATE TABLE AS SELECT writes query results as a new table, optionally in Parquet with partitions and bucketing. It is commonly used to convert raw data to optimized formats. It can also compact small files.",
+   "topic": "Athena",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between QuickSight and building dashboards on OpenSearch Dashboards?",
+   "a": "QuickSight is for business analytics over structured data with SPICE and sharing. OpenSearch Dashboards suits log, metrics and search exploration on indexed data. Pick by data type and audience.",
+   "topic": "BI",
+   "level": "Mid"
+  },
+  {
+   "q": "Athena queries on a table with 100,000 partitions are slow at planning. What do you do?",
+   "a": "Use partition projection to compute partitions from configuration instead of fetching them from the catalog, or reduce partition granularity. Also ensure queries filter on partition columns. Compact data in each partition.",
+   "topic": "Athena",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you query CloudTrail or ALB logs cost-effectively with Athena?",
+   "a": "Create tables with partition projection by date, use the provided table definitions, and convert older logs to compressed Parquet via a scheduled CTAS or Glue job. Restrict queries by date partition. Consider CloudTrail Lake as an alternative.",
+   "topic": "Athena",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Athena handle schema evolution in Parquet versus CSV?",
+   "a": "Parquet and ORC are self-describing and can resolve columns by name, so adding columns is usually safe. CSV is positional so changes can break tables. Set the table property for how columns map, and test changes.",
+   "topic": "Athena",
+   "level": "Mid"
+  },
+  {
+   "q": "A Glue Spark job runs out of memory. How do you troubleshoot?",
+   "a": "Check for data skew, large shuffles or collecting data to the driver, then increase worker type or number, or tune partitions. Use the Spark UI and job metrics in CloudWatch. Pushing predicates down and processing in smaller batches helps.",
+   "topic": "Glue",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Glue job bookmarks?",
+   "a": "Bookmarks track data already processed so reruns handle only new data, enabling incremental ETL. They work for supported sources like S3 and JDBC with keys. They can be tricky with changing data, so test reprocessing scenarios.",
+   "topic": "Glue",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Glue over EMR for ETL?",
+   "a": "Glue is serverless with minimal operations and good for scheduled ETL with the Data Catalog. EMR gives more control over versions and tuning, supports long-running clusters and Spot pricing at scale. Choose EMR for heavy or specialized workloads.",
+   "topic": "Glue",
+   "level": "Mid"
+  },
+  {
+   "q": "A Redshift query is slow. How do you diagnose it?",
+   "a": "Check the query plan with EXPLAIN and system tables for data redistribution, large scans or disk spill, and review distribution and sort keys, table statistics and WLM queues. Run ANALYZE and VACUUM as needed. Consider materialized views or concurrency scaling.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose distribution keys for a fact table joined to several dimensions?",
+   "a": "Use a KEY distribution on the join column of the largest dimension to co-locate rows, and ALL for small dimension tables. Avoid keys with skew. AUTO is a safe default when unsure.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "What are materialized views and when are they useful in Redshift?",
+   "a": "They store precomputed query results that can be refreshed incrementally, speeding repetitive dashboards and aggregations. Auto refresh and automatic query rewriting can use them transparently. Weigh refresh cost against query savings.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Redshift RA3 and managed storage change cluster sizing?",
+   "a": "RA3 separates compute from storage, with data in managed storage cached on local SSD, so you size compute independently of data volume. This avoids over-provisioning nodes just for disk. Check current AWS documentation for node types.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you share data between Redshift clusters or accounts without copying?",
+   "a": "Use data sharing, which lets consumer clusters query live data from a producer with no copy or ETL. Access is governed by permissions and, across accounts, authorization. It supports workload isolation.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce EMR costs for batch Spark jobs?",
+   "a": "Use Spot for task nodes with instance fleets, auto-terminate transient clusters, use managed scaling, and store data in S3 rather than HDFS. Right-size executors and use Graviton. Consider EMR Serverless for spiky jobs.",
+   "topic": "EMR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is EMRFS and what consistency or performance concerns exist with S3 as storage?",
+   "a": "EMRFS lets Hadoop applications read and write S3 as a file system. S3 is now strongly consistent, but rename operations are copy and delete, so use output committers designed for S3. Large listing and small files affect performance.",
+   "topic": "EMR",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your Kinesis Data Streams consumer lags behind. What are the causes and fixes?",
+   "a": "Causes include insufficient shards, slow consumer processing, hot shards from skewed partition keys, or shared read limits among many consumers. Fix with more shards or on-demand mode, enhanced fan-out, parallelization factor for Lambda and better key distribution. Monitor iterator age.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle duplicate records in a Kinesis pipeline?",
+   "a": "Producers may retry and consumers may reprocess, so delivery is at least once. Make consumers idempotent using unique record IDs and deduplication in the sink, or upserts. Exactly-once effects are achieved at the application level.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you pick Kinesis Data Streams over SQS?",
+   "a": "Kinesis offers ordered, replayable streams with multiple independent consumers over a retention window and high throughput. SQS is a simpler work queue where messages are deleted after processing. Choose Kinesis for analytics and event streams and SQS for task distribution.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Firehose buffering affect latency and file size, and how would you tune it?",
+   "a": "Firehose delivers when either buffer size or interval is reached, so smaller buffers give lower latency but more small files. Larger buffers produce efficient files but add delay. Use dynamic partitioning and Parquet conversion to prepare data for Athena.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between MSK and Kinesis?",
+   "a": "MSK suits teams with Kafka expertise, existing clients, longer retention and ecosystem like Kafka Connect, at higher operational responsibility. Kinesis is simpler and deeply integrated with AWS services. Cost and portability also matter.",
+   "topic": "MSK",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you share a curated table with another AWS account using Lake Formation?",
+   "a": "Grant table or column permissions to the external account, which accepts the share through RAM and creates a resource link in its catalog. The consumer can then query with Athena or other engines. Lake Formation tags support scalable policies.",
+   "topic": "Lake Formation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you restrict analysts to non-sensitive columns and rows?",
+   "a": "Use Lake Formation column-level permissions or data filters with row filters, and tag-based access control (LF-tags) for scale. Enforcement works with integrated engines using Lake Formation credential vending. Verify that direct S3 access is blocked.",
+   "topic": "Lake Formation",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use SPICE versus direct query in QuickSight?",
+   "a": "SPICE caches data in memory for fast dashboards and offloads source load, with scheduled refresh. Direct query shows current data but depends on source performance and cost. Use SPICE for most dashboards unless data must be real-time.",
+   "topic": "QuickSight",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design OpenSearch indices for time-series log data?",
+   "a": "Use time-based indices or data streams with rollover and index lifecycle policies, hot-warm tiers and appropriate shard sizing. Avoid too many small shards. Set mappings to limit field explosion.",
+   "topic": "OpenSearch",
+   "level": "Mid"
+  },
+  {
+   "q": "Your OpenSearch cluster goes red or has high JVM pressure. What do you check?",
+   "a": "Look at unassigned shards, disk watermarks, shard counts per node, heavy queries and mapping explosions. Scale nodes, reduce shard count and add lifecycle management. Review CloudWatch metrics for the domain.",
+   "topic": "OpenSearch",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an incremental load from an RDS database to a data lake?",
+   "a": "Use DMS with CDC to land changes in S3, then merge into table formats such as Iceberg or Hudi via Glue or EMR to apply upserts and deletes. Zero-ETL integrations are an option for Redshift. Handle schema changes and ordering.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are open table formats like Apache Iceberg and why use them on S3?",
+   "a": "They add ACID transactions, schema evolution, time travel and efficient upserts on top of files in S3. Athena, Glue, EMR and Redshift support Iceberg, and S3 Tables offers managed Iceberg storage, so check current AWS documentation. They solve problems with plain Parquet directories.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle late-arriving data in a streaming pipeline?",
+   "a": "Use event-time windows with watermarks and allowed lateness in Flink or Spark Structured Streaming, and write corrections or reprocess the affected partitions. Keep raw data for backfills. Define business tolerance for lateness.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a pipeline that ingests files dropped in S3 and loads them to Redshift?",
+   "a": "Use S3 event notifications to trigger a Step Functions workflow or Lambda, validate files, then run COPY via the Redshift Data API. Track processed files for idempotency and send failures to a DLQ. Alternatively use Redshift auto-copy.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make a data pipeline idempotent and safe to rerun?",
+   "a": "Write to deterministic output locations or use overwrite by partition, use upserts with unique keys, and track state with bookmarks or manifests. Avoid appending without dedup. Test reruns and backfills.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you cut a large Athena and S3 bill by 70 percent?",
+   "a": "Convert to partitioned compressed Parquet, compact small files, remove unused data with lifecycle rules, limit scans through workgroup controls, and cache repeated queries or use materialized results. Measure scanned bytes before and after.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "When is Redshift cheaper than Athena and vice versa?",
+   "a": "Athena fits sporadic ad hoc queries because you pay per scan with no idle cost. Redshift is more economical for heavy, frequent or concurrent workloads and complex joins with predictable usage. Compare actual scan volume and usage patterns, and check current AWS pricing.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle PII in a data lake to comply with privacy regulations like GDPR?",
+   "a": "Discover PII with Macie, minimize and tokenize or mask it, restrict access with Lake Formation, encrypt with KMS, and design for deletion by using table formats supporting row-level deletes. Keep audit logs. Track data lineage so you know where PII lives.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement data lineage and discovery?",
+   "a": "Use the Glue Data Catalog and Amazon DataZone or SageMaker Catalog, check current AWS documentation for naming, plus OpenLineage-compatible tooling to capture flows. Add business metadata and ownership. Governance makes datasets findable and trustworthy.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a near-real-time analytics platform for clickstream data at 100k events per second.",
+   "a": "Ingest with Kinesis Data Streams or MSK, process with Flink for sessionization, write raw and curated Parquet or Iceberg to S3 through Firehose or Flink, and serve with Athena or Redshift streaming ingestion and QuickSight. Partition on event time and plan for hot keys. Add DLQs and monitoring on lag.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare lakehouse on S3 with Iceberg versus a Redshift-centric warehouse for a new enterprise platform.",
+   "a": "Lakehouse gives open formats, engine choice and cheap storage, but demands more governance and tuning. Redshift gives high-concurrency, optimized SQL performance and simpler operations but couples you more to the engine. Many use both, with Redshift Spectrum or Iceberg tables shared across engines.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-account data mesh on AWS?",
+   "a": "Domain accounts own and publish data products to the catalog, with a central governance account using Lake Formation or DataZone for discovery and access. Share via cross-account Lake Formation grants and standardize contracts, quality and tagging. Federated governance avoids a central bottleneck.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "A dashboard workload of hundreds of concurrent users is causing queueing in Redshift. How do you scale?",
+   "a": "Enable concurrency scaling and WLM or automatic WLM queues with priorities, use materialized views and result caching, or isolate workloads with data sharing across clusters or Serverless. Review heavy queries. Balance cost versus performance.",
+   "topic": "Redshift",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you migrate a 200 TB Teradata or Oracle warehouse to Redshift?",
+   "a": "Assess with schema conversion tooling, migrate schema, move bulk data via the transfer appliances or Direct Connect to S3 then COPY, and use DMS CDC for ongoing sync. Redesign distribution and sort keys rather than copying old tuning. Validate results with parallel runs before cutover.",
+   "topic": "Redshift",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain data skew in Spark and how you would fix it on EMR or Glue.",
+   "a": "Skew means a few keys hold most rows so some tasks run far longer. Fix with salting keys, broadcast joins for small tables, adaptive query execution and repartitioning. Identify skew in the Spark UI by comparing task durations.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design exactly-once processing from Kinesis to S3 and a database.",
+   "a": "True exactly-once across systems is achieved through at-least-once delivery plus idempotent or transactional writes. Use Flink checkpointing with two-phase commit sinks or write with deterministic keys and upserts. Keep offsets and outputs consistent.",
+   "topic": "Kinesis",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use enhanced fan-out and what are its trade-offs?",
+   "a": "Enhanced fan-out gives each registered consumer dedicated read throughput per shard with push-based low latency, avoiding sharing limits. It costs more per consumer and shard-hour, so check current AWS pricing. Use it when many consumers need low latency.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you size and operate an MSK cluster for high throughput, and handle a broker failure?",
+   "a": "Size brokers and storage by throughput, partition counts and retention, spread across three AZs with replication factor 3 and min.insync.replicas 2. Monitor under-replicated partitions and disk. MSK replaces failed brokers, and producers should use acks=all.",
+   "topic": "MSK",
+   "level": "Advanced"
+  },
+  {
+   "q": "Lake Formation permissions and IAM/S3 permissions both exist. How do they interact and what are the common pitfalls?",
+   "a": "When Lake Formation governs a location, engines use Lake Formation credential vending, and direct S3 access via IAM could bypass controls if not blocked. Mixed models and default IAMAllowedPrincipals settings are common causes of unexpected access or denials. Audit and migrate databases deliberately.",
+   "topic": "Lake Formation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design right-to-be-forgotten deletion in an immutable data lake with backups?",
+   "a": "Maintain a subject-to-record index, use Iceberg or Hudi row-level deletes and rewrite affected files, expire snapshots, and handle backups and downstream copies via retention windows. Document what is deleted and when. Encrypt per-subject with crypto-shredding as an alternative.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you not use OpenSearch as a primary store and what pattern replaces it?",
+   "a": "OpenSearch is not ACID or ideal as a system of record, and reindexing and consistency are concerns. Keep the source of truth in a database or S3 and index into OpenSearch as a derived view. Rebuild indexes from source when needed.",
+   "topic": "OpenSearch",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your nightly pipeline missed its SLA after data volume doubled. How do you find and fix the bottleneck?",
+   "a": "Profile each stage using job metrics and logs to find where time grows, check skew, small files, shuffle and downstream throttling. Scale compute, partition better, convert to incremental processing and parallelize independent steps. Add SLA alarms and capacity tests.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a schema evolution strategy for producers and consumers across a lake?",
+   "a": "Use a schema registry such as Glue Schema Registry with compatibility modes, additive changes by default and versioned contracts. Table formats like Iceberg handle column adds and renames safely. Test consumers against new schemas before release.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a tiering strategy for a petabyte-scale lake with mixed hot and cold access.",
+   "a": "Keep recent partitions in Standard or Intelligent-Tiering and move older data to infrequent or archive classes via lifecycle policies, compacting and converting to Parquet first. Use Storage Lens to find access patterns and note retrieval cost and latency of archive tiers. Keep metadata in the catalog so archived data can be restored for queries.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare Lambda, Flink and Spark Streaming for stream processing on AWS.",
+   "a": "Lambda is simple for stateless per-record or small-batch processing but weak for windows and large state. Managed Flink offers true event-time stream processing with state and exactly-once checkpointing. Spark Streaming on EMR or Glue suits micro-batch and teams with Spark skills.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you ensure reproducible ML or reporting datasets, including time travel and audit?",
+   "a": "Use versioned table formats such as Iceberg with snapshot IDs, immutable raw data and recorded pipeline code versions. Capture lineage and parameters per run. Queries can then be re-run as of a snapshot.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does SELECT * hurt Athena queries on Parquet data?",
+   "a": "Parquet is columnar, so selecting only needed columns reads fewer bytes, while SELECT * forces reading every column. Since Athena bills by data scanned, this directly raises cost and runtime. Always project explicit columns.",
+   "topic": "Athena",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the benefit of using S3 prefixes and object keys for performance at scale?",
+   "a": "S3 scales request rates per prefix, so spreading workloads across multiple prefixes supports high parallel throughput. Partitioned layouts naturally provide that. Check current AWS documentation for request rate guidance.",
+   "topic": "S3 Data Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "What retention does Kinesis Data Streams provide and why does it matter?",
+   "a": "Streams retain records for a configurable period so multiple consumers can read and replay them after failures. The default is short and can be extended for additional cost. Check current AWS documentation for the limits.",
+   "topic": "Kinesis",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a Glue crawler that keeps creating new tables for each partition folder?",
+   "a": "This happens when schemas differ between folders or the layout is inconsistent. Configure the crawler to combine compatible schemas into a single table, use consistent prefixes, or define the table manually with partition projection. Check the crawler grouping behavior setting.",
+   "topic": "Glue",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep Redshift tables healthy over time?",
+   "a": "Redshift now runs automatic vacuum and analyze, but heavy delete or update workloads may still need manual VACUUM and ANALYZE. Monitor unsorted percentage and stale statistics. Use automatic table optimization where possible.",
+   "topic": "Redshift",
+   "level": "Mid"
+  },
+  {
+   "q": "What is EMR Serverless and when would you use it?",
+   "a": "It runs Spark or Hive jobs without provisioning or managing clusters, scaling automatically and billing for resources used. It suits intermittent or variable batch jobs. Use classic EMR when you need cluster-level control.",
+   "topic": "EMR",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you ingest data from SaaS applications or databases without writing custom code?",
+   "a": "Use AppFlow for SaaS sources, DMS for databases, Glue connectors and zero-ETL integrations where supported. These reduce custom pipeline maintenance. Check current AWS documentation for supported sources.",
+   "topic": "S3 Data Lake",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reshard a Kinesis stream and what is the impact?",
+   "a": "You split hot shards or merge cold ones, or use on-demand mode to scale automatically. Consumers must handle child shards after reshard, which libraries like KCL handle. Ordering is preserved per key through parent-child ordering rules.",
+   "topic": "Kinesis",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Athena workgroups help in a multi-team environment?",
+   "a": "Workgroups separate query history, results locations, and settings per team and can enforce per-query and per-workgroup data usage limits. Use tags for cost allocation and IAM to control access. They also provide metrics per workgroup.",
+   "topic": "Athena",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you orchestrate a daily dependency-heavy pipeline with retries and notifications?",
+   "a": "Use Step Functions or MWAA with task-level retries, backoff, failure branches and SNS notifications, and trigger from EventBridge schedules or data arrival events. Keep tasks idempotent. Choose Airflow when you need rich scheduling and many integrations.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS DataZone or its successor offering and what problem does it solve?",
+   "a": "It provides a business data catalog with publish, discover, subscribe and approval workflows across accounts and projects. It sits on top of the Glue Catalog, Lake Formation and Redshift. Check current AWS documentation, since services in this area are evolving.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate a Hadoop on-premises cluster with HDFS and Hive to AWS?",
+   "a": "Move data to S3 via DataSync or Snowball, replace HDFS with S3 with EMR or Glue, migrate the Hive metastore to the Glue Catalog, and adapt jobs for S3 committers. Use transient clusters and Spot for cost. Migrate by workload rather than all at once.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how you would design a slowly changing dimension Type 2 load in Redshift.",
+   "a": "Stage incoming data, compare to current dimension rows by business key and hash, close changed rows by setting end dates, and insert new versions with current flag in a single transaction. Use MERGE where available. Ensure distribution on the join key.",
+   "topic": "Redshift",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you deliver sub-second dashboards on streaming data?",
+   "a": "Process with Flink to aggregates, store in OpenSearch, Redshift streaming ingestion with materialized views, or a serving database such as DynamoDB or Timestream, and visualize with a low-latency front end. Balance freshness against cost. QuickSight direct query over large data will not be sub-second.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  }
+ ]
+}

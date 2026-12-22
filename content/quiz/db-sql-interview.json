@@ -1,0 +1,115 @@
+{
+ "title": "SQL Interview Questions — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "For tied scores 100, 100, 90, what rank does DENSE_RANK give the score 90?",
+   "options": [
+    "3",
+    "2",
+    "1",
+    "4"
+   ],
+   "answer": 1,
+   "explain": "DENSE_RANK leaves no gaps after ties, so 90 is rank 2; RANK would give 3."
+  },
+  {
+   "q": "What is the main difference between WHERE and HAVING?",
+   "options": [
+    "WHERE works only on text columns, HAVING only on numbers",
+    "HAVING filters rows before grouping, while WHERE filters groups after it",
+    "They are identical, though HAVING is always slower on very large tables",
+    "HAVING filters groups after aggregation, WHERE filters rows before"
+   ],
+   "answer": 3,
+   "explain": "WHERE is applied to individual rows before GROUP BY; HAVING is applied to the aggregated groups."
+  },
+  {
+   "q": "Which statement can remove only selected rows using a WHERE condition?",
+   "options": [
+    "DELETE",
+    "TRUNCATE TABLE",
+    "DROP TABLE",
+    "ALTER TABLE"
+   ],
+   "answer": 0,
+   "explain": "DELETE supports WHERE; TRUNCATE removes all rows and DROP removes the table itself."
+  },
+  {
+   "q": "What does COALESCE(a, b, c) return?",
+   "options": [
+    "The largest of the three values",
+    "The count of non-NULL arguments",
+    "The first argument that is not NULL",
+    "NULL unless all arguments are equal"
+   ],
+   "answer": 2,
+   "explain": "COALESCE evaluates arguments left to right and returns the first non-NULL one."
+  },
+  {
+   "q": "Which value matches the pattern LIKE 'a_c%'?",
+   "options": [
+    "ac",
+    "abcde",
+    "bac",
+    "aabb"
+   ],
+   "answer": 1,
+   "explain": "Underscore matches exactly one character, so the string must start with 'a', then any one character, then 'c'."
+  },
+  {
+   "q": "Why can WHERE YEAR(order_date) = 2024 be slow on a large indexed table?",
+   "options": [
+    "YEAR always forces the entire table to be locked while it runs",
+    "Dates can never be compared to integer values anywhere in SQL",
+    "Indexes can be used only on columns that are part of a primary key",
+    "The function on the column stops the optimiser from using the index efficiently"
+   ],
+   "answer": 3,
+   "explain": "Wrapping the column makes the predicate non-sargable; a range such as order_date >= '2024-01-01' AND < '2025-01-01' can use the index."
+  },
+  {
+   "q": "What is the difference between a materialised view and an ordinary view?",
+   "options": [
+    "A materialised view stores its result physically and must be refreshed",
+    "An ordinary view stores its rows physically while a materialised one does not",
+    "A materialised view can never be combined with joins in any query",
+    "An ordinary view is always faster to read than the underlying table"
+   ],
+   "answer": 0,
+   "explain": "A normal view is a saved query; a materialised view caches the result set, trading freshness for speed."
+  },
+  {
+   "q": "Why can an aggregate such as SUM() not be used directly in a WHERE clause?",
+   "options": [
+    "Aggregates only work on columns that already have an index on them",
+    "WHERE accepts only constant values and never references any column names",
+    "WHERE runs before grouping, so aggregates do not exist yet",
+    "SUM returns text, which cannot be compared"
+   ],
+   "answer": 2,
+   "explain": "Aggregates are computed after rows are filtered and grouped; use HAVING to filter on them."
+  },
+  {
+   "q": "What happens when you concatenate a string with NULL using the standard || operator?",
+   "options": [
+    "The result is the string unchanged",
+    "The result is NULL",
+    "The result is the original string followed by the literal text 'NULL'",
+    "The statement fails with a syntax error"
+   ],
+   "answer": 1,
+   "explain": "In standard SQL, || with a NULL operand yields NULL; use COALESCE to substitute a value. Behaviour varies: Oracle treats NULL as an empty string, and MySQL's CONCAT_WS skips NULLs."
+  },
+  {
+   "q": "How does BCNF differ from 3NF?",
+   "options": [
+    "BCNF permits repeating groups in columns, which 3NF does not allow",
+    "3NF requires removing every foreign key from tables, but BCNF does not",
+    "BCNF applies only to tables that have no primary key defined at all",
+    "BCNF requires every determinant to be a candidate key, which is stricter than 3NF"
+   ],
+   "answer": 3,
+   "explain": "3NF allows a non-key determinant if its dependent is a prime attribute; BCNF does not."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Accessibility Testing — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is accessibility testing?",
+   "a": "It checks that people with disabilities, including visual, hearing, motor and cognitive impairments, can perceive, operate and understand a product. It combines automated scans, manual checks and assistive technology testing. The goal is usable software for everyone, not just compliance.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does accessibility matter beyond legal compliance?",
+   "a": "Roughly one in six people worldwide lives with a significant disability, and many more have temporary or situational limits such as a broken arm or bright sunlight. Accessible products also tend to have better usability, SEO and keyboard support. It widens your user base and reduces legal and reputational risk.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is WCAG?",
+   "a": "The Web Content Accessibility Guidelines, published by the W3C, are the widely used technical standard for web accessibility. They define testable success criteria grouped under principles and conformance levels. Several versions exist (2.0, 2.1, 2.2), so check the current version your organisation or regulation requires.",
+   "topic": "WCAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does POUR stand for?",
+   "a": "Perceivable, Operable, Understandable and Robust. Perceivable means users can sense the content, Operable means they can use the controls, Understandable means content and behaviour are clear, and Robust means it works with current and future assistive technologies. Every WCAG criterion sits under one of these.",
+   "topic": "WCAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are WCAG conformance levels A, AA and AAA?",
+   "a": "Level A is the minimum, AA is the commonly targeted level that addresses the biggest barriers, and AAA is the highest and not always achievable for all content. Most laws and policies reference AA. Check which level and version your contract or region specifies.",
+   "topic": "WCAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between WCAG 2.1 and 2.2 at a high level?",
+   "a": "Newer versions add success criteria on top of earlier ones while remaining backwards compatible, for example covering mobile, low vision and cognitive needs, and in 2.2 items such as focus visibility and target size. Meeting a newer version generally means meeting the older one. Check current W3C documentation for the exact criteria list.",
+   "topic": "WCAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you map a defect to a WCAG success criterion?",
+   "a": "Identify what barrier the user faces, then find the matching criterion, such as 1.1.1 Non-text Content for missing alt text or 2.1.1 Keyboard for mouse-only controls. Cite the number, name and level in the bug. This helps developers find guidance and lets managers track conformance.",
+   "topic": "WCAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the sufficient and advisory techniques in WCAG?",
+   "a": "Sufficient techniques are documented ways that are known to meet a criterion, while advisory techniques go beyond the minimum. Failures are documented common mistakes. Techniques are informative, so other approaches can also conform if they meet the criterion.",
+   "topic": "WCAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is alternative text and when should it be empty?",
+   "a": "Alt text is a text equivalent for an image that screen readers announce. Informative images need a concise description of their purpose, while purely decorative images should have an empty alt attribute (alt=\"\") so they are skipped. Never use a file name or 'image of'.",
+   "topic": "Perceivable",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write good alt text for a chart or complex image?",
+   "a": "Give a short alt summarising the point, then provide a longer text description or data table nearby for the details. The alt should convey what the user needs, not repeat every pixel. Test by reading without the image to see if the information survives.",
+   "topic": "Perceivable",
+   "level": "Mid"
+  },
+  {
+   "q": "What are captions and transcripts and which is required for video?",
+   "a": "Captions are synchronised text of speech and meaningful sounds, while transcripts are separate full-text versions. Prerecorded video with audio generally needs captions at level A, and audio-only content needs a transcript. Live content has its own criteria, so check the current guidelines.",
+   "topic": "Perceivable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the colour contrast requirement under WCAG AA?",
+   "a": "Normal text needs a contrast ratio of at least 4.5:1 against its background, large text at least 3:1, and meaningful UI components and graphics at least 3:1. Tools such as contrast checkers calculate the ratio. Verify against the current WCAG version.",
+   "topic": "Perceivable",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is colour alone not enough to convey information?",
+   "a": "Users with colour blindness or low vision may not distinguish the colours, and screen readers do not convey colour. For example, a red border for errors should also have an icon and text message. Test by viewing in greyscale or with colour-blindness simulation.",
+   "topic": "Perceivable",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test that text can be resized and reflow?",
+   "a": "Zoom the browser to 200% and 400% and check no content or functionality is lost, no horizontal scrolling is needed for normal text content at the reflow width, and text spacing changes do not break layouts. Also increase the system font size on mobile. Check the current criteria for exact thresholds.",
+   "topic": "Perceivable",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of headings for accessibility?",
+   "a": "Headings provide structure that screen reader users navigate by, jumping between sections. Use real heading elements in a logical hierarchy, not bold text styled to look like a heading. Avoid skipping levels purely for appearance.",
+   "topic": "Perceivable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a text alternative for form inputs and icons buttons?",
+   "a": "Icon-only buttons need an accessible name via visible text, aria-label or hidden text, such as 'Close'. Inputs need associated labels. Test by inspecting the accessible name in the browser's accessibility tree.",
+   "topic": "Perceivable",
+   "level": "Mid"
+  },
+  {
+   "q": "What does keyboard accessibility mean?",
+   "a": "All functionality must be operable using only a keyboard, without needing a mouse. People with motor impairments and screen reader users depend on this. A basic test is to unplug the mouse and complete key tasks with Tab, Shift+Tab, Enter, Space and arrow keys.",
+   "topic": "Operable",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test keyboard navigation manually?",
+   "a": "Tab through the entire page and check focus order is logical, every interactive element is reachable and operable, and focus is always visible. Use Enter, Space and arrows on widgets like menus and tabs. Look for traps where focus cannot leave.",
+   "topic": "Operable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a keyboard trap and how do you find one?",
+   "a": "A keyboard trap is when focus enters a component and cannot leave using the keyboard, common in modals and embedded widgets. Tab into every component and verify you can tab or press Escape to exit. It is a failure of a level A criterion.",
+   "topic": "Operable",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is a visible focus indicator important?",
+   "a": "Keyboard users need to see where they are on the page. Removing the outline with CSS and offering nothing in its place is a common failure. Test by tabbing and confirming a clear, sufficiently contrasting indicator on every control.",
+   "topic": "Operable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is logical focus order and how can it break?",
+   "a": "Focus should follow the visual and reading order. It breaks when CSS reorders content, when positive tabindex values are used, or when dynamic content is inserted elsewhere in the DOM. Test by tabbing and checking each step makes sense.",
+   "topic": "Operable",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a skip link?",
+   "a": "A skip link is a hidden-until-focused link at the top of a page that jumps keyboard users past repeated navigation to the main content. It saves many keystrokes on each page. Test that it appears on focus and moves focus to the right target.",
+   "topic": "Operable",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should focus be managed when opening and closing a modal dialog?",
+   "a": "On open, focus should move into the dialog, stay trapped inside while it is modal, and Escape should close it. On close, focus returns to the element that opened it. Test with keyboard and a screen reader, and check background content is inert.",
+   "topic": "Operable",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the concerns with time limits and auto-updating content?",
+   "a": "Users with disabilities may need more time to read or act. Provide ways to turn off, adjust or extend time limits and to pause moving or auto-updating content like carousels. Test session timeouts for warnings and extension options.",
+   "topic": "Operable",
+   "level": "Mid"
+  },
+  {
+   "q": "What accessibility concerns exist around flashing content?",
+   "a": "Content that flashes more than a few times per second can trigger seizures. WCAG limits flash frequency and intensity. Test animations and videos and use analysis tools if unsure, and respect the reduced-motion preference.",
+   "topic": "Operable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are target size requirements and why do they matter?",
+   "a": "Small, tightly spaced controls are hard to hit for people with tremors or on touch devices. Newer WCAG versions include minimum target size criteria, so check the current documentation for exact pixels. Test on a real device with a finger, not only a mouse.",
+   "topic": "Operable",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes form errors accessible?",
+   "a": "Errors should be identified in text, associated with the field, explain how to fix the problem and be announced to assistive technology. Do not rely on colour alone. Test by submitting invalid data and checking with keyboard and screen reader.",
+   "topic": "Understandable",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the page language attribute important?",
+   "a": "The lang attribute lets screen readers pick the right pronunciation and lets browsers translate properly. A missing or wrong lang makes speech output unintelligible. Also mark passages in other languages with their own lang.",
+   "topic": "Understandable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is consistent navigation and identification?",
+   "a": "Navigation menus and repeated components should appear in the same order and be identified consistently across pages. This helps users with cognitive impairments learn the layout. Compare headers, menus and button labels across pages.",
+   "topic": "Understandable",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test for cognitive accessibility?",
+   "a": "Check clear language, predictable behaviour, error prevention for important actions, and avoiding unnecessary memory demands such as re-entering data. Review with plain-language and consistency checklists. Include users with cognitive disabilities in usability testing where possible.",
+   "topic": "Understandable",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the accessible-authentication idea in newer WCAG versions?",
+   "a": "Login should not require users to solve cognitive tests like memorising or transcribing codes without alternatives. Allow paste, password managers and alternatives to puzzles. Check current WCAG documentation for exact criterion wording.",
+   "topic": "Understandable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Robust mean in practice?",
+   "a": "Content uses valid, well-formed markup and exposes names, roles and states so assistive technologies can interpret it. Custom widgets need correct semantics. Test by inspecting the accessibility tree and verifying screen readers announce components correctly.",
+   "topic": "Robust",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is semantic HTML better than ARIA wherever possible?",
+   "a": "Native elements like button, a, input and nav come with built-in roles, states and keyboard behaviour. ARIA only changes how things are announced and does not add behaviour. The first rule of ARIA is to use a native element if one exists.",
+   "topic": "Semantic HTML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ARIA?",
+   "a": "Accessible Rich Internet Applications is a set of attributes (roles, states and properties) that adds accessibility information to elements when native HTML is insufficient. It helps expose custom widgets to assistive technologies. Misused ARIA can make things worse, so test carefully.",
+   "topic": "ARIA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common ARIA mistakes that testers find?",
+   "a": "Examples are putting role=\"button\" on a div without keyboard support, wrong or missing aria-expanded updates, invalid parent-child roles and aria-hidden on focusable elements. Redundant roles on native elements also appear. Verify behaviour with keyboard and screen reader, not just markup.",
+   "topic": "ARIA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between aria-label, aria-labelledby and aria-describedby?",
+   "a": "aria-label supplies an accessible name as a string, aria-labelledby points to another element whose text is the name, and aria-describedby points to extra descriptive text. Names say what something is, descriptions give additional hints. Visible text is usually preferable to hidden labels.",
+   "topic": "ARIA",
+   "level": "Mid"
+  },
+  {
+   "q": "What are ARIA live regions?",
+   "a": "They announce dynamic content changes like toasts or status messages without moving focus. aria-live=\"polite\" waits for a pause, while assertive interrupts and role=\"alert\" is assertive. Test that updates are actually spoken by a screen reader and not too noisy.",
+   "topic": "ARIA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does aria-hidden do and what is the risk?",
+   "a": "aria-hidden=\"true\" removes an element from the accessibility tree while leaving it visible. If a focusable element inside is hidden this way, keyboard users can focus something screen readers do not announce. Check for this combination in automated and manual tests.",
+   "topic": "ARIA",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test a custom combobox or autocomplete widget?",
+   "a": "Check the roles and attributes such as aria-expanded, aria-controls and aria-activedescendant follow a recognised pattern from the current ARIA Authoring Practices. Test arrow key, Enter and Escape behaviour, and that options and result counts are announced. Verify behaviour across at least two screen reader and browser pairs.",
+   "topic": "ARIA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test a custom tabs component for accessibility?",
+   "a": "Verify roles tablist, tab and tabpanel with aria-selected and correct association between them. Arrow keys should move between tabs, and only the active tab is in the tab order in the common pattern. Check with a screen reader that the selected state and panel are announced.",
+   "topic": "ARIA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a screen reader and name a few examples?",
+   "a": "It is software that converts on-screen content into speech or braille output. Common examples include NVDA and JAWS on Windows, VoiceOver on macOS and iOS, and TalkBack on Android. Browser and screen reader combinations behave differently.",
+   "topic": "Screen Readers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you start testing with a screen reader?",
+   "a": "Turn on a free option like NVDA or VoiceOver, learn a handful of commands for reading, headings, landmarks and forms, and try to complete key tasks without looking at the screen. Note anything unlabelled or confusing. Check the screen reader's current documentation for shortcuts.",
+   "topic": "Screen Readers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which screen reader and browser combinations should you test?",
+   "a": "Pick based on your user analytics and published surveys, commonly NVDA with Firefox or Chrome, JAWS with Chrome, VoiceOver with Safari, and TalkBack with Chrome. Test critical flows on at least a couple. Document tested combos and versions in the test plan.",
+   "topic": "Screen Readers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are landmarks and why do they matter?",
+   "a": "Landmarks such as header, nav, main and footer mark page regions so screen reader users can jump straight to them. Use native elements or ARIA roles, and label duplicates. Test with the screen reader's landmarks list.",
+   "topic": "Screen Readers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check reading order and content announcement?",
+   "a": "Navigate linearly with the screen reader and listen for sensible order, accurate names, roles and states, and no hidden or duplicated content. Compare to the visual order. Pay attention to tables, forms, and dynamic updates.",
+   "topic": "Screen Readers",
+   "level": "Mid"
+  },
+  {
+   "q": "How should data tables be made accessible?",
+   "a": "Use real table markup with th header cells, scope or headers for complex tables, and a caption where helpful. Avoid layout tables. Test that the screen reader announces row and column headers when moving between cells.",
+   "topic": "Screen Readers",
+   "level": "Mid"
+  },
+  {
+   "q": "How should form fields be labelled for accessibility?",
+   "a": "Each input needs a programmatically associated label, typically a label element with for matching the input id. Placeholders alone are not sufficient since they disappear and have poor contrast. Test by clicking the label, which should focus the field, and by listening with a screen reader.",
+   "topic": "Forms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test required fields and instructions?",
+   "a": "Required status should be conveyed in text and programmatically, for example with the required attribute, not by colour or an asterisk alone. Instructions should be available before the field. Check the screen reader reads them.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "How should groups of radio buttons or checkboxes be marked up?",
+   "a": "Wrap them in a fieldset with a legend so the group question is announced with each option. Test with a screen reader that the legend is read when entering the group. Avoid using only visual layout to imply grouping.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test autocomplete attributes on form inputs?",
+   "a": "Inputs collecting personal data like name, email and address should use the appropriate autocomplete values so browsers and assistive tech can fill them in. Check the attribute against the allowed token list in the current documentation. It helps users with motor and cognitive impairments.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is axe and what does it do?",
+   "a": "axe is an open source accessibility testing engine that detects many WCAG issues in rendered pages, available as browser extension, CLI and libraries for test frameworks. It reports violations with impact and fix guidance. It can only catch the issues that are machine-detectable.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Lighthouse's accessibility audit?",
+   "a": "Lighthouse is a Chrome-integrated tool that runs a set of automated accessibility checks and gives a score with failing items. It is quick for a baseline. A high score does not mean the page is accessible, since many issues need manual review.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "Roughly how much of accessibility can automated tools find?",
+   "a": "Studies commonly suggest automated tools catch only a minority to around half of WCAG issues, depending on the measure. They are good at missing alt, contrast and labels but cannot judge alt quality, logical order or usability. Always pair them with manual and assistive technology testing.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What are false positives and false negatives in accessibility scanners?",
+   "a": "False positives flag issues that are not real, such as contrast on elements with background images the tool cannot compute. False negatives miss real issues like meaningless alt text. Review results and mark 'needs review' items manually.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What browser tools help inspect accessibility?",
+   "a": "Browser dev tools show the accessibility tree, computed names and roles, and contrast information. Extensions like axe DevTools or WAVE overlay issues on the page. Use them to verify what assistive technology will see.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you check colour contrast tools handle states and gradients?",
+   "a": "Check default, hover, focus, disabled and error states separately, as tools often test only the default. For gradients or images, sample the worst-case background area. Verify text over images manually and consider adding overlays or backgrounds.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pa11y or similar CLI tools used for?",
+   "a": "These command-line tools run accessibility checks against URLs, often powered by engines like axe or HTML CodeSniffer, producing reports for CI. They suit regular crawls of key pages. Check current documentation for configuration and thresholds.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a clean automated scan still give a false sense of security?",
+   "a": "Scans see only the page state they load, miss most interaction-dependent states and cannot judge meaning or usability. Teams may then claim compliance while real users cannot complete tasks. Combine with keyboard, screen reader, zoom and user testing, and report coverage honestly.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "What manual checks do you run on every page?",
+   "a": "Tab through the page, zoom to 200%, check headings and landmarks, review images and links names, and verify contrast and errors. Quick checklist testing finds the most common barriers. Add a short screen reader pass for key flows.",
+   "topic": "Manual",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test link text for accessibility?",
+   "a": "Link text should make sense out of context, so avoid repeated 'click here' or 'read more' without context. Screen reader users often list all links on a page. Use aria-label or visually hidden text to extend generic ones when design requires.",
+   "topic": "Manual",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test page titles and focus on navigation in single-page apps?",
+   "a": "Each route change should update the document title and move focus or announce the new view, as there is no full page reload to trigger it. Test with a screen reader for announcements. Missing handling is a very common SPA problem.",
+   "topic": "Manual",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test with Windows high contrast or forced colors mode?",
+   "a": "Enable the operating system's forced colours mode and verify content, icons, focus indicators and borders remain visible. Background images and custom colours may disappear. Fix with proper semantic elements and the forced-colors media query where needed.",
+   "topic": "Manual",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you test for reduced motion preferences?",
+   "a": "Enable the operating system's reduce motion setting and verify animations, parallax and auto-play are minimised or removed. Developers use the prefers-reduced-motion media query. Check that functionality does not depend on the animation.",
+   "topic": "Manual",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test content at different zoom and viewport sizes?",
+   "a": "Test at 320 CSS pixel width equivalent and at 200 to 400 percent zoom, and in both orientations on mobile. Check nothing is cut off, overlaps or requires two-dimensional scrolling except for content like maps. See the current reflow criterion for specifics.",
+   "topic": "Manual",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main accessibility concerns on mobile apps?",
+   "a": "Touch target size, screen reader support through VoiceOver and TalkBack, text scaling, orientation, contrast and gestures that lack alternatives. Also check custom controls expose labels and roles. Test on real devices.",
+   "topic": "Mobile",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test with VoiceOver on iOS?",
+   "a": "Enable VoiceOver in settings, swipe to move between elements and double tap to activate, and use the rotor for navigation. Check each control has a label, role and state and the order is logical. Check Apple's current accessibility documentation for gestures.",
+   "topic": "Mobile",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test with TalkBack on Android?",
+   "a": "Turn on TalkBack, explore by touch and swipe, and use its menu for navigation granularity. Verify contentDescription, focus order and custom actions. Check current Android accessibility documentation for gestures and settings.",
+   "topic": "Mobile",
+   "level": "Mid"
+  },
+  {
+   "q": "What accessibility settings should mobile tests cover?",
+   "a": "Large or dynamic text sizes, bold text, reduce motion, colour inversion and display zoom, along with switch and voice control. Verify layouts do not truncate or overlap with large text. Add these to the device test matrix.",
+   "topic": "Mobile",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle accessibility testing for cross-platform frameworks like React Native or Flutter?",
+   "a": "These frameworks map their accessibility props to native APIs, but coverage and behaviour differ per platform, so test on both iOS and Android with their screen readers. Check labels, roles, focus and custom gesture alternatives. Follow each framework's current accessibility documentation.",
+   "topic": "Mobile",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are some well-known accessibility laws or standards?",
+   "a": "Examples include the ADA and Section 508 in the US, the European Accessibility Act and EN 301 549 in the EU, and similar rules in other countries. Many point to WCAG. Laws and deadlines change, so check with legal counsel rather than assuming.",
+   "topic": "Legal",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a VPAT or accessibility conformance report?",
+   "a": "A VPAT is a template vendors use to document how a product meets accessibility criteria, resulting in an Accessibility Conformance Report. Procurement teams use them to compare products. QA findings feed into the report, and it must reflect honest testing.",
+   "topic": "Legal",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an accessibility statement?",
+   "a": "It is a public page describing the site's accessibility status, known limitations and contact route for feedback. Some jurisdictions require one for public bodies. Keep it accurate and updated as testing finds issues.",
+   "topic": "Legal",
+   "level": "Mid"
+  },
+  {
+   "q": "Are accessibility overlay widgets a substitute for fixing the code?",
+   "a": "Generally no. Overlays that claim automatic compliance often fail to fix underlying issues and can interfere with assistive technology, and many accessibility experts and users criticise them. Fix the source code and design, and only use extra tools as optional enhancements after testing.",
+   "topic": "Legal",
+   "level": "Mid"
+  },
+  {
+   "q": "When in the development lifecycle should accessibility be considered?",
+   "a": "From the start, in design and requirements, rather than at the end. Design reviews of colour, layout and interaction prevent costly rework. QA then verifies it in each sprint and release.",
+   "topic": "Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write an accessibility acceptance criterion?",
+   "a": "Make it specific and testable, for example 'all form fields have visible labels and errors are announced to screen readers' or 'the dialog can be closed with Escape and returns focus'. Reference relevant WCAG criteria. Include it in the definition of done.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prioritise accessibility defects?",
+   "a": "Rank by user impact, whether a task is blocked, the WCAG level and how many pages or users are affected. Blockers on core flows such as sign-in or checkout come first. Align severity definitions with your general bug process.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you track accessibility debt in a legacy product?",
+   "a": "Run an audit, log findings against criteria and components, and prioritise by impact. Fix shared components first for broad effect, and prevent regressions with linting and tests. Report progress with metrics such as open issues by severity.",
+   "topic": "Process",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up an accessibility testing strategy for a product team?",
+   "a": "Combine design reviews, linting, component-level automated tests, page-level scans in CI, scheduled manual audits and periodic testing with disabled users. Define target WCAG version and level, supported assistive technology and ownership. Review coverage and escaped defects regularly.",
+   "topic": "Process",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why integrate accessibility checks into CI?",
+   "a": "It catches regressions early and consistently for each commit rather than in a late audit. Tools like axe integrate with test frameworks and CLI runners. CI checks only cover automatable issues, so they complement but do not replace manual testing.",
+   "topic": "CI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add axe checks to an existing end-to-end test suite?",
+   "a": "Install the axe integration for your framework, then run an analyse call on key pages and states inside existing tests and assert no violations above an agreed impact. Scan after opening menus and modals too. Check current documentation for your framework's package.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle existing violations when adding accessibility checks to CI?",
+   "a": "Record a baseline of known issues so the build fails only on new ones, while tracking the backlog for gradual fixes. Avoid disabling rules wholesale. Review baseline entries periodically with owners and dates.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you decide thresholds for failing a build on accessibility?",
+   "a": "Start by failing on critical and serious impact violations on core flows, then tighten as the backlog shrinks. Consider the rule's reliability to avoid flaky or false-positive failures. Keep a documented exception process.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "What can linting contribute to accessibility?",
+   "a": "Linters for frameworks, such as JSX accessibility rules, flag missing alt text, invalid ARIA and non-interactive handlers while code is written. They are fast but see only static code. Use them alongside runtime tests.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How can component libraries and Storybook help accessibility testing?",
+   "a": "Testing components in isolation lets you check labels, states, contrast and keyboard behaviour once so every consuming page benefits. Add automated axe checks per story and document accessibility notes. Fixing at the design-system level scales best.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "What accessibility issues apply to PDFs and documents?",
+   "a": "Untagged PDFs, missing reading order, no alt text and scanned images of text are common failures. Accessible documents need real structure and language settings. Use the accessibility checker in your authoring tool and test with a screen reader.",
+   "topic": "Content",
+   "level": "Beginner"
+  },
+  {
+   "q": "What accessibility concerns apply to media players?",
+   "a": "The player controls must be keyboard operable and labelled, with captions, audio description options and no autoplay with sound. Test the controls with a screen reader and check captions are toggleable. Third-party players vary, so test them rather than trusting vendor claims.",
+   "topic": "Content",
+   "level": "Mid"
+  },
+  {
+   "q": "What is audio description and when is it required?",
+   "a": "It is narration of important visual information in video for blind or low vision users, provided in a separate track or version. WCAG requires it at defined levels for prerecorded video unless an equivalent is provided. Check the current criterion and your target level.",
+   "topic": "Content",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test accessibility of data visualisations and dashboards?",
+   "a": "Provide text summaries or data tables, ensure colour choices work for colour blindness, and make interactive tooltips and filters keyboard operable. Test that screen readers can get the essential insight. Avoid conveying meaning only through hover.",
+   "topic": "Content",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test accessibility of a canvas or WebGL-based experience?",
+   "a": "Canvas content has no built-in semantics, so provide an accessible alternative such as parallel DOM elements, text descriptions and keyboard controls. Test that key information and actions are achievable without the canvas. Verify with a screen reader and keyboard only.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate third-party widgets like chat, maps and payment forms for accessibility?",
+   "a": "Request their conformance reports, then test them yourself with keyboard and screen reader, since the responsibility for the user experience remains yours. Log issues with vendors and consider alternatives or fallbacks. Contractually require accessibility commitments.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the accessibility tree and how do you debug name, role and state problems?",
+   "a": "The browser builds it from the DOM and ARIA, and assistive technologies consume it. Use the dev tools' accessibility pane to inspect computed names, roles and states for elements. Mismatches between what you expect and what appears often reveal missing labels or bad ARIA.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you involve users with disabilities in testing ethically and effectively?",
+   "a": "Recruit a range of participants with different assistive technologies, compensate them fairly and give clear tasks and consent information. Observe real use rather than only asking opinions. Feed findings into the backlog and share results with participants.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you measure accessibility maturity over time?",
+   "a": "Track metrics such as open issues by severity, percentage of components tested, automated pass rate, time to fix and escaped defects from user reports. Add qualitative signals from user feedback. Use them to guide investment, not just report numbers.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "Who benefits from accessibility features besides people with permanent disabilities?",
+   "a": "People with temporary injuries, older users, those in noisy or bright environments, and users with slow connections or one free hand benefit. Captions help in quiet offices and keyboard support helps power users. This is often called inclusive design.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is assistive technology?",
+   "a": "It is hardware or software that helps people with disabilities use computers, such as screen readers, magnifiers, voice control, switch devices and alternative keyboards. Testing should include at least a few of them. Behaviour varies, so test with real ones.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between accessibility and usability testing?",
+   "a": "Accessibility testing checks barriers for people with disabilities against standards, while usability testing evaluates how easy a product is to use more generally. They overlap since an accessible product is usually more usable. Include disabled users in usability studies for the best insight.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between accessible name and visible label?",
+   "a": "The visible label is the text users see, while the accessible name is what assistive technologies announce, computed from label, content, aria attributes or alt. They should match so voice control users can say what they see. Mismatches cause failures such as the label-in-name issue.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quick accessibility smoke test for a new page?",
+   "a": "Run an automated scan, tab through with the keyboard, zoom to 200%, check headings and image alternatives, and try a short screen reader pass. This takes minutes and finds the biggest issues. Record results in the ticket.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you audit a design system's components for accessibility before wide adoption?",
+   "a": "Test each component for keyboard behaviour, focus management, names, roles, states, contrast in every theme and zoom behaviour, using the relevant ARIA Authoring Practices pattern as a reference. Publish the results and usage guidance with the component. Re-test on every significant change.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test and report accessibility for dynamic content such as infinite scroll or live search results?",
+   "a": "Check that new content is announced politely, focus is not stolen, keyboard users can reach later items and footer content, and a paginated alternative exists where useful. Test with a screen reader for result counts and loading states. Report issues with the exact interaction sequence.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  }
+ ]
+}

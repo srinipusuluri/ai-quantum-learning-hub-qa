@@ -1,0 +1,606 @@
+{
+ "title": "Google BigQuery — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "What are reservations, commitments and assignments?",
+   "a": "Capacity pricing lets you buy slots as reservations, optionally with commitments for discounts, then assign projects, folders or organisations to them. Workloads can be isolated by assigning them to different reservations. The editions and terms change, so check current documentation.",
+   "topic": "Slots",
+   "level": "Mid"
+  },
+  {
+   "q": "What are table expiration and time travel?",
+   "a": "Table or partition expiration automatically deletes data after a set time. Time travel lets you query a table as it was at an earlier point within a retention window using `FOR SYSTEM_TIME AS OF`. Check current documentation for default and maximum windows.",
+   "topic": "Datasets and tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a BigQuery schema for clickstream analytics?",
+   "a": "Use a single wide events table partitioned by event date and clustered by user or event type, with nested and repeated fields for event parameters. Keep raw events immutable and build aggregated summary tables or materialised views for dashboards. Document schema evolution and use partition expiry for retention.",
+   "topic": "Datasets and tables",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do remote models and generative AI integration work in BigQuery ML?",
+   "a": "You create a remote model referencing a Vertex AI endpoint or foundation model through a connection, then call functions like `ML.GENERATE_TEXT` or `AI.GENERATE` from SQL. This lets you apply LLMs to table data. Function names, models and pricing evolve quickly, so check current documentation.",
+   "topic": "BigQuery ML",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does BigQuery support for multi-statement transactions?",
+   "a": "BigQuery supports multi-statement transactions via `BEGIN TRANSACTION; ... COMMIT TRANSACTION;` within scripts, providing snapshot isolation across multiple DML statements and tables. They are subject to limitations and quotas, so check current documentation. Use them to apply changes atomically.",
+   "topic": "DML",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes data skew in BigQuery joins and aggregations and how do you fix it?",
+   "a": "A hot key such as NULL or a default value sends many rows to a single worker, leaving one task very slow. Filter the offending key, process it separately, pre-aggregate before the join or salt keys. The query plan shows a large gap between average and maximum stage times.",
+   "topic": "Performance tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Cloud IAM in BigQuery?",
+   "a": "IAM controls who can do what on projects, datasets, tables and other resources via roles. Examples include BigQuery Data Viewer, Data Editor, Job User and Admin. Grant the least privileges needed and prefer groups or service accounts.",
+   "topic": "IAM and security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do external tables over Parquet in Cloud Storage perform compared with native tables, and how can you improve them?",
+   "a": "They are usually slower and less optimised, since data layout and statistics are outside BigQuery's control. Improve with Hive-style partition layouts, partition filter requirements, metadata caching where supported, or by loading hot data into native tables. BigLake tables add governance and caching, so check current documentation.",
+   "topic": "External tables",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does BI Engine accelerate dashboards?",
+   "a": "BI Engine is an in-memory analysis service that caches frequently accessed data for sub-second query response in BI tools such as Looker Studio. You provision capacity for a project and location. Check current documentation for supported queries and pricing.",
+   "topic": "Performance tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does serverless mean for BigQuery users?",
+   "a": "You do not manage clusters, patches or capacity planning for the service itself. You load data, write queries and pay according to your pricing model, while Google handles scaling and infrastructure. You still manage cost, access and schema design.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between BigQuery Job User and Data Viewer roles?",
+   "a": "Job User lets a principal run jobs, such as queries, in a project, while Data Viewer lets them read table data. A user typically needs both: permission to run queries in a billing project and permission to read the data. Role names and permissions should be confirmed in current documentation.",
+   "topic": "IAM and security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Google BigQuery and what problems does it solve?",
+   "a": "BigQuery is Google Cloud's serverless, fully managed data warehouse for analytics over very large datasets using SQL. You do not provision servers; storage and compute are separated and scaled by the service. It supports batch and streaming ingestion, built-in ML and BI integrations.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is data encrypted in BigQuery?",
+   "a": "Data is encrypted at rest and in transit by default using Google-managed keys. You can use customer-managed encryption keys through Cloud KMS for additional control. Check current documentation for CMEK scope and details.",
+   "topic": "IAM and security",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose a partitioning strategy for a high-volume events table?",
+   "a": "Partition by event date, typically daily, and cluster by commonly filtered columns such as customer or event type. Set expiration for retention and require partition filters. Avoid too many tiny partitions, and check current documentation for partition count limits.",
+   "topic": "Partitioning and clustering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the query cache in BigQuery?",
+   "a": "BigQuery caches results of identical queries for a period, and a cache hit is generally free and returns quickly. The cache is bypassed for non-deterministic queries or when underlying data changes. Check current documentation for duration and conditions.",
+   "topic": "Performance tuning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does wildcard table querying look like?",
+   "a": "Use a wildcard in the table name, `FROM `proj.ds.events_*` WHERE _TABLE_SUFFIX BETWEEN '20240101' AND '20240131'`, to query sharded tables. Filtering on _TABLE_SUFFIX limits which tables are scanned. Partitioned tables are generally preferred over date-sharded tables.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the INFORMATION_SCHEMA in BigQuery?",
+   "a": "INFORMATION_SCHEMA is a set of views that expose metadata about datasets, tables, columns, jobs and more. For example `region-us.INFORMATION_SCHEMA.JOBS` lets you analyse query history and cost. It is a core tool for governance and cost monitoring.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does ARRAY_AGG do and how does it relate to UNNEST?",
+   "a": "ARRAY_AGG aggregates values from many rows into one array, optionally with ORDER BY, DISTINCT or LIMIT inside. UNNEST does the reverse, turning an array into rows. Together they convert between row and nested representations.",
+   "topic": "Nested and repeated fields",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design an incremental ELT pipeline in BigQuery?",
+   "a": "Land raw data in partitioned staging tables, then use scheduled queries or an orchestrator, such as Cloud Composer, Dataform or dbt, to MERGE or append into curated tables partition by partition. Use idempotent patterns, such as overwriting a partition, so reruns are safe. Add data quality assertions and monitoring.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do concurrency and DML quotas affect update-heavy workloads?",
+   "a": "BigQuery queues and limits concurrent mutating DML on the same table, and has quotas on jobs and table modifications. Update-heavy patterns such as row-by-row updates fare poorly and can hit limits. Batch changes into MERGE statements or restructure as append-only plus latest-row views.",
+   "topic": "DML",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the QUALIFY clause?",
+   "a": "QUALIFY filters rows based on window function results after window functions are computed, without a subquery. For example `SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC) = 1` gets the latest row per id. It is a common BigQuery deduplication pattern.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the resource hierarchy in BigQuery?",
+   "a": "Projects contain datasets, and datasets contain tables, views, routines and models. A project is the billing and IAM boundary, while datasets are the unit for location and access control. Fully qualified names look like `project.dataset.table`.",
+   "topic": "Datasets and tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "Are DML statements limited in BigQuery?",
+   "a": "DML is supported, but BigQuery is optimised for batch analytics, and frequent small updates are inefficient. Concurrent DML on the same table is subject to quotas and concurrency handling, so check current documentation. Prefer batch changes and partition-scoped updates.",
+   "topic": "DML",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose clustering columns?",
+   "a": "Choose columns frequently used in filters or joins, with enough cardinality to benefit. The order matters, since data is sorted by the first column, then the next. Clustering benefits larger tables, so check current documentation for size guidance and limits.",
+   "topic": "Partitioning and clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "Does LIMIT reduce the cost of a query?",
+   "a": "Generally no for on-demand pricing on non-clustered tables, because the engine may still scan the columns before limiting rows. Partition filters and column selection reduce bytes scanned. Check current documentation, since behaviours around clustered tables and previews differ.",
+   "topic": "Pricing and cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deduplicate rows in BigQuery?",
+   "a": "Use ROW_NUMBER with QUALIFY to keep the latest per key, or `SELECT DISTINCT` for exact duplicates, or aggregate with `ARRAY_AGG(t ORDER BY ts DESC LIMIT 1)[OFFSET(0)]`. For persistent dedup, write results to a new table or use MERGE. The right choice depends on the key and ordering.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the two main pricing components of BigQuery?",
+   "a": "Storage, billed for the data held (with active and long-term rates), and compute for running queries, either on-demand by bytes processed or capacity-based using slots. There are also costs for streaming ingestion and some features. Prices change, so check current documentation.",
+   "topic": "Pricing and cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a query execution graph with stages?",
+   "a": "BigQuery breaks queries into stages, each executed by many parallel workers, with shuffles between stages. The execution graph in the console shows stage timings, rows read and written, and slot time. Look for skewed or spilled stages to tune.",
+   "topic": "Performance tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the bq command-line tool?",
+   "a": "bq is the command-line tool for BigQuery, part of the Google Cloud SDK. You can run queries, load data, create tables and manage datasets, for example `bq query --use_legacy_sql=false 'SELECT 1'`. Client libraries and the REST API offer the same operations programmatically.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you attribute BigQuery cost to teams or dashboards?",
+   "a": "Apply job labels, use separate projects or reservations per team, and analyse INFORMATION_SCHEMA.JOBS by user, labels and query hash. Export billing data to BigQuery for dollar-level analysis. Combine with BI tool service accounts to separate dashboard load.",
+   "topic": "Pricing and cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between active and long-term storage pricing?",
+   "a": "Table data not modified for a period (documented as 90 days at the time of writing) is billed at a lower long-term rate. Modifying the table resets the clock for modified partitions. Check current documentation for thresholds and rates, and for physical versus logical storage billing options.",
+   "topic": "Pricing and cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are user-defined functions in BigQuery?",
+   "a": "SQL UDFs are written in SQL, and JavaScript UDFs allow custom logic but are slower, while remote functions can call Cloud Functions or Cloud Run. Temporary UDFs exist for a query, while persistent ones are stored in a dataset. Prefer SQL UDFs for performance.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you flatten a repeated field with UNNEST?",
+   "a": "Use a cross join or comma join: `SELECT o.id, i.sku FROM orders o, UNNEST(o.items) AS i`. Rows with empty arrays disappear, so use `LEFT JOIN UNNEST(o.items) AS i` to keep them. Each array element becomes a row.",
+   "topic": "Nested and repeated fields",
+   "level": "Mid"
+  },
+  {
+   "q": "How do authorised views work?",
+   "a": "An authorised view is granted access to a source dataset, so users who can query the view can see its results without direct access to the underlying tables. It allows exposing filtered or masked subsets. Authorised datasets and routines extend the idea.",
+   "topic": "IAM and security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a cost-governance framework for BigQuery?",
+   "a": "Use labels and separate projects per team, budgets and alerts through Cloud Billing, per-user and per-project custom quotas, maximum bytes billed defaults, and regular reviews of JOBS views. Combine with reservations for predictable spend and set table expiration policies. Enforce partition filters on large tables.",
+   "topic": "Pricing and cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is scripting in BigQuery and when is it useful?",
+   "a": "Scripting lets you run multiple statements with variables, loops, IF logic and exception handling in one request, using DECLARE, SET, WHILE and BEGIN...EXCEPTION. Stored procedures can package scripts. It is useful for orchestration of multi-step SQL transformations.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimise joins in BigQuery?",
+   "a": "Filter and aggregate before joining, join on matching types, put the larger table first as a general convention, and use clustering on join keys. Avoid cross joins and joining huge tables on skewed keys. Use the execution graph to inspect shuffle size.",
+   "topic": "Performance tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement data quality checks in BigQuery pipelines?",
+   "a": "Run assertion queries for uniqueness, nulls, referential integrity and freshness after loads, using Dataform assertions, dbt tests or Dataplex data quality scans. Fail the pipeline or quarantine rows on failure. Store results for trend monitoring.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is BigQuery ML and which models can you create?",
+   "a": "BigQuery ML lets you create and use ML models with SQL via `CREATE MODEL`, then `ML.PREDICT` for inference. Supported types include linear and logistic regression, k-means, boosted trees, deep neural networks, time-series forecasting and imports of external models. Check current documentation for the latest supported types and remote model integrations.",
+   "topic": "BigQuery ML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a destination table for a query?",
+   "a": "A destination table stores query results permanently instead of in a temporary anonymous table. You can set it in the job config with options to append or overwrite. Anonymous results are retained temporarily and are cached.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a view in BigQuery and does it store data?",
+   "a": "A logical view is a saved SQL query that runs each time it is referenced and stores no data. It is useful for abstraction and access control. Materialised views, by contrast, store precomputed results.",
+   "topic": "Views",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the considerations for streaming at scale into BigQuery?",
+   "a": "Use the Storage Write API for throughput and delivery semantics, design for schema evolution, deduplicate with insert IDs or offsets, and note that recently streamed data may be held in a streaming buffer with some restrictions on DML. Monitor quotas and costs. Check current documentation for specifics.",
+   "topic": "Loading data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do on-demand and capacity (slot) models compare?",
+   "a": "On-demand charges per bytes processed with a shared pool of slots, which suits sporadic or unpredictable workloads. Capacity pricing charges for slots over time, giving predictable costs and isolation, which suits steady heavy workloads. Check current documentation for current editions and prices.",
+   "topic": "Slots",
+   "level": "Mid"
+  },
+  {
+   "q": "What is column-level security and row-level security in BigQuery?",
+   "a": "Column-level security uses policy tags from Data Catalog taxonomies to restrict access to sensitive columns. Row-level security uses row access policies that filter rows per user or group. Dynamic data masking is also available, so check current documentation for details.",
+   "topic": "IAM and security",
+   "level": "Mid"
+  },
+  {
+   "q": "How does BigQuery's columnar storage benefit analytics?",
+   "a": "Each column is stored separately and compressed, so queries read only the referenced columns and compression ratios are high. This reduces I/O and cost for wide tables. It is poor for single-row updates, which is why BigQuery is an analytics rather than OLTP system.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is SELECT * discouraged in BigQuery?",
+   "a": "BigQuery is columnar, and on-demand cost depends on bytes processed in the columns referenced. SELECT * reads every column, raising cost and time. Select only the columns you need.",
+   "topic": "Pricing and cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does maximum_bytes_billed do?",
+   "a": "It sets a ceiling on bytes a query may bill, failing the query before running if the estimate exceeds it. It acts as a guardrail against runaway scans. It can be set per job or via bq `--maximum_bytes_billed`.",
+   "topic": "Pricing and cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a dataset and what must you choose when creating one?",
+   "a": "A dataset is a container for tables, views and routines that also sets default access and location. You choose a location such as US, EU or a specific region, and it cannot be changed later without copying data. Queries cannot join datasets across locations directly.",
+   "topic": "Datasets and tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are BigQuery Omni and BigLake at a high level?",
+   "a": "BigLake provides unified governance and fine-grained access over data in open formats across object stores. BigQuery Omni lets you run BigQuery analytics on data residing in other clouds. Capabilities and regions change, so check current documentation.",
+   "topic": "External tables",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up multi-tenant isolation in BigQuery?",
+   "a": "Options include a dataset per tenant with IAM, a shared table with row-level security policies per tenant, or authorised views filtered by tenant. Dataset-per-tenant gives strong isolation but scales operationally poorly, while shared tables scale but depend on policy correctness. Consider cost attribution with labels.",
+   "topic": "IAM and security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does BigQuery handle semi-structured JSON?",
+   "a": "The JSON data type stores semi-structured data, with functions like JSON_VALUE, JSON_QUERY and JSON_EXTRACT for access. Alternatively store JSON in a STRING column and parse it on read. Prefer typed columns for frequently queried fields, and check current documentation for JSON function and type support.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common ways to control BigQuery costs?",
+   "a": "Partition and cluster tables, select only needed columns, require partition filters, set maximum bytes billed per query, set custom quotas, use dry runs, monitor with INFORMATION_SCHEMA, and consider capacity pricing for steady workloads. Also set table expirations and use long-term storage pricing. Check current documentation for features.",
+   "topic": "Pricing and cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you train and use a simple model in BigQuery ML?",
+   "a": "Run `CREATE MODEL ds.m OPTIONS(model_type='logistic_reg', input_label_cols=['label']) AS SELECT * FROM training`, evaluate with `ML.EVALUATE`, and predict with `ML.PREDICT(MODEL ds.m, TABLE new_data)`. The data never leaves the warehouse. Feature preprocessing can use TRANSFORM clauses.",
+   "topic": "BigQuery ML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a scheduled query?",
+   "a": "A scheduled query runs a SQL statement on a recurring schedule through the BigQuery Data Transfer Service. Results can be written to a destination table, appended or overwritten. It suits simple ETL and reporting refreshes, while complex orchestration might use Cloud Composer.",
+   "topic": "Scheduling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you query a table as of a previous time and what are its limits?",
+   "a": "Use `SELECT * FROM t FOR SYSTEM_TIME AS OF TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)`, to recover from mistaken changes within the time travel window. For longer retention use snapshots, and beyond the window rely on backups. Check current documentation for window settings and fail-safe behaviour.",
+   "topic": "Datasets and tables",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a STRUCT and how do you use one?",
+   "a": "A STRUCT is an ordered container of fields with names and types, such as `STRUCT<name STRING, age INT64>`. You access fields with dot notation, `person.name`. Structs model nested records without joins.",
+   "topic": "Nested and repeated fields",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a time-partitioned table?",
+   "a": "Use DDL such as `CREATE TABLE ds.events (ts TIMESTAMP, uid INT64) PARTITION BY DATE(ts) OPTIONS (partition_expiration_days=90)`. You can partition by a DATE or TIMESTAMP column, ingestion time or integer ranges. Consider requiring partition filters with `require_partition_filter = TRUE`.",
+   "topic": "Partitioning and clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "What anti-patterns does BigQuery's query optimisation guidance warn about?",
+   "a": "Typical ones are SELECT *, repeated transformations on the same data, cross joins, JavaScript UDFs where SQL would do, self-joins that could be window functions, and ORDER BY on large results without LIMIT. Also use approximate aggregation where exactness is not needed. See current documentation for the full list.",
+   "topic": "Performance tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how Dremel-style execution trees and shuffle work at a conceptual level.",
+   "a": "Queries are split into stages, with leaf workers scanning storage in parallel and intermediate stages aggregating or joining data after exchanging it through a distributed in-memory shuffle layer. Results flow up to a root that returns the final output. Because shuffle is separate from workers, stages scale and recover independently, which is described at a general level in Google's public material.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you diagnose a slow BigQuery query using the execution details?",
+   "a": "Open the execution graph and sort stages by time. Look for skew where the slowest worker is far above the average, large shuffles, stages that spill to disk and heavy joins that read more rows than expected. Then add filters, pre-aggregate, fix join keys or adjust clustering.",
+   "topic": "Performance tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use nested and repeated fields instead of normalised joins?",
+   "a": "They store parent and child data together, avoiding joins and shuffles, which suits BigQuery's denormalised analytics model. Storage is efficient and queries on the parent need not read child columns. The drawback is more complex queries and awkward updates to individual nested elements.",
+   "topic": "Nested and repeated fields",
+   "level": "Mid"
+  },
+  {
+   "q": "What are materialised views in BigQuery?",
+   "a": "They are precomputed query results that BigQuery refreshes automatically and incrementally where possible. The optimiser can also rewrite queries against base tables to use them. There are limitations on supported SQL and refresh behaviour, so check current documentation.",
+   "topic": "Views",
+   "level": "Mid"
+  },
+  {
+   "q": "What is slot autoscaling?",
+   "a": "Autoscaling lets a reservation grow beyond its baseline slots up to a maximum when demand rises and shrink back, billing for slots used. It helps handle spikes without over-provisioning. Details depend on edition and release, so check current documentation.",
+   "topic": "Slots",
+   "level": "Mid"
+  },
+  {
+   "q": "What is automatic reclustering?",
+   "a": "BigQuery maintains clustering order in the background as new data arrives, at no separate charge according to documentation at the time of writing, so verify against current documentation. You do not need manual reclustering jobs. Queries on freshly loaded data may be less optimised until reclustering completes.",
+   "topic": "Partitioning and clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a slowly changing dimension in BigQuery?",
+   "a": "Implement Type 2 with effective-from and effective-to timestamps and a current flag, updating through MERGE from staged data. Alternatively use append-only snapshots and query with QUALIFY for the latest. Consider partitioning and clustering on the business key for efficient merges.",
+   "topic": "DML",
+   "level": "Advanced"
+  },
+  {
+   "q": "What file formats are best for loading into BigQuery?",
+   "a": "Self-describing columnar formats such as Parquet, ORC and Avro load efficiently and preserve schema and types. CSV and JSON are simple but need schema management and are slower. Avro and Parquet are typical recommendations.",
+   "topic": "Loading data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a query job and a load job?",
+   "a": "A query job runs SQL and can write to a destination table, while a load job ingests files from Cloud Storage or elsewhere into a table. Both are asynchronous jobs with IDs you can monitor in the console or INFORMATION_SCHEMA. Extract and copy jobs also exist.",
+   "topic": "Loading data",
+   "level": "Mid"
+  },
+  {
+   "q": "Why would you set require_partition_filter on a table?",
+   "a": "It forces queries to include a filter on the partition column, preventing accidental full-table scans and unexpectedly large bills. Users get an error otherwise. It is a good guardrail for big partitioned tables.",
+   "topic": "Pricing and cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the ways to load data into BigQuery?",
+   "a": "Batch load jobs from Cloud Storage or local files in formats like CSV, JSON, Avro, Parquet and ORC, streaming via the Storage Write API, queries writing into tables, and transfer services. Batch loads are generally free of load charges, but check current documentation.",
+   "topic": "Loading data",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which data types does BigQuery standard SQL support?",
+   "a": "Common types are INT64, FLOAT64, NUMERIC, BIGNUMERIC, BOOL, STRING, BYTES, DATE, TIME, DATETIME, TIMESTAMP, plus complex types ARRAY, STRUCT, JSON and GEOGRAPHY. There is a single integer type INT64 rather than many sizes. Check current documentation for additional types.",
+   "topic": "Standard SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between legacy SQL and standard SQL in BigQuery?",
+   "a": "Standard SQL is ANSI-compliant and the recommended dialect, supporting arrays, structs, correlated subqueries and DML. Legacy SQL is the older BigQuery-specific dialect with different syntax, such as square-bracket table names. New work should use standard SQL, and check current documentation for legacy deprecation status.",
+   "topic": "Standard SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use window functions and ARRAY_AGG together to get the first event per session?",
+   "a": "Partition by session and order by timestamp, for example `ARRAY_AGG(event ORDER BY ts LIMIT 1)[OFFSET(0)]` grouped by session, or use `FIRST_VALUE` with a window. The ARRAY_AGG form avoids a sort-and-filter subquery. Both rely on a deterministic ordering with tie-breaks.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you export data out of BigQuery?",
+   "a": "Use extract jobs to write tables to Cloud Storage in formats like CSV, JSON, Avro or Parquet, or `EXPORT DATA` SQL statements for query results. Large exports use wildcard URIs to shard files. Check current documentation for size limits and costs.",
+   "topic": "Loading data",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you overwrite a single partition atomically?",
+   "a": "Use a load job or query with a partition decorator, such as `table$20240115`, and WRITE_TRUNCATE disposition, or use `INSERT OVERWRITE`-like patterns via MERGE or DELETE plus INSERT in a multi-statement transaction. This makes daily reloads idempotent. Check current documentation for transaction support and limits.",
+   "topic": "Loading data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is BigQuery Studio or the BigQuery console?",
+   "a": "It is the web interface to write SQL, explore datasets, view job history and manage resources. It also integrates notebooks and other features, which evolve, so check current documentation. Programmatic access is available through client libraries and the bq CLI.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you estimate the cost of a query before running it?",
+   "a": "Use a dry run, which returns bytes that would be processed without running the query. The console shows the estimate in the editor, and bq has `--dry_run`. Multiply by the current on-demand rate, checking current documentation.",
+   "topic": "Pricing and cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does BigQuery's separation of storage and compute influence design decisions?",
+   "a": "You can scale scans without moving data and share data across workloads without copying. It lets you run multiple teams against the same datasets with different compute reservations. The trade-off is that cost control shifts to bytes scanned or slot usage, so data layout becomes the primary tuning tool.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate an on-premises warehouse to BigQuery?",
+   "a": "Assess workloads, translate SQL using the BigQuery Migration Service, move schema and data in bulk through Cloud Storage or transfer services, and run both systems in parallel for validation. Redesign for BigQuery strengths such as denormalisation, partitioning and ELT rather than lift-and-shift. Check current documentation for tooling.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose batch loading over streaming?",
+   "a": "Batch loading suits data that arrives in files or periodic loads, where latency of minutes is fine, and it is generally cheaper. Streaming suits real-time dashboards or event feeds needing data within seconds. Pricing and quotas for each should be checked in current documentation.",
+   "topic": "Loading data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do BigQuery table snapshots and clones differ?",
+   "a": "A snapshot is a read-only point-in-time copy of a table, and a clone is a writable lightweight copy; both share storage with the base table and incur cost only for changed data. They are useful for backups and testing. Check current documentation for retention and cost details.",
+   "topic": "Datasets and tables",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control access across projects for a shared data platform?",
+   "a": "Use IAM at dataset level with groups, authorised views or datasets to expose curated data, policy tags for sensitive columns and row access policies for tenant filters. Separate billing projects from data projects, and use VPC Service Controls for exfiltration boundaries. Audit with Cloud Audit Logs.",
+   "topic": "IAM and security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain BigQuery's architecture at a high level.",
+   "a": "BigQuery separates storage from compute. Data lives in Google's distributed storage (Colossus) in a columnar format, queries run on a distributed execution engine derived from Dremel using a tree of workers, and a high-speed network, often described as Jupiter, shuffles data between them. Because they are decoupled, each scales independently.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is clustering in BigQuery?",
+   "a": "Clustering sorts the data within a table or partition by up to a limited number of columns, so queries filtering on those columns can skip blocks. It helps with high-cardinality filters and aggregations. Check current documentation for the maximum number of clustering columns.",
+   "topic": "Partitioning and clustering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between streaming inserts and the Storage Write API?",
+   "a": "The legacy tabledata.insertAll streaming API makes rows available quickly but has its own pricing and quotas. The Storage Write API is the newer, recommended high-throughput path supporting exactly-once semantics in some modes and lower cost. Check current documentation for current guidance and limits.",
+   "topic": "Loading data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Data Transfer Service?",
+   "a": "A managed service that automates scheduled data movement into BigQuery from sources like Google Ads, YouTube, Cloud Storage, and some third-party SaaS and warehouses. It removes the need for custom ETL code for supported connectors. Check current documentation for the connector list.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is on-demand pricing in BigQuery?",
+   "a": "On-demand pricing charges based on the amount of data a query processes, rather than on runtime. Selecting fewer columns or filtering partitions reduces cost. Check current documentation for the rates and any free tier.",
+   "topic": "Pricing and cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kinds of tables exist in BigQuery?",
+   "a": "Standard (native) tables store data in BigQuery managed storage. Views are saved queries, materialised views store precomputed results, external tables reference data elsewhere such as Cloud Storage, and snapshots or clones are point-in-time or copy-on-write copies. Check current documentation for the latest table types.",
+   "topic": "Datasets and tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the preview option do in the console?",
+   "a": "Previewing table data lets you view rows without running a query, and it is free. It is useful for quick inspection rather than analysis. Use `bq head` or the tabledata list API for similar behaviour.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find expensive queries in your project?",
+   "a": "Query `INFORMATION_SCHEMA.JOBS` (or JOBS_BY_PROJECT) and rank by `total_bytes_billed` or `total_slot_ms`, grouping by user or query hash. Combine with labels to attribute costs. Cloud Billing export to BigQuery gives the money view.",
+   "topic": "Pricing and cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is partitioning in BigQuery and why use it?",
+   "a": "Partitioning divides a table into segments, such as by date, so queries filter to only the partitions needed. It reduces the data scanned, improving speed and lowering on-demand cost. You can partition by time-unit column, ingestion time or integer range.",
+   "topic": "Partitioning and clustering",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is clustering preferable to partitioning?",
+   "a": "Clustering is better when partition counts would be too high or too small, when filters are on high-cardinality columns, or when query patterns vary. Partitioning gives predictable cost estimates and easy lifecycle management by date. Often use both, with partitioning on time and clustering on filter columns.",
+   "topic": "Partitioning and clustering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the SAFE. prefix in functions?",
+   "a": "Prefixing a function with SAFE, such as `SAFE_CAST` or `SAFE.PARSE_DATE`, returns NULL instead of raising an error when the operation fails. It is useful for dirty data. It does not suppress all kinds of errors, so check current documentation.",
+   "topic": "Standard SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a slot?",
+   "a": "A slot is BigQuery's unit of computational capacity used to execute queries, comprising CPU, memory and network resources. Queries use many slots in parallel across stages. Slot capacity can be on-demand shared or reserved through capacity pricing.",
+   "topic": "Slots",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is APPROX_COUNT_DISTINCT?",
+   "a": "It estimates distinct counts using HyperLogLog++ with a small error, much faster and cheaper than exact COUNT(DISTINCT) on huge data. Use it for dashboards where small error is acceptable. Related functions include APPROX_QUANTILES and HLL sketches.",
+   "topic": "Performance tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How are partitioning and clustering different?",
+   "a": "Partitioning splits a table into distinct partitions, and queries on the partition column prune whole partitions with predictable cost estimates. Clustering orders data within storage blocks and prunes at the block level, with cost known only after execution. They are often combined.",
+   "topic": "Partitioning and clustering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DATETIME and TIMESTAMP in BigQuery?",
+   "a": "TIMESTAMP represents an absolute point in time, stored in UTC, with time zone only affecting display and parsing. DATETIME is a civil date and time with no time zone. Use TIMESTAMP for events and DATETIME when you want wall-clock values.",
+   "topic": "Standard SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are search indexes and vector search in BigQuery?",
+   "a": "Search indexes accelerate text lookups via the SEARCH function over large tables, and vector indexes support similarity search on embeddings. They are separate features with their own cost and limitations. Check current documentation for availability and limits.",
+   "topic": "Performance tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does MERGE work in BigQuery?",
+   "a": "MERGE combines INSERT, UPDATE and DELETE in one statement based on a join condition, for example upserting staged data into a target table. `MERGE t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET ... WHEN NOT MATCHED THEN INSERT ...`. Ensure the source has one row per key, or the statement errors.",
+   "topic": "DML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an external table?",
+   "a": "An external table lets BigQuery query data stored outside native storage, such as files in Cloud Storage, without loading it. It is convenient for data lake patterns, but queries are typically slower and offer fewer optimisations than native tables. Check current documentation for supported sources.",
+   "topic": "External tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an ARRAY in BigQuery and how do you query it?",
+   "a": "An ARRAY is an ordered list of values of the same type. You can access elements with `arr[OFFSET(0)]`, aggregate with ARRAY_AGG, or flatten with UNNEST. Arrays cannot contain other arrays directly, but can contain STRUCTs that contain arrays.",
+   "topic": "Nested and repeated fields",
+   "level": "Mid"
+  }
+ ]
+}

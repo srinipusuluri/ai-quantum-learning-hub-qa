@@ -1,0 +1,115 @@
+{
+ "title": "Azure AI Foundry — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Azure AI Foundry primarily used for?",
+   "options": [
+    "A platform for building, evaluating and deploying AI apps and agents",
+    "A managed relational database service for transactional workloads",
+    "A marketplace for buying pretrained models outright for on-prem use",
+    "A service for managing GPU clusters in on-premises datacenters"
+   ],
+   "answer": 0,
+   "explain": "Azure AI Foundry (since renamed Microsoft Foundry) is Azure's unified platform for model access, app and agent development, evaluation and deployment."
+  },
+  {
+   "q": "Why is Microsoft Entra ID authentication generally preferred over API keys for calling models?",
+   "options": [
+    "It gives the model access to the user's documents for grounding",
+    "Identity-based, revocable access via RBAC with no static secret",
+    "It removes the need for any network or firewall configuration",
+    "It raises the token-per-minute quota for the deployment"
+   ],
+   "answer": 1,
+   "explain": "Entra ID ties access to identities and roles and avoids distributing static keys that can leak."
+  },
+  {
+   "q": "What does Azure AI Content Safety do?",
+   "options": [
+    "Redacts personal data such as names from documents before indexing",
+    "Encrypts prompts and completions with customer-managed keys",
+    "Detects harmful content like hate or violence in text and images",
+    "Blocks traffic from untrusted networks to model endpoints"
+   ],
+   "answer": 2,
+   "explain": "Content Safety classifies text and images for harm categories and can filter inputs and outputs."
+  },
+  {
+   "q": "In a RAG-style 'on your data' pattern, what is the core idea?",
+   "options": [
+    "Fine-tune the base model on your documents before each release",
+    "Paste the entire document collection into the system prompt",
+    "Return raw search results instead of a generated answer",
+    "Retrieve relevant passages and supply them as grounding context"
+   ],
+   "answer": 3,
+   "explain": "RAG grounds answers by retrieving relevant content at query time rather than relying only on training data."
+  },
+  {
+   "q": "Which situation best justifies fine-tuning a model?",
+   "options": [
+    "You want the model to know about yesterday's company news",
+    "You need consistent style or format that prompting cannot achieve",
+    "You have a few example inputs and need results this afternoon",
+    "You want answers to cite the latest versions of internal policy documents"
+   ],
+   "answer": 1,
+   "explain": "Fine-tuning shapes behaviour and format; it is a poor way to inject fresh facts and needs enough quality data."
+  },
+  {
+   "q": "What is a main characteristic of provisioned throughput deployments compared with pay-as-you-go?",
+   "options": [
+    "Billing is purely per token with no capacity reserved",
+    "Capacity is shared fairly across all customers in a region",
+    "Reserved capacity gives predictable latency at a committed cost",
+    "They are restricted to embedding models and cannot serve chat"
+   ],
+   "answer": 2,
+   "explain": "Provisioned throughput reserves processing capacity for predictable performance; pay-as-you-go is usage-based and variable."
+  },
+  {
+   "q": "Why run systematic evaluations (for example groundedness and relevance) before releasing an AI app?",
+   "options": [
+    "To guarantee the model will not hallucinate in production",
+    "To remove the need for content filters on the deployment",
+    "To shrink the model so it costs less per call",
+    "To measure quality and safety and catch regressions"
+   ],
+   "answer": 3,
+   "explain": "Evaluations give measurable evidence of quality and help detect regressions, though they cannot guarantee zero errors."
+  },
+  {
+   "q": "Which parameter mainly controls how random a chat model's output is?",
+   "options": [
+    "Temperature",
+    "Max connections",
+    "Deployment region",
+    "Index schema"
+   ],
+   "answer": 0,
+   "explain": "Higher temperature increases sampling randomness; lower values give more deterministic output."
+  },
+  {
+   "q": "How does keeping a search index fresh typically work for a grounded chat app?",
+   "options": [
+    "Retrain the language model whenever a source document changes",
+    "Rebuild the vector index from scratch only when users complain",
+    "Re-index changed content on a schedule or on change events",
+    "Ask users to paste updated documents into each chat"
+   ],
+   "answer": 2,
+   "explain": "Retrieval quality depends on the index being updated as source data changes, via indexers or pipelines."
+  },
+  {
+   "q": "A team must keep prompts and data in a specific geography for compliance. What is the most relevant design consideration?",
+   "options": [
+    "Use a Global Standard deployment for the highest availability",
+    "Pick regions and deployment types within the required boundary",
+    "Choose the model with the largest context window available",
+    "Encrypt prompts with customer-managed keys and deploy in any region"
+   ],
+   "answer": 1,
+   "explain": "Data residency depends on region and deployment type selection, so those must be checked against requirements."
+  }
+ ]
+}

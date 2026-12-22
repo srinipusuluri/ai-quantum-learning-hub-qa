@@ -1,0 +1,115 @@
+{
+ "title": "NVIDIA Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "In CUDA, how are threads organised for a kernel launch?",
+   "options": [
+    "Threads are grouped into warps, and warps form a block of fixed size 1024",
+    "Threads are grouped into grids, and grids form a block",
+    "Threads are grouped into blocks, and blocks form a grid",
+    "Each thread runs on its own streaming multiprocessor"
+   ],
+   "answer": 2,
+   "explain": "A launch defines a grid of thread blocks; each block contains threads that can cooperate via shared memory."
+  },
+  {
+   "q": "Which GPU memory is fastest and private to each thread?",
+   "options": [
+    "Registers",
+    "Global memory",
+    "Constant memory",
+    "Host pinned memory"
+   ],
+   "answer": 0,
+   "explain": "Registers are the fastest on-chip storage and are allocated per thread; global memory is much slower."
+  },
+  {
+   "q": "What are Tensor Cores primarily designed to accelerate?",
+   "options": [
+    "Random number generation for dropout and sampling layers",
+    "Branch-heavy control flow and scalar integer instructions",
+    "Data transfers between host memory and the GPU over PCIe",
+    "Matrix multiply-accumulate operations at reduced precision"
+   ],
+   "answer": 3,
+   "explain": "Tensor Cores execute small matrix multiply-accumulate tiles, giving large speedups for deep learning math."
+  },
+  {
+   "q": "What is the main goal of dynamic batching in an inference server?",
+   "options": [
+    "Split each request into smaller pieces to cut per-request latency",
+    "Group incoming requests to raise throughput within a latency budget",
+    "Keep model weights cached on local disk between successive requests",
+    "Compress model outputs so responses are smaller over the network"
+   ],
+   "answer": 1,
+   "explain": "Dynamic batching waits briefly to combine requests so the GPU runs larger, more efficient batches."
+  },
+  {
+   "q": "A training job hits a CUDA out-of-memory error. Which change is most likely to help without altering the model?",
+   "options": [
+    "Increase the batch size so memory overhead is amortised",
+    "Shrink the micro-batch and add gradient accumulation",
+    "Store optimizer state in FP64 for more numerical stability",
+    "Disable asynchronous kernel launches to serialise execution"
+   ],
+   "answer": 1,
+   "explain": "Smaller micro-batches cut activation memory, and accumulation preserves the effective batch size."
+  },
+  {
+   "q": "Why is the attention computation often described as memory-bound for long sequences?",
+   "options": [
+    "It performs more FLOPs than every other layer by orders of magnitude",
+    "Its softmax can only be computed on the CPU, forcing data transfers",
+    "It relies on integer arithmetic that GPU tensor cores do not support",
+    "It moves large intermediate matrices for few operations per byte"
+   ],
+   "answer": 3,
+   "explain": "Materialising the sequence-by-sequence score matrix makes memory traffic the bottleneck, which motivates fused kernels like FlashAttention."
+  },
+  {
+   "q": "What problem do shared memory bank conflicts cause?",
+   "options": [
+    "Same-bank accesses at different addresses are serialised",
+    "Global memory becomes read-only until the kernel completes",
+    "The kernel fails to compile until shared memory is padded",
+    "Warps are migrated to another SM, adding scheduling delays"
+   ],
+   "answer": 0,
+   "explain": "Shared memory is split into banks; when threads in a warp access different addresses in the same bank, the accesses are serialised (the same address is broadcast instead)."
+  },
+  {
+   "q": "What does MIG (Multi-Instance GPU) let you do?",
+   "options": [
+    "Merge several GPUs into one larger virtual GPU for big models",
+    "Run unmodified CPU code directly on the GPU's CUDA cores",
+    "Split one GPU into hardware-isolated instances",
+    "Time-slice one GPU between processes with no memory isolation"
+   ],
+   "answer": 2,
+   "explain": "MIG slices one GPU into hardware-isolated partitions with dedicated memory and compute; plain time-slicing shares a GPU without that isolation."
+  },
+  {
+   "q": "Why is loss scaling used in FP16 mixed-precision training?",
+   "options": [
+    "To raise the effective learning rate automatically in FP16",
+    "To keep small gradients from underflowing to zero in FP16",
+    "To prevent activations from overflowing in the forward pass",
+    "To reduce memory by storing the gradients in fewer bits"
+   ],
+   "answer": 1,
+   "explain": "FP16 has a narrow range; multiplying the loss shifts gradients into representable range, then they are unscaled before the update."
+  },
+  {
+   "q": "A kernel's achieved FLOP/s is far below peak, while memory bandwidth is near its peak. What does this indicate?",
+   "options": [
+    "The kernel is compute-bound, so more arithmetic units would help",
+    "The kernel is latency-bound by host-side Python launch overhead",
+    "The GPU is thermally throttling and lowering its clock speed",
+    "The kernel is memory-bound, so cutting memory traffic is key"
+   ],
+   "answer": 3,
+   "explain": "Saturated bandwidth with low compute utilisation is the signature of a memory-bound kernel (as shown on a roofline analysis)."
+  }
+ ]
+}

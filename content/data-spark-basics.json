@@ -1,0 +1,606 @@
+{
+ "title": "Apache Spark Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is Apache Spark?",
+   "a": "A distributed, in-memory data processing engine for batch, streaming, SQL, machine learning and graph workloads. It exposes APIs in Scala, Java, Python and R.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Spark driver?",
+   "a": "The driver is the process running your main program that creates the SparkSession, builds the execution plan and schedules tasks on executors. It also collects results of actions like `collect()`.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an executor?",
+   "a": "An executor is a JVM process on a worker node that runs tasks and stores cached data for an application. Each application has its own executors.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a cluster manager in Spark?",
+   "a": "It allocates resources to Spark applications, and options include standalone, YARN, Kubernetes and Mesos in older versions. Check current documentation for supported managers.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a SparkSession?",
+   "a": "The unified entry point to Spark functionality, replacing SparkContext, SQLContext and HiveContext as the main handle in Spark 2.0 and later. You create it with `SparkSession.builder.getOrCreate()`.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an RDD?",
+   "a": "A Resilient Distributed Dataset is an immutable, partitioned collection of records that can be processed in parallel and rebuilt from lineage on failure. It is Spark's low-level API.",
+   "topic": "APIs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a DataFrame?",
+   "a": "A distributed table-like collection of rows organized into named columns with a schema. It is optimized by the Catalyst optimizer and is the preferred API for most work.",
+   "topic": "APIs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Dataset?",
+   "a": "A typed API available in Scala and Java that combines the benefits of RDD type safety with DataFrame optimizations. A DataFrame is essentially `Dataset[Row]`.",
+   "topic": "APIs",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why prefer DataFrames over RDDs?",
+   "a": "DataFrames carry schema information so Catalyst and Tungsten can optimize execution and memory use. RDDs lack this and treat records as opaque objects.",
+   "topic": "APIs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a transformation?",
+   "a": "An operation that defines a new dataset from an existing one, such as `select`, `filter` or `map`. Transformations are lazy and execute only when an action runs.",
+   "topic": "Transformations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an action?",
+   "a": "An operation that triggers computation and returns a result to the driver or writes data out, such as `count`, `collect`, `show` or `write`. Each action launches a job.",
+   "topic": "Transformations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lazy evaluation?",
+   "a": "Spark records transformations as a plan and only executes them when an action is called. This lets the optimizer combine and reorder steps before running.",
+   "topic": "Transformations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between narrow and wide transformations?",
+   "a": "Narrow transformations like `map` and `filter` need data from only one input partition, while wide ones like `groupBy` and `join` need data from many partitions and cause a shuffle. Narrow ones are cheaper.",
+   "topic": "Transformations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between map and flatMap?",
+   "a": "`map` produces exactly one output element per input, while `flatMap` can produce zero or more and flattens the results. `flatMap` is common for tokenizing text.",
+   "topic": "Transformations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between select and withColumn?",
+   "a": "`select` chooses or computes a set of columns to return, while `withColumn` adds or replaces a single column and keeps the others. Many chained `withColumn` calls can bloat the plan.",
+   "topic": "Transformations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a shuffle?",
+   "a": "A shuffle redistributes data across partitions, usually over the network and via disk, to group records by key. It is one of the most expensive Spark operations.",
+   "topic": "Execution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are jobs, stages and tasks?",
+   "a": "An action creates a job, which is divided into stages at shuffle boundaries, and each stage runs one task per partition. Tasks are the smallest unit of work sent to executors.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Spark UI used for?",
+   "a": "It shows jobs, stages, tasks, storage, SQL plans and executor metrics for debugging and performance tuning. It is typically served by the driver on port 4040.",
+   "topic": "Execution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lineage?",
+   "a": "Lineage is the graph of transformations that produced a dataset. Spark uses it to recompute lost partitions after failures.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a partition in Spark?",
+   "a": "A partition is a chunk of a dataset processed by a single task, and partition count determines parallelism. Too few underuse the cluster and too many add scheduling overhead.",
+   "topic": "Partitioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between repartition and coalesce?",
+   "a": "`repartition` can increase or decrease partitions and does a full shuffle, while `coalesce` only decreases partitions and avoids a full shuffle. Use `coalesce` when reducing partition count cheaply.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What does spark.sql.shuffle.partitions control?",
+   "a": "It sets the number of partitions used after shuffles in DataFrame and SQL operations, defaulting to 200. It often needs tuning to data size, though AQE can adjust it.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What join types does Spark support?",
+   "a": "Inner, left outer, right outer, full outer, left semi, left anti and cross joins. Semi and anti joins filter the left side without returning right columns.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a broadcast join?",
+   "a": "One small table is sent to every executor so the large table can be joined without shuffling. Spark picks it automatically below `spark.sql.autoBroadcastJoinThreshold` or when you use the `broadcast()` hint.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between cache and persist?",
+   "a": "`cache()` uses the default storage level, while `persist()` lets you choose a level such as `MEMORY_AND_DISK` or `DISK_ONLY`. Both are lazy and materialize on the first action.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you cache a DataFrame?",
+   "a": "When it is reused across multiple actions and is expensive to recompute. Call `unpersist()` when finished to free memory.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Catalyst optimizer?",
+   "a": "Spark SQL's query optimizer that analyzes, applies rule-based and cost-based optimizations to logical plans, and generates physical plans. Examples include predicate pushdown and column pruning.",
+   "topic": "Optimizer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Tungsten engine?",
+   "a": "A set of optimizations for memory and CPU efficiency, including off-heap binary data, cache-aware layouts and whole-stage code generation. It reduces garbage collection and object overhead.",
+   "topic": "Optimizer",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you view the query plan?",
+   "a": "Use `df.explain()` for the physical plan, or `explain(True)`/`explain(\"extended\")` for logical and physical plans. The SQL tab in the Spark UI shows it graphically.",
+   "topic": "Optimizer",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Structured Streaming?",
+   "a": "A stream processing engine built on the Spark SQL engine that treats a stream as an unbounded table and lets you use DataFrame APIs. It handles incremental execution and fault tolerance.",
+   "topic": "Streaming",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a trigger in Structured Streaming?",
+   "a": "A trigger defines when a micro-batch runs, such as a fixed interval, available-now, or continuous mode. The default processes batches as soon as the previous finishes.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a checkpoint in streaming?",
+   "a": "A checkpoint location stores offsets and state so a streaming query can recover after failure with the same semantics. It is required for fault-tolerant production queries.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Parquet preferred for analytics?",
+   "a": "Parquet is a columnar format with compression, encoding and predicate pushdown, so queries read only the needed columns and row groups. It also stores the schema.",
+   "topic": "File formats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What file formats does Spark read commonly?",
+   "a": "CSV, JSON, Parquet, ORC, Avro, text and JDBC sources, plus table formats like Delta Lake and Iceberg via libraries. Use `spark.read.format(...)`.",
+   "topic": "File formats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are save modes when writing data?",
+   "a": "`append`, `overwrite`, `ignore` and `errorifexists` (the default). They control behavior when the output path already exists.",
+   "topic": "File formats",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is PySpark?",
+   "a": "The Python API for Spark, letting you use DataFrames, SQL, streaming and MLlib from Python. It communicates with the JVM via Py4J.",
+   "topic": "PySpark",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a DataFrame from a CSV file in PySpark?",
+   "a": "Use `spark.read.option(\"header\", True).option(\"inferSchema\", True).csv(path)`. For production, provide an explicit schema to avoid an extra pass.",
+   "topic": "PySpark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a UDF and what is its drawback?",
+   "a": "A user-defined function lets you apply custom Python or Scala code to columns. It is a black box to Catalyst and Python UDFs add serialization overhead, so prefer built-in functions.",
+   "topic": "PySpark",
+   "level": "Mid"
+  },
+  {
+   "q": "What are broadcast variables and accumulators?",
+   "a": "Broadcast variables share read-only data efficiently to all executors, while accumulators let tasks add to a shared counter or sum that the driver reads. Accumulator updates inside transformations may be applied more than once on retries.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data skew?",
+   "a": "Skew occurs when some keys have far more data than others, causing a few tasks to run much longer than the rest. It shows as stragglers in the Spark UI.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between the logical and physical plan?",
+   "a": "The logical plan describes what to compute independent of execution, while the physical plan chooses how, such as the join algorithm and exchange operators. Catalyst converts the former to the latter and picks the best by cost.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is whole-stage code generation?",
+   "a": "Tungsten fuses multiple operators in a stage into a single generated Java function to avoid virtual calls and keep data in registers. It appears as `WholeStageCodegen` in plans.",
+   "topic": "Execution",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is speculative execution?",
+   "a": "With `spark.speculation=true`, Spark relaunches slow-running tasks on other executors and uses whichever copy finishes first. It helps with stragglers but can duplicate side effects.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between reduceByKey and groupByKey?",
+   "a": "`reduceByKey` combines values locally on each partition before shuffling, reducing network traffic, while `groupByKey` shuffles all values. Prefer `reduceByKey` or `aggregateByKey`, or DataFrame aggregations.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Spark handle task failures?",
+   "a": "Failed tasks are retried up to `spark.task.maxFailures` times, and lost shuffle or cached data is recomputed from lineage. Repeated failure aborts the stage and job.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sort-merge join?",
+   "a": "Both sides are shuffled and sorted by join key, then merged. It is the default for large equi-joins and scales well because it can spill to disk.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a shuffle hash join and when is it used?",
+   "a": "One side is built into an in-memory hash table per partition after shuffling both sides. It is chosen when one side is much smaller but too large to broadcast and sort-merge is not preferred.",
+   "topic": "Joins",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do join hints work?",
+   "a": "Hints like `broadcast`, `merge`, `shuffle_hash` and `shuffle_replicate_nl` suggest a join strategy to the optimizer. They are advice and may be ignored if not applicable.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a broadcast nested loop join?",
+   "a": "A fallback used for non-equi joins or cross joins where one side is broadcast and compared row by row. It can be very slow on large data.",
+   "topic": "Joins",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is partitionBy when writing data?",
+   "a": "`df.write.partitionBy(\"col\")` writes output into subdirectories per column value, enabling partition pruning on read. Choose low-cardinality columns to avoid too many small files.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is bucketing?",
+   "a": "Bucketing hashes rows into a fixed number of files by a column when saving a table, so joins and aggregations on that column can avoid shuffles. It requires saveAsTable with a metastore.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the small files problem?",
+   "a": "Writing too many tiny files hurts read performance and metadata handling. Mitigate it by coalescing before write, adjusting shuffle partitions, using AQE or compaction.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a Partitioner do for pair RDDs?",
+   "a": "It decides which partition each key goes to, such as `HashPartitioner` or `RangePartitioner`. Pre-partitioning a reused RDD can avoid repeated shuffles.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common storage levels?",
+   "a": "`MEMORY_ONLY`, `MEMORY_AND_DISK`, `DISK_ONLY`, their serialized and replicated variants, and `OFF_HEAP`. DataFrame `cache()` defaults to `MEMORY_AND_DISK`.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between cache and checkpoint?",
+   "a": "Caching keeps data for reuse but retains lineage, while a checkpoint writes data to reliable storage and truncates lineage. Checkpointing helps with very long lineages and iterative jobs.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "What is predicate pushdown?",
+   "a": "Filters are pushed down to the data source, such as Parquet or JDBC, so less data is read. Catalyst also reorders filters closer to the scan.",
+   "topic": "Optimizer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is column pruning?",
+   "a": "Spark reads only the columns needed by the query from columnar formats. This reduces I/O significantly with Parquet or ORC.",
+   "topic": "Optimizer",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dynamic partition pruning?",
+   "a": "At runtime, filters on a dimension table are used to skip partitions of a large fact table in a join. It speeds up star-schema queries.",
+   "topic": "Optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the cost-based optimizer?",
+   "a": "When table and column statistics exist (via `ANALYZE TABLE`) and `spark.sql.cbo.enabled` is on, Spark uses them to choose join orders and strategies. Check current documentation for defaults.",
+   "topic": "Optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are output modes in Structured Streaming?",
+   "a": "`append` writes only new rows, `complete` rewrites the entire result table, and `update` writes only changed rows. Support depends on the query type.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a watermark?",
+   "a": "A watermark defines how late event-time data can arrive before state for old windows is dropped, set with `withWatermark`. It bounds state size and finalizes windowed aggregates.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What delivery guarantees does Structured Streaming provide?",
+   "a": "With replayable sources, checkpointing and idempotent or transactional sinks it provides end-to-end exactly-once semantics. Sinks like `foreachBatch` need idempotent writes to preserve this.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is foreachBatch?",
+   "a": "A sink that gives you each micro-batch as a DataFrame to write to arbitrary targets or multiple sinks. Use batch ID for idempotency.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Parquet and ORC?",
+   "a": "Both are columnar with compression and predicate pushdown, but Parquet is more broadly used across engines while ORC is optimized for Hive. Performance depends on workload.",
+   "topic": "File formats",
+   "level": "Mid"
+  },
+  {
+   "q": "How does schema evolution work with Parquet?",
+   "a": "Setting `mergeSchema` lets Spark reconcile differing schemas across files when reading. It is costly, so table formats like Delta or Iceberg handle evolution more robustly.",
+   "topic": "File formats",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the benefit of providing an explicit schema when reading JSON or CSV?",
+   "a": "It avoids a full extra pass to infer types and prevents wrong inferences. It also makes failures on bad data explicit.",
+   "topic": "File formats",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are Pandas UDFs faster than regular Python UDFs?",
+   "a": "They use Apache Arrow to transfer data in columnar batches and operate on pandas Series, avoiding row-by-row pickling. They also vectorize the computation.",
+   "topic": "PySpark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the pandas API on Spark?",
+   "a": "It provides a pandas-like DataFrame API (`pyspark.pandas`) that runs distributed on Spark. Some operations differ from pandas, such as ordering and index behavior.",
+   "topic": "PySpark",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is executor memory divided?",
+   "a": "The unified memory region is shared between execution (shuffles, joins, sorts) and storage (cache), governed by `spark.memory.fraction` and `spark.memory.storageFraction`. Overhead memory for off-heap and Python is separate.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes OutOfMemoryError on executors?",
+   "a": "Typical causes are skewed partitions, too few partitions, large broadcast or collected data, and insufficient memoryOverhead. Fix by increasing partitions, tuning memory or fixing skew.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What are good starting points for sizing executors?",
+   "a": "Use several cores per executor (commonly 4 to 5) and size memory to fit the partitions processed, leaving headroom for overhead. Check current documentation and your cluster manager guidance.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamic allocation?",
+   "a": "It scales the number of executors up and down based on workload using `spark.dynamicAllocation.enabled`. It requires an external shuffle service or shuffle tracking.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Kryo serialization?",
+   "a": "`KryoSerializer` is a faster and more compact alternative to Java serialization for RDD data and shuffles. Set it with `spark.serializer`.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you fix data skew using salting?",
+   "a": "Add a random salt to skewed keys to spread them over partitions, aggregate partially, then aggregate again after removing the salt. For joins, replicate the smaller side across salt values.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Adaptive Query Execution (AQE)?",
+   "a": "AQE re-optimizes the plan at runtime using shuffle statistics, enabled with `spark.sql.adaptive.enabled` (default in recent versions). It can coalesce shuffle partitions, switch join strategies and split skewed partitions.",
+   "topic": "Optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does AQE handle skew joins?",
+   "a": "It detects oversized shuffle partitions in sort-merge joins and splits them into smaller sub-partitions, replicating the matching side. It is governed by `spark.sql.adaptive.skewJoin.*` settings.",
+   "topic": "Optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Catalyst's phases work?",
+   "a": "It parses SQL into an unresolved logical plan, resolves it via the analyzer and catalog, applies optimization rules, then plans physical operators and picks the cheapest, before code generation. Rules are tree transformations.",
+   "topic": "Optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the shuffle write and read process work?",
+   "a": "Map tasks write sorted, partitioned shuffle files to local disk and register them with the driver, and reduce tasks fetch their blocks over the network. An external shuffle service or push-based shuffle can improve reliability and speed.",
+   "topic": "Execution",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between the DAG scheduler and the task scheduler?",
+   "a": "The DAG scheduler splits jobs into stages at shuffle boundaries and submits them in dependency order. The task scheduler assigns individual tasks of a stage to executors with locality preferences and handles retries.",
+   "topic": "Execution",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data locality in Spark scheduling?",
+   "a": "Spark prefers running tasks near their data: process-local, node-local, rack-local, then any. `spark.locality.wait` controls how long it waits before falling back.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "How does stateful streaming manage state?",
+   "a": "State stores keep per-key state in memory and checkpointed to storage, versioned per micro-batch. RocksDB-backed state stores can handle larger state, so check current documentation.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle stream-stream joins?",
+   "a": "Both sides are buffered in state, and you need watermarks and time-range join conditions so old state can be cleaned. Outer joins have extra watermark constraints.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Trigger.AvailableNow and when use it?",
+   "a": "It processes all currently available data in possibly multiple batches and then stops, which suits incremental batch jobs and cost-saving scheduled ingestion. It supersedes `Trigger.Once` for rate-limited sources.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Tungsten manage memory off-heap?",
+   "a": "It uses `sun.misc.Unsafe`-style binary row formats and can allocate off-heap memory to avoid JVM object overhead and GC. Enable with `spark.memory.offHeap.enabled` and set a size.",
+   "topic": "Memory",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you debug a slow Spark job?",
+   "a": "Inspect the Spark UI for long stages, task time skew, spill, shuffle sizes and GC time, then check the SQL plan for bad joins or missing pruning. Fix by adjusting partitions, joins, caching, skew handling or resources.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce shuffle spill to disk?",
+   "a": "Increase partitions so each task handles less data, give executors more memory or fewer cores, and reduce data before shuffling through filters and pre-aggregation. Tune `spark.memory.fraction` carefully.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the tradeoffs of too many versus too few partitions?",
+   "a": "Too few create large tasks, memory pressure and low parallelism, while too many add scheduling and shuffle file overhead. A common target is partitions of roughly 100 to 200 MB, adjusted by workload.",
+   "topic": "Tuning",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the performance pitfalls of PySpark compared with Scala?",
+   "a": "Python UDFs and RDD lambdas serialize data between the JVM and Python workers, whereas built-in DataFrame functions execute entirely in the JVM. Use native functions, Arrow-based pandas UDFs, and avoid `collect()` on large data.",
+   "topic": "PySpark",
+   "level": "Mid"
+  },
+  {
+   "q": "How do table formats like Delta Lake and Iceberg extend Spark?",
+   "a": "They add transaction logs providing ACID transactions, schema evolution, time travel and efficient upserts on top of Parquet files. Setup and features vary, so check current documentation.",
+   "topic": "File formats",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Spark Connect change the architecture?",
+   "a": "It introduces a client-server protocol where thin clients send logical plans to a remote Spark server, decoupling the client from the driver JVM. Feature coverage varies by version, so check current documentation.",
+   "topic": "Execution",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can a cached DataFrame still be recomputed or evicted?",
+   "a": "Cached partitions are held on a best-effort basis and can be evicted under memory pressure or lost with executor failure, then recomputed from lineage. Using `MEMORY_AND_DISK` reduces recomputation.",
+   "topic": "Optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "When does broadcast fail or cause driver problems?",
+   "a": "Broadcasting collects the table at the driver before distributing it, so large tables can cause driver OOM or timeouts. Tune `spark.sql.autoBroadcastJoinThreshold` and `spark.sql.broadcastTimeout` or use another join strategy.",
+   "topic": "Tuning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between union and unionByName?",
+   "a": "`union` combines DataFrames by column position, while `unionByName` matches columns by name and can fill missing ones with `allowMissingColumns`. `unionByName` is safer when column order differs.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between orderBy and sortWithinPartitions?",
+   "a": "`orderBy` performs a global sort across all partitions, requiring a range-partitioning shuffle, while `sortWithinPartitions` sorts each partition independently without a shuffle. Use the latter when global order is unnecessary.",
+   "topic": "Transformations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do window functions work in Spark SQL?",
+   "a": "They compute values over a window of rows defined by `partitionBy`, `orderBy` and optional frame, such as `row_number`, `rank`, `lag` or running sums. They do not collapse rows like `groupBy`.",
+   "topic": "Transformations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between distinct and dropDuplicates?",
+   "a": "`distinct` removes fully identical rows, while `dropDuplicates(cols)` removes duplicates considering only the given columns and keeps an arbitrary row of each. Both cause a shuffle.",
+   "topic": "Transformations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle null values in DataFrames?",
+   "a": "Use `na.drop`, `na.fill`, `coalesce` or `isNull`/`isNotNull` conditions, and remember that comparisons with null yield null and `eqNullSafe` (`<=>`) handles equality with nulls. Joins on null keys do not match by default.",
+   "topic": "Execution",
+   "level": "Mid"
+  },
+  {
+   "q": "What is predicate pushdown limited by when reading CSV or JSON?",
+   "a": "Row-based text formats lack column statistics and layouts, so Spark must parse most of the data and pushes down little. Converting to Parquet or ORC enables skipping of row groups and columns.",
+   "topic": "File formats",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Structured Streaming's micro-batch engine differ from continuous processing?",
+   "a": "Micro-batch processes data in small batches with latencies around 100 ms or more and exactly-once guarantees, while continuous processing aims for low millisecond latency with at-least-once guarantees and limited operators. Continuous mode is experimental, so check current documentation.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do speculative tasks and non-idempotent output interact?",
+   "a": "Duplicate task attempts may both write output, so Spark relies on output committers to commit only one attempt per task. Writes to external systems from tasks must be idempotent or use `foreachBatch` transactional patterns.",
+   "topic": "Execution",
+   "level": "Advanced"
+  }
+ ]
+}

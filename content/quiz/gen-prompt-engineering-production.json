@@ -1,0 +1,115 @@
+{
+ "title": "Prompt Engineering for Developers & Production — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why should prompts be version-controlled like code?",
+   "options": [
+    "So the model trains directly on the repository contents",
+    "So prompts run noticeably faster at inference time",
+    "So stored prompts are billed at a lower token rate",
+    "So changes can be reviewed, tested and rolled back"
+   ],
+   "answer": 3,
+   "explain": "Versioning makes prompt changes traceable and reversible, just like source changes."
+  },
+  {
+   "q": "What is the main risk of naively concatenating user input into a prompt?",
+   "options": [
+    "Higher GPU memory use on your own application servers",
+    "Prompt injection that overrides your instructions",
+    "Automatic suspension of your account by the provider",
+    "Permanent loss of the model's tokenizer at runtime"
+   ],
+   "answer": 1,
+   "explain": "Untrusted text can contain instructions; separate it with delimiters and treat it as data."
+  },
+  {
+   "q": "What is a sensible retry approach for transient LLM API errors such as 429 or 503?",
+   "options": [
+    "Exponential backoff with jitter and a cap on attempts",
+    "Retry instantly in an unbounded loop until it works",
+    "Never retry any error and surface it to the user",
+    "Switch to a larger and costlier model on every attempt"
+   ],
+   "answer": 0,
+   "explain": "Backoff with jitter respects rate limits and avoids synchronized retry storms."
+  },
+  {
+   "q": "Why validate structured model output before downstream use?",
+   "options": [
+    "Models return perfectly valid JSON on every call",
+    "Validation increases the size of the context window",
+    "Models can return malformed or unexpected output",
+    "Validation makes the model's output fully deterministic"
+   ],
+   "answer": 2,
+   "explain": "Parsing and schema checks prevent bad output from breaking or harming downstream systems."
+  },
+  {
+   "q": "What does shadow testing a new prompt involve?",
+   "options": [
+    "Running it on live traffic while hiding its output",
+    "Showing it to every user right away to gather feedback",
+    "Testing it only on the developer's own laptop",
+    "Deleting the old prompt before the new one is checked"
+   ],
+   "answer": 0,
+   "explain": "Shadow runs let you compare behaviour on real inputs with no user impact."
+  },
+  {
+   "q": "Why record the model version alongside each prompt version?",
+   "options": [
+    "Prompts are encrypted separately for each model release",
+    "Providers require the model name only for billing records",
+    "A prompt cannot be edited unless its model is recorded first",
+    "The same prompt can behave differently across model versions"
+   ],
+   "answer": 3,
+   "explain": "Behaviour shifts when models update, so prompt and model must be tracked together."
+  },
+  {
+   "q": "What is an LLM gateway typically used for?",
+   "options": [
+    "Training new foundation models from scratch for each team",
+    "Central routing, key management, logging and fallbacks",
+    "Compressing images before they are uploaded to the model",
+    "Converting every prompt automatically into SQL statements"
+   ],
+   "answer": 1,
+   "explain": "A gateway gives one controlled place for cross-cutting concerns across providers."
+  },
+  {
+   "q": "What is a useful way to measure efficiency of an LLM feature beyond raw token cost?",
+   "options": [
+    "Average prompt length alone",
+    "Number of developers on the team",
+    "Cost per successful task",
+    "Tokens per second of output"
+   ],
+   "answer": 2,
+   "explain": "Cheap calls that often fail can cost more per success than pricier reliable ones."
+  },
+  {
+   "q": "When is the batch API a good fit?",
+   "options": [
+    "Interactive chat sessions that need instant replies",
+    "Streaming voice conversations with live users",
+    "Single latency-critical autocomplete calls in an editor",
+    "Large, non-urgent jobs that can wait for results"
+   ],
+   "answer": 3,
+   "explain": "Batch processing trades latency for lower cost and higher throughput."
+  },
+  {
+   "q": "A feature needs up-to-date company facts the model never saw. What is usually the best first solution?",
+   "options": [
+    "Retrieval that supplies the facts at request time",
+    "Raising the temperature so answers become more varied",
+    "Fine-tuning the model again on every document each day",
+    "Making the prompt much longer with plausible guesses"
+   ],
+   "answer": 0,
+   "explain": "Retrieval grounds answers in current data without retraining, and fine-tuning is poorly suited to frequently changing facts."
+  }
+ ]
+}

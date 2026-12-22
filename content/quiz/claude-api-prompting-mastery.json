@@ -1,0 +1,115 @@
+{
+ "title": "Claude API & Prompting Mastery — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which fields are essential in a minimal Messages API request?",
+   "options": [
+    "The model, max_tokens and a messages array",
+    "A system prompt, temperature and a stop sequence",
+    "An API key, a prompt string and a top_p value",
+    "A model, a prompt field and a stream flag set true"
+   ],
+   "answer": 0,
+   "explain": "A request must specify the model, an output token cap and the conversation messages."
+  },
+  {
+   "q": "How does Claude return a request to run a tool?",
+   "options": [
+    "A plain text reply that your code must parse by regex",
+    "A tool_use block, answered with a tool_result block",
+    "An HTTP callback that Anthropic sends to your server",
+    "A function_call field in the response's metadata"
+   ],
+   "answer": 1,
+   "explain": "Claude emits tool_use with an id and input; your code runs the tool and sends back a tool_result referencing that id."
+  },
+  {
+   "q": "What is a sound reason to use XML-style tags in a prompt?",
+   "options": [
+    "The API rejects prompts that are not wrapped in tags",
+    "Tagged text is processed faster and costs fewer tokens",
+    "To clearly separate instructions, documents and examples",
+    "Only predefined tag names such as <rules> are understood"
+   ],
+   "answer": 2,
+   "explain": "Tags are a convention that helps the model distinguish parts of a prompt; no specific tag names are required."
+  },
+  {
+   "q": "Why should few-shot examples be diverse?",
+   "options": [
+    "To make the model's output exactly match one template",
+    "To lower the input token cost of each example given",
+    "To make the model copy the same wording every time",
+    "To stop the model overfitting to one narrow pattern"
+   ],
+   "answer": 3,
+   "explain": "Varied examples convey the underlying task rather than a surface pattern that would be copied."
+  },
+  {
+   "q": "What is a safe way to handle Claude-generated arguments that will be used in a SQL query?",
+   "options": [
+    "Validate them and use parameterized queries",
+    "Concatenate them directly, since the model is trusted",
+    "Escape quotes with a regex, then build the SQL string",
+    "Ask the model in the prompt to only emit safe SQL"
+   ],
+   "answer": 0,
+   "explain": "Model output is untrusted input; parameterization and validation prevent injection."
+  },
+  {
+   "q": "For prompt caching to produce a cache hit, what must be true?",
+   "options": [
+    "The request must use a lower temperature than before",
+    "The prefix must be identical up to the cache breakpoint",
+    "Only the final user message may be marked for caching",
+    "The max_tokens value must match the earlier request"
+   ],
+   "answer": 1,
+   "explain": "Caching matches an exact prefix, so any change before the breakpoint invalidates it."
+  },
+  {
+   "q": "What does extended thinking let you configure?",
+   "options": [
+    "A list of websites the model may browse while it reasons",
+    "The cloud region where inference for the request runs",
+    "A token budget the model can use to reason before answering",
+    "The sampling temperature applied to the final answer only"
+   ],
+   "answer": 2,
+   "explain": "Extended thinking is enabled with a thinking budget; bigger budgets help hard problems but add cost and latency."
+  },
+  {
+   "q": "What is a primary benefit of the Message Batches API?",
+   "options": [
+    "Lower latency because requests skip the normal queue",
+    "Longer maximum output length allowed for each message",
+    "Automatic fine-tuning of the model on the batch inputs",
+    "Lower cost for large async jobs needing no fast reply"
+   ],
+   "answer": 3,
+   "explain": "Batches process requests asynchronously at a discount, suited to offline evaluation and bulk jobs."
+  },
+  {
+   "q": "Why pin a specific model version in production?",
+   "options": [
+    "To unlock higher rate limits than aliases provide",
+    "To keep behavior stable when aliases move to new models",
+    "To lock in today's per-token price for the model",
+    "To get access to features not available via aliases"
+   ],
+   "answer": 1,
+   "explain": "Pinned versions make outputs reproducible and let you test upgrades deliberately."
+  },
+  {
+   "q": "How can a client best stay within token-per-minute limits at scale?",
+   "options": [
+    "Retry immediately in a tight loop until requests succeed",
+    "Send all requests in parallel and drop any that fail",
+    "Throttle requests, back off on 429s, watch limit headers",
+    "Split each prompt into many tiny requests to stay under"
+   ],
+   "answer": 2,
+   "explain": "Client-side throttling with exponential backoff respects limits and avoids amplifying failures."
+  }
+ ]
+}

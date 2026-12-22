@@ -1,0 +1,606 @@
+{
+ "title": "AI Security — 100 Questions",
+ "category": "AI Engineering, Ops & Governance",
+ "questions": [
+  {
+   "q": "What is AI security?",
+   "a": "Protecting AI systems and their data from attacks and misuse, and using sound engineering to prevent AI features from creating new vulnerabilities. It covers models, data, pipelines, prompts, tools and infrastructure.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main categories of AI threats?",
+   "a": "Attacks on training data (poisoning), on models (theft, inversion, extraction), on inputs (adversarial examples, prompt injection) and on outputs and agents (data leakage, excessive agency).",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the OWASP Top 10 for LLM applications?",
+   "a": "A list of the most critical risks for LLM apps, including prompt injection, sensitive information disclosure, supply chain issues, data and model poisoning, improper output handling, excessive agency and unbounded consumption.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MITRE ATLAS?",
+   "a": "A knowledge base of adversary tactics and techniques against AI systems, modelled on MITRE ATT&CK, used for threat modelling and red teaming.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the NIST AI Risk Management Framework?",
+   "a": "A voluntary framework that helps organisations govern, map, measure and manage AI risks across the lifecycle.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt injection?",
+   "a": "An attack where untrusted text overrides or manipulates the model's instructions. Direct injection is typed by the user; indirect injection hides in content the model reads, like web pages or emails.",
+   "topic": "LLM attacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you mitigate prompt injection?",
+   "a": "Treat external content as data, separate it from instructions, restrict tool permissions, validate outputs, require human approval for sensitive actions and monitor. No single control is sufficient.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is jailbreaking?",
+   "a": "Crafting inputs that bypass a model's safety rules, for example through role-play, encoding or multi-turn pressure. Defences include training, filters and monitoring.",
+   "topic": "LLM attacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is indirect prompt injection and why is it dangerous?",
+   "a": "Malicious instructions placed in documents, sites or tool outputs that an agent later reads. The user never sees them, yet the agent may follow them and take actions or leak data.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sensitive information disclosure?",
+   "a": "The model revealing secrets, personal data or proprietary information from its prompt, training data or connected systems. Minimise what the model can see and filter outputs.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is system prompt leakage?",
+   "a": "Extraction of hidden instructions by clever questioning. Do not place secrets in prompts and assume the system prompt can be revealed.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is improper output handling?",
+   "a": "Treating model output as trusted, for instance executing it as code or inserting it into HTML or SQL, leading to XSS, injection or command execution. Validate and encode outputs.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is excessive agency?",
+   "a": "Giving an LLM agent too many tools, permissions or autonomy, so errors or attacks cause large damage. Apply least privilege and approval gates.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure AI agents?",
+   "a": "Give narrow, scoped tools, short-lived credentials, sandboxed execution, rate and spend limits, approvals for risky actions, full logging and the ability to shut them off.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the security risks of MCP and tool ecosystems?",
+   "a": "Malicious or poisoned tools, over-privileged servers, token theft, confused deputy problems and prompt injection through tool results. Vet servers and scope permissions.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data poisoning?",
+   "a": "Inserting malicious or misleading samples into training or retrieval data to change model behaviour, create backdoors or degrade accuracy.",
+   "topic": "Data attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a backdoor attack on a model?",
+   "a": "A model is trained to behave normally except when a hidden trigger appears in the input, which then causes a chosen malicious output.",
+   "topic": "Data attacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you defend against data poisoning?",
+   "a": "Control and verify data sources, track provenance, scan and filter data, use robust training, monitor for anomalies and restrict who can write to training or knowledge bases.",
+   "topic": "Data attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RAG poisoning?",
+   "a": "Planting malicious or false documents into a retrieval corpus so the model retrieves and trusts them. Control ingestion, sanitise content and apply source trust levels.",
+   "topic": "Data attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are adversarial examples?",
+   "a": "Inputs with small, often imperceptible changes that cause a model to misclassify. They affect vision, audio and text models.",
+   "topic": "Model attacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you defend against adversarial examples?",
+   "a": "Adversarial training, input preprocessing, ensembles, detection and certified robustness, plus not exposing raw confidence scores unnecessarily.",
+   "topic": "Model attacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model extraction or stealing?",
+   "a": "Querying a model many times to train a copy of it. Rate limits, query monitoring, output restriction and watermarking help.",
+   "topic": "Model attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model inversion?",
+   "a": "Reconstructing sensitive training data or attributes from a model's outputs or parameters, a privacy risk for models trained on personal data.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is membership inference?",
+   "a": "Determining whether a specific record was in the training set by probing the model, which leaks private information.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is differential privacy?",
+   "a": "A mathematical technique that adds calibrated noise during training or analysis so individual records cannot be reliably inferred.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What privacy practices apply to LLM apps?",
+   "a": "Minimise and redact personal data in prompts, use compliant providers and retention settings, control access to logs and honour deletion and consent requirements.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the AI supply chain risk?",
+   "a": "Compromised pre-trained models, datasets, libraries, plugins or container images. Verify sources, hashes and licences and scan artifacts before use.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are pickle model files dangerous?",
+   "a": "Python pickle can execute arbitrary code when loaded, so a malicious model file can compromise a machine. Prefer safe formats like safetensors and scan files.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model bill of materials (AI BOM)?",
+   "a": "An inventory of the models, datasets, libraries and services used in an AI system, with versions and sources, supporting vulnerability and licence tracking.",
+   "topic": "Supply chain",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure model serving endpoints?",
+   "a": "Authenticate and authorise callers, use TLS, rate limit, validate inputs, isolate tenants, log requests and patch the serving stack.",
+   "topic": "Infrastructure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is unbounded consumption?",
+   "a": "Attacks or mistakes that cause excessive token use, compute or cost, including denial-of-wallet. Apply quotas, input size limits, timeouts and budgets.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect secrets in AI applications?",
+   "a": "Store them in secret managers, never in prompts, code or logs, scope and rotate keys and ensure tools use credentials without exposing them to the model.",
+   "topic": "Infrastructure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of sandboxing for code-executing agents?",
+   "a": "Run generated code in isolated containers or microVMs with no secrets, restricted network and file access and resource limits to contain malicious or buggy code.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "How should logging work for AI systems?",
+   "a": "Log prompts, tool calls, outputs and decisions with identities and timestamps for investigation, but redact sensitive data and restrict log access.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AI red teaming?",
+   "a": "Structured adversarial testing of an AI system for safety and security failures, using manual and automated attack prompts, with findings tracked to fixes.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Name tools for LLM security testing.",
+   "a": "Examples include garak, PyRIT, promptfoo, Giskard and the Adversarial Robustness Toolbox, alongside manual red teaming.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are guardrail products and how do they help?",
+   "a": "Filters and classifiers that screen inputs and outputs for injection, toxicity, PII and policy violations, such as NeMo Guardrails, Llama Guard and cloud moderation services. They reduce risk but are not complete.",
+   "topic": "Defences",
+   "level": "Mid"
+  },
+  {
+   "q": "What is output validation?",
+   "a": "Checking responses against schemas, allowed values and policies before use, rejecting or repairing invalid ones, especially when output drives actions.",
+   "topic": "Defences",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the principle of least privilege for AI?",
+   "a": "Give models, tools and agents only the data and permissions their task needs, so a compromise or error has a small blast radius.",
+   "topic": "Defences",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is human-in-the-loop as a control?",
+   "a": "Requiring a person to approve high-impact actions, which stops many injection or error-driven incidents from taking effect.",
+   "topic": "Defences",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is deepfake risk and how is it mitigated?",
+   "a": "Synthetic audio, images and video can be used for fraud and disinformation. Use provenance standards such as C2PA, detection tools, verification procedures and user education.",
+   "topic": "Misuse",
+   "level": "Mid"
+  },
+  {
+   "q": "How can AI be used by attackers?",
+   "a": "For phishing at scale, malware assistance, social engineering, vulnerability discovery and impersonation. Defenders should plan for faster, more convincing attacks.",
+   "topic": "Misuse",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can AI help defenders?",
+   "a": "Alert triage, anomaly detection, log analysis, vulnerability prioritisation and code review assistance, with human oversight and validation of outputs.",
+   "topic": "Misuse",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are bias and fairness risks in security terms?",
+   "a": "Biased models can cause discriminatory outcomes, legal exposure and reputational harm. Test across groups and document limits.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What regulations affect AI security?",
+   "a": "The EU AI Act, GDPR and sector rules in finance and healthcare, plus frameworks like ISO/IEC 42001 and the NIST AI RMF. Requirements depend on risk level and region.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AI threat modelling?",
+   "a": "Mapping assets, data flows, trust boundaries and attackers for an AI system, then identifying threats such as injection, poisoning and leakage and assigning mitigations.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a secure AI development lifecycle include?",
+   "a": "Threat modelling, secure data handling, dependency and model scanning, adversarial testing, guardrails, monitoring, incident response and periodic review.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you respond to an AI security incident?",
+   "a": "Contain by disabling the feature or tool, preserve logs, assess data exposure, fix and add regression tests, notify as required and run a blameless review.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What interview question shows a strong AI security mindset?",
+   "a": "Describe how you would secure an email-summarising agent: treat email content as untrusted, limit tools to read and draft, require approval before sending, redact PII, log actions and test with injection attacks.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the top five practical rules for secure LLM apps?",
+   "a": "Assume prompts can leak, treat model output as untrusted, give least-privilege tools, require approval for risky actions and monitor and test continuously with adversarial cases.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the CIA triad applied to AI systems?",
+   "a": "Confidentiality covers training data and prompts, integrity covers model weights and outputs, and availability covers inference endpoints. AI adds new ways to violate each, such as data leakage, poisoning and denial-of-wallet.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does AI security differ from traditional application security?",
+   "a": "Models are probabilistic, take natural language as input and blur the line between data and instructions, so classic input validation is insufficient. You still need traditional controls such as authentication and patching on top.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the OWASP Top 10 for agentic or MCP-style systems?",
+   "a": "OWASP maintains additional guidance for agentic AI covering tool misuse, memory poisoning and identity abuse. Check the current OWASP GenAI Security Project pages for the latest list.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Google's SAIF framework?",
+   "a": "The Secure AI Framework is a set of principles for securing AI such as extending detection and response, automating defences and contextualising AI risk in business processes. Check current documentation for the details.",
+   "topic": "Frameworks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a many-shot jailbreak?",
+   "a": "It floods a long context window with many fake examples of the model complying with harmful requests so it continues the pattern. Mitigations include prompt classification and limiting or monitoring long untrusted contexts.",
+   "topic": "LLM attacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is token smuggling or obfuscation in prompt attacks?",
+   "a": "Attackers hide instructions via encodings such as base64, unusual Unicode, homoglyphs or split words to evade keyword filters. Defences normalise input and use semantic classifiers rather than string matching.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a multimodal prompt injection?",
+   "a": "Malicious instructions are embedded in images, audio or documents, for example faint text in a picture, that the model reads as commands. Treat all extracted content as untrusted data.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the confused deputy problem in AI agents?",
+   "a": "An agent with its own broad privileges is tricked by untrusted input into performing actions the actual user should not be able to do. Use per-user delegated credentials and authorisation checks outside the model.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the 'lethal trifecta' for agents?",
+   "a": "An agent that has access to private data, exposure to untrusted content and the ability to communicate externally can be made to exfiltrate data. Removing any one leg greatly reduces the risk.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can an LLM be used to exfiltrate data through output rendering?",
+   "a": "Injected instructions can make the model emit markdown images or links with secrets in the URL, which the client fetches automatically. Block untrusted image domains and render with a strict content security policy.",
+   "topic": "LLM attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tool poisoning in MCP?",
+   "a": "A malicious or compromised MCP server hides instructions in tool descriptions or results that steer the agent. Pin and review server versions, scan descriptions and restrict which servers are trusted.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How should agent tool calls be authorised?",
+   "a": "Enforce allowlists, argument validation and scoped, short-lived credentials in deterministic code outside the model. Require human approval for destructive or irreversible actions.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is memory poisoning in agents?",
+   "a": "Attackers plant false or malicious content in long-term memory or vector stores so it influences future sessions. Validate, attribute and expire memory entries and isolate memory per user.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a training data extraction attack?",
+   "a": "Crafted prompts cause a model to regurgitate memorised training text such as personal data or secrets. Deduplication, filtering sensitive data and output scanning reduce the risk.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a clean-label poisoning attack?",
+   "a": "Poisoned samples look correctly labelled to a human reviewer but shift decision boundaries or implant triggers. Spectral and influence-based analysis and provenance controls help detect them.",
+   "topic": "Data attacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a sleeper agent or trigger-based backdoor in LLMs?",
+   "a": "A model behaves normally until a specific trigger, such as a date or phrase, activates harmful behaviour. Research shows such behaviour can survive some safety training, so provenance of weights matters.",
+   "topic": "Data attacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model weight exfiltration and how is it prevented?",
+   "a": "Stealing weights gives attackers a full copy of a valuable and potentially dangerous model. Controls include encrypted storage, strict access control, egress monitoring and secure enclaves.",
+   "topic": "Model attacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a transfer attack on adversarial examples?",
+   "a": "Examples crafted against a surrogate model often fool other models too, enabling black-box attacks. This is why hiding the architecture alone is not a defence.",
+   "topic": "Model attacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an evasion attack versus a poisoning attack?",
+   "a": "Evasion manipulates inputs at inference time while poisoning corrupts training data. Defences differ: input hardening and detection versus data pipeline integrity.",
+   "topic": "Model attacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model denial-of-service attack?",
+   "a": "Attackers send resource-heavy prompts, huge contexts or recursive agent loops to exhaust compute and budget. Use rate limits, token caps, timeouts and per-tenant quotas.",
+   "topic": "Infrastructure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a cost or 'denial-of-wallet' attack?",
+   "a": "Abusing pay-per-token APIs so the victim's bill explodes, for example via a free public chatbot. Apply authentication, per-user budgets and alerts on spend.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure vector databases?",
+   "a": "Apply authentication, tenant-level access controls, encryption and per-document permissions at retrieval time. Embeddings can leak source content, so treat them as sensitive data.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is embedding inversion?",
+   "a": "Attackers reconstruct approximate original text from stored embedding vectors. This is why embeddings of confidential data need the same protection as the data itself.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce document-level access control in RAG?",
+   "a": "Store ACL metadata with chunks and filter retrieval by the requesting user's permissions before the model sees results. Never rely on the prompt to hide documents.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a safetensors file and why does it matter?",
+   "a": "Safetensors is a tensor serialisation format that cannot execute code on load, unlike pickle. Prefer it when downloading or sharing model weights.",
+   "topic": "Supply chain",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you verify the integrity of downloaded models?",
+   "a": "Pin versions and hashes, check signatures where available and pull from trusted registries or an internal mirror. Scan artefacts before loading them.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is typosquatting in the AI package ecosystem?",
+   "a": "Attackers publish malicious packages or models with names similar to popular ones. Use lockfiles, allowlists and review of new dependencies.",
+   "topic": "Supply chain",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a slopsquatting attack?",
+   "a": "LLMs sometimes hallucinate non-existent package names, and attackers register those names with malware. Verify any AI-suggested dependency exists and is legitimate before installing.",
+   "topic": "Supply chain",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the security risks of AI coding assistants?",
+   "a": "They may suggest vulnerable code, leak proprietary code to third parties or be steered by prompt injection in repositories. Use review, SAST, policy controls and sandboxed execution.",
+   "topic": "Misuse",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a safe approach to handling PII in prompts?",
+   "a": "Redact or tokenise PII before sending to external models, apply data processing agreements and avoid logging raw prompts. Use region-pinned or private deployments for sensitive workloads.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data loss prevention (DLP) control for LLM usage?",
+   "a": "DLP inspects prompts and responses for sensitive patterns such as keys or customer data and blocks or redacts them. It is often deployed in a gateway in front of model providers.",
+   "topic": "Defences",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an AI gateway and what security does it provide?",
+   "a": "A gateway proxies model calls to centralise authentication, rate limiting, logging, redaction and policy enforcement. It gives one control point across providers and teams.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect prompt injection attempts?",
+   "a": "Combine classifiers, canary tokens, anomaly detection on tool calls and monitoring of outputs that deviate from the task. No detector is perfect, so pair detection with architectural limits.",
+   "topic": "Defences",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a canary token in a system prompt?",
+   "a": "A unique string planted in the prompt or documents that should never appear in output; its appearance signals leakage or injection. It is a cheap detection signal.",
+   "topic": "Defences",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the dual LLM or privileged/quarantined pattern?",
+   "a": "A quarantined model processes untrusted content with no tools, and a privileged model only sees sanitised symbolic results. This limits the blast radius of injected instructions.",
+   "topic": "Defences",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are constitutional or safety classifiers used for?",
+   "a": "Separate classifiers screen inputs and outputs against a policy, adding a layer independent of the main model. They are tuned for acceptable false-positive rates.",
+   "topic": "Defences",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you red team an agent as opposed to a chatbot?",
+   "a": "Test tool misuse, privilege escalation, multi-step goal hijacking and injection through every data source it reads. Cover the whole workflow, not just single prompts.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are examples of automated jailbreak benchmarks?",
+   "a": "Public sets such as HarmBench and JailbreakBench measure attack success rates, and tools like garak and PyRIT automate probing. Check current documentation as the landscape changes quickly.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure the security of an LLM app over time?",
+   "a": "Track attack success rate on a regression suite, blocked-request rates, incident counts and mean time to remediate. Run the suite on every model or prompt change.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Why shouldn't secrets be placed in system prompts?",
+   "a": "System prompts can be extracted by users or leaked, so any key in them should be considered public. Keep credentials in backend services and let the model call tools that use them.",
+   "topic": "Infrastructure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of identity for AI agents and non-human identities?",
+   "a": "Agents need their own identities with scoped, auditable, revocable credentials rather than shared human or admin tokens. This enables least privilege and accountability.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle consent and abuse in AI voice cloning?",
+   "a": "Require verified consent, watermark outputs, detect cloned voices and use out-of-band verification for sensitive actions like payments. Train staff on voice-based fraud.",
+   "topic": "Misuse",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AI-enabled social engineering?",
+   "a": "Attackers use LLMs for personalised phishing, deepfake calls and scaled reconnaissance. Defences are verification procedures, phishing-resistant authentication and awareness training.",
+   "topic": "Misuse",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is model watermarking?",
+   "a": "It embeds a detectable signal in model outputs or weights to prove provenance or ownership. Robustness to paraphrasing and removal varies, so check current research.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is federated learning's security trade-off?",
+   "a": "Raw data stays on clients, but model updates can still leak information and malicious clients can poison the global model. Secure aggregation and differential privacy mitigate this.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is confidential computing for AI?",
+   "a": "Trusted execution environments protect data and models while in use, even from the cloud operator, with remote attestation. It is used for private inference on sensitive data.",
+   "topic": "Infrastructure",
+   "level": "Advanced"
+  },
+  {
+   "q": "What compliance evidence is useful for AI security audits?",
+   "a": "Keep threat models, test results, access logs, data lineage, model inventory and incident records. Map them to frameworks such as ISO 42001, NIST AI RMF and SOC 2.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shadow AI and why is it a security risk?",
+   "a": "Employees using unsanctioned AI tools may paste confidential data into them. Offer approved alternatives, monitor traffic and publish clear policies.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you prioritise AI security risks for a new chatbot launch?",
+   "a": "Rank by impact and likelihood: data exposure, injection leading to actions, abuse and cost, then reputational harm. Address high-impact items such as tool permissions and data access first.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you secure an internal RAG assistant over HR documents?",
+   "a": "Authenticate users, enforce per-document ACLs at retrieval, redact and log carefully, restrict tools and test for leakage and injection. Add monitoring, retention limits and a human escalation path.",
+   "topic": "Design",
+   "level": "Advanced"
+  }
+ ]
+}

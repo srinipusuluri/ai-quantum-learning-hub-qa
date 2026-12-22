@@ -1,0 +1,606 @@
+{
+ "title": "Cypress Test Automation — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is Cypress and how does it differ architecturally from Selenium?",
+   "a": "Cypress is a JavaScript end-to-end and component testing tool that runs inside the browser alongside your app, rather than driving it over the WebDriver protocol. This gives fast, automatic waiting and direct access to the DOM, network and app window. The trade-off is that tests are written in JS/TS only and historically had limits with multi-tab and multi-origin scenarios.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install Cypress and open it for the first time?",
+   "a": "Run `npm install cypress --save-dev`, then `npx cypress open` to launch the interactive Test Runner, which scaffolds config and example files. For CI use `npx cypress run`. Node version requirements change, so check current documentation.",
+   "topic": "Installation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between `cypress open` and `cypress run`?",
+   "a": "`cypress open` starts the interactive runner with live reloading and time-travel debugging, ideal for authoring. `cypress run` executes specs headlessly (Electron by default), records videos/screenshots on failure and is intended for CI.",
+   "topic": "Installation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of cypress.config.js (or .ts)?",
+   "a": "It holds project configuration via `defineConfig`: `baseUrl`, viewport, timeouts, `e2e`/`component` settings, `setupNodeEvents` for plugins and tasks, and env variables. Example: `export default defineConfig({ e2e: { baseUrl: 'http://localhost:3000' } })`.",
+   "topic": "Configuration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you visit a page and why set baseUrl?",
+   "a": "Use `cy.visit('/login')`. With `baseUrl` set in config, relative paths resolve against it, so you avoid hard-coding hosts and can switch environments via config or `--config baseUrl=...`. It also makes Cypress start faster by loading the app origin at startup.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you select elements with cy.get and what selector strategy is recommended?",
+   "a": "`cy.get('[data-cy=submit]')` is recommended: dedicated `data-*` attributes are decoupled from styling and text changes. Avoid brittle selectors such as generated class names or deep CSS/XPath chains. Cypress docs call this a best practice.",
+   "topic": "Selectors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does cy.contains do and when is it useful?",
+   "a": "`cy.contains('Sign in')` finds an element by its text, optionally scoped like `cy.contains('button', 'Sign in')`. It prefers the deepest element containing the text and is handy for user-facing assertions, but can break with copy changes or i18n.",
+   "topic": "Selectors",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you type into an input and click a button?",
+   "a": "`cy.get('#email').type('a@b.com')` and `cy.get('button[type=submit]').click()`. `type` supports special sequences like `{enter}`, and Cypress checks actionability (visible, not disabled, not covered) before acting.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between should and expect assertions?",
+   "a": "`.should()` is a chainable, retrying assertion tied to a command, e.g. `cy.get('h1').should('have.text','Hi')`. `expect()` is a plain Chai assertion that runs once and doesn't retry, so it suits values you already have, like inside `.then()`.",
+   "topic": "Assertions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name some commonly used Cypress assertions.",
+   "a": "`should('be.visible')`, `should('exist')`, `should('have.length', 3)`, `should('have.class','active')`, `should('have.value','x')`, `should('contain.text','y')` and `should('not.exist')`. They come from Chai, Chai-jQuery and Sinon-Chai bundles.",
+   "topic": "Assertions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does Cypress run commands synchronously like normal JavaScript?",
+   "a": "No. Cypress commands are enqueued and run asynchronously later, and they return chainers, not values. You cannot do `const el = cy.get('x')`; use `.then()`, aliases or `.invoke()` to work with yielded subjects.",
+   "topic": "Async model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Cypress aliases and how do you use them?",
+   "a": "`.as('name')` stores a subject, route or fixture, and you reference it with `cy.get('@name')` or `this.name`. Example: `cy.get('li').first().as('item')` then `cy.get('@item').click()`. Aliased DOM elements are re-queried if they become stale.",
+   "topic": "Aliases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are fixtures in Cypress?",
+   "a": "Fixtures are static data files, typically in `cypress/fixtures`, loaded via `cy.fixture('user.json')`. They're used as test data or as response bodies for stubbed requests, e.g. `cy.intercept('/api/user', { fixture: 'user.json' })`.",
+   "topic": "Fixtures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the default command timeout and how can you change it?",
+   "a": "`defaultCommandTimeout` is 4000 ms by default (check current documentation). Override globally in config, or per command with `cy.get('x', { timeout: 10000 })`. Raising timeouts should be a last resort after fixing the real wait condition.",
+   "topic": "Timeouts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Cypress Test Runner's time travel feature?",
+   "a": "The runner takes DOM snapshots for each command, so hovering over a command in the log shows the page before and after it. This makes it easy to debug why a selector or assertion failed.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug a failing Cypress test?",
+   "a": "Use time-travel snapshots, `cy.pause()`, `cy.debug()`, `.then(console.log)`, and the browser DevTools while the runner is open. In CI, inspect the auto-captured screenshots and videos and any recorded Cloud replays.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are hooks in Cypress and which ones exist?",
+   "a": "Cypress uses Mocha hooks: `before`, `beforeEach`, `afterEach` and `after`. `beforeEach` is the common place for login or setup; avoid relying on `after` for cleanup because it may not run if a test run is interrupted.",
+   "topic": "Structure",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you skip or run only one test?",
+   "a": "Use `it.skip()` or `describe.skip()` to skip, and `it.only()` to run just that test within a spec. To run a single file from the CLI: `npx cypress run --spec cypress/e2e/login.cy.js`.",
+   "topic": "Structure",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you run Cypress in a specific browser?",
+   "a": "`npx cypress run --browser chrome` (also firefox, edge, or electron). Cypress detects installed browsers; WebKit support is experimental, so check current documentation.",
+   "topic": "Browsers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cy.wait used for and why avoid fixed waits?",
+   "a": "`cy.wait(2000)` pauses for a fixed time and makes tests slow and flaky. Prefer waiting on something deterministic: an assertion or `cy.wait('@alias')` for an intercepted request.",
+   "topic": "Waiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you check the URL or title in Cypress?",
+   "a": "`cy.url().should('include','/dashboard')`, `cy.location('pathname').should('eq','/dashboard')` and `cy.title().should('eq','Home')`. All of these retry until the assertion passes or times out.",
+   "topic": "Assertions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle checkboxes, radios and dropdowns?",
+   "a": "Use `.check()` / `.uncheck()` for checkboxes and radios, and `.select('Option text')` for native `<select>` elements. Custom dropdowns built from divs need `.click()` on the trigger and then the option.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What file upload approach does Cypress support?",
+   "a": "Use `cy.get('input[type=file]').selectFile('cypress/fixtures/a.pdf')`, which is built in from Cypress 9.3 onward. It also supports `{ action: 'drag-drop' }` for drop zones.",
+   "topic": "Commands",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Cypress Cloud (formerly Dashboard)?",
+   "a": "It is a paid/free-tier hosted service for recording runs, video/screenshots, test replay, flake detection, analytics and parallelization with load balancing. Used with `cypress run --record --key <key>`; plan features change, so check current documentation.",
+   "topic": "CI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between cy.get and cy.find?",
+   "a": "`cy.get` always queries from the document root. `.find()` is chained off a subject and searches only its descendants, e.g. `cy.get('.card').find('button')`.",
+   "topic": "Selectors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Cypress retry-ability and which commands retry?",
+   "a": "Cypress retries query commands (like `get`, `find`, `contains`) together with the assertions that follow them until timeout. Action commands such as `click` and `type` are not retried after they execute; only their actionability checks wait.",
+   "topic": "Retry-ability",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can chaining a `.then()` between a query and its assertion cause flakiness?",
+   "a": "`.then()` is not retried, so the earlier query's subject is captured once and may go stale if the DOM re-renders. Put assertions directly after the query with `.should()` or use the callback form `.should(($el)=>{...})`, which retries the whole chain.",
+   "topic": "Retry-ability",
+   "level": "Mid"
+  },
+  {
+   "q": "How does `.should()` with a callback differ from `.then()`?",
+   "a": "A `.should(cb)` callback is re-run repeatedly until it stops throwing or times out, so it's retry-able and should contain only idempotent assertions. `.then(cb)` runs once and can return a new subject.",
+   "topic": "Retry-ability",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Cypress check before performing a click (actionability)?",
+   "a": "It waits until the element is visible, not disabled, not detached, not covered by another element, and not animating, then scrolls it into view. If these checks fail within the timeout, the click errors with a description of what blocked it.",
+   "topic": "Actionability",
+   "level": "Mid"
+  },
+  {
+   "q": "When is `{ force: true }` acceptable on click?",
+   "a": "Rarely: it skips actionability checks and may hide real UX bugs, such as an element covered by an overlay that a user couldn't click either. It is sometimes justified for visually hidden inputs or testing a hover-only element, but fix the root cause first.",
+   "topic": "Actionability",
+   "level": "Mid"
+  },
+  {
+   "q": "How does cy.intercept work for spying on a request?",
+   "a": "`cy.intercept('GET','/api/users').as('getUsers')` registers a route before the action, then `cy.wait('@getUsers')` and assertions on `interception.response.statusCode`. It matches by method, URL glob/regex, or a routeMatcher object.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stub a response with cy.intercept?",
+   "a": "`cy.intercept('GET','/api/users',{ statusCode:200, body:[{id:1}] })` or `{ fixture:'users.json' }`. This isolates the front end from the backend and makes error and empty states easy to test.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test an error state such as a 500 from the API?",
+   "a": "Stub it: `cy.intercept('POST','/api/order',{ statusCode:500, body:{error:'fail'} }).as('order')`, trigger the action, `cy.wait('@order')` and assert the UI error message. Also try `forceNetworkError: true` to simulate network failure.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you modify a real response instead of fully stubbing it?",
+   "a": "Use a route handler: `cy.intercept('/api/users', (req)=>{ req.continue((res)=>{ res.body[0].name='X' }) })`. This keeps the real backend call but lets you tweak the data, delay it with `res.setDelay()` or throttle it.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between stubbed (mocked) and real-backend end-to-end tests?",
+   "a": "Stubbed tests are fast and deterministic but can drift from the real API contract. Real-backend tests give higher confidence but are slower and need data management. A common balance is a few true E2E smoke flows plus many stubbed UI-state tests, with contract tests guarding the API.",
+   "topic": "Strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a custom command?",
+   "a": "In `cypress/support/commands.js`: `Cypress.Commands.add('login',(u,p)=>{ cy.get('#u').type(u); cy.get('#p').type(p); cy.get('form').submit() })`, then call `cy.login('a','b')`. For TypeScript, add declarations to the `Cypress.Chainable` interface.",
+   "topic": "Custom commands",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cy.session and why use it?",
+   "a": "`cy.session(id, setupFn)` caches cookies, localStorage and sessionStorage after the first login and restores them in later tests, which avoids repeating UI login. It also validates the session via an optional `validate` function. Use it instead of the old manual cookie-preservation tricks.",
+   "topic": "Authentication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the recommended way to log in for most tests?",
+   "a": "Log in programmatically via `cy.request('POST','/api/login',creds)` (usually wrapped in `cy.session`) rather than through the UI each time. Keep one dedicated test that exercises the UI login flow itself.",
+   "topic": "Authentication",
+   "level": "Mid"
+  },
+  {
+   "q": "How does cy.request differ from cy.intercept?",
+   "a": "`cy.request` makes an HTTP call from the Cypress (Node) side, bypassing the browser, and is used for setup, API testing or auth. `cy.intercept` observes or stubs requests made by the application in the browser.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you seed or reset test data?",
+   "a": "Use `cy.task()` to run Node code (database seeding, file ops) registered in `setupNodeEvents`, or call test-only API endpoints with `cy.request`. Run resets in `beforeEach` so tests don't depend on each other's state.",
+   "topic": "Test data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is `cy.task` and when would you use it?",
+   "a": "It executes code in the Node process defined in `setupNodeEvents`, e.g. `on('task',{ seedDb(){ ...; return null } })`. Use it for DB access, reading files or anything browser code can't do. Tasks must return a value or `null`, not undefined.",
+   "topic": "Test data",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean that Cypress tests should be independent?",
+   "a": "Each test should set up its own state and not rely on previous tests, since Cypress can retry or run them in isolation. Cypress clears cookies, localStorage and sessions between tests by default (`testIsolation`), which supports this.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Cypress handle multiple origins?",
+   "a": "`cy.origin('https://other.com', () => { ... })` lets you run commands on a second origin within one test, e.g. for SSO. Callback variables must be passed via the `args` option because the code runs in a separate context.",
+   "topic": "Multi-origin",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle new tabs or windows?",
+   "a": "Cypress can't switch to new tabs. Typical workaround is to remove the `target` attribute (`.invoke('removeAttr','target')`) or stub `window.open`, and assert the href instead. This is a known limit versus Selenium/Playwright.",
+   "topic": "Limitations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you work with iframes in Cypress?",
+   "a": "There is no built-in iframe command: get the frame body, e.g. `cy.get('iframe').its('0.contentDocument.body').should('not.be.empty').then(cy.wrap)`, then query inside. This can be wrapped in a custom command; cross-origin iframes need extra care.",
+   "topic": "Iframes",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle elements inside Shadow DOM?",
+   "a": "Set `includeShadowDom: true` in config or pass `{ includeShadowDom: true }` to `cy.get`, or use `.shadow()` to enter a shadow root. Then regular queries and assertions work inside it.",
+   "topic": "Shadow DOM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control time-dependent code such as timers?",
+   "a": "`cy.clock()` overrides Date and timers and `cy.tick(ms)` advances them, letting you test debounces, timeouts and polling without real waiting. Call `cy.clock()` before the app loads the code that uses the timers.",
+   "topic": "Time control",
+   "level": "Mid"
+  },
+  {
+   "q": "What is component testing in Cypress?",
+   "a": "It mounts a single component in a real browser with `cy.mount(<Button />)` (React, Vue, Angular, Svelte supported through bundler configs). It's faster and more isolated than E2E and gives visual debugging, but has no app routing or backend unless you add them.",
+   "topic": "Component testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How does component testing differ from E2E in config and use?",
+   "a": "It uses `component:{ devServer:{ framework, bundler } }` in config and its own support file (`component.js`). It's suited to props/events/state/variants of a UI unit, while E2E validates whole user journeys through a deployed or running app.",
+   "topic": "Component testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Cypress in CI such as GitHub Actions?",
+   "a": "Use the official action `cypress-io/github-action`, or `npm ci` plus `npx cypress run`. Start the app server first (the action's `start` and `wait-on` options), cache `~/.cache/Cypress`, and upload screenshots and videos as artifacts on failure.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you parallelize Cypress tests?",
+   "a": "With Cypress Cloud use `cypress run --record --parallel --ci-build-id $ID` across machines, which load-balances specs by history. Without Cloud you can split specs manually per CI job or use community tools; check current documentation for options.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes flaky Cypress tests and how do you fix them?",
+   "a": "Common causes: fixed waits, unstable selectors, races with network requests, shared state, animations and non-retried `.then()` chains. Fixes include waiting on aliased intercepts, using `data-cy`, isolating data, disabling animations in test mode and asserting before acting.",
+   "topic": "Flakiness",
+   "level": "Mid"
+  },
+  {
+   "q": "How do test retries work in Cypress?",
+   "a": "Configure `retries: { runMode: 2, openMode: 0 }` so a failed test reruns up to that many times. It reduces CI noise but also masks flakiness, so track retried tests (Cloud flaky-test analytics) and fix them.",
+   "topic": "Flakiness",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cypress Page Object debate; what is the recommended alternative?",
+   "a": "Cypress team discourages heavy page objects since custom commands, utility functions and app actions are simpler and fit the command chain. Many teams still use lightweight page classes for selectors; the key is keeping tests readable and selectors centralized.",
+   "topic": "Design patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What are app actions and why use them?",
+   "a": "App actions call application code directly (e.g. `cy.window().its('store').invoke('dispatch', ...)`) to set up state, instead of clicking through the UI. They make tests faster and less brittle, but they bypass the UI so keep UI coverage for the user-facing flow.",
+   "topic": "Design patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test file downloads?",
+   "a": "Click the download, then read the file from the downloads folder using `cy.readFile(path.join(Cypress.config('downloadsFolder'),'report.csv'))`, with retrying until it exists. Alternatively intercept the request and assert headers/body.",
+   "topic": "Downloads",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read environment variables and secrets?",
+   "a": "Use `Cypress.env('API_KEY')` with values from `cypress.env.json`, `CYPRESS_` prefixed OS variables or `--env`. Never commit secrets; inject them via CI secret stores. Newer versions also have `expose`-style config changes, so check current documentation.",
+   "topic": "Configuration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between `cy.get().then()` and `cy.wrap()`?",
+   "a": "`.then()` receives the yielded subject (a jQuery object for DOM) to run arbitrary code. `cy.wrap(value)` puts any value or promise into the Cypress chain so you can call commands like `.should()` on it.",
+   "topic": "Async model",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you iterate over a list of elements with Cypress?",
+   "a": "Use `.each(($el, i) => { cy.wrap($el).should('contain', ... ) })` or assert collectively with `.should('have.length', n)` and `.then($els => ...)`. Avoid native `for` loops with `cy` commands in async callbacks without care; `.each` preserves ordering.",
+   "topic": "Commands",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate visual appearance with Cypress?",
+   "a": "Cypress has no built-in visual diffing, so use plugins such as cypress-image-snapshot or services like Percy/Applitools. Keep snapshots deterministic by controlling fonts, animations, dates and data.",
+   "topic": "Visual testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test accessibility in Cypress?",
+   "a": "Add `cypress-axe`: `cy.injectAxe()` then `cy.checkA11y()` runs axe-core rules on the page or a context. It catches many rule-based issues but doesn't replace manual testing with screen readers.",
+   "topic": "Accessibility",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Cypress's key limitations compared to Playwright?",
+   "a": "Cypress is JS/TS only, runs inside the browser so multi-tab and multi-origin require workarounds, and has less native cross-browser breadth (WebKit experimental). Playwright supports multiple languages, tabs/contexts, and built-in sharding and parallelism for free.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Cypress over Selenium?",
+   "a": "Choose Cypress for modern JS web apps where developer experience, fast feedback, auto-waiting, network stubbing and component testing matter. Selenium is better for broad browser/language coverage, legacy browsers, and Grid-based infrastructure.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Cypress handle API testing and what are its limits?",
+   "a": "With `cy.request` you can send requests and assert status, headers and body, and chain them for flows. It works well for light API checks tied to UI tests; dedicated tools (Postman/Newman, REST Assured, Playwright API) are better for large contract and load suites.",
+   "topic": "API testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you assert on the content of a request body in an intercepted call?",
+   "a": "`cy.wait('@save').its('request.body').should('deep.equal',{ name:'A' })` or `.then(({request})=>expect(request.body.name).to.eq('A'))`. You can also assert on `request.headers` and response status.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you simulate slow network or loading states?",
+   "a": "Use `cy.intercept` with a delay: `req.reply({ body, delay: 2000 })` or `res.setDelay(2000)`/`throttleKbps`. Then assert loading spinners and skeletons appear and then disappear.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might `cy.get('.item').should('have.length',3)` pass but the next click fail?",
+   "a": "The count may be satisfied on a transient DOM state; the element can then re-render and detach. Assert on a stable end state (e.g. loading spinner gone, final text) first, and re-query instead of reusing stored element references.",
+   "topic": "Flakiness",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain the detached-from-DOM error and how recent Cypress versions address it.",
+   "a": "It occurs when an action targets an element removed by a re-render after it was queried. Newer Cypress versions (12+) made queries re-run automatically before actions, reducing it, but you still need to avoid stale references stored in variables or `.then()`. Check current documentation for exact behavior.",
+   "topic": "Retry-ability",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does Cypress not support async/await on its commands, and how do you cope?",
+   "a": "Commands are queued and return chainers not Promises, so `await cy.get()` doesn't yield a value. Wrap Promises with `cy.wrap(promise)` or `cy.then(()=>promise)`, use aliases for sharing values, and keep custom async work in `cy.task`.",
+   "topic": "Async model",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Cypress queries differ from commands in version 12 and later?",
+   "a": "Queries (`get`, `find`, `contains`, `its`, `eq`, etc.) are lazily re-evaluated as a chain whenever an assertion fails, so the whole chain retries, not only the last command. Commands like `click`, `then`, `request` aren't retried. This is why chaining queries before assertions is more robust.",
+   "topic": "Retry-ability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a scalable Cypress framework for a large app?",
+   "a": "Organize specs by feature, centralize selectors and API helpers, use custom commands plus `cy.session`, seed data through tasks/APIs, keep config per environment, add TypeScript, lint with eslint-plugin-cypress, and tag tests (smoke vs regression). Enforce stability via retries, flake tracking and code review standards.",
+   "topic": "Framework design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you shard and balance a 2,000-test Cypress suite in CI?",
+   "a": "Prefer Cypress Cloud's `--parallel` with historical load balancing, run several containers with the same `--ci-build-id`, and split by spec. Keep specs small and similar in duration, use warm caches/containers, and fail fast on smoke subsets. Without Cloud, split files by timing data you maintain.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test an app that uses OAuth/SSO with a third-party identity provider?",
+   "a": "Avoid automating the third-party UI; instead request tokens through the provider's API or a test tenant with `cy.request`, then set session state via `cy.session`. If UI is unavoidable use `cy.origin`, with caution about bot protection and MFA.",
+   "topic": "Authentication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is `testIsolation` and what happens when it is disabled?",
+   "a": "When enabled (default since Cypress 12), each test starts with a clean page (`about:blank`) and cleared cookies, localStorage and sessionStorage. Disabling it keeps state across tests, which can speed up long flows but couples tests and makes failures harder to reproduce.",
+   "topic": "Test isolation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle tests relying on WebSockets or Server-Sent Events?",
+   "a": "`cy.intercept` doesn't stub WebSocket frames natively. Options: expose a test hook to inject messages, mock the socket library in `cy.window()` via `onBeforeLoad`, or use a local mock server through `cy.task`. Assert on the resulting UI state.",
+   "topic": "Network",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you stub functions and spy on browser APIs in Cypress?",
+   "a": "Use `cy.stub()` and `cy.spy()` (Sinon) via `cy.window().then(win => cy.stub(win,'open').as('open'))` or in `onBeforeLoad` for APIs called at startup, e.g. `navigator.geolocation` or `window.fetch`. Then assert `cy.get('@open').should('be.calledWith', url)`.",
+   "topic": "Stubbing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of `setupNodeEvents` and what can be done in it?",
+   "a": "It's the Node-side hook in config where you register `on('task')`, `before:browser:launch` (browser flags), `after:screenshot`, `file:preprocessor` and modify config. It runs in Node so can access the file system, DB and external libraries, but heavy logic there should stay deterministic.",
+   "topic": "Plugins",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce overall run time of an existing slow Cypress suite?",
+   "a": "Replace UI login with `cy.session`, stub non-essential requests, seed data via API, remove fixed waits, split into parallel groups, run only affected specs on PRs and keep full regression nightly. Also disable video recording if unused.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Cypress's chains of subject yielding pitfalls with `.within()` and `.then()`?",
+   "a": "`.within()` scopes subsequent queries to a subject but yields the original subject, not the callback result. `.then()` changes the subject to its return value (or the original if undefined). Mixing them without understanding yields wrong subjects, so use `cy.wrap` explicitly to reset.",
+   "topic": "Async model",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test a feature behind a feature flag or A/B variant?",
+   "a": "Stub the flag service with `cy.intercept` or set the flag cookie/localStorage before load via `onBeforeLoad`, and run the scenario for each variant. Parameterize with a loop over variants so each gets an independent test with clear names.",
+   "topic": "Test data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you validate that a Cypress test is genuinely testing something and not a false pass?",
+   "a": "Make sure assertions follow every critical step, avoid `{force:true}` and swallowed errors via `Cypress.on('uncaught:exception', ()=>false)`, and verify tests fail when the feature is broken (mutation-style check). Reviewing that assertions target user-visible outcomes helps too.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does `Cypress.on('uncaught:exception')` do and what is the risk?",
+   "a": "It lets you catch application errors that would otherwise fail the test; returning `false` ignores them. Blanket suppression hides real bugs, so filter by specific known errors such as third-party script noise.",
+   "topic": "Error handling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Cypress's proxy architecture affect network testing?",
+   "a": "Cypress runs a Node proxy that sits between the browser and the network, which is how `cy.intercept` can see and modify traffic and how it injects scripts. Because of it, behaviors such as certificate handling, service workers and some low-level protocols can differ from a plain browser, so verify on real environments too.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test across different viewports and responsive layouts?",
+   "a": "Use `cy.viewport('iphone-x')` or `cy.viewport(375,812)` in a loop of device presets, or set viewport in config. Note this changes only viewport size, not user-agent or touch behavior, so real mobile testing needs other tools.",
+   "topic": "Responsive",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check cookies and local storage?",
+   "a": "`cy.getCookie('session').should('exist')`, `cy.setCookie()`, `cy.clearCookies()`, and `cy.window().its('localStorage')` or `cy.clearLocalStorage()`. These are useful for verifying auth state and consent banners.",
+   "topic": "Browser state",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is `cy.log` and `cy.screenshot`?",
+   "a": "`cy.log('msg')` prints a message in the command log, and `cy.screenshot('name')` captures the page or an element. Screenshots are taken automatically on failure during `cypress run`.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you generate reports from Cypress runs?",
+   "a": "Use Mocha reporters such as `mochawesome` or `junit` via `--reporter`, and merge results in CI. For richer analytics use Cypress Cloud. Publish the HTML/JUnit output as CI artifacts.",
+   "topic": "Reporting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are tags or grep strategies to run subsets of tests?",
+   "a": "Plugins like `@cypress/grep` allow `--env grepTags=@smoke` to filter by title or tag. This supports smoke vs regression suites and PR-scoped runs.",
+   "topic": "Test selection",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cypress `cy.visit` onBeforeLoad option for?",
+   "a": "It provides the `window` before app scripts run, so you can stub APIs (`geolocation`, `fetch`), set localStorage or define flags. It's essential when the code under test reads these at startup.",
+   "topic": "Commands",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you assert text content that includes whitespace or changing numbers?",
+   "a": "Use regex or partial matches: `should('match', /Total: \\d+/)`, `contain.text`, or normalize text in a `.invoke('text').then(t => expect(t.trim()).to.eq(...))`. Avoid asserting dynamic values like timestamps exactly; stub the clock instead.",
+   "topic": "Assertions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good strategy to name and organize Cypress specs?",
+   "a": "Name by feature or user journey (`checkout.cy.ts`), keep each spec focused and short, and use descriptive `describe`/`it` text that reads as behavior. Use folders per domain and shared support files for helpers.",
+   "topic": "Best practices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you not do according to Cypress best practices?",
+   "a": "Don't test third-party sites, don't use fixed waits, don't couple tests together, don't rely on brittle selectors, don't visit external services, and don't assign return values of commands to variables. Also avoid a single huge test, since multiple assertions per test are fine but sequences should be modular.",
+   "topic": "Best practices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `cy.visit` fail on and how does it handle non-2xx responses?",
+   "a": "By default `cy.visit` fails if the response status isn't 2xx/3xx or if the page load event times out. You can pass `failOnStatusCode:false` to test error pages like 404 or 500.",
+   "topic": "Commands",
+   "level": "Mid"
+  },
+  {
+   "q": "What TypeScript setup does Cypress need?",
+   "a": "Add a `tsconfig.json` in the `cypress` folder with `types: ['cypress']`, name specs `.cy.ts`, and declare custom commands on `Cypress.Chainable`. Cypress transpiles TS out of the box in recent versions, so check current documentation for details.",
+   "topic": "TypeScript",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you mock the browser clock and still use real network waits?",
+   "a": "`cy.clock()` only overrides timer functions and Date, while network requests still happen in real time. Use `cy.clock(Date.now(), ['Date'])` to freeze only the date and leave timers alone, which avoids stalling spinners and polling code.",
+   "topic": "Time control",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you test a Cypress-unfriendly drag-and-drop or canvas widget?",
+   "a": "For HTML5 drag/drop use `trigger('dragstart')`, `drop`, or plugins like `@4tw/cypress-drag-drop`. For canvas, assert on app state or pixel data through `cy.window()` since the DOM has no elements, and consider app actions to avoid brittle coordinates.",
+   "topic": "Complex UI",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you decide a scenario should not be a Cypress test at all?",
+   "a": "When the check belongs lower in the pyramid, such as pure logic (unit), API contract (contract/API tests), or multi-tab/native device features better served by Playwright or Appium. Keep Cypress for UI behavior and critical user journeys.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between `describe` and `context` and `it` in Cypress specs?",
+   "a": "`describe` and `context` are aliases that group related tests, and `it` (or `specify`) defines a single test case. Nesting them gives readable report titles like 'Checkout > guest user > pays by card'.",
+   "topic": "Structure",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you open a specific URL's response status check using cy.request?",
+   "a": "`cy.request('/api/health').its('status').should('eq',200)` performs the call and asserts status. Add `failOnStatusCode:false` to inspect 4xx/5xx responses without failing automatically.",
+   "topic": "API testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep Cypress test suites maintainable when the UI changes often?",
+   "a": "Centralize selectors (data-cy attributes owned jointly with developers), wrap repeated flows in custom commands, keep tests behavior-focused, and review failures for real regressions vs selector drift. Component tests plus a thin E2E layer reduce the blast radius of UI changes.",
+   "topic": "Maintainability",
+   "level": "Advanced"
+  }
+ ]
+}

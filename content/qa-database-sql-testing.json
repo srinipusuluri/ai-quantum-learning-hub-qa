@@ -1,0 +1,606 @@
+{
+ "title": "Database & SQL Testing for QA — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is the use of the LIKE operator and wildcards?",
+   "a": "LIKE matches strings against patterns, with % for any sequence of characters and _ for a single character, for example name LIKE 'A%'. Case sensitivity depends on the database and collation. It is handy for validating formats and searches.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you insert test data using SQL?",
+   "a": "Use INSERT INTO table (cols) VALUES (...) for single rows, or INSERT ... SELECT to copy and transform data. Respect constraints and foreign key order by inserting parents first. Use unique values and keep scripts rerunnable.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test multi-tenant data isolation in a shared database?",
+   "a": "Create data for two tenants and verify through UI, API and direct queries that one tenant can never read or modify the other's rows, including via search, exports and reports. Check row-level security or tenant filters, and negative tests with forged IDs. Review joins and caches for tenant leakage.",
+   "topic": "Integrity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test a schema change with backward compatibility in a continuously deployed system?",
+   "a": "Use expand and contract steps: add new columns or tables first, deploy code that works with both, backfill, then remove the old structures later. Test old and new application versions against both schemas, plus rollback. Run migrations against production-sized data to check lock times.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is join fan-out and how does it cause wrong totals?",
+   "a": "When joining a table to one with many matching rows, such as orders to order lines, rows from the first table repeat, so summing a column from it inflates totals. Aggregate before joining or use distinct keys carefully. It is a frequent hidden defect in reports.",
+   "topic": "Aggregates",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build an automated data quality framework for pipelines?",
+   "a": "Define rules such as completeness, uniqueness, validity, freshness and referential checks as code, run them after each pipeline stage and fail or alert on breaches. Tools like Great Expectations or dbt tests can help, so check current documentation. Store results to trend quality over time.",
+   "topic": "ETL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does ACID stand for?",
+   "a": "Atomicity (all or nothing), Consistency (valid state to valid state), Isolation (concurrent transactions do not interfere improperly) and Durability (committed data survives failures). Relational databases are designed around these properties. Test cases often target atomicity and consistency after errors.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a clustered and non-clustered index?",
+   "a": "A clustered index defines the physical order of rows in the table, so there is only one per table in systems such as SQL Server. A non-clustered index is a separate structure with pointers back to the rows, and a table can have many. Terminology and behaviour vary by DBMS, so check current documentation.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test streaming or event-driven data pipelines such as Kafka-based flows?",
+   "a": "Publish known events, then verify output topics and target stores for correct transformation, ordering where required, deduplication and late-arriving data handling. Test failure and replay scenarios and consumer lag. Allow for asynchronous delay with polling and timeouts.",
+   "topic": "ETL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between SQL and a database?",
+   "a": "A database is the organised store of data, managed by a DBMS such as MySQL, PostgreSQL, SQL Server or Oracle. SQL is the language used to query and manage that data. Dialect details differ between products, so check current documentation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data validation testing?",
+   "a": "It verifies that the data stored or moved by an application is accurate, complete and consistent with rules. Checks include data types, ranges, formats, mandatory fields, duplicates and referential integrity. Both UI-to-database and source-to-target checks fall under it.",
+   "topic": "Validation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do testers need to know SQL?",
+   "a": "Testers use SQL to verify that data created or changed through the UI or API is correctly stored, to set up test data, and to investigate defects. It is also central to data validation and reporting tests. Basic SQL lets testers check backend truth rather than trusting only the screen.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a stored procedure and a function in SQL?",
+   "a": "A function must return a value and can generally be used within queries, while a procedure can return zero or many results and perform actions such as data modification. Rules vary between DBMS products, so check current documentation. Testers check inputs, outputs and side effects for each.",
+   "topic": "Procedures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate data integrity across UI, API and database?",
+   "a": "Create or change data through one layer and verify it in the others, comparing values, formats and relationships. Check calculated fields, timestamps and audit trails. Automate the cross-checks for key flows.",
+   "topic": "Integrity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find duplicate records in a table?",
+   "a": "Group by the columns that should be unique and filter with HAVING COUNT(*) > 1, for example SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*)>1. Window functions with ROW_NUMBER also work. Duplicates may signal missing unique constraints.",
+   "topic": "Validation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are dirty reads, non-repeatable reads and phantom reads?",
+   "a": "A dirty read sees uncommitted changes from another transaction. A non-repeatable read gets different values when re-reading the same row in one transaction, and a phantom read sees new or missing rows when repeating a range query. Isolation levels determine which can occur.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you update and delete test data safely?",
+   "a": "Always write the WHERE clause first, run a SELECT with the same condition to confirm affected rows, and use a transaction so you can roll back. Avoid running UPDATE or DELETE without WHERE, particularly on shared environments. Back up before bulk operations.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a correlated subquery?",
+   "a": "A correlated subquery references columns from the outer query, so it is evaluated for each outer row, conceptually. For example selecting employees whose salary is above their department average. It can be slow on big data and may be rewritten with joins or window functions.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reconcile two large tables efficiently when a full EXCEPT is too slow?",
+   "a": "Compare row counts and aggregates per partition or date range, then compute row-level hashes or checksums and compare only mismatching partitions. Use sampling for deep checks and parallelise by key range. Persist results so differences can be reviewed.",
+   "topic": "Joins",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design tests for isolation level behaviour in an application?",
+   "a": "Open two sessions, set a given isolation level, and script interleaved reads and writes to provoke dirty, non-repeatable and phantom reads. Confirm the application relies on the expected guarantees and handles serialization failures with retries. Behaviour differs per DBMS, so check current documentation.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test cascading deletes or updates on foreign keys?",
+   "a": "Check the defined ON DELETE and ON UPDATE actions (CASCADE, SET NULL, RESTRICT or NO ACTION), then delete or update a parent row and verify child rows behave accordingly. Verify counts before and after, and that unrelated rows are untouched. Also confirm the UI or API shows the correct result.",
+   "topic": "Constraints",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main categories of SQL commands?",
+   "a": "DDL (CREATE, ALTER, DROP) defines structure, DML (INSERT, UPDATE, DELETE) changes data, DQL (SELECT) queries data, DCL (GRANT, REVOKE) controls access and TCL (COMMIT, ROLLBACK) manages transactions. Some references place SELECT under DML. Testers mostly use SELECT plus DML for setup.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test concurrent updates and race conditions at the database level?",
+   "a": "Run two sessions or threads that update the same record at the same time, and verify the result using locking or optimistic concurrency, for example version numbers. Check for lost updates, deadlocks and correct error handling. Repeat several times since timing issues are intermittent.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the second highest salary?",
+   "a": "One way is SELECT MAX(salary) FROM emp WHERE salary < (SELECT MAX(salary) FROM emp). Another is using DENSE_RANK() over salary DESC and selecting rank 2, or LIMIT with OFFSET where supported. Window functions handle ties better.",
+   "topic": "Aggregates",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CROSS JOIN?",
+   "a": "A CROSS JOIN returns the Cartesian product, pairing every row of one table with every row of another. It is rarely wanted accidentally, and a missing join condition can produce one. It is sometimes used to generate combinations of test data.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are transaction isolation levels?",
+   "a": "Standard levels are Read Uncommitted, Read Committed, Repeatable Read and Serializable, and they trade consistency against concurrency. Higher levels prevent more anomalies but may reduce throughput. Defaults and exact behaviour differ by DBMS, so check current documentation.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between CHAR and VARCHAR?",
+   "a": "CHAR is fixed length and pads shorter values, while VARCHAR is variable length and stores only what is needed. Padding can affect comparisons and length checks. Testers should check field lengths against requirements.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between UNION and UNION ALL?",
+   "a": "UNION combines results of two queries and removes duplicates, while UNION ALL keeps all rows including duplicates and is faster. Both require the same number and compatible types of columns. Choose based on whether duplicates matter.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does GROUP BY do?",
+   "a": "GROUP BY groups rows that share values in specified columns so aggregates are computed per group, for example SUM(amount) per customer. Non-aggregated columns in SELECT generally must appear in GROUP BY. It supports totals and reconciliation checks.",
+   "topic": "Aggregates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you validate date and numeric precision issues in database testing?",
+   "a": "Test boundary values, rounding and scale for decimals and currency, and verify that floating point types are not used where exact values are required. Check date ranges, leap days and time zone handling. Compare stored values with what the UI and API display.",
+   "topic": "Validation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test with data in different time zones and date formats?",
+   "a": "Store and compare timestamps in UTC, check conversion at display, and test values around daylight saving changes and month ends. Verify date format parsing and leap years. Defects often show in reports and cut-off logic.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes SELECT * and functions on indexed columns to hurt performance?",
+   "a": "SELECT * transfers unnecessary columns and can prevent covering index use, while wrapping an indexed column in a function, like WHERE UPPER(name)='X', can stop index use. Rewrite predicates to be sargable. Test with execution plans to confirm.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between IN, EXISTS and a JOIN?",
+   "a": "IN checks membership in a list or subquery result, EXISTS checks whether a correlated subquery returns any row, and JOIN combines columns from both tables. EXISTS often performs well for large subqueries and handles NULLs more safely than NOT IN. Results can differ with duplicates and NULLs.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle data type and character set differences in a migration?",
+   "a": "Review mapping of types, lengths, precision, date formats and collation between systems, and test with edge cases such as long strings, special characters, nulls and extreme numbers. Compare samples at byte or value level where relevant. Defects often appear in encoding and truncation.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you approach testing schema evolution in a document database?",
+   "a": "Test the application against old and new document shapes together, including missing, renamed and retyped fields, with lazy migration or backfill jobs. Validate default handling and queries that depend on fields. Verify indexes and any schema validation rules.",
+   "topic": "NoSQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test the effect of table partitioning and archiving strategies?",
+   "a": "Verify that data lands in the correct partitions, queries use partition pruning via execution plans, and archiving moves data without losing or duplicating rows. Test boundary dates and maintenance jobs, and compare performance before and after. Validate restore access to archived data.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you identify a slow SQL query?",
+   "a": "Use the database's execution plan (EXPLAIN or EXPLAIN ANALYZE), slow query logs and monitoring to see scans, joins and costs. Compare timings with realistic data volumes. Check current documentation for your DBMS tooling.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design SQL-based assertions in an automated API test suite?",
+   "a": "Create a small data access helper using a read-only connection, parameterised queries to avoid injection, and polling for eventual consistency. Compare database state with API responses after each action, and keep queries stable by using unique keys. Close connections and keep credentials in secrets.",
+   "topic": "Integrity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test incremental or delta loads?",
+   "a": "Load a baseline, change, add and delete source rows, run the incremental job, and verify that only the changes are applied correctly in the target. Check watermark or change-data-capture handling and idempotency when the job is rerun. Test failure and restart behaviour too.",
+   "topic": "ETL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is normalisation?",
+   "a": "Normalisation organises tables to reduce redundancy and improve consistency, using forms such as 1NF, 2NF and 3NF. It splits data into related tables linked by keys. Denormalisation is sometimes used deliberately for performance, particularly in reporting.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a transaction in a database?",
+   "a": "A transaction is a group of operations treated as a single unit that either fully completes (COMMIT) or is fully undone (ROLLBACK). It protects data from partial updates, such as a debit without the matching credit. Testers check behaviour on success and on failure.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you unit test database code such as stored procedures in CI?",
+   "a": "Use frameworks such as tSQLt for SQL Server or pgTAP for PostgreSQL, running against disposable databases in containers, with fixtures set up in each test and rolled back after. Check current documentation of the framework for your DBMS. Include these tests in the pipeline.",
+   "topic": "Procedures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does DISTINCT do?",
+   "a": "DISTINCT removes duplicate rows from the result set based on the selected columns. It is useful for listing unique values, though it can hide data problems if overused. COUNT(DISTINCT col) gives unique counts.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test a stored procedure?",
+   "a": "Test with valid, invalid and boundary parameters, check returned results and affected tables, and verify error handling and transaction behaviour. Run it on known data and compare with expected outcomes, then test permissions and performance. Use rollback or test databases to avoid polluting data.",
+   "topic": "Procedures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a stored procedure?",
+   "a": "A stored procedure is a named, precompiled set of SQL statements stored in the database and called with parameters. It can contain logic, loops and transactions. Testers verify inputs, outputs, error handling and side effects.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between INNER, LEFT, RIGHT and FULL OUTER joins?",
+   "a": "INNER returns matches only, LEFT keeps all left rows, RIGHT keeps all right rows, and FULL OUTER keeps all rows from both sides with NULLs where unmatched. Some databases, such as MySQL, do not support FULL OUTER JOIN directly. Check current documentation for your DBMS.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create and reset a reliable test database for automation?",
+   "a": "Use migrations or seed scripts to create a known baseline, or restore a snapshot or container image before runs. Keep data minimal and deterministic, and reset between tests via transactions or cleanup. Containers make databases disposable.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a primary key?",
+   "a": "A primary key uniquely identifies each row in a table and cannot be NULL. A table has only one primary key, which may span several columns. Testers verify uniqueness and non-null behaviour as part of data integrity checks.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test slowly changing dimensions?",
+   "a": "For Type 2 SCD, change a source attribute and verify that the old dimension row is closed, with an end date and current flag, and a new row is inserted with the new values. Check that only one current row exists per business key. Confirm facts reference the correct version.",
+   "topic": "ETL",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test database performance under concurrent load?",
+   "a": "Use load tools to simulate realistic mixes of queries and writes, monitor locks, waits, cache hit ratios and connection pools, and track latency percentiles. Test with production-like data sizes and ramp up load gradually. Compare against baselines and check for contention or deadlocks.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a CTE and why is it useful?",
+   "a": "A Common Table Expression, defined with WITH, gives a named temporary result set that makes complex queries readable and reusable within one statement. Recursive CTEs handle hierarchies. Support and optimisation vary by DBMS, so check current documentation.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test triggers?",
+   "a": "Perform the triggering action (INSERT, UPDATE or DELETE) and verify the side effects, such as audit rows or derived values. Test multiple rows in one statement, failure paths, and recursion or cascading effects. Confirm that the trigger does not hurt performance.",
+   "topic": "Procedures",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the key steps in testing a data migration?",
+   "a": "Profile source data, define mapping and rules, run test migrations, then reconcile counts, sums and sampled records between source and target. Verify business functions on migrated data, performance and rollback. Plan a final cut-over rehearsal and post-migration checks.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you verify in the database that a record created in the UI was saved correctly?",
+   "a": "Note the entered values, then query the table using a unique key such as the order ID or email and compare each column with expectations. Also check related tables, timestamps and default values. Confirm that nothing extra was created, such as duplicates.",
+   "topic": "Validation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should test code use parameterised queries, and how do you test for SQL injection in the database layer?",
+   "a": "Parameterised queries separate SQL from data, preventing injection in test helpers and the application. To test the application, submit inputs like quotes and SQL fragments and verify they are treated as data, with no errors or leaked information. Use authorised security testing tools only on approved systems.",
+   "topic": "Integrity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are window functions and how can testers use them?",
+   "a": "Window functions compute values across related rows without collapsing them, such as ROW_NUMBER(), RANK() and SUM() OVER (PARTITION BY ...). Testers use them to detect duplicates, find latest records per group and verify running totals. They are supported in most modern databases, but check current documentation.",
+   "topic": "Aggregates",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a self join and when would you use it?",
+   "a": "A self join joins a table to itself using aliases, useful for hierarchical data such as employees and managers, or for finding rows with matching attributes. For example, join employees e to employees m on e.manager_id = m.id. It is common in interview questions.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What does an execution plan tell you?",
+   "a": "It shows how the database will run or ran a query, including table scans or index seeks, join methods, row estimates and cost. Full table scans on large tables and large estimate errors are warning signs. It guides decisions on indexes and query rewrites.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What consistency concerns exist when testing distributed NoSQL databases?",
+   "a": "Many follow eventual consistency, so a read right after a write may return old data, depending on configuration. Tests should allow for propagation delay with polling, and check behaviour during node failures. Check current documentation for the consistency options of the product.",
+   "topic": "NoSQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test idempotency and retry safety of database writes?",
+   "a": "Repeat the same request or message and verify no duplicate rows or double effects, using unique constraints or idempotency keys. Simulate timeouts after commit and replays. Check that partial failures leave a consistent state.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can NOT IN give surprising results and what is the safer alternative?",
+   "a": "If the subquery returns any NULL, NOT IN evaluates to unknown for all rows and returns nothing. NOT EXISTS or a LEFT JOIN with IS NULL avoids this. It is a classic source of missed defects in validation queries.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deadlock and how can testing reveal it?",
+   "a": "A deadlock occurs when two transactions hold locks the other needs, so neither can progress and the DBMS aborts one. Concurrent tests with conflicting access order can expose it. Applications should handle the error with retry and consistent lock ordering.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find orphan records, such as child rows with no parent?",
+   "a": "Use LEFT JOIN from child to parent and filter parent key IS NULL, or use NOT EXISTS with a correlated subquery. For example SELECT o.id FROM orders o LEFT JOIN customers c ON o.customer_id=c.id WHERE c.id IS NULL. Any rows returned indicate broken referential integrity.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between WHERE and HAVING in a query with GROUP BY, with an example?",
+   "a": "WHERE filters rows before grouping and cannot use aggregates, while HAVING filters after grouping. Example: SELECT dept, COUNT(*) FROM emp WHERE active=1 GROUP BY dept HAVING COUNT(*)>10. The order of evaluation explains the difference.",
+   "topic": "Aggregates",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test audit trail tables?",
+   "a": "Perform create, update and delete operations and verify that audit rows record who, what, when, and old and new values. Check that audit data cannot be altered by normal users and that failed operations leave no misleading entries. Include bulk operations.",
+   "topic": "Integrity",
+   "level": "Mid"
+  },
+  {
+   "q": "What are database constraints?",
+   "a": "Constraints are rules that enforce data integrity: PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, CHECK and DEFAULT. Testers verify that invalid data is rejected and the correct error is returned. They also confirm that application validation and database constraints agree.",
+   "topic": "Constraints",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you check that a many-to-many relationship through a junction table is correct?",
+   "a": "Verify that the junction table rows reference valid keys on both sides, with no duplicates of the same pair unless allowed, and that deleting one side handles the links as designed. Query both directions to compare counts. Test through the application as well.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between joining on columns and using the USING or NATURAL JOIN keywords?",
+   "a": "ON allows any join condition and is explicit, USING joins on same-named columns and returns them once, and NATURAL JOIN joins on all matching names implicitly. NATURAL JOIN is risky because new columns can silently change results. Prefer explicit ON in tests.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a subquery?",
+   "a": "A subquery is a query nested inside another, used in SELECT, FROM or WHERE, for example WHERE id IN (SELECT user_id FROM orders). It lets you filter against computed results. Many subqueries can be rewritten as joins.",
+   "topic": "Subqueries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DELETE, TRUNCATE and DROP?",
+   "a": "DELETE removes selected rows and can be rolled back inside a transaction. TRUNCATE quickly removes all rows and resets storage, and is usually minimal-logged, with rollback behaviour depending on the DBMS. DROP removes the whole table definition and data.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test backup and restore procedures?",
+   "a": "Take a backup, restore into a separate environment, and verify data completeness, integrity and application functionality, as well as point-in-time recovery if offered. Measure recovery time and recovery point against objectives. A backup that has never been restored is untested.",
+   "topic": "Integrity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use transactions and rollback to keep database tests isolated?",
+   "a": "Start a transaction at the beginning of each test, perform the operations and assertions, and roll back at the end so no data persists. This is fast and avoids cleanup code. It does not work when the code under test commits its own transactions or uses separate connections.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test data lineage and transformations in a multi-stage warehouse pipeline?",
+   "a": "Document lineage from source to report, and test each stage with small controlled inputs where expected outputs can be computed independently. Reconcile totals at every hop and test business rules at the stage that implements them. Lineage tools can help find the impact of changes, so check current documentation.",
+   "topic": "ETL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you validate a complex report built from many joined tables?",
+   "a": "Independently recompute key figures with simplified queries at the lowest grain and compare totals at each level of aggregation. Check join fan-out that can multiply rows and inflate sums, and test filters and date boundaries. Verify with known small data sets whose results can be calculated by hand.",
+   "topic": "Aggregates",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a view and a table?",
+   "a": "A table stores data physically, while a view is a saved query that presents data as a virtual table. Views can simplify access or restrict columns. Testers check that views return the correct filtered or joined data.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are aggregate functions in SQL?",
+   "a": "Aggregate functions compute a single value from many rows, such as COUNT, SUM, AVG, MIN and MAX. They are often used with GROUP BY. Testers use them to compare totals between source and target.",
+   "topic": "Aggregates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you validate data stored in a cache such as Redis?",
+   "a": "Inspect keys and values after operations, check expiry times (TTL), and verify that cache invalidation happens when the source data changes. Test cache misses and fallback to the database. Also test behaviour when the cache is unavailable.",
+   "topic": "NoSQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you detect silent data corruption or drift between systems?",
+   "a": "Run scheduled reconciliation jobs comparing counts, checksums and key business totals between systems, and alert on differences beyond tolerance. Add constraints and monitoring on invariants. Investigate drift root causes such as missed events or race conditions.",
+   "topic": "Integrity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the common checks in ETL or data warehouse testing?",
+   "a": "Row count reconciliation, column-level comparison, null and duplicate checks, data type and format validation, transformation rule checks, referential integrity and incremental load behaviour. Also check rejected records handling and audit logs. Automate repeated checks with queries or tools.",
+   "topic": "ETL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test a MongoDB-backed application at the data level?",
+   "a": "Query collections with the shell or driver to verify documents created by the application, including structure, types and required fields. Check indexes, schema validation rules where defined, and query performance. Check current MongoDB documentation for syntax.",
+   "topic": "NoSQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you analyse and fix a query that is slow only with production-size data?",
+   "a": "Reproduce with similar volume and statistics, inspect the execution plan, and look for scans, poor join order or stale statistics. Try indexes, query rewrites or partitioning, and compare before and after timings. Validate that results remain identical.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is NoSQL and how does it differ from relational databases?",
+   "a": "NoSQL covers non-relational stores such as document (MongoDB), key-value (Redis), column-family (Cassandra) and graph (Neo4j) databases. They often have flexible schemas and scale horizontally, with different consistency trade-offs. Testing focuses on data modelling, consistency, and query behaviour specific to the product.",
+   "topic": "NoSQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between COUNT(*) and COUNT(column)?",
+   "a": "COUNT(*) counts all rows including those with NULLs, while COUNT(column) counts only rows where the column is not NULL. COUNT(DISTINCT column) counts unique non-null values. This difference matters when validating row counts.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ETL testing?",
+   "a": "ETL testing verifies the extract, transform and load process that moves data from sources into a warehouse or target. It checks completeness, correct transformations, data quality, performance and error handling. Typical checks compare source and target counts, values and rules.",
+   "topic": "ETL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compare source and target tables using SQL?",
+   "a": "Use counts and aggregates for a quick check, then EXCEPT or MINUS (dialect dependent) to find rows present in one table but not the other, in both directions. For example SELECT * FROM src EXCEPT SELECT * FROM tgt. Add checksums or hash comparisons for wide tables.",
+   "topic": "ETL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an INNER JOIN?",
+   "a": "An INNER JOIN returns only rows with matching values in both tables. For example, orders joined to customers returns orders that have an existing customer. Rows without matches are excluded.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a foreign key?",
+   "a": "A foreign key is a column that references the primary key of another table to enforce a relationship. It prevents orphan records by rejecting inserts or deletes that break the link. Tests should check both valid references and violations.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an index and why does it matter to testers?",
+   "a": "An index is a data structure that speeds up lookups on columns at the cost of extra storage and slower writes. Missing indexes cause slow queries and poor application performance. Testers may notice them through slow search or reports under large data volumes.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you generate large volumes of realistic test data?",
+   "a": "Use data generation tools or libraries such as Faker, SQL scripts with generate_series or recursive CTEs, or masked production subsets. Maintain referential integrity and realistic distributions. Check that volumes are enough to expose performance issues.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle NULL values in queries?",
+   "a": "NULL means unknown or missing, so comparisons use IS NULL or IS NOT NULL rather than = NULL. Functions such as COALESCE or IFNULL provide defaults. Remember that NULL in an expression often produces NULL, and aggregates such as COUNT(column) skip NULLs.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test data masking and privacy rules in a database?",
+   "a": "Verify that sensitive fields such as personal identifiers or card numbers are masked, encrypted or hashed according to policy, in tables, logs and non-production copies. Test access roles see only what they should. Check regulations such as GDPR with your compliance team.",
+   "topic": "Integrity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test that a NOT NULL, UNIQUE or CHECK constraint is enforced?",
+   "a": "Attempt to insert or update rows that violate the rule, both through SQL and through the application, and confirm that the operation is rejected with a sensible error. Also test valid boundary values. Ensure no partial data remains after the failed operation.",
+   "topic": "Constraints",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a LEFT JOIN and when do testers use it?",
+   "a": "A LEFT JOIN returns all rows from the left table plus matched rows from the right, with NULLs where there is no match. Testers use it to find unmatched records, for example orders with no customer by adding WHERE c.id IS NULL. It is a core technique for integrity checks.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do indexes affect read and write performance?",
+   "a": "Indexes speed up reads on filtered, joined and sorted columns, but each index must be maintained on inserts, updates and deletes, slowing writes and using storage. Poorly chosen indexes give little benefit. Test with production-sized data to judge the effect.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sort and limit results?",
+   "a": "Use ORDER BY with ASC or DESC to sort, and LIMIT (MySQL, PostgreSQL), TOP (SQL Server) or FETCH FIRST (standard SQL, Oracle) to restrict rows. Without ORDER BY the row order is not guaranteed. Check current documentation for dialect syntax.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the WHERE clause do and how does it differ from HAVING?",
+   "a": "WHERE filters rows before grouping, while HAVING filters groups after aggregation. For example, WHERE status='ACTIVE' limits rows, and HAVING COUNT(*)>5 limits groups. HAVING usually works with aggregate functions.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you plan reconciliation for a large migration with zero downtime requirements?",
+   "a": "Run continuous replication or change data capture with ongoing comparison of counts, checksums and sampled rows, then rehearse cut-over with a freeze window or dual-write verification. Define acceptance thresholds and a rollback plan. Monitor after switching and keep the old system for fallback.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you test that a funds transfer is atomic?",
+   "a": "Simulate a failure between the debit and credit steps, such as an error injection or killing the connection, and verify that neither account changed. Check the commit path as well, with both balances updated and the total unchanged. Also confirm that audit records are consistent.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between UNIQUE and PRIMARY KEY?",
+   "a": "Both enforce uniqueness, but a table can have only one primary key and it cannot be NULL, while it can have multiple UNIQUE constraints. NULL handling in UNIQUE columns varies by DBMS. Check current documentation for the product you test.",
+   "topic": "Constraints",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you find the latest record per customer?",
+   "a": "Use ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) in a subquery and filter row number 1. Alternatively join to a subquery that selects MAX(created_at) per customer. Window functions handle ties more explicitly.",
+   "topic": "Aggregates",
+   "level": "Mid"
+  }
+ ]
+}

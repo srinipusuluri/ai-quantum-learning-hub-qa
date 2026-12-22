@@ -1,0 +1,606 @@
+{
+ "title": "Quantum SDKs: Cirq, PennyLane, Braket & Q# — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "What is the PennyLane quantum chemistry module?",
+   "a": "The qchem functionality builds molecular Hamiltonians from geometry and basis set, and provides tools for VQE. It integrates with libraries for the electronic structure calculation. Interfaces and requirements change, so check current documentation.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "How does PennyLane perform differentiation?",
+   "a": "It selects a differentiation method for each QNode, such as backpropagation on simulators that support it, the parameter-shift rule on hardware, or adjoint differentiation. The method can be chosen by the diff_method argument. This lets the same circuit be trained on simulator and device.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common pitfalls when moving from simulator to hardware?",
+   "a": "Circuits too deep for coherence time, unsupported gates or connectivity, unnoticed qubit order differences, too few shots, and ignoring queue and cost. Also forgetting to transpile to the device. Test with small circuits first.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Mitiq?",
+   "a": "Mitiq is an open-source Python library for error mitigation techniques that works with several SDKs, including Cirq and PennyLane. It provides methods such as zero-noise extrapolation and probabilistic error cancellation. Check current documentation for supported frontends.",
+   "topic": "Noise and Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "How does qubit ordering differ among SDKs?",
+   "a": "Some SDKs treat the first qubit as the most significant bit in printed bitstrings, and others use the opposite, little-endian, order. This can flip the interpretation of results when moving between tools. Always verify with a simple known circuit.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a mid-circuit measurement and why do SDKs treat it specially?",
+   "a": "It is a measurement during the circuit whose result can control later operations or reset qubits. Not all backends support it, and SDKs need classical register and control flow features. Check device capability before using.",
+   "topic": "Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is PennyLane?",
+   "a": "PennyLane is an open-source Python library from Xanadu for quantum machine learning, quantum chemistry and differentiable quantum programming. It connects quantum circuits to autodiff frameworks like PyTorch, JAX and TensorFlow. It supports many hardware and simulator backends through plugins.",
+   "topic": "PennyLane",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metadata should you record when running jobs on hardware?",
+   "a": "Record the device name, calibration or properties snapshot, SDK versions, circuit and compilation settings, shots, job ID and time. This supports reproducibility and later debugging. Provider tools often store part of this automatically.",
+   "topic": "Cloud Access",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decompose a multi-controlled gate with SDK tools?",
+   "a": "SDKs have built-in decompositions that break gates like Toffoli or multi-controlled X into one- and two-qubit gates, sometimes using ancillas. The decomposition cost grows with the number of controls. The compiler chooses a method based on the target gate set.",
+   "topic": "Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose an SDK for a new project?",
+   "a": "Match it to the goal: PennyLane for variational and ML work with autodiff, Cirq for fine-grained circuit and noise control on supported hardware, Braket for multi-vendor hardware access under an AWS account, Q# for algorithm resource estimation and fault-tolerant thinking. Also weigh community, documentation freshness, and hardware access. Prototype the same circuit in two SDKs if unsure.",
+   "topic": "Landscape",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a QNode in PennyLane?",
+   "a": "A QNode wraps a Python function describing a quantum circuit together with a device, turning it into a callable that can be differentiated. It returns measurement results such as expectation values. QNodes integrate into classical machine learning workflows.",
+   "topic": "PennyLane",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are there several quantum SDKs and how do they differ in focus?",
+   "a": "Different SDKs reflect different goals and sponsors. Cirq targets gate-level control for near-term devices, PennyLane focuses on differentiable and hybrid quantum machine learning, Amazon Braket is a managed cloud service giving access to several hardware types, and Q# is a language for scalable, resource-aware algorithm development. Versions and features change, so check current documentation.",
+   "topic": "Landscape",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are target profiles in Q#?",
+   "a": "Target profiles describe the capabilities a backend supports, for example whether it allows mid-circuit measurement, dynamic control flow or arbitrary loops. The compiler checks code against the chosen profile. This helps ensure programs can run on a given device. Check current documentation for profile names.",
+   "topic": "Q#",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is transpilation or compilation in SDK terms?",
+   "a": "It maps an abstract circuit to a device's native gates and connectivity, inserting swaps, and optionally optimising. Different SDKs have different compiler tools, and some hardware providers compile on their side. The result may be more complex than the original circuit.",
+   "topic": "Simulators vs Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you define a simple circuit and measure an expectation in PennyLane?",
+   "a": "Define a device, decorate a function with the qnode decorator, apply gates like qml.Hadamard on a wire, and return qml.expval of an observable such as qml.PauliZ(0). Calling the function runs the simulation. Check current documentation for the exact syntax of your version.",
+   "topic": "PennyLane",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is verbatim compilation in Braket?",
+   "a": "Verbatim mode tells supported devices to run the circuit exactly as written without further compilation, so you control the native gates and qubit mapping. It is useful for benchmarking and error mitigation experiments. Support depends on the device.",
+   "topic": "Braket",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the diff_method argument?",
+   "a": "It sets how gradients are computed, with options such as best, backprop, parameter-shift, adjoint and finite-diff. The default best option picks a compatible method for the device. Available options and defaults may change, so check current documentation.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Braket managed simulators for?",
+   "a": "They are cloud-hosted simulators including state vector, density matrix and tensor network types, which can handle larger circuits than a laptop. They are billed by simulation time. Their qubit limits and prices change, so check current documentation.",
+   "topic": "Braket",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a stabiliser simulator and when would you use it?",
+   "a": "It simulates Clifford circuits with Pauli measurements efficiently in polynomial time using the Gottesman-Knill theorem. It is used for studying error correction codes and large Clifford circuits. Adding non-Clifford gates breaks efficiency.",
+   "topic": "Simulators vs Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you verify that a circuit translated between SDKs is equivalent?",
+   "a": "Compute the unitary or the state vector in both SDKs for small circuits and compare up to global phase and qubit ordering. For larger circuits, compare output distributions. Automated tests can catch conversion errors.",
+   "topic": "Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Braket Pulse?",
+   "a": "It provides pulse-level control on supported devices, letting users define waveforms and frames instead of gates. This allows custom gates and calibration experiments. Support varies by device and changes over time.",
+   "topic": "Braket",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is code portability between quantum SDKs limited?",
+   "a": "SDKs use different circuit objects, gate naming, qubit ordering conventions and execution models. Interchange formats such as OpenQASM help for circuits, but not for hybrid control flow or SDK-specific features. Converters exist but may not preserve all details, so test outputs.",
+   "topic": "Landscape",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Q#?",
+   "a": "Q# is a quantum programming language developed by Microsoft for expressing quantum algorithms, with a focus on scalability and classical control. It is part of the Quantum Development Kit and has integration with Python and VS Code. Its tooling has changed over time, so check current documentation.",
+   "topic": "Q#",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kinds of devices does Braket expose?",
+   "a": "It offers managed simulators and quantum processing units from third-party providers using different technologies, such as superconducting, trapped-ion, neutral-atom and photonic systems. The lineup changes over time. Check the current list in the documentation.",
+   "topic": "Braket",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of cirq-google?",
+   "a": "It is a companion package that provides the tools for targeting Google hardware, including device specifications, serialisation and engine access. Access to real devices depends on programme eligibility, which can change. Check current documentation for how to obtain access.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you use Braket with PennyLane or Qiskit?",
+   "a": "There are plugins that let PennyLane devices target Braket backends and that translate Qiskit circuits to Braket. This lets people reuse existing code on Braket hardware. Plugin maturity varies, so check current documentation.",
+   "topic": "Braket",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between run and simulate in Cirq?",
+   "a": "run samples measurement results over a number of repetitions, mimicking hardware, whereas simulate returns the final state without sampling collapse. simulate is useful for debugging and inspecting amplitudes. Hardware only supports the sampling approach.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "What is PennyLane's catalyst and just-in-time compilation?",
+   "a": "Catalyst is a compiler framework associated with PennyLane that allows hybrid quantum-classical programs, including classical control flow, to be compiled just in time. It aims to reduce overheads in loops and improve performance. It is under active development, so check current documentation.",
+   "topic": "PennyLane",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Cirq's transformer framework work?",
+   "a": "Transformers are functions that take a circuit and return a modified circuit, for example to merge single-qubit gates, decompose to a target gate set or eject phases. They can be composed in sequences. The API has evolved from earlier optimizer classes, so check current documentation.",
+   "topic": "Cirq",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum runtime or session concept in cloud services?",
+   "a": "It is a mode in which a user gets a series of related jobs executed with reduced queueing between iterations, for iterative algorithms. Providers differ in naming and rules, and options change. Check current documentation for details.",
+   "topic": "Cloud Access",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the memory trade-off of adjoint differentiation versus backpropagation?",
+   "a": "Adjoint differentiation steps backward through the circuit and reuses the state, so it needs memory for roughly a few state vectors, while backpropagation stores intermediate states for the whole circuit. Adjoint is more memory-efficient on simulators. It does not work on real hardware.",
+   "topic": "Differentiation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main kinds of quantum simulators?",
+   "a": "State vector simulators store all amplitudes, density matrix simulators handle mixed states and noise, tensor network simulators exploit low entanglement, and stabiliser simulators handle Clifford circuits efficiently. Each trades generality for scale. SDKs often offer several.",
+   "topic": "Simulators vs Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create and run a circuit with the Braket SDK?",
+   "a": "Build a Circuit object by calling gate methods such as h and cnot, create a device object like LocalSimulator or AwsDevice with an ARN, and call run with a number of shots. The result gives measurement counts. Check current documentation for syntax and device identifiers.",
+   "topic": "Braket",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of Q# in fault-tolerant algorithm development?",
+   "a": "Q# is designed to express algorithms with abstraction, classical control and resource awareness, which suits studying large algorithms that need error correction. Combined with resource estimation, it allows exploring cost before hardware exists. It is less used for quick NISQ experiments than some Python tools.",
+   "topic": "Q#",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do hybrid job services reduce latency?",
+   "a": "They run the classical part of the workflow near the quantum hardware, in the cloud, with reserved or prioritised access to the device. This avoids network round trips and queueing between iterations. Examples include Braket hybrid jobs and IBM Runtime sessions, subject to current documentation.",
+   "topic": "Hybrid Workflows",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good learning path for someone starting with quantum SDKs?",
+   "a": "Start with quantum basics and linear algebra, then build Bell states and Grover in one SDK on a simulator. Add parameterised circuits and a small variational example in PennyLane, then try cloud hardware through the Braket or provider free options. Follow official tutorials for current syntax.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can you differentiate through measurement samples?",
+   "a": "Sampled bitstrings are discrete, so direct differentiation is not possible. SDKs differentiate expectation values or probabilities, which are smooth functions of parameters. With finite shots, they are estimates with noise.",
+   "topic": "Differentiation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do you typically need to access quantum hardware via the cloud?",
+   "a": "An account with the provider, credentials such as an API token or cloud IAM role, an SDK installed locally, and the identifier of the target device. You may also need storage and budget configuration. Free tiers or credits can change, so check current documentation.",
+   "topic": "Cloud Access",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run Q# code from Python?",
+   "a": "The qsharp Python package lets you compile and run Q# code and call operations from Python. It includes a local simulator. Check current documentation for installation and API names.",
+   "topic": "Q#",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the PennyLane Lightning plugin?",
+   "a": "Lightning is a set of high-performance C++ simulators, with variants for CPU and GPU, that accelerate state vector simulation and adjoint differentiation. They are used through device names like lightning.qubit. Check current documentation for supported hardware and features.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you simulate a circuit with mid-circuit measurement and classical control in Cirq?",
+   "a": "Cirq supports measurement keys and classically controlled operations through conditions on previous measurements. The simulator tracks the classical records. Support on hardware depends on the device, so check current documentation.",
+   "topic": "Cirq",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a hybrid quantum-classical workflow?",
+   "a": "A classical program coordinates repeated quantum circuit executions, using results to update parameters or decisions. Examples include VQE, QAOA and variational classifiers. SDKs provide execution, differentiation and optimiser support to run the loop.",
+   "topic": "Hybrid Workflows",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do PennyLane transforms work?",
+   "a": "Transforms are functions that take a QNode or tape and return a modified version or multiple tapes, for example to apply error mitigation, circuit cutting or compile gates. They can be composed. The transform system evolves, so refer to current documentation.",
+   "topic": "PennyLane",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Q# support classical computation in the same program?",
+   "a": "Q# supports arithmetic, loops, conditionals, arrays and user-defined types alongside quantum operations. Measurement results can drive branches. This lets you write algorithms such as repeat-until-success without external scripting, subject to target capability.",
+   "topic": "Q#",
+   "level": "Mid"
+  },
+  {
+   "q": "What are PennyLane optimisers?",
+   "a": "PennyLane ships optimisers such as gradient descent, Adam, the quantum natural gradient optimiser and Rotosolve, which update circuit parameters. They work with the library's own numpy wrapper, and you can also use framework optimisers with PyTorch or JAX. Check current documentation for the current optimiser list.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Cirq represent noise?",
+   "a": "Noise is modelled with channels like depolarize, bit flip or amplitude damping, and noise models that insert channels after moments or operations. Noisy circuits are simulated with the density matrix simulator or by trajectory sampling. Details of the available channels can change, so check current documentation.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "Which gradient methods can SDKs use?",
+   "a": "Methods include the parameter-shift rule, finite differences, simulator-based backpropagation and adjoint differentiation, and stochastic estimators like SPSA. Parameter-shift works on hardware. Others need simulator access or accept noisier estimates.",
+   "topic": "Differentiation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is OpenQASM and how does it relate to SDKs?",
+   "a": "OpenQASM is a text-based assembly-like language for describing quantum circuits. Many SDKs can import or export it, making it a common interchange format. Support for different versions and features varies, so check current documentation.",
+   "topic": "Landscape",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Azure Quantum Resource Estimator?",
+   "a": "It is a tool that estimates the physical resources, such as physical qubits and runtime, needed to run a quantum program on a fault-tolerant machine under assumptions about the hardware. It works on Q# and other inputs. The assumptions and presets can change, so check current documentation.",
+   "topic": "Q#",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you set up a noise-aware testing pipeline in an SDK?",
+   "a": "Define circuits, simulate them ideally, then with a noise model derived from device data and compare. Add mitigation techniques and measure the improvement, finally run on hardware and compare. Track versions and calibrations for reproducibility.",
+   "topic": "Noise and Mitigation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Braket device cost model?",
+   "a": "QPU tasks typically have a per-task fee plus a per-shot fee that depends on the device, and simulators are priced by duration. Costs can accumulate in iterative algorithms. Check current pricing since it changes.",
+   "topic": "Braket",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is differentiation important in quantum SDKs?",
+   "a": "Variational algorithms need gradients of a cost function with respect to circuit parameters, so SDKs provide tools to compute them. This is central to quantum machine learning and chemistry. Different methods suit simulators and hardware.",
+   "topic": "Differentiation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Q# sparse simulator?",
+   "a": "It is a simulator that represents only non-zero amplitudes, which can handle programs with many qubits if the state has few non-zero terms. It is useful for structured algorithms. Performance depends on state structure.",
+   "topic": "Q#",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a PennyLane device?",
+   "a": "A device is the backend that runs the circuit, for example a simulator like default.qubit or a plugin for external hardware. You specify the device and its number of wires when creating a QNode. Available device names vary by version and installed plugins.",
+   "topic": "PennyLane",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can job results from quantum clouds differ between runs?",
+   "a": "Randomness from shot sampling and drifting device calibration both cause variation. Compilation may also choose different layouts each time. Fixing seeds helps on simulators but not on hardware.",
+   "topic": "Cloud Access",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Braket hybrid job?",
+   "a": "A hybrid job runs a user-defined algorithm script in a managed container with priority access to a selected QPU, suited to iterative variational workflows. It manages the classical compute and logs metrics. This reduces latency problems compared with submitting independent tasks from a laptop.",
+   "topic": "Braket",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a variational classifier in PennyLane?",
+   "a": "Define an embedding for the data, add trainable layers from a template, and return an expectation value as the model output. Write a loss using classical code, and optimise with an optimiser on a simulator. Validate against a classical baseline and then test on noisy simulation.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens to gradient computation when a gate parameter is reused multiple times?",
+   "a": "The gradient is the sum of contributions from each use, so the shift rule is applied to each occurrence, increasing the number of circuit evaluations. Some SDKs decompose multi-use parameters automatically. Check how your SDK handles this to estimate cost.",
+   "topic": "Differentiation",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is a tensor network simulator preferable to a state vector one?",
+   "a": "When the circuit has limited entanglement or a shallow, local structure, so the bond dimension remains small and larger qubit counts become feasible. For highly entangled random circuits it fails to help. It is useful for checking hardware experiments in appropriate regimes.",
+   "topic": "Simulators vs Hardware",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is circuit cutting and which SDKs support it?",
+   "a": "Circuit cutting splits a large circuit into smaller fragments run separately and recombines the results classically, at an exponential sampling overhead in the number of cuts. Several libraries and some SDK transforms offer it. Check current documentation for support.",
+   "topic": "Circuits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Braket local simulator?",
+   "a": "The LocalSimulator runs circuits on your own machine without using the cloud, which is good for development and free of service charges. It is limited by local memory and CPU. Managed simulators handle larger or more specialised workloads.",
+   "topic": "Braket",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are operations and functions in Q#?",
+   "a": "Operations can contain quantum actions and side effects such as gates and measurements, while functions are purely classical and deterministic. This separation helps the compiler reason about programs. Operations can have variants, such as adjoint and controlled.",
+   "topic": "Q#",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does PennyLane support batching of inputs?",
+   "a": "PennyLane supports parameter broadcasting, in which a batch of parameter values is evaluated in a single call, either natively by the simulator or by splitting into multiple executions. This speeds up training on batches. Support depends on the device, so check current documentation.",
+   "topic": "PennyLane",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum task in Braket?",
+   "a": "A quantum task is a single request to run a circuit or an analog Hamiltonian programme on a device, with a given number of shots. It has a status, such as queued or completed, and results stored in an S3 bucket. Tasks can be created through the SDK or console.",
+   "topic": "Braket",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the limits of noise models in SDK simulators?",
+   "a": "Standard models use simple channels per gate, such as depolarising and readout error, and miss correlated noise, leakage and time-dependent drift. Calibration data gives only an approximation. So results from noise models are indicative rather than predictive.",
+   "topic": "Simulators vs Hardware",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement a custom gate in Cirq?",
+   "a": "Subclass cirq.Gate and define the number of qubits and a unitary, or a decomposition into known gates. Providing a decomposition lets simulators and compilers handle it. You can add diagram information to control how it is drawn.",
+   "topic": "Cirq",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you unit test quantum code across SDKs?",
+   "a": "Test circuits on simulators with known outputs, such as Bell state correlations, and use tolerances for statistical results. Compare unitaries for small circuits and check invariants such as normalisation. Add seeded runs for determinism where possible.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon Braket?",
+   "a": "Amazon Braket is a managed AWS service for quantum computing that provides access to simulators and quantum processors from several providers, along with a Python SDK and notebooks. It is billed on a usage basis. Available devices and prices change, so check current documentation.",
+   "topic": "Braket",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Cirq's observable and expectation tools?",
+   "a": "Cirq has PauliString and PauliSum objects for representing observables, and simulators can compute expectation values from a state. Hardware estimation requires measuring in appropriate bases and averaging. Helpers exist to group commuting terms, subject to version changes.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Cirq?",
+   "a": "Cirq is an open-source Python framework from Google for writing, manipulating and optimising quantum circuits and running them on simulators or hardware. It exposes details like qubit placement and gate timing. It is most associated with noisy intermediate-scale quantum algorithms.",
+   "topic": "Cirq",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you parallelise circuit evaluations in hybrid workflows?",
+   "a": "Batch independent circuits, such as the shifted evaluations for gradients, into single jobs or run on multiple simulator workers. Some services accept batches and manage parallel execution. The benefit depends on the provider's queue and limits.",
+   "topic": "Hybrid Workflows",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you stay productive when SDK APIs change frequently?",
+   "a": "Pin library versions in a requirements file, read release notes, and prefer official docs over old tutorials. Write small regression tests with known circuits. Expect to adapt code when upgrading.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What would you do to compare the same algorithm in Cirq, PennyLane and Braket fairly?",
+   "a": "Implement the same circuit and observable, use the same backends type and shot counts, and compare results, runtime and code complexity. Account for different compilers and qubit ordering. Document versions used.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a parameterised circuit in SDKs?",
+   "a": "It is a circuit in which gate angles are symbolic placeholders to be bound to numbers later. This allows reuse of one circuit across many parameter values. All major SDKs have an equivalent, although names differ.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What templates does PennyLane provide?",
+   "a": "Templates are prebuilt circuit blocks such as AngleEmbedding, AmplitudeEmbedding, StronglyEntanglingLayers and BasicEntanglerLayers. They speed up model building for common ansatze. The set of templates and their arguments can change, so check current documentation.",
+   "topic": "PennyLane",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Cirq device or device constraint?",
+   "a": "A device describes allowed qubits, their connectivity and supported gates. Validation checks that a circuit meets these constraints, and compilation transforms circuits to satisfy them. This helps to prepare circuits for real hardware.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "What differences should you expect between simulator and hardware outputs?",
+   "a": "Hardware has gate errors, readout errors, decoherence and crosstalk, plus limited connectivity that adds extra gates. Results will be broader distributions with errors in rare states. Simulating with a noise model brings the simulator closer.",
+   "topic": "Simulators vs Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you structure a variational algorithm to be SDK-agnostic?",
+   "a": "Separate problem definition, circuit construction, execution and optimisation into modules, with a thin adapter layer for each SDK. Use interchange formats where possible and keep parameters as arrays. Add tests comparing results across backends.",
+   "topic": "Hybrid Workflows",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the use qubit statement in Q#?",
+   "a": "It allocates qubits for a scope, with the language requiring them to be returned to a known state before release, usually zero. This makes qubit lifetimes explicit. Check current documentation for the exact syntax.",
+   "topic": "Q#",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does the memory of a state vector simulator limit qubit count?",
+   "a": "An n-qubit state needs 2^n complex amplitudes, so memory doubles with each qubit. A few tens of qubits already need tens of gigabytes or more. Density matrix simulation needs 4^n entries, so it reaches fewer qubits.",
+   "topic": "Simulators vs Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does adding a noise channel to a simulation involve?",
+   "a": "You choose an error model such as depolarising or amplitude damping, set its probability, and apply it after gates or qubits in the circuit. A density matrix simulator or sampling over trajectories then simulates the effect. Parameters can come from device calibration data.",
+   "topic": "Noise and Mitigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use hardware through PennyLane?",
+   "a": "Install the plugin for the provider, such as the Braket or Qiskit plugin, and create a device that points to the backend with the necessary credentials. The same QNode can then run on a simulator or hardware. Costs and queue times apply, and plugin details vary.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "What are LineQubit and GridQubit?",
+   "a": "LineQubit identifies qubits by a single integer on a line, while GridQubit uses row and column coordinates. GridQubit matches the layout of grid-based superconducting devices. Named qubits can also be used for abstract circuits.",
+   "topic": "Cirq",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are adjoint and controlled functors in Q#?",
+   "a": "Adjoint and Controlled are functors that automatically produce the inverse or controlled version of an operation, when it is specified to support them. This reduces boilerplate for algorithms that need inverses, such as phase estimation. The compiler generates them for suitable operations.",
+   "topic": "Q#",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Q# differ from circuit-building libraries such as Cirq or Qiskit?",
+   "a": "Q# is a separate language with its own type system, compiler and structured control flow, rather than a Python library constructing circuit objects. It supports classical loops and conditionals natively. Python libraries instead build circuits imperatively, then submit them.",
+   "topic": "Q#",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a parameterised circuit in Cirq and how is it resolved?",
+   "a": "Cirq uses symbols from sympy as gate parameters, giving a circuit with free parameters. A ParamResolver or sweep maps symbols to values at run time. Sweeps let you evaluate many parameter settings in one call.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum intermediate representation such as QIR?",
+   "a": "QIR is an LLVM-based intermediate representation that lets quantum programs be compiled in a way independent of the source language and the target hardware. It supports hybrid programs with classical control. It is used in the Q# toolchain and by some hardware vendors, but check current documentation for supported targets.",
+   "topic": "Landscape",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does PennyLane integrate with PyTorch or JAX?",
+   "a": "QNodes can accept and return tensors from the autodiff framework, so a quantum layer can be combined with classical layers and trained with the framework's optimisers. The interface is set automatically or explicitly. Details differ by framework version.",
+   "topic": "PennyLane",
+   "level": "Mid"
+  },
+  {
+   "q": "How does backpropagation on simulators compare with parameter-shift on hardware in cost?",
+   "a": "Backpropagation costs a small multiple of one forward simulation but needs memory to store intermediate states, while parameter-shift needs about two circuit evaluations per parameter, each with many shots. For many parameters on hardware this is expensive. That gap is why training is mostly prototyped on simulators.",
+   "topic": "Differentiation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Moment in Cirq?",
+   "a": "A Moment is a set of operations that act on distinct qubits at the same time step. A Circuit is an ordered list of Moments. Moments make the timing structure explicit, which matters for scheduling and noise models.",
+   "topic": "Cirq",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you test on a noisy simulator before using real hardware?",
+   "a": "A noisy simulator reveals how sensitive the algorithm is to errors and lets you tune shots and depth cheaply. It does not capture all hardware effects such as drift and crosstalk. It reduces wasted hardware runs and costs.",
+   "topic": "Simulators vs Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is analog Hamiltonian simulation in Braket?",
+   "a": "Some neutral-atom devices run analog programmes in which you specify atom positions and time-dependent drive fields, instead of gates. The SDK has classes for atom arrangements and driving Hamiltonians. Availability depends on devices, so check current documentation.",
+   "topic": "Braket",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Cirq sweep?",
+   "a": "A sweep describes a collection of parameter assignments, such as a Linspace or Product of ranges, so a circuit can be run for each assignment. It reduces the overhead of building many circuit copies. It is commonly used for variational algorithms and calibration experiments.",
+   "topic": "Cirq",
+   "level": "Mid"
+  },
+  {
+   "q": "How is the quantum natural gradient supported in SDKs?",
+   "a": "SDKs such as PennyLane provide methods to compute the metric tensor of a parameterised circuit and an optimiser that preconditions gradients with its inverse. The metric tensor requires additional circuit evaluations. Availability and cost vary, so check current documentation.",
+   "topic": "Differentiation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you simulate a circuit in Cirq?",
+   "a": "Create a simulator such as cirq.Simulator and call run for sampling with repetitions, or simulate to obtain the final state vector. Measurement gates must be included for run. A density matrix simulator handles mixed states and noise.",
+   "topic": "Cirq",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the core objects in Cirq?",
+   "a": "Qubits such as cirq.LineQubit or cirq.GridQubit, gates and operations, Moments, and Circuits that hold the Moments. A gate applied to qubits becomes an operation. Simulators and samplers then execute circuits.",
+   "topic": "Cirq",
+   "level": "Beginner"
+  },
+  {
+   "q": "What error mitigation features do the SDKs provide?",
+   "a": "Some offer tools or add-on libraries for zero-noise extrapolation, probabilistic error cancellation and readout mitigation, such as the Mitiq library or built-in transforms. Hardware services may add options as well. Availability differs, so check current documentation.",
+   "topic": "Noise and Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you estimate costs before running a Braket workload?",
+   "a": "Use the local simulator for development, count tasks and shots, and compute fees from the current price list for the target device. Use budgets and alerts in AWS to cap spending. Because prices change, check current documentation.",
+   "topic": "Braket",
+   "level": "Mid"
+  },
+  {
+   "q": "What is qsim in the Cirq ecosystem?",
+   "a": "qsim is a high-performance state-vector simulator written in C++ and integrated with Cirq to run larger circuits faster than the default simulator. It leverages vectorised CPU instructions and has GPU variants. Check current documentation for installation and supported hardware.",
+   "topic": "Cirq",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the AWS permissions needed to use Braket?",
+   "a": "Users need IAM permissions to Braket actions and to the S3 bucket used for results, and may need the service-linked role. Following least privilege is recommended. The exact policy names and requirements should be checked in current documentation.",
+   "topic": "Braket",
+   "level": "Mid"
+  }
+ ]
+}

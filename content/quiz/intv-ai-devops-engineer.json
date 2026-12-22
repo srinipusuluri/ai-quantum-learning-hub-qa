@@ -1,0 +1,115 @@
+{
+ "title": "AI DevOps Engineer Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the main purpose of data versioning tools such as DVC?",
+   "options": [
+    "Encrypt network traffic between pods in the training cluster",
+    "Version datasets and models alongside code for reproducibility",
+    "Schedule GPU nodes and queue training jobs across a cluster",
+    "Replace Git for source code with a system built for large files"
+   ],
+   "answer": 1,
+   "explain": "Versioning data with pointers in Git lets you recreate exactly which data produced a model."
+  },
+  {
+   "q": "What is a shadow deployment?",
+   "options": [
+    "A deployment hidden from the team until it passes all tests",
+    "A rollout to a small percentage of users who see its output",
+    "A backup model kept warm in another region for failover",
+    "A model gets mirrored live traffic but its output isn't served"
+   ],
+   "answer": 3,
+   "explain": "Shadowing compares behaviour and performance on real traffic with no user impact."
+  },
+  {
+   "q": "What are Kubernetes taints and tolerations used for with GPU nodes?",
+   "options": [
+    "Encrypting GPU memory so that other tenants cannot read it",
+    "Autoscaling GPU pods based on their CPU utilisation levels",
+    "Keeping pods off GPU nodes unless they tolerate the taint",
+    "Limiting how much GPU memory each pod is allowed to use"
+   ],
+   "answer": 2,
+   "explain": "Tainting GPU nodes ensures only pods that tolerate the taint are scheduled there."
+  },
+  {
+   "q": "What does it mean for a pipeline step to be idempotent?",
+   "options": [
+    "Re-running it with the same inputs gives the same result safely",
+    "It runs faster each time because its results are cached locally",
+    "It can be run only once and then refuses any further runs",
+    "It reads the current time so outputs stay fresh on every run"
+   ],
+   "answer": 0,
+   "explain": "Idempotency makes retries and re-runs safe in orchestrated pipelines."
+  },
+  {
+   "q": "Why is point-in-time correctness important in a feature store?",
+   "options": [
+    "It stops training features using data not yet known at label time",
+    "It ensures features are served with the lowest possible latency",
+    "It keeps the online and offline stores updated at the same moment",
+    "It records when each feature was created for audit purposes"
+   ],
+   "answer": 0,
+   "explain": "Joining features as of the event timestamp avoids leakage that would inflate offline metrics."
+  },
+  {
+   "q": "What is continuous batching in LLM serving?",
+   "options": [
+    "Waiting for a full fixed-size batch before running any request",
+    "Running requests one at a time so each has the lowest latency",
+    "Adding and removing requests from the batch at every step",
+    "Batching requests only during training, not during inference"
+   ],
+   "answer": 2,
+   "explain": "Iteration-level scheduling improves throughput and utilisation versus fixed static batches."
+  },
+  {
+   "q": "How should secrets such as API keys be handled in ML services?",
+   "options": [
+    "Commit them to the repository in an obfuscated config file",
+    "Bake them into the Docker image as environment variables",
+    "Pass them as plain text inside the model's request payloads",
+    "Use a secrets manager and inject them at runtime"
+   ],
+   "answer": 3,
+   "explain": "Central secrets management supports rotation and access control, avoiding leaks through code and images."
+  },
+  {
+   "q": "How can you monitor model quality when ground-truth labels arrive late?",
+   "options": [
+    "Pause monitoring until labels arrive, then compute accuracy",
+    "Track proxies such as input drift, then confirm with labels",
+    "Monitor only GPU utilisation and latency until labels arrive",
+    "Assume accuracy is stable unless users file support tickets"
+   ],
+   "answer": 1,
+   "explain": "Drift and distribution metrics give early warnings that delayed label-based metrics later confirm."
+  },
+  {
+   "q": "What does a canary release do compared with A/B testing a model?",
+   "options": [
+    "Canary checks stability on a small slice; A/B measures business impact",
+    "Canary sends all traffic to the new model at once; A/B splits it",
+    "A/B tests check stability only; canaries measure business metrics",
+    "They share the same goals, statistics and traffic allocation"
+   ],
+   "answer": 0,
+   "explain": "Canaries focus on operational safety before full rollout; A/B tests compare outcomes statistically."
+  },
+  {
+   "q": "When estimating GPU capacity for a new LLM service, which inputs matter most?",
+   "options": [
+    "Number of engineers on call and the team's on-call rotation",
+    "Total GPUs used to train the model and the training duration",
+    "Request rate, tokens per request, model size and latency targets",
+    "The cloud region's list price for each available GPU type"
+   ],
+   "answer": 2,
+   "explain": "Throughput, token counts, memory footprint and latency targets determine how many GPUs are required."
+  }
+ ]
+}

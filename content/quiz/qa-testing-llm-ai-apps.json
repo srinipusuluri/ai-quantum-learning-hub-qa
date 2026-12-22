@@ -1,0 +1,115 @@
+{
+ "title": "Testing LLM & AI Applications — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why can't LLM outputs usually be tested with a single exact-match assertion?",
+   "options": [
+    "Exact-match checks cost extra tokens because the model must re-read the answer",
+    "Test frameworks cannot compare strings longer than the model's context window",
+    "Outputs are deterministic, so exact match adds nothing beyond a smoke test",
+    "Outputs are non-deterministic and many different wordings can be correct"
+   ],
+   "answer": 3,
+   "explain": "Sampling and paraphrase mean correctness must be judged by metrics, rubrics or semantic checks rather than string equality."
+  },
+  {
+   "q": "What is a golden dataset in LLM testing?",
+   "options": [
+    "The highest-quality slice of the training corpus used to fine-tune the model weights",
+    "A curated set of inputs with trusted reference answers used for repeat evaluation",
+    "A frozen snapshot of production logs replayed to load test the inference API",
+    "A list of approved prompts that users are allowed to send in production"
+   ],
+   "answer": 1,
+   "explain": "A golden set gives a stable baseline so changes to prompts or models can be compared consistently."
+  },
+  {
+   "q": "What is a hallucination in an LLM response?",
+   "options": [
+    "A refusal to answer because the request was flagged as unsafe by the policy",
+    "Fluent output that is unsupported by, or contradicts, facts or the provided context",
+    "Output that is cut off because it exceeded the maximum token limit set by the caller",
+    "A response that repeats the user's prompt back instead of answering it"
+   ],
+   "answer": 1,
+   "explain": "Hallucinations are confident but ungrounded statements, a core failure mode to test for."
+  },
+  {
+   "q": "What does RAG add to a plain LLM application?",
+   "options": [
+    "Fine-tuning of the model weights on new documents at the start of every request",
+    "A larger context window, because retrieved text is stored outside the token limit",
+    "Encryption of user prompts before they are sent to the model provider's API",
+    "Retrieval of external documents that are inserted into the prompt as context"
+   ],
+   "answer": 3,
+   "explain": "Retrieval-augmented generation grounds answers in fetched documents, so retrieval quality and grounding both need testing."
+  },
+  {
+   "q": "What is prompt injection?",
+   "options": [
+    "Instructions hidden in user input or retrieved text that try to override the system's rules",
+    "Adding few-shot examples into the prompt at runtime to steer the model toward a specific format",
+    "A SQL injection attack that targets the vector database's metadata filter queries",
+    "Compressing a long prompt by removing stop words so it fits the context window"
+   ],
+   "answer": 0,
+   "explain": "Attackers embed instructions in user text or documents hoping the model follows them instead of the developer's rules."
+  },
+  {
+   "q": "Why pin a specific model version in regression tests?",
+   "options": [
+    "Because pinned model versions are billed at a lower per-token rate",
+    "So the provider routes your requests to faster dedicated hardware",
+    "So behavior changes come from your changes, not silent model updates",
+    "Because pinned versions return identical output for the same prompt every time"
+   ],
+   "answer": 2,
+   "explain": "Floating aliases may change underneath you; pinning keeps the baseline stable and results comparable."
+  },
+  {
+   "q": "How can you validate that an LLM produced JSON matching a required structure?",
+   "options": [
+    "Ask the model in a follow-up turn to confirm that its JSON output is valid",
+    "Check with a regex that the response starts with { and ends with a closing }",
+    "Compare the output's character count with the length of a known good example response",
+    "Parse the output and validate it against a JSON schema, failing the test on errors"
+   ],
+   "answer": 3,
+   "explain": "Programmatic schema validation is deterministic and catches missing fields and wrong types that eyeballing would miss."
+  },
+  {
+   "q": "Why should the judge model in LLM-as-a-judge evaluation ideally differ from the model under test?",
+   "options": [
+    "To reduce self-preference bias, where a model rates its own style higher",
+    "Because a model cannot read or score text that it generated itself",
+    "So the scores are fully deterministic and identical on every evaluation run",
+    "Because judge models must be smaller so evaluation stays cheaper"
+   ],
+   "answer": 0,
+   "explain": "Models tend to favor outputs resembling their own, so an independent judge gives fairer scoring."
+  },
+  {
+   "q": "Which is the right way to compare two prompt versions with noisy LLM outputs?",
+   "options": [
+    "Run each prompt once on a few hand-picked examples and pick the better-looking one",
+    "Choose the shorter prompt because it leaves more room for the model's reasoning",
+    "Run both on many examples, multiple times, and test the difference statistically",
+    "Compare the log-probabilities of the first token in each output"
+   ],
+   "answer": 2,
+   "explain": "Variance in outputs means a single sample can mislead; sample size and significance testing show real improvement."
+  },
+  {
+   "q": "In a RAG system with per-user permissions, what is an essential access-control test?",
+   "options": [
+    "Confirm a user cannot receive answers drawn from documents they are not authorized to see",
+    "Confirm that every user receives the identical answer to a question regardless of their role",
+    "Verify the embeddings for each user's documents use the same number of dimensions",
+    "Confirm each answer cites its sources in a consistent format"
+   ],
+   "answer": 0,
+   "explain": "Retrieval must filter by permissions; otherwise the model may leak restricted content in its answer."
+  }
+ ]
+}

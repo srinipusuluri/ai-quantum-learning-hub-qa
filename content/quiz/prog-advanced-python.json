@@ -1,0 +1,115 @@
+{
+ "title": "Advanced Python — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which methods make an object an iterator?",
+   "options": [
+    "__len__ and __getitem__ only",
+    "__enter__ and __exit__",
+    "__iter__ and __next__",
+    "__call__ and __repr__"
+   ],
+   "answer": 2,
+   "explain": "An iterator implements __next__ and returns itself from __iter__."
+  },
+  {
+   "q": "In what order are stacked decorators applied?",
+   "options": [
+    "Bottom to top, with the one closest to the function applied first",
+    "Top to bottom, with the first decorator listed applied to the function first",
+    "In the order they were imported into the module, regardless of placement",
+    "All at once, so the order of stacked decorators does not affect the result"
+   ],
+   "answer": 0,
+   "explain": "@a @b def f is f = a(b(f))."
+  },
+  {
+   "q": "What do __enter__ and __exit__ implement?",
+   "options": [
+    "The iterator protocol used by for loops and generators",
+    "The context manager protocol used by the with statement",
+    "The descriptor protocol used for attribute access on classes",
+    "The pickle protocol used to save and restore object state"
+   ],
+   "answer": 1,
+   "explain": "with calls __enter__ on entry and __exit__ on exit, even after exceptions."
+  },
+  {
+   "q": "What is the late-binding closure gotcha in loops?",
+   "options": [
+    "Closures copy each loop value at definition time, so later edits are lost",
+    "Loop variables are deleted after the loop, so closures raise NameError later",
+    "Lambdas defined inside loops are compiled once, so only the first one exists",
+    "Closures capture the variable, not its value, so all see the final value"
+   ],
+   "answer": 3,
+   "explain": "Functions defined in a loop look up the variable when called; use default args to bind."
+  },
+  {
+   "q": "What is the difference between __new__ and __init__?",
+   "options": [
+    "__init__ creates the instance; __new__ is called later to finalize it",
+    "__new__ runs only for subclasses; __init__ runs only for base classes",
+    "They are aliases, and Python calls whichever one the class defines",
+    "__new__ creates the instance; __init__ initializes it afterwards"
+   ],
+   "answer": 3,
+   "explain": "__new__ returns the object, then __init__ sets it up."
+  },
+  {
+   "q": "What enforces type hints at runtime in standard Python?",
+   "options": [
+    "Nothing by default; they are for tools and optional libraries to check",
+    "The interpreter, which raises TypeError when an argument has the wrong type",
+    "The bytecode compiler, which rejects modules whose annotations do not match",
+    "The import system, which validates annotations when a module is first loaded"
+   ],
+   "answer": 0,
+   "explain": "Annotations are metadata; checkers like mypy or libraries like pydantic use them."
+  },
+  {
+   "q": "In standard CPython (with the GIL), when is threading a reasonable choice for speeding up a program?",
+   "options": [
+    "For CPU-bound pure Python loops, since each thread gets its own core",
+    "For I/O-bound work, since the GIL is released while waiting",
+    "For pure Python arithmetic, since threads bypass the interpreter lock",
+    "For short scripts, since threads start faster than the main process"
+   ],
+   "answer": 1,
+   "explain": "The GIL limits CPU parallelism in threads but not waiting on I/O."
+  },
+  {
+   "q": "How should asyncio cancellation be handled in a coroutine?",
+   "options": [
+    "Catch CancelledError and return normally so the task ends cleanly",
+    "Convert CancelledError to a ValueError so callers can handle it",
+    "Catch CancelledError only to clean up, then re-raise it",
+    "Ignore it, because the event loop retries cancelled tasks anyway"
+   ],
+   "answer": 2,
+   "explain": "Swallowing cancellation breaks timeouts and task groups."
+  },
+  {
+   "q": "What is a pitfall of itertools.groupby?",
+   "options": [
+    "It sorts the input first, which makes it slow on very large iterables",
+    "It only groups consecutive equal keys, so data usually needs sorting first",
+    "It materializes every group as a list, so it cannot handle long streams",
+    "It only accepts string keys, so numbers must be converted before grouping"
+   ],
+   "answer": 1,
+   "explain": "groupby does not sort; non-adjacent equal keys form separate groups."
+  },
+  {
+   "q": "What is exception chaining with 'raise X from Y' used for?",
+   "options": [
+    "Recording that Y was the direct cause of X for clearer tracebacks",
+    "Suppressing Y so that only X appears in the traceback shown to users",
+    "Retrying the failed block once with Y before X is finally raised",
+    "Converting Y into a warning while X continues as the active exception"
+   ],
+   "answer": 0,
+   "explain": "__cause__ is set so tracebacks show the original error."
+  }
+ ]
+}

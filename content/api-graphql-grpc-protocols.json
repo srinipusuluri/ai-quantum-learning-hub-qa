@@ -1,0 +1,606 @@
+{
+ "title": "GraphQL, gRPC & API Protocols — 100 Questions",
+ "category": "APIs & Microservices",
+ "questions": [
+  {
+   "q": "What is GraphQL and what problem does it solve?",
+   "a": "GraphQL is a query language and runtime where clients ask for exactly the fields they need from a typed schema, usually over a single endpoint. It reduces over-fetching and under-fetching compared with fixed REST responses. It also gives a self-documenting contract through introspection. The trade-off is added server complexity around caching, authorization and query cost.",
+   "topic": "GraphQL basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a GraphQL schema and what is SDL?",
+   "a": "The schema defines the types, fields and operations a server supports, written in Schema Definition Language such as type User { id: ID! name: String }. It is the contract between client and server. Every query is validated against it before execution. Tools use it to generate types and docs.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do the scalar types and the ! modifier mean?",
+   "a": "Built-in scalars are Int, Float, String, Boolean and ID. A trailing ! means non-null, so the field must always return a value, and [Item!]! means a non-null list of non-null items. Choose nullability carefully because a null in a non-null field propagates the error up to the nearest nullable parent. Custom scalars such as DateTime can be added.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are queries, mutations and subscriptions?",
+   "a": "Queries read data, mutations change data, and subscriptions stream updates to the client when events occur, typically over WebSockets. Top-level mutation fields run serially while query fields may run in parallel. Each operation type has a root type in the schema. Keep side effects only in mutations.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a resolver?",
+   "a": "A resolver is a function that produces the value for one field of the schema. The server walks the query and calls the resolver for each requested field, passing parent, arguments, context and info. Default resolvers just read a property with the same name. Resolvers can fetch from databases, REST APIs or other services.",
+   "topic": "Resolvers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Show a simple query with arguments and aliases.",
+   "a": "Example: query { user(id: \"7\") { name, recent: orders(first: 3) { id total } } }. Arguments filter or shape a field and aliases let you request the same field twice with different arguments. The response mirrors the query shape under a data key. Variables are better than inlining values.",
+   "topic": "Queries",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use variables in GraphQL operations?",
+   "a": "Variables separate dynamic values from the query text, as in query($id: ID!) { user(id: $id) { name } }. This enables safe parameterisation, prevents string-concatenation injection and lets servers cache parsed queries. Clients send variables as a JSON object alongside the query. They are type checked against the schema.",
+   "topic": "Queries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are fragments and directives?",
+   "a": "Fragments are reusable sets of fields, such as fragment UserBits on User { id name }, that reduce duplication and let components declare their data needs. Directives like @include(if: $flag) and @skip modify execution. Servers can add custom directives, for example for auth or caching hints. Both are part of the query language.",
+   "topic": "Queries",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does GraphQL report errors, and what is partial success?",
+   "a": "Responses have a data field and an errors array, and many servers return HTTP 200 even when errors occur. A resolver failure nulls its field and may produce partial data alongside errors. Clients must therefore check the errors array, not just the status code. Use error extensions with codes for machine handling.",
+   "topic": "Responses",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is introspection and should you leave it enabled in production?",
+   "a": "Introspection lets clients query the schema itself, powering tools like GraphiQL and code generation. It reveals the full API surface, so many teams disable or restrict it on public production endpoints. Security should never rely on hiding the schema, though. Decide based on audience and risk.",
+   "topic": "Introspection",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Relay cursor connection pattern?",
+   "a": "Lists are returned as a connection with edges, each having a node and cursor, plus pageInfo with hasNextPage and endCursor. Clients use first/after or last/before arguments. It gives stable cursor pagination and room for edge metadata. It is verbose but widely supported by client libraries.",
+   "topic": "Pagination",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is cursor pagination preferred over offset in GraphQL APIs?",
+   "a": "Cursors remain stable when items are inserted or deleted, and they map to efficient keyset queries. Offset gets slower on deep pages and can duplicate or skip items. Connections also leave room for pageInfo and totals. For small, static lists offset may still be fine.",
+   "topic": "Pagination",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should a mutation be designed?",
+   "a": "Use a single input object argument and return a payload type containing the changed object and any user errors, such as createOrder(input: CreateOrderInput!): CreateOrderPayload. Name mutations as verb-noun. Returning the updated object lets clients refresh their cache without another query. Avoid many positional arguments, which are hard to evolve.",
+   "topic": "Mutations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are interfaces and unions in GraphQL?",
+   "a": "An interface defines shared fields that several types implement, like Node with an id. A union groups types without shared fields, such as SearchResult = Book | Author. Clients use inline fragments like ... on Book to select type-specific fields. They model polymorphism in the schema.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does GraphQL handle schema evolution without versioning?",
+   "a": "GraphQL favours adding fields and types and marking old ones with @deprecated(reason: ...), instead of versioned endpoints. Clients only ask for what they use, so additions never break them. Track field usage to know when it is safe to remove deprecated fields. Breaking changes still need coordination.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is gRPC?",
+   "a": "gRPC is a high-performance RPC framework that uses HTTP/2 and Protocol Buffers by default. You define services and messages in a .proto file and generate client and server code for many languages. It supports streaming and strong typing. It is popular for internal service-to-service communication.",
+   "topic": "gRPC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Protocol Buffers and how do field numbers work?",
+   "a": "Protobuf is a compact binary serialisation format defined by .proto schemas. Each field has a number, such as string name = 1;, and that number is what identifies it on the wire. Names can change but numbers must never be reused or changed for existing fields. This is the basis of backward compatibility.",
+   "topic": "Protobuf",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which changes to a proto message are backward compatible?",
+   "a": "Adding new fields with new numbers, removing optional fields while reserving their numbers and names, and renaming fields on the wire are generally safe. Changing a field number or incompatible type breaks consumers. Use the reserved keyword to prevent reuse. Old clients ignore unknown fields.",
+   "topic": "Protobuf",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the four gRPC call types?",
+   "a": "Unary is one request and one response. Server streaming sends one request and receives a stream of responses, client streaming sends a stream and gets one response, and bidirectional streaming has both sides sending independently. They are declared with the stream keyword in the service definition. Choose unary unless streaming is needed.",
+   "topic": "gRPC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a deadline in gRPC?",
+   "a": "A deadline is the absolute time by which a call must complete, set by the client and propagated to downstream calls. When it passes, the call fails with DEADLINE_EXCEEDED and work should stop. It is better than a fixed timeout per hop because it shrinks as the request moves through services. Always set one, since the default is often infinite.",
+   "topic": "gRPC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do gRPC status codes compare with HTTP status codes?",
+   "a": "gRPC defines its own codes such as OK, INVALID_ARGUMENT, NOT_FOUND, PERMISSION_DENIED, UNAVAILABLE and DEADLINE_EXCEEDED. They carry over HTTP/2 trailers and are mapped to HTTP codes by gateways. UNAVAILABLE usually signals a retryable condition. Use rich error details when you need structured information.",
+   "topic": "gRPC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Server-Sent Events (SSE) and when is it a good fit?",
+   "a": "SSE is a one-way, server-to-client stream of text events over a long-lived HTTP connection using text/event-stream. Browsers support it natively with automatic reconnection and Last-Event-ID. It suits notifications, dashboards and token streaming. For two-way communication use WebSockets.",
+   "topic": "Real-time",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a WebSocket and how does it differ from plain HTTP?",
+   "a": "A WebSocket upgrades an HTTP connection into a persistent, full-duplex channel where either side can send messages at any time. HTTP is request-response with overhead on each call. WebSockets suit chat, collaboration and live feeds. They require connection management, heartbeats and scaling strategy.",
+   "topic": "Real-time",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a webhook?",
+   "a": "A webhook is an HTTP callback where a provider POSTs an event to a URL you register when something happens. It avoids polling and delivers near real-time updates. Receivers should verify a signature, respond quickly with 2xx and process asynchronously. Providers usually retry on failure, so handlers must be idempotent.",
+   "topic": "Real-time",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare REST, GraphQL and gRPC at a high level.",
+   "a": "REST is simple, cacheable and universally supported, ideal for public resource APIs. GraphQL gives clients flexible queries over a typed graph, good for varied front ends. gRPC offers efficient binary, typed, streaming RPC, best for internal services. Many systems use more than one.",
+   "topic": "Trade-offs",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is REST still the better choice over GraphQL?",
+   "a": "When the API is public, resource-oriented and relies on HTTP caching, CDNs and simple tooling. It is also easier to rate limit, secure and monitor per endpoint. If clients need fixed, predictable shapes, GraphQL adds little. Pick GraphQL when varied clients cause over-fetching or many round trips.",
+   "topic": "Trade-offs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AsyncAPI?",
+   "a": "AsyncAPI is a specification, similar in spirit to OpenAPI, for describing event-driven APIs such as those over Kafka, MQTT, AMQP or WebSockets. It documents channels, messages and schemas and can generate docs and code. It helps teams treat events as a contract. Check current documentation for the latest version and tooling.",
+   "topic": "AsyncAPI",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can browsers not call gRPC directly?",
+   "a": "Browsers do not expose the HTTP/2 framing and trailers that gRPC needs. gRPC-Web is a variant that works through a proxy such as Envoy, translating to standard gRPC. It supports unary and server streaming but not full bidirectional streaming. Alternatively expose a REST gateway generated from the proto.",
+   "topic": "gRPC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are input types and enums in GraphQL?",
+   "a": "Input types are object-like types used only as arguments, declared with the input keyword, and cannot have resolvers or cycles through output types. Enums restrict a field to a fixed set of values like OrderStatus. Together they make mutation arguments structured and validated by the schema. Adding enum values can affect clients, so document it.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is long polling and how does it compare to SSE?",
+   "a": "Long polling holds a request open until the server has data, then the client immediately reconnects. It works everywhere but wastes connections and adds latency per cycle. SSE keeps one stream open and is more efficient. Use long polling only for compatibility constraints.",
+   "topic": "Real-time",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is GraphQL usually served from a single endpoint over POST?",
+   "a": "The query is in the request body, so one URL such as /graphql handles every operation. This removes endpoint sprawl but makes HTTP caching and per-endpoint rate limits harder. GET is allowed for queries to enable caching in some setups. Persisted queries can restore cache friendliness.",
+   "topic": "GraphQL basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does over-fetching and under-fetching mean?",
+   "a": "Over-fetching is receiving more fields than the client needs, such as a full user for a name label. Under-fetching is needing extra requests to gather related data. GraphQL lets the client specify the exact shape in one request. REST can mitigate with field selection and expansion.",
+   "topic": "Trade-offs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the N+1 problem in GraphQL and why does it occur?",
+   "a": "Resolvers run per field and per parent, so a list of 50 orders each resolving its customer triggers 1 query for the list plus 50 for customers. Each resolver is naive and unaware of siblings. The result is dramatic database load. The fix is batching, commonly via a DataLoader.",
+   "topic": "N+1",
+   "level": "Mid"
+  },
+  {
+   "q": "How does DataLoader solve N+1?",
+   "a": "DataLoader collects all keys requested within one tick of the event loop, then calls a single batch function such as WHERE id IN (...) and distributes results back to each caller. It also caches per request so repeated keys do not refetch. Create a new loader per request to avoid leaking data across users. Results must be returned in the same order as the keys.",
+   "topic": "N+1",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must a DataLoader instance be created per request?",
+   "a": "Its cache is memoised, so a shared instance could serve user A's authorized data to user B or serve stale values. Creating loaders in the per-request context ties cache lifetime and authorization context to one operation. It also keeps memory bounded. This is a common security and correctness pitfall.",
+   "topic": "N+1",
+   "level": "Mid"
+  },
+  {
+   "q": "What goes into the resolver context object?",
+   "a": "Context carries per-request data such as the authenticated user, data loaders, database handles and request IDs. It is created once per operation and passed to every resolver. Authorization checks read it to decide access. Keep it free of global mutable state.",
+   "topic": "Resolvers",
+   "level": "Mid"
+  },
+  {
+   "q": "Where should authorization be enforced in GraphQL?",
+   "a": "Put authorization in the business or domain layer that resolvers call, not only at the edge, so every path to the data is protected. Field-level checks are needed because a single query can reach the same object through different routes. Directives or middleware can standardise it. Avoid duplicating logic in each resolver.",
+   "topic": "Authorization",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect a GraphQL API from abusive queries?",
+   "a": "Combine depth limits, query complexity or cost analysis, pagination limits, timeouts and rate limiting by cost rather than request count. Persisted or allow-listed queries block arbitrary operations from untrusted clients. Disable batching abuse and limit aliases. Monitor slow operations.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a depth limit and what are its limitations?",
+   "a": "It rejects queries nested beyond a set number of levels, preventing recursive abuse like user { friends { friends { ... } } }. It is cheap to compute but crude, since a shallow query can still be extremely expensive using wide lists or aliases. Use it together with cost analysis assigning weights to fields. Tune limits against real client queries.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are persisted queries and what benefits do they provide?",
+   "a": "Clients send a hash or ID instead of the full query text, and the server looks up a stored operation. This reduces payload size, allows GET requests that CDNs can cache and, if enforced as an allow-list, blocks arbitrary queries. The registration step becomes part of the build. Check your server library's current documentation for implementation details.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you limit list size to prevent abuse?",
+   "a": "Require first or last arguments with a default and enforced maximum, and cap the product of nested list sizes in cost analysis. Reject unbounded lists in schema design. Use connection types so pagination is the norm. Set limits per tenant if plans differ.",
+   "topic": "Pagination",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is caching harder in GraphQL than REST and how do you cope?",
+   "a": "Single endpoint POST requests with varying bodies defeat URL-based HTTP caching. Options include persisted queries over GET, response caching keyed by normalised query plus variables and user scope, field-level caching in resolvers, and client-side normalised caches. Cache hints can be added with directives. Never cache user-specific results in shared caches.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design error handling in GraphQL?",
+   "a": "Use the top-level errors array for unexpected or system errors, with extensions.code for machine handling. For expected business failures, model them in the schema, such as a union CreateOrderResult = Order | InsufficientStock, or user-error fields on payloads. This makes errors typed and discoverable. Avoid leaking stack traces.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "Why prefer domain-oriented schema design over mirroring database tables?",
+   "a": "The schema is a product for clients, so it should express business concepts and relationships, not storage layout. Mirroring tables leaks internals and makes refactors breaking. Use resolvers to adapt storage to the graph. Design from client use cases outward.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide nullability for fields?",
+   "a": "Make a field non-null only if you are certain it will always resolve, including under partial failure of downstream services. A failing non-null field nulls its parent, which can erase a large part of the response. Many teams make fields nullable by default for resilience and non-null for guaranteed identifiers. Changing nullable to non-null is safe for clients, the reverse is breaking for them.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do GraphQL subscriptions work and what are their scaling concerns?",
+   "a": "A client opens a long-lived connection, often WebSocket, and sends a subscription operation. The server maps events from a pub/sub system to results delivered to that client. Concerns include sticky connections, memory per connection, fan-out cost, authorization on each event and reconnection. Use a shared broker like Redis or Kafka so any node can publish.",
+   "topic": "Subscriptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GraphQL federation at a high level?",
+   "a": "Federation composes multiple independently owned GraphQL services (subgraphs) into one unified supergraph served through a gateway or router. Subgraphs can extend shared entity types by key, so each team owns its part of the graph. The router plans queries across subgraphs. Check the current documentation of your vendor, since specification and tooling evolve.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "Federation versus schema stitching: what is the difference?",
+   "a": "Stitching merges schemas at the gateway with imperative glue code, giving flexibility but central ownership of the merging logic. Federation uses declarative directives within subgraphs so each service declares how its types connect, enabling decentralised ownership. Federation generally scales better organisationally. Both add a gateway hop and operational complexity.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "What risks does a federated graph introduce?",
+   "a": "Latency can increase through query planning and extra subgraph hops, and a bad subgraph change can break composition for everyone. Ownership of shared types and the N+1 problem across subgraphs need care. You need composition checks in CI and good tracing. Governance matters as much as technology.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "When is a monolithic GraphQL server a better choice than federation?",
+   "a": "A single team and codebase rarely need the overhead of a router, composition and subgraph contracts. A monolith is simpler to debug and deploy. Move to federation when team boundaries or independent release cadence become the bottleneck. Do not adopt it purely because it is fashionable.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose server streaming over repeated unary calls?",
+   "a": "Use it when the server produces many results over time, such as a large result set, progress updates or a live feed, and when avoiding per-call overhead matters. The client receives messages as they are ready, keeping memory low. Handle cancellation and deadlines on the stream. Unary with pagination is simpler when results are bounded.",
+   "topic": "gRPC streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pitfalls of bidirectional streaming?",
+   "a": "Long-lived streams complicate load balancing, since a stream sticks to one backend, and make deployments harder because connections need graceful draining. You must handle flow control, backpressure, reconnection and partial failures. Idempotency and message ordering must be designed explicitly. Test with network interruptions.",
+   "topic": "gRPC streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What are gRPC interceptors and what are they used for?",
+   "a": "Interceptors are middleware hooking into client or server calls, for unary and streaming. Typical uses are authentication, logging, metrics, tracing, retries and deadline enforcement. They keep cross-cutting concerns out of business handlers. Order matters when chaining them.",
+   "topic": "Interceptors",
+   "level": "Mid"
+  },
+  {
+   "q": "How is metadata used in gRPC?",
+   "a": "Metadata is key-value data sent as HTTP/2 headers and trailers alongside a call, similar to HTTP headers. It carries auth tokens, trace IDs and client info. Keys are lowercase, and binary values use a -bin suffix. It is read through interceptors or the call context.",
+   "topic": "Metadata",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does gRPC need special load balancing?",
+   "a": "HTTP/2 multiplexes many calls over one long-lived connection, so a layer-4 balancer pins all traffic from a client to one backend. Use client-side balancing with service discovery, or an L7 proxy like Envoy that balances per request. Headless services in Kubernetes with client-side round robin are common. Review current documentation for your platform's options.",
+   "topic": "Load balancing",
+   "level": "Mid"
+  },
+  {
+   "q": "How should retries be configured in gRPC?",
+   "a": "Retry only idempotent calls on transient codes such as UNAVAILABLE, with exponential backoff and a cap on attempts, and respect the deadline. gRPC supports retry policies in service config, but you should verify support in your client library's current documentation. Use hedging carefully as it multiplies load. Add retry budgets to avoid storms.",
+   "topic": "Error handling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you model optional fields and defaults in proto3?",
+   "a": "In proto3 scalar fields have implicit defaults, so absent and zero are indistinguishable unless you mark the field optional or use wrapper types. Use optional where presence matters, and consider oneof for mutually exclusive fields. Enums should start with a zero UNSPECIFIED value. Document semantics clearly.",
+   "topic": "Protobuf",
+   "level": "Mid"
+  },
+  {
+   "q": "What is oneof and when do you use it?",
+   "a": "A oneof means at most one of several fields is set, modelling variants like payment method card or bank transfer. Setting one clears the others. It saves space and expresses exclusivity in the contract. Adding new members is generally compatible, but old clients may see none set.",
+   "topic": "Protobuf",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you expose a gRPC service to REST clients?",
+   "a": "Use a gateway such as grpc-gateway or Envoy's transcoding with HTTP annotations in the proto, which map REST routes to RPC methods and JSON to protobuf. This lets internal services use gRPC while external clients get REST. Keep the mapping simple and version carefully. Verify tool behavior in current documentation.",
+   "topic": "gRPC gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure webhook receivers?",
+   "a": "Verify an HMAC signature over the raw body with a shared secret, check a timestamp to reject replays, and use HTTPS only. Optionally allow-list provider IPs. Respond quickly and process asynchronously, deduplicating by event ID. Rotate secrets and support two active secrets during rotation.",
+   "topic": "Webhooks",
+   "level": "Mid"
+  },
+  {
+   "q": "Webhook delivery failed for an hour. What should a provider do?",
+   "a": "Retry with exponential backoff and jitter for a defined period, then mark the endpoint as failing and notify the owner. Keep events in a dead-letter store so they can be replayed from a dashboard or API. Expose delivery logs. Document that delivery is at-least-once and ordering is not guaranteed.",
+   "topic": "Webhooks",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale WebSocket connections across many servers?",
+   "a": "Connections are stateful, so use a load balancer that supports upgrades and sticky or any-node routing, plus a shared pub/sub backplane like Redis to broadcast messages across nodes. Implement heartbeats to detect dead clients and authenticate on connect. Plan graceful draining on deploy. Monitor connection counts and memory.",
+   "topic": "WebSockets",
+   "level": "Mid"
+  },
+  {
+   "q": "What are SSE limitations compared with WebSockets?",
+   "a": "SSE is one-way server to client, text only, and browsers limit concurrent connections per domain under HTTP/1.1, though HTTP/2 relaxes that. Authentication headers are awkward with the native EventSource API. It reconnects automatically and works through most proxies. If you need client-to-server messages, pair it with normal requests or use WebSockets.",
+   "topic": "SSE",
+   "level": "Mid"
+  },
+  {
+   "q": "Your mobile app makes eight REST calls to render one screen. What are your options?",
+   "a": "Add expand parameters or a backend-for-frontend that aggregates, or adopt GraphQL so the screen fetches everything in one query. Also consider HTTP/2 and caching improvements. Weigh the added complexity of a new layer against measured latency. Start by measuring.",
+   "topic": "Trade-offs",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use AsyncAPI in a Kafka-based system?",
+   "a": "Describe each topic as a channel, with message schemas, headers and bindings for Kafka, then publish the document alongside the service. Generate documentation and validate producers or consumers in CI. Combine with a schema registry for runtime compatibility. Review current AsyncAPI documentation for the supported version and generators.",
+   "topic": "AsyncAPI",
+   "level": "Mid"
+  },
+  {
+   "q": "How does gRPC flow control and backpressure work?",
+   "a": "HTTP/2 provides window-based flow control so a slow receiver slows the sender at the transport level. Application code must also respect it, for example by not buffering unlimited messages and using readiness checks when sending on streams. Without it, memory grows on fast producers. Test with slow consumers.",
+   "topic": "gRPC streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version gRPC services?",
+   "a": "Prefer backward-compatible evolution by adding fields and methods. For breaking changes, introduce a new package version such as acme.orders.v2 and run both versions side by side during migration. Use buf or similar tools to detect breaking changes in CI. Reserve removed field numbers.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do GraphQL batching and query batching differ from DataLoader batching?",
+   "a": "Query batching sends several operations in one HTTP request to cut round trips, whereas DataLoader batches database or service calls inside a single operation. They solve different problems. Query batching can bypass per-request rate limits if you count requests rather than operations. Account for that in security.",
+   "topic": "GraphQL basics",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare REST with gRPC for an internal order service.",
+   "a": "gRPC gives smaller payloads, strict contracts, code generation and streaming, helping latency and consistency across polyglot teams. REST is easier to debug with curl, works well with browsers and standard gateways, and has broader tooling. Choose gRPC when internal performance and type safety dominate, and keep REST at the public edge. Consider team skills too.",
+   "topic": "Trade-offs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle partial downstream failures in a resolver?",
+   "a": "Catch the failing dependency, return null for nullable fields and add an error with an extension code, so the rest of the response still succeeds. Apply timeouts and circuit breakers to dependencies. Avoid non-null on fields backed by unreliable services. Clients should render degraded UI.",
+   "topic": "Resolvers",
+   "level": "Mid"
+  },
+  {
+   "q": "A federated graph has N+1 across subgraphs. How do you fix it?",
+   "a": "Implement entity resolvers using batch lookup (the reference resolver receives many keys at once) and use a DataLoader inside the subgraph. Reduce hops by co-locating related fields or using @provides and similar hints, if your federation version supports them. Check query plans and traces to find the offending fan-out. Verify behavior in current documentation.",
+   "topic": "N+1",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement query cost analysis for a public GraphQL API?",
+   "a": "Assign a cost to each field, multiplied by list size arguments, then sum over the query before execution and reject above a threshold. Combine with a per-client cost budget over time, like a leaky bucket, and report remaining budget in extensions. Validate estimates against real latency and adjust. Include protection for aliases and fragments that repeat fields.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the GraphQL batching or alias attack against login or OTP checks?",
+   "a": "An attacker puts many aliased login attempts into one request, bypassing per-HTTP-request rate limits. Mitigate by limiting alias counts and operation batch size, rate limiting sensitive mutations by identity, and counting operations rather than requests. Add lockouts or CAPTCHAs on authentication flows. Review for similar abuse in expensive queries.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design the governance model for a federated graph with 20 teams.",
+   "a": "Define ownership per type and field, require schema checks in CI that validate composition and detect breaking changes against real client usage, and use a central registry with change review for shared entities. Provide naming and nullability conventions. Track usage per field to drive deprecation. Invest in tracing so a slow query can be attributed to a subgraph.",
+   "topic": "Federation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a cache strategy for a GraphQL gateway serving personalised and public data?",
+   "a": "Annotate fields with cache scope and TTL hints, compute the strictest policy for a response and cache it as public only if every field is public. Key on normalised query, variables and the relevant user or role segment. Use persisted queries and CDN for anonymous traffic. Invalidate through events or short TTLs.",
+   "topic": "Caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you propagate deadlines and cancellation across a chain of gRPC services?",
+   "a": "Pass the incoming context into every outgoing call so the remaining deadline propagates automatically and cancellation cascades. Reduce the budget for local work, and fail fast when little time remains. Handle cancellation by stopping database work and releasing resources. Make sure that background tasks started by a request are not tied to a cancelled context unless intended.",
+   "topic": "gRPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you perform a zero-downtime deployment for long-lived gRPC streams?",
+   "a": "Send a GOAWAY or use max connection age so clients gracefully reconnect, drain in-flight calls before termination, and make clients resume from a checkpoint or token. Use a readiness probe and a termination grace period longer than typical stream life or bound stream duration. Design the protocol so reconnect is cheap and idempotent. Test rolling deploys under load.",
+   "topic": "gRPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure gRPC services, including service-to-service?",
+   "a": "Use TLS everywhere, and mutual TLS between services with certificates issued and rotated by a mesh or internal CA. Add per-call auth with tokens in metadata and authorize in interceptors based on service identity and method. Apply least privilege per method and audit calls. Keep reflection disabled in production unless it is needed.",
+   "topic": "gRPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design the protocol mix for a platform with public developers, a mobile app and internal microservices.",
+   "a": "Expose a versioned REST API with OpenAPI to public developers for caching and simplicity, offer GraphQL or a BFF for the mobile app to cut round trips, and use gRPC between internal services for performance and contracts. Use webhooks for external events and a broker for internal events, described with AsyncAPI. Unify auth, tracing and error models across them. Justify each by consumer needs, not preference.",
+   "topic": "Trade-offs",
+   "level": "Advanced"
+  },
+  {
+   "q": "Choose between WebSockets, SSE and webhooks for streaming LLM tokens to a browser, order status to a partner and live dashboards.",
+   "a": "For token streaming to a browser SSE is often enough, being one-way, simple and proxy friendly. For partner order status webhooks suit server-to-server push with signed, retried deliveries. For interactive dashboards needing two-way control, WebSockets fit. Consider proxy buffering, auth and reconnect semantics for each.",
+   "topic": "Real-time",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evolve a GraphQL schema when a field must change type?",
+   "a": "Add a new field with the new type, deprecate the old one with a reason, and monitor usage through operation analytics. Provide codemods or migration docs for clients. Remove it only after usage reaches zero for an agreed period. Avoid changing types in place since that breaks active clients.",
+   "topic": "Schema design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you avoid a god-query or overly deep, chatty schema as the graph grows?",
+   "a": "Model domain boundaries with clear entry points and use connections with limits on lists. Keep types cohesive and extract rarely used fields behind explicit sub-objects. Review the schema for cyclic paths that enable expensive traversal, and enforce depth and cost limits. Measure with field-level metrics.",
+   "topic": "Schema design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you authorise each event delivered through a subscription?",
+   "a": "Authenticate on connection and then re-evaluate access when events are delivered, since permissions can change while the connection is open. Filter events by tenant and entitlement in the subscription resolver rather than relying on the topic alone. Expire or refresh tokens for long-lived connections. Log subscription starts for audit.",
+   "topic": "Subscriptions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a webhook platform that scales to thousands of subscribers with slow receivers?",
+   "a": "Decouple event generation from delivery with a queue, deliver per-endpoint with isolated concurrency so one slow receiver cannot block others, and apply timeouts, backoff and circuit breaking. Persist attempts for replay and visibility. Sign payloads, version event schemas and auto-disable chronically failing endpoints with notification. Provide a way to fetch missed events via an API.",
+   "topic": "Webhooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you profile and optimise a slow GraphQL query in production?",
+   "a": "Use tracing at field level to identify slow resolvers and sequential waterfalls, check for N+1 patterns and missing indexes, and examine payload size. Batch with loaders, parallelise independent fetches, cache stable data and add pagination limits. Compare before and after using the same operation under load. Set alerts on operation latency percentiles.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the downsides of adopting GraphQL for an existing REST estate, and how do you migrate incrementally?",
+   "a": "Downsides include new operational concerns like cost control, caching, observability and authorization, plus the learning curve. Migrate by putting GraphQL as a facade over existing REST services, starting with the screens that suffer most from over-fetching. Keep REST for public and cache-heavy flows. Measure benefits before expanding.",
+   "topic": "Trade-offs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage protobuf schemas across many repositories safely?",
+   "a": "Keep schemas in a central registry or monorepo with a tool such as buf for linting, formatting and breaking-change detection in CI. Publish generated packages versioned per release. Enforce reserved fields and package versioning. Review current documentation for the tools you choose.",
+   "topic": "Protobuf",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle large payloads such as file uploads in gRPC?",
+   "a": "Default message size limits are small, so stream the file in chunks using client streaming rather than raising limits for huge messages. Send metadata first, then chunks of a fixed size, and verify a checksum at the end. For very large objects, hand out presigned URLs to object storage instead. Handle resumption on failure.",
+   "topic": "gRPC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle reconnection and missed messages for real-time streams?",
+   "a": "Assign monotonically increasing event IDs and let clients send the last seen ID on reconnect, as SSE's Last-Event-ID does, so the server replays from a buffer or log. Keep a bounded retention window and fall back to a full resync when the gap is too large. Use exponential backoff with jitter on reconnect. Deduplicate on the client.",
+   "topic": "Real-time",
+   "level": "Mid"
+  },
+  {
+   "q": "A team wants to replace all internal REST with gRPC. What questions do you ask?",
+   "a": "Ask what pain they are solving, such as latency, typing or streaming, and whether measurements justify it. Consider tooling and debugging maturity, language support, load balancer and proxy compatibility, and the migration cost for consumers. Check observability and security integration. Often a selective move for hot paths gives most of the benefit.",
+   "topic": "Trade-offs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a GraphQL client cache such as a normalised store?",
+   "a": "Clients like Apollo or Relay store results by type and ID so that updates to an object appear everywhere it is displayed. It reduces refetching and keeps the UI consistent. This relies on stable ID fields in the schema. Pagination and mutations need explicit cache update rules.",
+   "topic": "GraphQL basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between code-first and schema-first GraphQL development?",
+   "a": "Schema-first writes SDL as the contract and implements resolvers to match, encouraging design review and cross-team agreement. Code-first defines the schema through code constructs and generates SDL, which keeps types and logic together and reduces drift. Both are valid. Whichever you choose, commit the generated schema and check it in CI.",
+   "topic": "GraphQL basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a GraphQL query and a REST call for the same data in terms of failure handling?",
+   "a": "A REST call fails or succeeds as a whole with one status code, while a GraphQL operation can partially succeed with data and errors together. Clients must inspect the errors array and per-field nulls. Monitoring needs to count GraphQL errors explicitly because HTTP status is often 200. Design client UI to degrade per component.",
+   "topic": "GraphQL basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you add distributed tracing to gRPC services?",
+   "a": "Use client and server interceptors that inject and extract trace context from metadata, for example W3C traceparent, and create spans around each call. Propagate the context through async work and downstream calls. Add method name, status code and message sizes as attributes. Check current OpenTelemetry documentation for library support.",
+   "topic": "Interceptors",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should proto3 enums have a zero value named UNSPECIFIED?",
+   "a": "The zero value is the default when a field is absent, so a meaningful first value could be assigned accidentally. An UNSPECIFIED zero lets you detect missing data and treat it as an error. It also keeps adding new values compatible. Unknown enum values from newer senders must be handled gracefully.",
+   "topic": "Protobuf",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a federation router plan and execute a query that spans three subgraphs, and what affects latency?",
+   "a": "The router builds a query plan that splits the operation into fetches per subgraph, ordering them by data dependencies: entity keys from one fetch feed into the next. Independent fetches run in parallel while dependent ones run in sequence, so plan depth sets the latency floor. Batched entity lookups, subgraph proximity and caching improve it. Inspect plans with the vendor's tooling, and check current documentation for specifics.",
+   "topic": "Federation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design authorization for a GraphQL API with field-level permissions for multiple roles and tenants?",
+   "a": "Centralise policy in a service or library that answers can(user, action, resource) and call it from the domain layer, with tenant derived from the token and injected into every data query. Use schema directives only as thin wrappers over the policy engine. Test the matrix of roles against sensitive fields, including access via alternate paths and aliases. Log denied access for audit.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design retry and hedging policies without causing a retry storm in a deep gRPC call chain?",
+   "a": "Retry only at one layer, usually the edge, since each layer multiplying attempts causes exponential load. Use retry budgets limiting retries to a small percentage of traffic, backoff with jitter, and deadline propagation so retries stop when the budget expires. Reserve hedging for idempotent read calls with tail-latency issues. Add circuit breakers and load shedding.",
+   "topic": "gRPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a notification system pushing events to millions of browsers. Which protocol and architecture do you choose?",
+   "a": "Use SSE or WebSockets terminated at a dedicated, horizontally scaled connection tier, kept separate from business services. Publish events to a broker, route them to the right connection nodes through a presence or subscription map, and keep per-connection state minimal. Support resume with event IDs, backoff on reconnect and fallbacks like long polling. Plan capacity per node, graceful drains and abuse limits.",
+   "topic": "Real-time",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you compare operational costs of REST, GraphQL and gRPC beyond raw performance?",
+   "a": "Consider tooling and debugging effort, observability, caching ability, security controls, onboarding of consumers and hiring. REST has the broadest tooling, GraphQL needs cost control and specialised monitoring, gRPC needs proxy and load-balancer support plus schema management. The cheapest option is usually the one your teams already operate well. Pilot before standardising.",
+   "topic": "Trade-offs",
+   "level": "Advanced"
+  }
+ ]
+}

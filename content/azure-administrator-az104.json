@@ -1,0 +1,606 @@
+{
+ "title": "Azure Administrator (AZ-104) — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "How do you create a user in Entra ID with the Azure CLI?",
+   "a": "Use `az ad user create --display-name \"Ana\" --user-principal-name ana@contoso.com --password <pwd>`. The UPN domain must be a verified domain in the tenant.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a security group and a Microsoft 365 group in Entra ID?",
+   "a": "A security group is used to grant access to resources and apps, while a Microsoft 365 group adds a shared mailbox, calendar and Teams collaboration. Both can have assigned or dynamic membership, though only security groups are typical for RBAC.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dynamic group membership rule?",
+   "a": "It is an attribute-based rule such as `user.department -eq \"Sales\"` that automatically adds or removes users or devices. It requires Entra ID P1 licensing.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Self-Service Password Reset (SSPR) require to work for a user?",
+   "a": "The user must be in scope of SSPR, be licensed as needed, and have registered the required authentication methods. Password writeback is additionally needed to reset on-premises passwords for synced accounts.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you invite an external guest user for collaboration?",
+   "a": "Use B2B collaboration by inviting the email address from the portal or `New-MgInvitation`. The guest is created as a Guest user object and redeems the invitation to sign in with their own identity.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Microsoft Entra Connect used for?",
+   "a": "It synchronises on-premises Active Directory identities to Entra ID, supporting password hash sync, pass-through authentication or federation. This lets users have one identity across on-premises and cloud.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which tool lets you join a Windows device to Entra ID, and what does it enable?",
+   "a": "Entra join (or hybrid join) registers the device in the tenant so users can sign in with work accounts and policies such as Conditional Access and Intune can apply. It is configured under Devices in the Entra admin centre.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the four parts of a role assignment in Azure RBAC?",
+   "a": "A security principal, a role definition, a scope, and the resulting assignment binding them. Scope can be management group, subscription, resource group or resource.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which built-in role lets a user manage everything in a subscription except granting access?",
+   "a": "Contributor. Only Owner and User Access Administrator can assign roles.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you assign the Reader role to a group on a resource group using the CLI?",
+   "a": "Run `az role assignment create --assignee <group-object-id> --role Reader --resource-group rg1`. Assignments inherit to all resources in the group.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a user has role assignments at both subscription and resource group scope?",
+   "a": "Permissions are additive, so the user gets the union of all allowed actions across inherited and direct assignments. Only deny assignments or blocking mechanisms like Policy and locks restrict them.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom role and when would you create one?",
+   "a": "A custom role is a JSON definition listing Actions, NotActions, DataActions and AssignableScopes. Create one when no built-in role gives least privilege, such as only allowing VM restart.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "Where can you see the effective access of a user on a resource?",
+   "a": "Use the Access control (IAM) blade, then Check access, or list assignments with `az role assignment list --assignee <id> --all`. This shows direct and inherited assignments.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the purpose of a resource lock and what are the two types?",
+   "a": "Locks prevent accidental changes: CanNotDelete allows read and modify but not delete, while ReadOnly blocks modify and delete. Locks apply to all users including Owners.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do tags help with governance and how are they inherited?",
+   "a": "Tags are name-value pairs used for cost allocation, ownership and automation. They are not inherited by default, so use Azure Policy with the Modify effect or the inherit-tag built-in policies.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What does an Azure Policy Deny effect do compared with Audit?",
+   "a": "Deny blocks creation or update of a non-compliant resource, while Audit allows it but records a non-compliance event. Audit is often used first to assess impact.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you move resources between resource groups?",
+   "a": "Use the Move option in the portal or `az resource move --destination-group rg2 --ids <ids>`. The resource ID changes, and not all resource types support moves, so check documentation.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a policy initiative?",
+   "a": "An initiative groups multiple policy definitions into one assignable unit with shared parameters. It tracks compliance for a goal such as a regulatory standard.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which storage account kind should you choose for most new general-purpose workloads?",
+   "a": "Standard general-purpose v2 supports blobs, files, queues and tables with all access tiers. Premium kinds are used for low-latency specific workloads.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the blob access tiers and when is each used?",
+   "a": "Hot for frequent access, Cool for infrequent (30 days minimum), Cold for rare (90 days) and Archive for offline long-term storage (180 days). Archive requires rehydration before reading.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you restrict a storage account to specific networks?",
+   "a": "Under Networking, set the firewall to selected networks and add VNet rules via service endpoints or IP ranges, or use private endpoints. Then default action changes to Deny.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you copy files into a storage account from the command line at scale?",
+   "a": "Use AzCopy, for example `azcopy copy ./data \"https://acct.blob.core.windows.net/c?<SAS>\" --recursive`. It parallelises transfers and can resume them.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Azure Files provide that Blob storage does not?",
+   "a": "Fully managed SMB and NFS file shares that can be mounted by VMs and on-premises machines. Azure File Sync can cache shares on Windows Server.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is blob soft delete?",
+   "a": "It retains deleted blobs or containers for a configured period so you can restore them. It protects against accidental deletion.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you stop shared key authorisation on a storage account?",
+   "a": "Disable \"Allow storage account key access\" so only Entra ID or SAS authorised by delegation works. Clients must then use RBAC data roles such as Storage Blob Data Reader.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an availability set and an availability zone?",
+   "a": "An availability set spreads VMs across fault and update domains within a datacenter, while zones are separate physical locations in a region. Zones give a higher SLA against datacenter failures.",
+   "topic": "VMs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you resize a running VM?",
+   "a": "Use `az vm resize -g rg -n vm1 --size Standard_D4s_v5`. A resize usually restarts the VM, and the target size must be available in the cluster or after deallocation.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does a stopped VM from inside the OS still incur compute charges?",
+   "a": "The VM remains allocated to hardware. Only the Stopped (deallocated) state releases compute and stops billing for it, though disks and reserved IPs still cost.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Disk Encryption versus encryption at host?",
+   "a": "ADE uses BitLocker or dm-crypt inside the guest with keys in Key Vault, while encryption at host encrypts data on the host including temp disks and caches. Server-side encryption with platform keys is on by default.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you run a script on a VM without logging in?",
+   "a": "Use the Run Command feature, `az vm run-command invoke`, or the Custom Script Extension. Both execute through the VM agent.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of the temporary disk on Azure VMs?",
+   "a": "It provides short-term local storage for pagefiles and scratch data, and data can be lost on redeploy or maintenance events. Never store persistent data there.",
+   "topic": "VMs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you snapshot a managed disk?",
+   "a": "Create a snapshot from the disk with `az snapshot create --source <diskId>`. It is a point-in-time read-only copy that can create new disks.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an App Service plan?",
+   "a": "It defines the compute (region, size, instance count and tier) shared by apps hosted in it. Apps in the same plan share the same VMs.",
+   "topic": "App Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you scale out an App Service app automatically?",
+   "a": "Configure autoscale rules on the plan, such as CPU above 70 percent adds an instance. Scale out needs Basic tier or higher, and autoscale needs Standard.",
+   "topic": "App Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add a custom domain with TLS to an App Service?",
+   "a": "Verify the domain with a CNAME or A and TXT record, add it to the app, then bind a certificate such as an App Service managed certificate. Managed certificates are free for supported scenarios.",
+   "topic": "App Service",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between App Service and Azure Container Instances for a container?",
+   "a": "App Service runs containers as a managed web platform with slots, scaling and domains. ACI runs single or grouped containers quickly with no orchestration or built-in web features.",
+   "topic": "App Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pull images for ACI from a private Azure Container Registry securely?",
+   "a": "Use a managed identity with the AcrPull role rather than admin credentials. The registry admin account should stay disabled.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a container group in ACI?",
+   "a": "A set of containers sharing a lifecycle, network and storage on one host, similar to a Kubernetes pod. Sidecar patterns use this.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a public and private IP and what SKU is needed for zones?",
+   "a": "Public IPs are internet-routable while private IPs come from the subnet range. Standard SKU public IPs support zones and are secure by default, requiring an NSG.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the five IPs Azure reserves in each subnet?",
+   "a": "The network address, default gateway, two for Azure DNS, and the broadcast address. A /29 therefore gives only 3 usable addresses.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you connect two VNets in the same region?",
+   "a": "Use VNet peering, which gives private low-latency connectivity over the Microsoft backbone. Address spaces must not overlap, and peering is not transitive.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do NSG rules get evaluated?",
+   "a": "Rules are processed by priority, lowest number first, and processing stops at the first match. Default rules with high numbers allow VNet and load balancer traffic and deny other inbound.",
+   "topic": "NSG",
+   "level": "Mid"
+  },
+  {
+   "q": "Can an NSG be attached to both a subnet and a NIC?",
+   "a": "Yes, and both are evaluated: inbound traffic hits the subnet NSG then NIC NSG, and outbound is reverse. Traffic must be allowed in both.",
+   "topic": "NSG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are application security groups?",
+   "a": "ASGs let you group NICs logically and reference them as source or destination in NSG rules. This avoids maintaining IP lists.",
+   "topic": "NSG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot which NSG rule blocks traffic?",
+   "a": "Use Network Watcher IP flow verify or effective security rules on the NIC. IP flow verify names the rule that allows or denies a given packet.",
+   "topic": "NSG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a public and internal Azure Load Balancer?",
+   "a": "A public one has a public frontend IP for internet traffic, while an internal one uses a private frontend within a VNet. Both operate at layer 4.",
+   "topic": "LB & DNS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a health probe in Load Balancer?",
+   "a": "It checks backend instances using TCP, HTTP or HTTPS and removes unhealthy ones from rotation. Misconfigured probes are a common cause of failed traffic.",
+   "topic": "LB & DNS",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you pick Application Gateway over Load Balancer?",
+   "a": "Choose it for layer 7 features: URL path routing, multi-site hosting, SSL termination and WAF. Load Balancer handles any TCP/UDP at layer 4.",
+   "topic": "LB & DNS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an Azure DNS public zone and a private zone?",
+   "a": "A public zone serves records on the internet, while a private zone resolves names only inside linked VNets. Auto-registration can add VM records to a private zone.",
+   "topic": "LB & DNS",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a Recovery Services vault store?",
+   "a": "It stores backup data and recovery points for VMs, files, SQL in VMs and more, and also holds Site Recovery replication settings. A vault must be in the same region as the VM it backs up.",
+   "topic": "Backup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the two main data types Azure Monitor collects?",
+   "a": "Metrics, which are numerical time-series values, and logs, which are records queried with KQL in a Log Analytics workspace. Metrics are near real-time and lightweight.",
+   "topic": "Monitor",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the components of an Azure Monitor alert rule?",
+   "a": "A scope, a condition (signal and logic), an action group and rule details. The action group defines notifications and automated actions.",
+   "topic": "Monitor",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set a budget alert in Cost Management?",
+   "a": "Create a budget at a scope with an amount and thresholds, then add action groups or emails. Budgets alert but do not stop spending by themselves.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Bicep and how does it relate to ARM templates?",
+   "a": "Bicep is a declarative language that compiles to ARM JSON with simpler syntax and modules. Deploy it with `az deployment group create --template-file main.bicep`.",
+   "topic": "Bicep",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you list all VMs in a resource group with the CLI and with PowerShell?",
+   "a": "CLI: `az vm list -g rg -o table`. PowerShell: `Get-AzVM -ResourceGroupName rg`.",
+   "topic": "CLI & PowerShell",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Entra ID Free, P1 and P2 for admins?",
+   "a": "P1 adds Conditional Access, dynamic groups and hybrid features, while P2 adds Identity Protection and Privileged Identity Management. Check current licensing documentation for the details.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enforce MFA only when users sign in from outside corporate locations?",
+   "a": "Create a Conditional Access policy requiring MFA, targeting all users and excluding trusted named locations. Test in report-only mode and exclude break-glass accounts.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is administrative unit scoping in Entra ID?",
+   "a": "An administrative unit is a container of users, groups or devices that you can delegate admin roles over. It lets a helpdesk reset passwords for one department only.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Privileged Identity Management reduce risk?",
+   "a": "It provides just-in-time, time-limited and approval-based activation of eligible roles with auditing. This removes standing admin access.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a system-assigned and user-assigned managed identity?",
+   "a": "System-assigned is tied to one resource's lifecycle, while user-assigned is a standalone resource that can be attached to many resources. Use user-assigned for shared access patterns.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a role assignment appear to take time and how do you handle it?",
+   "a": "Role assignment changes are cached by Azure Resource Manager and can take up to several minutes to apply. Sign out and in or refresh tokens if a recent assignment is not effective.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deny assignment and how is it created?",
+   "a": "It blocks specific actions for principals even if a role allows them and is created by Azure itself, such as by Blueprints or managed apps. Users cannot create them directly.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give an app permission to read blobs without account keys?",
+   "a": "Assign the Storage Blob Data Reader role to the app's identity at the account or container scope. Control-plane roles like Reader do not grant data access.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Azure Policy DeployIfNotExists effect?",
+   "a": "It deploys a related resource, like a diagnostic setting, when a resource lacks it, using a managed identity for the deployment. Existing resources require a remediation task.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do management groups interact with Policy and RBAC?",
+   "a": "Assignments at a management group inherit down to all child subscriptions. They support up to six levels of depth excluding the root.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you stop a team creating VMs outside two approved regions?",
+   "a": "Assign the built-in Allowed locations policy with the two regions as the parameter at the right scope. Resource creation elsewhere is denied.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How does lifecycle management reduce storage cost?",
+   "a": "Rules automatically move blobs between tiers or delete them based on age or last access. This avoids manual clean-up.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between GRS and GZRS?",
+   "a": "GRS replicates three copies in one primary datacenter to a secondary region, while GZRS uses zone replication in the primary before geo-copying. GZRS protects against both zone and regional failures.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform a customer-managed failover for a GRS storage account?",
+   "a": "Initiate account failover so the secondary becomes primary. Because replication is asynchronous, recent writes may be lost and the account becomes LRS afterwards.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is immutable blob storage?",
+   "a": "WORM policies like time-based retention or legal hold prevent modification or deletion. They support compliance requirements.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Azure File Sync work?",
+   "a": "It syncs on-premises Windows Servers with an Azure file share and supports cloud tiering to keep hot files local. You register servers with a Storage Sync Service.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the use of storage account encryption scopes or customer-managed keys?",
+   "a": "Customer-managed keys in Key Vault let you control the encryption key lifecycle, while scopes allow different keys per container. Platform-managed keys are the default.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do proximity placement groups help?",
+   "a": "They keep VMs physically close to lower network latency between them. The trade-off is reduced flexibility and possible allocation failures.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure autoscaling for a scale set?",
+   "a": "Define profile rules based on metrics like CPU or schedule, with minimum, maximum and default counts. Cool-down avoids flapping.",
+   "topic": "VMs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Update Manager?",
+   "a": "It assesses and deploys OS patches to Azure and Arc-enabled machines on schedules. It replaces the older Automation Update Management.",
+   "topic": "VMs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you restrict inbound access to an App Service to a VNet?",
+   "a": "Use private endpoints for inbound or access restrictions with IP and service endpoint rules. VNet integration only controls outbound traffic.",
+   "topic": "App Service",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between AKS node pools of system and user type?",
+   "a": "System pools host critical system pods like CoreDNS, while user pools run your workloads. Production clusters generally separate them.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do user-defined routes change traffic flow?",
+   "a": "A route table with next hop types such as virtual appliance overrides default system routes. It is commonly used to force traffic through a firewall.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a gateway transit in VNet peering?",
+   "a": "It allows a peered spoke to use a hub VNet's VPN or ExpressRoute gateway. The hub allows gateway transit and the spoke uses remote gateways.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you connect on-premises to Azure securely over the internet?",
+   "a": "Use a site-to-site IPsec VPN with a VPN Gateway, local network gateway and connection with shared key. For private dedicated circuits use ExpressRoute.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Network Watcher connection troubleshoot do?",
+   "a": "It tests connectivity between a source VM and destination and reports hops and blocking rules. It is useful for diagnosing latency and NSG issues.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use Traffic Manager and what layer does it work at?",
+   "a": "It is DNS-based global routing with methods like performance, priority and weighted. It does not proxy traffic.",
+   "topic": "LB & DNS",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you restore a VM from Azure Backup to a new VM or replace disks?",
+   "a": "Choose a recovery point and select Create new VM, Restore disks or Replace existing. Replace existing swaps the disks of the original VM.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Azure Backup and Site Recovery?",
+   "a": "Backup provides point-in-time data recovery, while Site Recovery replicates VMs to another region for failover with low RPO. Many designs use both.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you collect guest OS logs from a VM into Log Analytics?",
+   "a": "Install the Azure Monitor Agent and create a data collection rule specifying what to collect and where to send it. It replaces the legacy Log Analytics agent.",
+   "topic": "Monitor",
+   "level": "Mid"
+  },
+  {
+   "q": "Write a KQL query returning the count of failed sign-ins per user.",
+   "a": "`SigninLogs`, filtered with `where ResultType != 0`, then `summarize count() by UserPrincipalName` piped together with the KQL pipe operator. This assumes Entra logs are sent to the workspace.",
+   "topic": "Monitor",
+   "level": "Mid"
+  },
+  {
+   "q": "How do reservations differ from savings plans?",
+   "a": "Reservations commit to specific resource types and regions for a discount, while savings plans commit to hourly spend across services and sizes. Savings plans are more flexible; check current documentation for terms.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you preview changes before running a Bicep deployment?",
+   "a": "Use `az deployment group what-if` to show what would be created, modified or deleted. It is good practice before production changes.",
+   "topic": "Bicep",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Bicep module and why use it?",
+   "a": "A module is a separate Bicep file referenced with the `module` keyword for reuse. It encapsulates resources and takes parameters.",
+   "topic": "Bicep",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design RBAC and Policy together for a dev subscription?",
+   "a": "Give developers Contributor on resource groups, and apply Policy for allowed SKUs and regions at the subscription scope. RBAC says who, while Policy governs what is allowed.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Users report they cannot sign in after you enforced a Conditional Access policy. What do you do first?",
+   "a": "Check the sign-in logs for the failure reason and the policy that applied, and use the What If tool. Break-glass accounts excluded from policy allow you to recover.",
+   "topic": "Entra ID",
+   "level": "Advanced"
+  },
+  {
+   "q": "A VM cannot reach a private endpoint of a storage account by name. What do you check?",
+   "a": "Verify the private DNS zone privatelink.blob.core.windows.net is linked to the VNet and has the A record. Otherwise the name resolves to the public IP.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you plan overlapping address spaces between VNets you want to peer?",
+   "a": "Overlap prevents peering, so re-address one VNet or use NAT or a different connection method such as Private Link. Good IP planning up front avoids this.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce Log Analytics cost for noisy tables?",
+   "a": "Use Basic logs tier or table-level retention, data collection rule transformations to filter, and daily caps. Check current pricing options in documentation.",
+   "topic": "Monitor",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect backups from ransomware deletion?",
+   "a": "Enable soft delete, multi-user authorisation and immutable vaults on the Recovery Services vault. Also use RBAC to restrict backup admin roles.",
+   "topic": "Backup",
+   "level": "Mid"
+  },
+  {
+   "q": "A VM extension fails to install. How do you investigate?",
+   "a": "Check the extension status in the portal or `az vm extension list`, and review guest agent logs such as WaAppAgent.log. Verify outbound connectivity to Azure endpoints.",
+   "topic": "VMs",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why would a SAS URL suddenly return 403 AuthenticationFailed?",
+   "a": "The SAS may have expired, the account key used to sign it could be rotated, or clock skew and IP restrictions apply. Regenerate with a valid start time and window.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you troubleshoot an App Service returning HTTP 502 after a deployment?",
+   "a": "Check Log stream and Diagnose and solve problems, verify the startup command and port, and use Kudu to view logs. Swapping back from a slot is a fast rollback.",
+   "topic": "App Service",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you find the biggest cost drivers in a subscription?",
+   "a": "Use Cost analysis grouped by service, resource group and tag, and review Advisor recommendations. Orphaned disks and public IPs are common waste.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you securely pass a secret into a Bicep deployment?",
+   "a": "Mark the parameter `@secure()` or reference a Key Vault secret via a parameters file with `getSecret`. Never output secrets.",
+   "topic": "Bicep",
+   "level": "Mid"
+  }
+ ]
+}

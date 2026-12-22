@@ -1,0 +1,115 @@
+{
+ "title": "AWS Networking & Security Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "How many IP addresses does AWS reserve in each subnet?",
+   "options": [
+    "Two",
+    "Ten",
+    "Five",
+    "None"
+   ],
+   "answer": 2,
+   "explain": "AWS reserves the first four and last address of each subnet's CIDR."
+  },
+  {
+   "q": "What is a NAT gateway used for?",
+   "options": [
+    "Allowing internet clients to start inbound connections to private hosts",
+    "Connecting two VPCs with overlapping CIDR ranges through a shared route",
+    "Translating private DNS names into public addresses for external users",
+    "Letting private-subnet resources initiate outbound internet connections"
+   ],
+   "answer": 3,
+   "explain": "NAT gateways translate outbound traffic and block unsolicited inbound traffic."
+  },
+  {
+   "q": "What is a key limitation of VPC peering?",
+   "options": [
+    "It is not transitive and CIDR ranges cannot overlap",
+    "It only works between VPCs in the same AWS region",
+    "It requires a VPN connection between the two VPCs",
+    "It sends traffic over the public internet unencrypted"
+   ],
+   "answer": 0,
+   "explain": "Peering links two VPCs only; use Transit Gateway for hub designs."
+  },
+  {
+   "q": "In IAM policy evaluation, how does an explicit Deny behave?",
+   "options": [
+    "It is overridden by an explicit Allow in the same policy",
+    "It overrides any Allow in any applicable policy",
+    "It applies only to the root user of the account",
+    "It is ignored when it appears inside an SCP"
+   ],
+   "answer": 1,
+   "explain": "Explicit deny always wins."
+  },
+  {
+   "q": "What is envelope encryption?",
+   "options": [
+    "Wrapping network packets inside a second TLS tunnel between each pair of services",
+    "Using one master key directly for all data so rotation is simpler",
+    "Hashing data with a salt and storing the salt next to the ciphertext",
+    "Encrypting data with a data key, which is itself encrypted by a master key"
+   ],
+   "answer": 3,
+   "explain": "This pattern with KMS limits master key exposure."
+  },
+  {
+   "q": "What do Service Control Policies in AWS Organizations do?",
+   "options": [
+    "Grant permissions to IAM users in member accounts",
+    "Define cost budgets and alert on spend for accounts",
+    "Set maximum permissions guardrails for accounts",
+    "Rotate access keys for all users in the organization"
+   ],
+   "answer": 2,
+   "explain": "SCPs restrict what accounts can allow but do not grant permissions."
+  },
+  {
+   "q": "How do you restrict S3 content so only CloudFront can read it?",
+   "options": [
+    "Use Origin Access Control with a bucket policy",
+    "Make the bucket public and restrict it with ACLs",
+    "Enable S3 Block Public Access and nothing else",
+    "Use a presigned URL shared with the CloudFront distribution"
+   ],
+   "answer": 0,
+   "explain": "OAC lets CloudFront sign requests to a private bucket."
+  },
+  {
+   "q": "How can you reduce NAT gateway costs?",
+   "options": [
+    "Add a NAT gateway in every subnet, not just one per AZ",
+    "Use VPC gateway endpoints for S3 and DynamoDB",
+    "Replace the NAT gateway with an internet gateway route",
+    "Move workloads to larger instance types with more bandwidth"
+   ],
+   "answer": 1,
+   "explain": "Gateway endpoints send traffic privately without NAT data processing charges."
+  },
+  {
+   "q": "What is a permission boundary?",
+   "options": [
+    "A managed policy that sets the maximum permissions an IAM entity can have",
+    "A policy that grants a role extra permissions beyond its identity policy",
+    "A network ACL that limits which subnets an IAM role can be used from",
+    "An SCP attached to a single IAM user instead of an organizational unit"
+   ],
+   "answer": 0,
+   "explain": "Effective permissions are the intersection of identity policy and boundary."
+  },
+  {
+   "q": "How would you rotate database credentials with no downtime?",
+   "options": [
+    "Update the password in the app config, then restart all instances at once",
+    "Reboot the database with a new master password during a maintenance window",
+    "Use Secrets Manager rotation with a strategy such as alternating users",
+    "Store the password in Parameter Store and change it manually each quarter"
+   ],
+   "answer": 2,
+   "explain": "Managed rotation updates the secret and the DB, with apps fetching the current secret."
+  }
+ ]
+}

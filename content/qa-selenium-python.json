@@ -1,0 +1,606 @@
+{
+ "title": "Selenium with Python — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "How do you take a screenshot in Selenium Python?",
+   "a": "Call driver.save_screenshot(\"page.png\") or driver.get_screenshot_as_png() for bytes. An element screenshot is element.screenshot(\"el.png\"). Save into a dedicated artifacts folder and name files after the test.",
+   "topic": "Screenshots",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a pytest fixture and why use it for the WebDriver?",
+   "a": "A fixture is a function decorated with @pytest.fixture that supplies setup and teardown to tests. A driver fixture creates the browser, yields it and calls quit() afterward. Tests simply list driver as an argument.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle stale driver processes and zombie browsers in CI?",
+   "a": "Always quit in fixture teardown, use container-per-job so leftovers disappear, and add a CI cleanup step that kills stray chrome and chromedriver processes. Set session and command timeouts on Grid. Monitor for memory growth on long-lived runners.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is WebDriver BiDi and what is its status in Python Selenium?",
+   "a": "BiDi is a W3C bidirectional protocol that lets the client receive browser events such as console logs and network activity, similar to CDP but cross-browser. Selenium Python has been adding BiDi APIs progressively. Check current documentation for what is supported in your release.",
+   "topic": "BiDi",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you skip the login UI by reusing cookies in Python?",
+   "a": "Log in once through the API or UI, save driver.get_cookies() to a file, and in later tests open the domain and add each cookie before refreshing. Cookie expiry and CSRF tokens can break this. It speeds suites a lot compared with logging in everywhere.",
+   "topic": "Cookies",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find elements inside a shadow DOM in Selenium 4 Python?",
+   "a": "Take the host element and use host.shadow_root, then call shadow_root.find_element(By.CSS_SELECTOR, \"...\") with CSS only. Nested shadow roots need repeated steps. Check current documentation for browser support of the ShadowRoot API.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a JavaScript alert in Python?",
+   "a": "Use alert = driver.switch_to.alert, read alert.text, then alert.accept() or alert.dismiss(). For prompts call alert.send_keys(\"text\") before accepting. Wait with EC.alert_is_present() if the alert appears asynchronously.",
+   "topic": "Alerts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you scale Selenium Grid for a Python suite on Kubernetes?",
+   "a": "Deploy Grid 4 components with Helm or manifests and use autoscaling based on the session queue, for example KEDA. Tune node resources and shared memory because browsers are memory hungry. Python tests only need the Remote endpoint, so scaling is transparent to them.",
+   "topic": "CI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a thread-safe and process-safe driver management for a large Python suite?",
+   "a": "Under xdist each process owns its own driver, so a function-scoped fixture is safe. Never share a driver between threads, and do not store it in module globals. If you use threads, keep drivers in thread-local storage and give each a unique data set.",
+   "topic": "Parallel",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you start a Chrome browser session in Selenium Python?",
+   "a": "Create the driver with driver = webdriver.Chrome() and then call driver.get(\"https://example.com\"). Selenium Manager, bundled with recent Selenium releases, locates or downloads a matching driver automatically. Finish with driver.quit() to end the session and release the driver process.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you switch between browser tabs in Python?",
+   "a": "Store the original handle with driver.current_window_handle, trigger the new tab, and then call driver.switch_to.window(handle) for another entry in driver.window_handles. Selenium 4 also offers driver.switch_to.new_window(\"tab\"). Switch back to the original handle before continuing.",
+   "topic": "Windows",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install Selenium for Python?",
+   "a": "Run pip install selenium, ideally inside a virtual environment created with python -m venv. Then import it with from selenium import webdriver. Check current documentation for the supported Python versions of the release you install.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run Selenium tests in parallel with pytest-xdist?",
+   "a": "Install pytest-xdist and run pytest -n 4 or -n auto. Each worker is a separate process, so a function-scoped driver fixture gives each test its own browser. Tests must be independent and not share accounts or data.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you upload a file in Selenium Python?",
+   "a": "For an input type=file call element.send_keys(\"/absolute/path/file.pdf\") without clicking the button. Use an absolute path and for a remote Grid set a local file detector with LocalFileDetector. Native OS dialogs cannot be driven by Selenium.",
+   "topic": "Files",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run Selenium tests with pytest?",
+   "a": "Write functions named test_something that use a driver fixture and run pytest from the project root. Plain assert statements give detailed failure output thanks to pytest's assertion rewriting. Use -k to select tests and -v for verbose output.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the page load strategy and how do you set it?",
+   "a": "options.page_load_strategy = \"eager\" or \"none\" changes when get() returns, with normal waiting for the full load event. Eager returns once the DOM is ready, which can speed up suites on heavy pages. You then need explicit waits for the elements you use.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What does yield do inside a pytest fixture?",
+   "a": "Code before yield is setup and the yielded value is passed to the test, while code after yield runs as teardown even if the test fails. For a driver this means quit() always executes. It replaces the older request.addfinalizer approach in most cases.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you pick a locator strategy that survives UI changes?",
+   "a": "Prefer dedicated attributes such as data-testid agreed with developers, then ids, then short CSS rules. Avoid long absolute XPaths and indexes like div[3]. Store locators as class attributes in page objects so repairs happen in one place.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage multiple environments in a Python Selenium project?",
+   "a": "Pass --env to pytest and load settings from YAML, JSON or environment variables into a config fixture. Keep secrets out of the repository and in CI secrets. The base URL then comes from config rather than from tests.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a retry wrapper for stale elements in Python?",
+   "a": "Wrap the action in a helper that loops a few times, catching StaleElementReferenceException and re-locating the element each attempt. Keep the retry count small and log retries. A better fix is often to wait for the DOM update to finish before interacting.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure the polling interval and ignored exceptions in WebDriverWait?",
+   "a": "Pass poll_frequency and ignored_exceptions, for example WebDriverWait(driver, 15, poll_frequency=0.5, ignored_exceptions=[StaleElementReferenceException]). This gives fluent-wait style behaviour in Python. The default poll interval is half a second, so check current documentation.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Selenium Manager and how does it help Python users?",
+   "a": "Selenium Manager is a helper bundled with Selenium 4.6 and later that detects the installed browser and fetches a compatible driver binary. It removes the need for webdriver-manager or manually downloading chromedriver. Check current documentation for caching and offline behaviour.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you share the driver between a fixture and a hook?",
+   "a": "Access it through item.funcargs.get(\"driver\") inside the hook, or store it on item.stash or the node. The hook runs outside the test function so it cannot receive fixtures as arguments. Guard for tests that did not use a browser.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you execute JavaScript from Selenium Python?",
+   "a": "Use driver.execute_script(\"return document.title\") and pass arguments such as driver.execute_script(\"arguments[0].scrollIntoView()\", el). The return value converts to Python types. Use it sparingly because it bypasses real user interaction.",
+   "topic": "JS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an implicit wait and how is it set in Python?",
+   "a": "driver.implicitly_wait(5) makes every find_element call retry for up to five seconds before raising NoSuchElementException. It applies globally for the session. Mixing it with explicit waits can produce unpredictable total wait times, so most teams pick explicit waits only.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does element_to_be_clickable sometimes still lead to a failed click?",
+   "a": "The condition checks that the element is displayed and enabled but not that nothing overlays it or that animations have finished. A moving or covered element can still intercept the click. Wait for the overlay to vanish or use a stable wait on a post-animation state.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between element.text and get_attribute(\"value\")?",
+   "a": "text returns the rendered visible text of an element, which is usually empty for input fields. For the content typed into an input you read get_attribute(\"value\") or the value property. Mixing them up is a common reason for failing assertions.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run Chrome headless in Selenium Python?",
+   "a": "Create options = webdriver.ChromeOptions(), add options.add_argument(\"--headless=new\") and pass webdriver.Chrome(options=options). Set a window size such as --window-size=1920,1080 for consistent layout. Check current documentation for the recommended headless flag of your Chrome version.",
+   "topic": "Headless",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does TimeoutException tell you?",
+   "a": "It means the explicit wait expired before the condition became true. The cause may be a wrong locator, a hidden element, a slow backend or an unexpected overlay. Reading the message and a screenshot taken at failure usually reveals which.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add visual regression checks to a Selenium Python suite?",
+   "a": "Capture screenshots with a fixed viewport and compare with a baseline using Pillow or a service such as Applitools or Percy. Mask dynamic regions and tolerate small pixel differences. Store baselines in version control or a service and review changes deliberately.",
+   "topic": "Visual",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run Selenium Grid with Docker for Python tests?",
+   "a": "Use the official selenium/standalone-chrome image or the hub and node images with docker compose, then expose port 4444. Tests point a Remote driver at that URL. Add shm_size or mount /dev/shm to avoid Chrome crashes in containers.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you embed screenshots into pytest-html?",
+   "a": "In the makereport hook add an extra to report.extras with pytest_html.extras.image(base64_string) or a file link. Check current documentation because the extras API changed across plugin versions. Self-contained reports keep images inline.",
+   "topic": "Reports",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write CSS selectors and XPaths in Selenium Python?",
+   "a": "CSS by attribute looks like By.CSS_SELECTOR, \"input[data-testid='email']\" and XPath by text looks like By.XPATH, \"//button[normalize-space()='Save']\". CSS is usually faster and more readable, while XPath can walk up to parents and match text. Keep either short and anchored on stable attributes.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "Where should assertions live when using page objects?",
+   "a": "Assertions generally belong in the test, while page objects expose state through methods like is_error_displayed(). This keeps page objects reusable by tests with different expectations. Small built-in checks such as verifying the page loaded are a common exception.",
+   "topic": "POM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose a test that passes locally but fails in CI?",
+   "a": "Compare browser and driver versions, window size, headless mode, timing and data, then collect screenshots, console logs and a video or page source from the failing run. Reproduce in the same Docker image locally. Typical culprits are viewport differences, slower machines and shared data.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a Selenium Python suite to Playwright incrementally?",
+   "a": "Run both tools side by side, migrate by feature area starting with high-value stable flows, and keep shared test data and API helpers. Map page objects one to one and replace waits with auto-waiting locators. Track parity with a checklist and retire Selenium tests once green history is established.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run Selenium Python tests in GitHub Actions?",
+   "a": "Use a job that checks out code, sets up Python, installs requirements, and runs pytest with headless Chrome, since hosted runners ship with browsers. Upload reports and screenshots with actions/upload-artifact. Check current documentation for the runner images and versions.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs of using the Screenplay pattern instead of page objects in Python?",
+   "a": "Screenplay models actors, abilities, tasks and questions, which scales well for complex multi-actor flows and reads like business language. It adds more classes and a learning curve, and Python libraries for it are less mature than Java ones. Page objects remain simpler for most teams.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write a page object base class in Python?",
+   "a": "Create a BasePage holding the driver, a wait helper and wrapper methods such as click, type and get_text that apply explicit waits. Page classes inherit from it and only define locators and flows. Centralising waits there removes repeated boilerplate.",
+   "topic": "POM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mark and select tests with pytest markers?",
+   "a": "Decorate with @pytest.mark.smoke and run pytest -m smoke. Register custom markers in pytest.ini under markers to avoid warnings. Combinations such as -m \"smoke and not slow\" are supported.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read and add cookies in Selenium Python?",
+   "a": "driver.get_cookies() returns a list of dicts, and driver.add_cookie({\"name\": \"token\", \"value\": \"abc\"}) adds one. You must be on a page of the matching domain before adding. delete_cookie and delete_all_cookies clean up.",
+   "topic": "Cookies",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you implement a driver factory with the Strategy or Factory pattern in Python?",
+   "a": "A function or class maps a browser name and run mode (local, grid, cloud) to a configured driver. Options building is separated per browser, and capabilities for cloud vendors come from config. This isolates browser details so tests never import webdriver classes directly.",
+   "topic": "Framework",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which reporting options exist for pytest and Selenium?",
+   "a": "pytest-html produces a single HTML file, allure-pytest feeds the Allure report with steps and attachments, and JUnit XML via --junitxml suits CI dashboards. Pick one that your CI can publish as an artifact. Check current documentation for plugin installation details.",
+   "topic": "Reports",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you model reusable components such as a header or table?",
+   "a": "Create component classes that take a root element or locator and expose scoped methods, then compose them into pages. Searches inside use root.find_element so they stay within the component. This avoids duplicating the same menu code on every page.",
+   "topic": "POM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you skip or expect failure for a test in pytest?",
+   "a": "@pytest.mark.skip(reason=\"...\") skips, @pytest.mark.skipif(condition, reason=...) skips conditionally and @pytest.mark.xfail marks a known failure. xfail results do not fail the run unless strict is set. Always include a reason or a ticket id.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write an explicit wait in Selenium Python?",
+   "a": "Use WebDriverWait(driver, 10).until(EC.visibility_of_element_located((By.ID, \"result\"))) with from selenium.webdriver.support import expected_conditions as EC. It polls until the condition is true or raises TimeoutException. The locator is passed as a tuple, which is a frequent beginner mistake.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make test data safe for parallel execution?",
+   "a": "Generate unique data per test, for example with uuid in usernames, or allocate accounts per worker using the worker_id fixture. Avoid tests that depend on the order or on global state. Clean up what each test creates.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use a virtual environment for a Selenium project?",
+   "a": "A venv isolates dependencies so the project's selenium and pytest versions do not clash with other projects. You pin versions in requirements.txt and recreate the same environment in CI. It also keeps the global Python installation clean.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do pytest fixtures with autouse help a UI suite?",
+   "a": "An autouse fixture runs for every test in its scope without being requested, which suits clearing cookies, setting a window size or logging test names. Use it carefully because hidden behaviour can surprise readers. Limit its scope with its placement in conftest.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a scalable Selenium Python framework for many teams?",
+   "a": "Layer it as config, driver factory, base page and components, page objects, test data builders, and tests, with pytest plugins for reporting. Provide a shared package with versioned releases, linting, type hints and contribution rules. Include flaky test tracking and fast feedback via parallel runs.",
+   "topic": "Framework",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle dynamic ids that change on every load?",
+   "a": "Match on a stable part with CSS such as [id^='user_'] or XPath contains(@id, 'user'), or anchor on a neighbouring label or data attribute. Better still, ask the team for a stable test attribute. Never rely on auto-generated numeric suffixes.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems appear with xdist and session-scoped fixtures?",
+   "a": "Each xdist worker executes session fixtures separately, so a session fixture runs once per worker, not once overall. Shared resources such as database seeding then run several times. Use a file lock or the worker_id fixture to coordinate.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "Should page object methods return other page objects?",
+   "a": "Returning the next page object from an action like login() models navigation and enables fluent chains. The downside is coupling between classes and trouble when the outcome varies. Many teams return the page object when the destination is certain and a plain value otherwise.",
+   "topic": "POM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you work inside an iframe with Selenium Python?",
+   "a": "Call driver.switch_to.frame(\"frame-id\") or pass the iframe element, interact, and then driver.switch_to.default_content() to return. Elements inside an iframe cannot be found from the main document context. EC.frame_to_be_available_and_switch_to_it combines the wait and the switch.",
+   "topic": "Frames",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep credentials out of a Python test repository?",
+   "a": "Read secrets from environment variables or a secret manager injected by CI, and use python-dotenv only for local ignored files. Never commit .env files, and mask values in logs and reports. Use dedicated test accounts with minimal privileges.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you make one pytest suite run on Chrome, Firefox and Edge?",
+   "a": "Add an option in conftest with parser.addoption(\"--browser\", default=\"chrome\") and read it with request.config.getoption. The driver fixture picks webdriver.Chrome, Firefox or Edge with the matching Options class. You can also parametrize the fixture with params=[\"chrome\",\"firefox\"] to run all browsers in one command.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure a basic Selenium Python project?",
+   "a": "A common layout has pages/ for page objects, tests/ for test modules, conftest.py for fixtures, utils/ for helpers and config files for environments. Keep assertions in tests rather than in page objects. Add requirements.txt and pytest.ini at the root.",
+   "topic": "POM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you publish Allure or pytest-html reports from CI?",
+   "a": "Run pytest with --alluredir=allure-results or --html, then upload the output as a build artifact or publish it through Jenkins plugins or Pages. Generating Allure HTML requires the Allure command line tool. Keep results even when tests fail by using an always-run step.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you send keyboard shortcuts such as Ctrl+A in Python?",
+   "a": "Use element.send_keys(Keys.CONTROL, \"a\") or ActionChains with key_down(Keys.CONTROL).send_keys(\"a\").key_up(Keys.CONTROL). On macOS the modifier is Keys.COMMAND. Cross-platform tests should choose the key by platform.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set the browser window size and handle responsive layouts?",
+   "a": "Use driver.set_window_size(1366, 768) or options argument --window-size, and driver.maximize_window() in headed mode. Different sizes trigger different layouts, so tests for mobile views should set explicit sizes. Fix the size in CI to avoid layout flakiness.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "What are relative locators in Selenium 4 Python?",
+   "a": "With from selenium.webdriver.support.relative_locator import locate_with you can write locate_with(By.TAG_NAME, \"input\").below(label). Others include above, to_left_of, to_right_of and near. They are useful when markup is unstable but layout is predictable, though layout changes can still break them.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How does fixture parametrization differ from test parametrization?",
+   "a": "Parametrizing a fixture with params=[...] makes every test that uses it run for each param, which suits browsers or user roles. Parametrizing a test with mark.parametrize only affects that test. Use fixture params for environment-level variation.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Page Object Model in Python?",
+   "a": "Each page or component is a class holding locators and methods that express user actions, such as LoginPage.login(user, pwd). Tests call those methods instead of raw Selenium commands. A UI change then needs editing in one place.",
+   "topic": "POM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you configure Chrome options for a CI run in Python?",
+   "a": "Use ChromeOptions with --headless=new, --no-sandbox, --disable-dev-shm-usage and a fixed --window-size. The first two are commonly needed in containers, but check current documentation and security implications before using --no-sandbox. Read the options from environment variables so the same fixture works locally and in CI.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scroll to an element or to the page bottom?",
+   "a": "Use driver.execute_script(\"arguments[0].scrollIntoView({block:'center'})\", el) or ActionChains.scroll_to_element in Selenium 4. For infinite scroll loop until the item count stops growing, with a wait on each step. Cap iterations to avoid endless loops.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is StaleElementReferenceException and how is it handled?",
+   "a": "It is raised when a previously found element was removed or re-rendered in the DOM. Re-locate the element after the page change instead of caching it. Page objects that locate on each use avoid most of these problems.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can you use asyncio with Selenium Python?",
+   "a": "Selenium's Python API is synchronous, so using async def tests does not make Selenium calls non-blocking. You can offload calls with threads or use separate processes through xdist. For genuinely async browser automation, Playwright's async API is a better fit.",
+   "topic": "Async",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is ActionChains used for?",
+   "a": "ActionChains builds complex user interactions such as hover, drag and drop, double click, right click and key combinations. You chain calls and finish with perform(), for example ActionChains(driver).move_to_element(menu).perform(). Standard clicks do not need it.",
+   "topic": "Actions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes NoSuchElementException in Python Selenium?",
+   "a": "The locator did not match any element at the moment of the call, typically due to a typo, a timing issue, an iframe or a different window being active. Fix the root cause with the right locator and a wait rather than catching the exception blindly. It lives in selenium.common.exceptions.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you locate an element by id in Selenium Python?",
+   "a": "Use driver.find_element(By.ID, \"username\") after from selenium.webdriver.common.by import By. The older find_element_by_id helpers were removed in Selenium 4. find_element raises NoSuchElementException if nothing matches.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you quantify and reduce flakiness in a Python suite?",
+   "a": "Record per-test pass rates across CI runs, using JUnit XML or a reporting database, and rank tests by failure rate without code changes. Fix top offenders by replacing sleeps, isolating data and stabilising locators. Quarantine with a marker and a deadline rather than ignoring.",
+   "topic": "Flakiness",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run automated accessibility checks from Selenium Python?",
+   "a": "Inject axe-core and run it with execute_script, or use a wrapper package such as axe-selenium-python if maintained for your versions. Assert on violations by impact level. Automated checks catch only part of accessibility problems, so keep manual reviews.",
+   "topic": "Accessibility",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure type-safe page objects with type hints and dataclasses?",
+   "a": "Annotate methods and driver types with WebDriver, use dataclasses for test data and typing.Protocol for component interfaces, and run mypy in CI. It catches wrong arguments and refactor breakages early. Keep annotations practical and avoid over-engineering.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you collect browser console logs in Selenium Python?",
+   "a": "For Chrome, enable logging via options and read driver.get_log(\"browser\") where the driver supports it. Chromium-based drivers can also use the devtools interfaces. Check current documentation as log retrieval differs between browsers and versions.",
+   "topic": "Logging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do pytest fixture scopes affect browser startup?",
+   "a": "Scope options are function, class, module, package and session. A session-scoped driver starts once and runs fast but shares state between tests, while function scope gives isolation at the cost of speed. Many teams use function scope with a fast headless browser.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which common expected_conditions are used in Python?",
+   "a": "presence_of_element_located, visibility_of_element_located, element_to_be_clickable, text_to_be_present_in_element, title_contains, url_contains and alert_is_present. Each takes a locator tuple or element depending on the condition. Check current documentation for the full list.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deal with nested iframes?",
+   "a": "Switch one level at a time, for example switch_to.frame(outer) then switch_to.frame(inner), and use parent_frame() or default_content() to go back. Keep track of the current context in your page objects. Forgetting where you are is the main source of NoSuchElement errors.",
+   "topic": "Frames",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a Selenium test with pdb or the VS Code debugger?",
+   "a": "Insert breakpoint() or run pytest --pdb to stop at failure, then inspect the live browser and try locators in the console. In VS Code create a pytest debug configuration. Combine it with a headed browser and avoid xdist while debugging.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is pytest.ini used for in a Selenium project?",
+   "a": "It holds defaults such as testpaths, markers, addopts and log settings. For example addopts = -ra --html=report.html --self-contained-html runs with reports every time. It keeps the command line short and consistent between laptops and CI.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform drag and drop or hover in Selenium Python?",
+   "a": "ActionChains(driver).drag_and_drop(src, dst).perform() or move_to_element(el).perform() for hover. When HTML5 drag events are ignored, use click_and_hold, move_to_element, release or JavaScript. Verify the result with an assertion on the new DOM state.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you intercept or mock network calls in Selenium Python?",
+   "a": "Selenium does not ship a full mocking API for Python. Options include CDP Fetch commands, selenium-wire in compatible versions, or an external proxy such as mitmproxy. Weigh maintenance risk of third-party tools and verify they support your Selenium version.",
+   "topic": "Network",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you parametrize a Selenium test in pytest?",
+   "a": "Use @pytest.mark.parametrize(\"user,pwd\", [(\"a\",\"1\"),(\"b\",\"2\")]) to run the test once per data row. Each case shows up as a separate result. It is the natural way to do data-driven login or form tests.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you enter text and click a button in Selenium Python?",
+   "a": "Locate the field and call send_keys, then locate the button and call click, for example driver.find_element(By.NAME, \"q\").send_keys(\"pytest\") followed by driver.find_element(By.ID, \"go\").click(). Call clear() first if the field may hold a value. send_keys can also send special keys such as Keys.ENTER.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you read test data from CSV or JSON in pytest?",
+   "a": "Load the file in a helper and pass rows to parametrize, or create a fixture returning the data. For JSON use json.load and for CSV use csv.DictReader. Keep data files next to the tests and give each row an id with ids=[...] for readable reports.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you retry flaky tests in pytest and when is that acceptable?",
+   "a": "The pytest-rerunfailures plugin supports --reruns 2 or @pytest.mark.flaky(reruns=2). Retries can keep a pipeline moving while the root cause is investigated, but they hide real instability if overused. Track retried tests and fix them.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a dropdown created with the select tag in Python?",
+   "a": "Wrap the element with from selenium.webdriver.support.ui import Select and call Select(el).select_by_visible_text(\"India\"), select_by_value or select_by_index. Use first_selected_option and options to verify the state. This works only for real select tags, not custom div-based dropdowns.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between driver.close() and driver.quit() in Python?",
+   "a": "close() closes only the current window or tab, while quit() ends the whole session and shuts down the driver process. Calling only close() on the last window can leave orphaned driver processes in some setups. Test teardown should normally call quit().",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is conftest.py used for?",
+   "a": "conftest.py holds fixtures, hooks and options shared across test files in a directory without needing imports. A project typically places the driver fixture and command-line options there. Pytest discovers it automatically.",
+   "topic": "Pytest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you connect pytest to a Selenium Grid in Python?",
+   "a": "Create webdriver.Remote(command_executor=\"http://hub:4444\", options=options) with the browser's Options object. In Selenium 4 the options argument replaced desired capabilities. Check current documentation for the URL path expected by your Grid version.",
+   "topic": "Grid",
+   "level": "Mid"
+  },
+  {
+   "q": "Which By strategies are available in Selenium Python?",
+   "a": "By.ID, By.NAME, By.CLASS_NAME, By.TAG_NAME, By.CSS_SELECTOR, By.XPATH, By.LINK_TEXT and By.PARTIAL_LINK_TEXT. In practice ID, CSS selector and a few well-written XPaths cover most needs. Prefer stable attributes such as ids or data-testid.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you verify a file download in Python?",
+   "a": "Set Chrome preferences such as download.default_directory through options.add_experimental_option(\"prefs\", {...}) with a per-test temp folder. Poll until the file exists and the .crdownload file is gone, then check its contents. Remote Grids need a different approach, so check your Grid's documentation.",
+   "topic": "Files",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a custom expected condition in Python?",
+   "a": "Any callable that takes the driver and returns a truthy value works, for example WebDriverWait(driver, 10).until(lambda d: len(d.find_elements(By.CSS_SELECTOR, \".row\")) >= 5). Write a named function when the logic repeats. It keeps waiting logic out of the tests.",
+   "topic": "Waits",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is time.sleep discouraged in Selenium Python tests?",
+   "a": "A fixed sleep either wastes time when the page is ready early or fails when it loads later than expected. It makes suites slow and still flaky. Explicit waits poll for a condition and return as soon as it is met.",
+   "topic": "Waits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add steps and attachments in allure-pytest?",
+   "a": "Use the @allure.step decorator on page object methods and allure.attach(driver.get_screenshot_as_png(), name=\"failure\", attachment_type=allure.attachment_type.PNG). Steps make reports readable for non-programmers. Call attach from the failure hook for screenshots.",
+   "topic": "Reports",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read text and attributes from an element in Python?",
+   "a": "Use element.text for the visible text and element.get_attribute(\"href\") for an attribute value. element.get_dom_attribute returns the literal HTML attribute while get_property reads the live DOM property. Check current documentation for the differences between these.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between find_element and find_elements in Python?",
+   "a": "find_element returns the first match and raises NoSuchElementException when none exists. find_elements returns a list, which is empty when nothing matches and never raises for that reason. The empty-list behaviour is handy for checking absence.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use Chrome DevTools Protocol commands from Selenium Python?",
+   "a": "Chromium drivers expose driver.execute_cdp_cmd(\"Network.enable\", {}) for raw commands and Selenium 4 has driver.execute_cdp_cmd plus devtools helpers. You can emulate network conditions, geolocation or capture performance data. CDP is Chromium-only and its API can change, so check current documentation.",
+   "topic": "CDP",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you capture a screenshot automatically when a pytest test fails?",
+   "a": "Implement a pytest_runtest_makereport hook with @pytest.hookimpl(hookwrapper=True), read outcome.get_result() and, if the call phase failed, fetch the driver from item.funcargs and save a screenshot. You can attach it to pytest-html or Allure. Name the file after the test node id.",
+   "topic": "Pytest",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you get ElementClickInterceptedException?",
+   "a": "Another element, such as a cookie banner, spinner or sticky header, receives the click instead of the target. Wait for the overlay to disappear, scroll the element into view or dismiss the banner. Using a JavaScript click hides the real problem and should be a last resort.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add a custom command-line option in pytest?",
+   "a": "Define pytest_addoption(parser) in conftest.py and call parser.addoption(\"--env\", default=\"qa\"). Read it inside fixtures with request.config.getoption(\"--env\"). This is how base URL, browser and headless flags are usually passed.",
+   "topic": "Setup",
+   "level": "Mid"
+  }
+ ]
+}

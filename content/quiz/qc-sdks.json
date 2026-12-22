@@ -1,0 +1,115 @@
+{
+ "title": "Quantum SDKs: Cirq, PennyLane, Braket & Q# — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the diff_method argument in PennyLane used for?",
+   "options": [
+    "Choosing which hardware vendor's backend executes the circuit",
+    "Setting how many wires the device allocates for the QNode",
+    "Selecting how circuit diagrams are drawn and styled when printing a QNode",
+    "Selecting how gradients are computed, e.g. backprop or parameter-shift"
+   ],
+   "answer": 3,
+   "explain": "diff_method on a QNode determines the differentiation strategy and its compatibility with devices."
+  },
+  {
+   "q": "What is a Cirq sweep?",
+   "options": [
+    "Running a parameterized circuit over many parameter values in one call",
+    "Removing idle qubits and empty moments from a circuit before running",
+    "A hardware calibration routine that sweeps qubit drive frequencies",
+    "Removing all measurement gates from a circuit before simulation"
+   ],
+   "answer": 0,
+   "explain": "Cirq sweeps resolve symbolic parameters across values so many circuits run efficiently."
+  },
+  {
+   "q": "How does Q# differ from circuit-building libraries such as Cirq?",
+   "options": [
+    "Q# is a hardware description language for designing quantum chips",
+    "Q# is a Python simulator package that wraps Cirq circuits internally for speed",
+    "Q# is a standalone quantum language with its own types, not a Python library",
+    "Q# is a vendor-locked SDK that targets only Microsoft's own hardware"
+   ],
+   "answer": 2,
+   "explain": "Q# is a dedicated language designed for expressing quantum programs, including classical logic."
+  },
+  {
+   "q": "What does the Azure Quantum Resource Estimator do?",
+   "options": [
+    "Executes circuits on real devices and reports the measured fidelity of each gate used",
+    "Estimates physical qubits and runtime for an algorithm on fault-tolerant hardware",
+    "Checks Q# programs for syntax errors and estimates their compile times",
+    "Converts Q# programs into OpenQASM and reports their total gate counts"
+   ],
+   "answer": 1,
+   "explain": "It provides resource estimates for large-scale algorithms given a qubit model and error correction scheme."
+  },
+  {
+   "q": "What does the Braket local simulator provide?",
+   "options": [
+    "Free circuit runs on your own machine before using managed devices",
+    "Direct access to a real quantum processor without queueing for time",
+    "Automatic fault tolerance for circuits using built-in surface codes",
+    "A managed cloud simulator billed per shot for large state vectors"
+   ],
+   "answer": 0,
+   "explain": "The local simulator allows development and debugging without cloud device costs."
+  },
+  {
+   "q": "What differences should you expect between simulator and hardware outputs?",
+   "options": [
+    "Simulators show more noise than hardware because they model every possible error",
+    "Hardware results are deterministic, while simulators sample randomly",
+    "Hardware adds noise and readout error; ideal simulators give exact probabilities",
+    "Outputs match exactly once both use the same transpiled circuit"
+   ],
+   "answer": 2,
+   "explain": "Real devices have decoherence and gate errors absent from ideal simulation."
+  },
+  {
+   "q": "What is the typical way to add noise in a simulation?",
+   "options": [
+    "Add extra idle qubits so the simulator models their crosstalk",
+    "Insert noise channels such as depolarizing, or attach a noise model",
+    "Rename gates to their noisy equivalents in the circuit's text output",
+    "Measure after every gate so that the state collapses on an ideal device"
+   ],
+   "answer": 1,
+   "explain": "Noise channels let simulators approximate real-device errors, usually through density-matrix or trajectory methods."
+  },
+  {
+   "q": "How does backpropagation on simulators compare with parameter-shift on hardware?",
+   "options": [
+    "Backprop works on real hardware by reading the state after each gate",
+    "Parameter-shift needs no extra circuit runs beyond the forward pass",
+    "They have the same cost because both need two circuits per parameter",
+    "Backprop is efficient on simulators but unavailable on hardware"
+   ],
+   "answer": 3,
+   "explain": "Backprop uses internal state access, which hardware does not offer, whereas parameter-shift needs about two circuits per gate parameter."
+  },
+  {
+   "q": "How should you compare the same algorithm across Cirq, PennyLane and Braket fairly?",
+   "options": [
+    "Compare a noisy run in one SDK against an ideal run in another SDK",
+    "Match circuit, gates, shots and noise settings, then compare statistically",
+    "Use each SDK's default qubit count and transpiler settings as they are",
+    "Compare a single shot from each SDK and check whether the bitstrings match"
+   ],
+   "answer": 1,
+   "explain": "Fair comparison requires matching conditions and enough shots to reduce statistical variation."
+  },
+  {
+   "q": "How does qubit ordering differ among SDKs?",
+   "options": [
+    "All SDKs follow the same ordering defined by the OpenQASM standard",
+    "Ordering differs only between simulators and hardware in the same SDK",
+    "Some are big-endian and others little-endian, so bitstrings may be reversed",
+    "SDKs report probabilities rather than bitstrings, so ordering is moot"
+   ],
+   "answer": 2,
+   "explain": "Endianness conventions differ (for example Qiskit is little-endian), so results must be reordered when comparing."
+  }
+ ]
+}

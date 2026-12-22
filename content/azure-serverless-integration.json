@@ -1,0 +1,606 @@
+{
+ "title": "Azure Functions, Logic Apps & Event Grid — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What is a trigger in Azure Functions?",
+   "a": "A trigger defines what causes a function to run, such as an HTTP request, a timer or a queue message. Each function has exactly one trigger.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a trigger and a binding?",
+   "a": "A trigger starts the function, while input and output bindings declaratively connect to data without writing connection code. Bindings are optional and can be many per function.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you define an HTTP trigger authorization level?",
+   "a": "The `authLevel` can be `anonymous`, `function` or `admin`, with function and admin requiring a key in the `x-functions-key` header or `code` query string. For real user security, put Entra authentication or API Management in front.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Timer trigger and how is its schedule written?",
+   "a": "It runs on a schedule using a six-field NCRONTAB expression such as `0 */5 * * * *` for every five minutes. The schedule uses UTC unless `WEBSITE_TIME_ZONE` is set.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Blob trigger do?",
+   "a": "It fires when a blob is added or updated in a container. The default polling approach can be slow, so Event Grid-based blob triggers are recommended for lower latency and scale.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Queue Storage trigger's retry behavior?",
+   "a": "A failed message is retried up to `maxDequeueCount` (default 5) times and then moved to a `<queue>-poison` queue. Handle poison messages with a separate function or alerting.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cosmos DB trigger based on?",
+   "a": "It uses the Cosmos DB change feed to react to inserts and updates, tracking progress via a lease container. Deletes are not captured by the standard change feed.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What languages and programming models does Azure Functions support?",
+   "a": "C#, JavaScript/TypeScript, Python, Java, PowerShell and custom handlers are supported. C# offers in-process (retiring) and isolated worker models, and Python and Node have newer code-first v2 and v4 models.",
+   "topic": "Triggers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Azure Functions hosting plans?",
+   "a": "Consumption, Flex Consumption, Premium, Dedicated (App Service) and Container Apps hosting are the main options. They differ in scale behavior, cold starts, networking and billing.",
+   "topic": "Hosting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Consumption plan?",
+   "a": "It scales automatically to zero and bills per execution and resource consumption with a free grant, with a default timeout of 5 minutes (maximum 10). It has limited VNet support and can have cold starts.",
+   "topic": "Hosting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Flex Consumption?",
+   "a": "It is a newer serverless plan with per-instance concurrency, faster scale, VNet integration and optional always-ready instances. Check current documentation for regional availability and limits.",
+   "topic": "Hosting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Premium plan?",
+   "a": "It keeps pre-warmed instances to avoid cold starts, supports VNet integration, longer runtimes and more powerful instance sizes. You pay for the minimum warm instances plus any scale-out.",
+   "topic": "Hosting",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use a Dedicated App Service plan for Functions?",
+   "a": "When you already have underused App Service capacity or need predictable cost and long-running workloads. It needs Always On enabled to avoid idling.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the storage account used for by Functions?",
+   "a": "The runtime uses it for triggers state, keys, leases, and Durable Functions history, and Consumption plans store the code package there. Use a dedicated general-purpose account for each app.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is `host.json` versus `local.settings.json`?",
+   "a": "`host.json` holds runtime-wide configuration like logging, concurrency and extension settings, and deploys with the app. `local.settings.json` has local dev app settings and secrets and must not be committed or deployed.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Durable Functions?",
+   "a": "They are an extension for writing stateful workflows in code, with automatic checkpointing and replay. They provide orchestrator, activity and entity functions.",
+   "topic": "Durable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an orchestrator function?",
+   "a": "It defines the workflow by calling activities and awaiting results, and must be deterministic because it is replayed from history. It cannot do I/O directly.",
+   "topic": "Durable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an activity function in Durable Functions?",
+   "a": "An activity performs a single unit of work such as calling an API, and is the place for non-deterministic code. Its result is checkpointed into history.",
+   "topic": "Durable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the function chaining pattern?",
+   "a": "The orchestrator runs activities sequentially, passing the output of one as input to the next. It is useful for multi-step processes with state saved between steps.",
+   "topic": "Durable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the fan-out/fan-in pattern?",
+   "a": "The orchestrator launches many activities in parallel then awaits them all and aggregates results. It is ideal for parallel processing such as image batches.",
+   "topic": "Durable",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the human interaction (approval) pattern in Durable Functions?",
+   "a": "The orchestrator waits for an external event with a durable timer as timeout, enabling approvals. It does not consume compute while waiting.",
+   "topic": "Durable",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Azure Functions decide to scale out?",
+   "a": "The scale controller monitors trigger sources, like queue depth or event hub lag, and adds instances accordingly. HTTP scaling is based on concurrent requests.",
+   "topic": "Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cold start?",
+   "a": "It is the latency when a new instance must start and load the runtime and your code after idle. Premium pre-warmed instances, always-ready instances in Flex and smaller deployments reduce it.",
+   "topic": "Scaling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure Logic Apps?",
+   "a": "It is a low-code integration service for building workflows with triggers and actions via a visual designer and hundreds of connectors. Workflows are stored as JSON definitions.",
+   "topic": "Logic Apps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Consumption and Standard Logic Apps?",
+   "a": "Consumption is multitenant with per-action pricing and one workflow per resource. Standard runs on the single-tenant runtime with multiple workflows per app, VNet support and hosting-plan pricing.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a connector in Logic Apps?",
+   "a": "It is a prebuilt wrapper around a service API offering triggers and actions, like Office 365, SQL, Service Bus and Salesforce. Connections store authentication.",
+   "topic": "Logic Apps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between stateful and stateless workflows?",
+   "a": "Stateful workflows persist run history and inputs and outputs to storage, supporting long-running runs. Stateless workflows run in memory for lower latency but have limited history and short run durations.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Logic Apps trigger type: polling versus push?",
+   "a": "Polling triggers check a service on a schedule and consume actions while checking, while push (webhook) triggers get called when an event occurs. Push has lower latency and cost.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you choose Logic Apps over Azure Functions?",
+   "a": "Choose Logic Apps for connector-heavy orchestration and quick integration with minimal code. Choose Functions when you need custom logic, performance control or complex code, and combine both when needed.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure Event Grid?",
+   "a": "It is a fully managed event routing service for reactive, discrete events using publish-subscribe with push delivery. Sources include Azure services and custom topics.",
+   "topic": "Messaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure Event Hubs?",
+   "a": "It is a high-throughput data streaming service for telemetry and logs, with partitioned consumer-pull reads and retention for replay. It supports a Kafka-compatible endpoint.",
+   "topic": "Messaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure Service Bus?",
+   "a": "It is an enterprise message broker with queues and topics, supporting transactions, sessions, dead-lettering and ordering. It is meant for reliable business messaging.",
+   "topic": "Messaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the main difference between an event and a message?",
+   "a": "An event reports that something happened and the sender does not expect a specific action, while a message carries intent or data and the sender expects it to be processed. Event Grid handles events and Service Bus handles messages.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Azure API Management?",
+   "a": "It is a gateway and management plane that publishes, secures, throttles and monitors APIs for consumers. It consists of a gateway, management plane and developer portal.",
+   "topic": "APIM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are API Management policies?",
+   "a": "They are XML statements executed in the inbound, backend, outbound and on-error pipelines, such as `rate-limit`, `validate-jwt` and `set-header`. They change behavior without altering backend code.",
+   "topic": "APIM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are APIM products and subscriptions?",
+   "a": "A product groups APIs with terms and rate limits, and consumers get a subscription key to access it. Keys identify callers but are not a substitute for token authentication.",
+   "topic": "APIM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor Azure Functions?",
+   "a": "Connect Application Insights to get traces, requests, dependencies and failures. Live Metrics and the Functions Monitor tab help in real time.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Functions access secrets securely?",
+   "a": "Store secrets in Key Vault and reference them in app settings with `@Microsoft.KeyVault(SecretUri=...)` using the app's managed identity. This keeps secrets out of configuration.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Easy Auth in Functions and App Service?",
+   "a": "It is built-in authentication that integrates providers like Entra ID before requests reach your code. It validates tokens and exposes identity claims via headers.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What does idempotency mean and why is it vital in serverless?",
+   "a": "An operation is idempotent if repeating it yields the same result as doing it once. Triggers use at-least-once delivery, so handlers must tolerate duplicates.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Event Hubs triggers handle checkpoints and scaling?",
+   "a": "The runtime stores checkpoints in blob storage per partition and consumer group, and instance count is limited by partition count. Checkpointing batches reduces overhead but replays on failure.",
+   "topic": "Triggers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you tune concurrency for queue triggers?",
+   "a": "Set `batchSize` and `newBatchThreshold` in `host.json` to control parallel messages per instance. Total concurrency per app is roughly these times instances.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between the Service Bus trigger's peek-lock and receive-and-delete?",
+   "a": "Peek-lock holds the message until the function completes then settles it, enabling retries and dead-lettering. Receive-and-delete risks message loss if processing fails.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you expose a Function through a custom route?",
+   "a": "Set `route` on the HTTP trigger, for example `products/{id:int}`, and bind route parameters into the function. The default prefix `/api` can be changed in `host.json`.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What output bindings make fan-out easy?",
+   "a": "A function can return multiple outputs, such as writing to a queue, a Cosmos DB document and an HTTP response. In isolated worker model this uses output binding classes with attributes.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the isolated worker model recommended for .NET?",
+   "a": "Functions run in a separate process from the host, allowing you to use any .NET version, dependency injection with full control, and middleware. The in-process model is being retired (check current documentation for dates).",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "How does VNet integration work in Functions?",
+   "a": "Outbound traffic from the app can go through a delegated subnet to reach private resources. For inbound privacy, use private endpoints, available on Premium, Dedicated and Flex plans.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is deployment via zip, run-from-package and containers?",
+   "a": "Run-from-package mounts a zip as read-only so deployments are atomic and cold starts are faster. Containers allow custom runtimes and dependencies hosted in Premium, Dedicated or Container Apps.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do deployment slots help Functions?",
+   "a": "Slots let you stage a new version and swap with warm-up to avoid downtime, on Premium and Dedicated plans. Triggers like timers should be configured so only one slot processes events.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must orchestrator code be deterministic?",
+   "a": "The orchestrator is replayed from history to rebuild state, so using `DateTime.Now`, random numbers or direct I/O would produce different decisions on replay. Use the context's current time and activities instead.",
+   "topic": "Durable",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the eternal orchestration or monitor pattern?",
+   "a": "The orchestrator loops with durable timers, and uses `ContinueAsNew` to restart with a clean history. It suits polling until a condition is met.",
+   "topic": "Durable",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Durable entities?",
+   "a": "They are small stateful objects addressed by an ID that process operations one at a time. They fit patterns like counters, locks and aggregators.",
+   "topic": "Durable",
+   "level": "Mid"
+  },
+  {
+   "q": "What storage providers does Durable Functions support?",
+   "a": "Default Azure Storage, plus Netherite and MSSQL providers for higher throughput or SQL-backed state. Choose based on throughput, cost and operational preferences.",
+   "topic": "Durable",
+   "level": "Mid"
+  },
+  {
+   "q": "How do retries work in Durable Functions?",
+   "a": "Use `RetryOptions` when calling activities or sub-orchestrators with attempts, first retry interval and backoff coefficient. The retry logic is itself durable and survives restarts.",
+   "topic": "Durable",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sub-orchestration?",
+   "a": "An orchestrator can call another orchestrator to modularize workflows with its own history and instance ID. It also helps limit history growth.",
+   "topic": "Durable",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you minimize cold starts on Consumption?",
+   "a": "Keep packages small, avoid heavy startup initialization, use run-from-package and lazy-load dependencies. If latency is critical, move to Premium or Flex with always-ready instances.",
+   "topic": "Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "What protects downstream systems from Functions scaling too aggressively?",
+   "a": "Set `WEBSITE_MAX_DYNAMIC_APPLICATION_SCALE_OUT` or Flex max instance count, and tune trigger concurrency. Buffering with queues also smooths load.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does `functionAppScaleLimit` do?",
+   "a": "It caps the maximum instances a Consumption or Premium app can scale to. It is useful to protect databases from connection storms.",
+   "topic": "Scaling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Logic Apps handle errors and retries?",
+   "a": "Actions have retry policies such as fixed or exponential, and you can configure `runAfter` to run on failure, timeout or skipped, creating try/catch scopes. Scope actions allow grouped error handling.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the `runAfter` property?",
+   "a": "It defines when an action executes relative to a prior action's status such as Succeeded, Failed, Skipped or TimedOut. It is the basis of error handling branches.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure a Logic App HTTP trigger?",
+   "a": "Restrict inbound IPs, require OAuth with Entra ID, or place it behind API Management; the SAS signature in the URL is a shared secret and should be protected. Consumption apps support these access control settings.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you call on-premises systems from Logic Apps?",
+   "a": "Use the on-premises data gateway for Consumption connectors, or in Standard use VNet integration to reach private resources. Service providers connectors in Standard connect directly.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "What are built-in versus managed connectors in Standard Logic Apps?",
+   "a": "Built-in connectors run in the same runtime process for higher performance and are billed as part of the plan. Managed connectors run in Azure-hosted shared pools and are billed per call.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you do parallel and loop processing in Logic Apps?",
+   "a": "Use `For each` with a configured concurrency degree up to 50, and parallel branches in the designer. High concurrency may break ordering assumptions.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version and deploy Logic Apps with CI/CD?",
+   "a": "Standard workflows are project files deployed with ZIP deploy, Bicep and parameters for environments, while Consumption uses ARM or Bicep templates. Parameterize connections to differ per environment.",
+   "topic": "Logic Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you pick Event Grid over Event Hubs or Service Bus?",
+   "a": "Event Grid fits reactive, low-volume discrete notifications like blob created. Event Hubs fits massive streaming ingestion, and Service Bus fits transactional commands needing ordering and guaranteed processing.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Event Grid delivery guarantees and retry behaviour?",
+   "a": "Event Grid provides at-least-once delivery with exponential backoff retries for up to 24 hours by default. Undelivered events can go to a dead-letter destination in storage.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Event Grid subscription filters?",
+   "a": "You can filter by event type, subject prefix or suffix and advanced field filters. This reduces unwanted invocations and cost.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CloudEvents support in Event Grid?",
+   "a": "Event Grid can use the CNCF CloudEvents v1.0 schema for interoperability across vendors. Choose it for new designs over the older Event Grid schema.",
+   "topic": "Messaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Service Bus dead-letter queues?",
+   "a": "Messages that exceed delivery count, expire, or are explicitly dead-lettered go to a sub-queue per queue or subscription. You process them separately, with reason metadata attached.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Service Bus sessions used for?",
+   "a": "Sessions give FIFO ordering and grouping by `SessionId`, with exclusive lock per session so one consumer handles related messages in order. They suit per-customer or per-order streams.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between queues and topics in Service Bus?",
+   "a": "A queue delivers each message to one competing consumer, while a topic fans out copies to multiple subscriptions with optional filters. Topics enable pub-sub patterns.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Event Hubs partitions and consumer groups?",
+   "a": "Partitions provide ordered, parallel logs split by partition key, and consumer groups give each reading application its own independent view. Partition count limits maximum parallelism.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate JWTs in API Management?",
+   "a": "Use the `validate-jwt` inbound policy with the Entra OpenID configuration URL, required claims and audience. Invalid tokens are rejected with 401 before the backend is called.",
+   "topic": "APIM",
+   "level": "Mid"
+  },
+  {
+   "q": "How can APIM front Azure Functions?",
+   "a": "Import the Function App as an API, which creates operations and sets a backend with the function key stored as a named value. Add rate limits, caching and authentication in policies.",
+   "topic": "APIM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are APIM tiers and their differences?",
+   "a": "Consumption is serverless, Developer is non-production, and Basic, Standard and Premium add capacity, with Premium adding multi-region and VNet injection. v2 tiers add faster deployments (check current documentation).",
+   "topic": "APIM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement idempotent message handling?",
+   "a": "Record a message ID or business key in a store with a unique constraint and skip duplicates, or design operations as upserts. Service Bus duplicate detection helps on the sending side only.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the outbox pattern?",
+   "a": "The service writes the business change and the outgoing message in one local transaction, and a relay publishes outbox rows to the broker. This avoids losing messages or publishing when the transaction fails.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use managed identity for identity-based trigger connections?",
+   "a": "Replace connection strings with settings like `ServiceBusConnection__fullyQualifiedNamespace` and grant roles such as Azure Service Bus Data Receiver to the app identity. This removes secrets from configuration.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune Application Insights sampling for Functions?",
+   "a": "Adaptive sampling in `host.json` reduces telemetry volume by dropping some items while preserving correlation. Exclude Requests or Exceptions from sampling when you need every one.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage orchestration history growth and replay cost?",
+   "a": "Keep payloads small, use sub-orchestrations and `ContinueAsNew` in long loops, and purge history for completed instances. Large replays slow orchestrators and inflate storage cost.",
+   "topic": "Durable",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a saga for a distributed transaction using Durable Functions?",
+   "a": "Orchestrate steps as activities and on failure invoke compensating activities in reverse order. Persist progress via checkpoints and make each step and compensation idempotent.",
+   "topic": "Durable",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the Durable Functions limitations for orchestrator code?",
+   "a": "Code must avoid threading, non-deterministic APIs, blocking I/O and unbounded loops without ContinueAsNew. Await only durable tasks, and use versioning strategies for in-flight instances during deployments.",
+   "topic": "Durable",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy a code change safely when orchestrations are in flight?",
+   "a": "Changing orchestrator logic can break replay of running instances. Use side-by-side deployment with a new task hub, versioned orchestrators, or the built-in versioning support (check current documentation).",
+   "topic": "Durable",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does target-based scaling differ from incremental scaling in Functions?",
+   "a": "Target-based scaling computes the desired instance count from event backlog and a target executions-per-instance, scaling in larger steps faster. It applies to supported triggers like Service Bus, Event Hubs and queues.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle a downstream system rate limit with Functions?",
+   "a": "Decouple with a queue, limit concurrency and instance count, add backoff retries and circuit breaker logic, and use Durable Functions or Service Bus scheduling for deferral. Monitor for throttling responses.",
+   "topic": "Scaling",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare Functions on Container Apps with Premium or Flex plans.",
+   "a": "Container Apps hosting lets you run Functions alongside microservices with KEDA scaling and Dapr in a shared environment. Premium and Flex are simpler Functions-native choices, so decide based on platform consolidation.",
+   "topic": "Hosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a resilient integration with Logic Apps handling large messages and throttling?",
+   "a": "Use chunking where connectors support it, store payloads in Blob and pass references, configure retry policies and concurrency controls, and queue through Service Bus. Monitor throttling and action limits.",
+   "topic": "Logic Apps",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage Standard Logic Apps run history and cost at scale?",
+   "a": "Disable or reduce run history retention for stateless flows, avoid chatty polling triggers and prefer built-in connectors. Log only required data and use workspace-level diagnostic sampling.",
+   "topic": "Logic Apps",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose between Event Hubs Capture and Stream Analytics for event processing?",
+   "a": "Capture automatically archives raw events to Blob or Data Lake for batch analytics. Stream Analytics or Functions do real-time transformation and aggregation, and many designs use both.",
+   "topic": "Messaging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you guarantee ordering and exactly-once-like processing in Azure messaging?",
+   "a": "Use Service Bus sessions for ordering, peek-lock with idempotent handlers and duplicate detection, plus transactions where needed. True exactly-once delivery is not guaranteed, so aim for effectively-once through idempotency.",
+   "topic": "Messaging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Event Grid namespaces differ from classic Event Grid topics?",
+   "a": "Namespaces add MQTT broker capability and pull delivery with queue-like semantics alongside push. Feature set is evolving so check current documentation.",
+   "topic": "Messaging",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a multi-region API Management deployment?",
+   "a": "Use Premium or v2 with additional regional gateways, front with Front Door or Traffic Manager, and keep config as code via APIOps. Regional backends and caches should be configured per gateway.",
+   "topic": "APIM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you protect backends with APIM throttling and quotas?",
+   "a": "Combine `rate-limit-by-key` per subscription or caller IP with `quota-by-key`, and add `retry` and `circuit-breaker` backend settings. Cache responses to absorb spikes.",
+   "topic": "APIM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make an HTTP-triggered Function idempotent for retried client calls?",
+   "a": "Require an `Idempotency-Key` header, store the key with the result in a durable store, and return the stored result on repeats. Handle concurrent requests with locks or conditional writes.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure end-to-end a serverless API on Azure?",
+   "a": "Front with APIM or Front Door WAF, validate Entra tokens, restrict the Function to private endpoint or APIM IPs, use managed identities for downstream access and Key Vault for secrets. Add diagnostic logging and Defender for App Service or Functions.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the risks of Function keys and how do you mitigate them?",
+   "a": "Keys are shared secrets with no identity, are hard to rotate across consumers and can leak. Prefer Entra auth, rotate keys regularly, and keep host keys out of client code.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you trace a request across APIM, Functions, Service Bus and Logic Apps?",
+   "a": "Propagate W3C trace context headers, use a shared Application Insights or workspace with operation IDs and add custom correlation IDs to messages. Query across resources with KQL.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle poison messages and replay in an event-driven pipeline?",
+   "a": "Route failures to a dead-letter queue with reason metadata, alert on depth, and build a controlled replay tool that resubmits after fixing the bug. Replays must be safe because handlers are idempotent and events may be out of order.",
+   "topic": "Messaging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Functions connection limits and SNAT exhaustion arise and what is the remedy?",
+   "a": "Creating a new HttpClient or database connection per invocation can exhaust sockets and SNAT ports under scale. Reuse static or injected clients, use connection pooling, and put a NAT gateway on the integration subnet.",
+   "topic": "Hosting",
+   "level": "Advanced"
+  }
+ ]
+}

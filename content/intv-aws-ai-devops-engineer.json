@@ -1,0 +1,606 @@
+{
+ "title": "AWS AI DevOps Engineer Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "What does an AWS AI DevOps engineer do?",
+   "a": "Automates building, deploying and operating AI and ML workloads on AWS using CI/CD, infrastructure as code, containers and managed services such as SageMaker and Bedrock, with security and monitoring built in.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which AWS services are central to ML operations?",
+   "a": "S3, ECR, SageMaker, Lambda, Step Functions, EKS or ECS, CloudWatch, IAM, KMS, CodePipeline and EventBridge.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a CI/CD pipeline on AWS?",
+   "a": "Use CodeCommit or GitHub with CodePipeline or GitHub Actions, CodeBuild to test and build images, push to ECR and deploy through CloudFormation, CDK or Terraform.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS CodeBuild?",
+   "a": "A managed build service that compiles code, runs tests and produces artefacts using buildspec definitions.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CodePipeline?",
+   "a": "A service orchestrating release stages such as source, build, test and deploy.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is infrastructure as code on AWS?",
+   "a": "Defining resources with CloudFormation, CDK or Terraform so environments are reproducible and reviewable.",
+   "topic": "IaC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the AWS CDK?",
+   "a": "A framework to define cloud infrastructure in languages like Python or TypeScript that synthesises to CloudFormation.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CloudFormation stack and drift?",
+   "a": "A stack is a deployed set of resources; drift detection finds manual changes that differ from the template.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy a SageMaker model with automation?",
+   "a": "Train in a pipeline, register in the Model Registry, approve and deploy via CDK or a pipeline step to an endpoint with autoscaling.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "What are SageMaker Pipelines?",
+   "a": "A managed workflow for ML steps with caching, lineage and integration with the registry and CI/CD.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you retrain automatically?",
+   "a": "EventBridge triggers on new data or Model Monitor alerts start a pipeline that trains, evaluates against thresholds and registers a candidate.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SageMaker Model Monitor?",
+   "a": "Detects data and model quality drift and bias drift from captured endpoint data, with CloudWatch alerts.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy safely?",
+   "a": "Use blue-green or canary deployment through production variants or CodeDeploy, with alarms triggering automatic rollback.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon ECR?",
+   "a": "A managed container registry with image scanning and lifecycle policies.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "ECS vs EKS?",
+   "a": "ECS is AWS's simpler container orchestrator; EKS is managed Kubernetes for portability and ecosystem. Both support Fargate or EC2 and GPU nodes.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Fargate?",
+   "a": "Serverless compute for containers so you do not manage servers; GPU workloads typically use EC2-backed nodes.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run GPU workloads on EKS?",
+   "a": "Use GPU instance node groups, install the NVIDIA device plugin, request GPU resources and use Karpenter or cluster autoscaler for scaling.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Karpenter?",
+   "a": "An open-source node provisioner for Kubernetes that launches right-sized nodes quickly, including spot and GPU instances.",
+   "topic": "Containers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you serve LLMs on AWS?",
+   "a": "Bedrock for managed models, SageMaker endpoints with large model inference containers, or vLLM on EKS or EC2 for control.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Amazon Bedrock and how do you operate it?",
+   "a": "A managed foundation model service; operate it with IAM, guardrails, logging, quotas, provisioned throughput where needed and cost monitoring.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a serverless inference API?",
+   "a": "API Gateway with Lambda calling a SageMaker serverless endpoint or Bedrock, with auth, throttling, caching and logging.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is IAM least privilege for ML?",
+   "a": "Roles scoped to specific buckets, endpoints and actions, separate roles for training and inference and no long-term keys.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you encrypt data?",
+   "a": "KMS keys for S3, EBS and SageMaker volumes, TLS in transit and customer-managed keys where required.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you isolate ML workloads on the network?",
+   "a": "Private subnets, VPC endpoints and PrivateLink, security groups and network isolation for training jobs.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage secrets on AWS?",
+   "a": "Secrets Manager or SSM Parameter Store with rotation and IAM access, never in code or images.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Config and GuardDuty?",
+   "a": "Config tracks resource configuration and compliance rules; GuardDuty detects threats from logs and network activity.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you audit activity?",
+   "a": "CloudTrail for API calls, CloudWatch Logs, S3 access logs and model invocation logging.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CloudWatch used for?",
+   "a": "Metrics, logs, alarms, dashboards and anomaly detection across AWS services and custom application metrics.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics do you alarm on for an endpoint?",
+   "a": "Invocation errors, latency percentiles, CPU or GPU utilisation, memory, throttling and custom quality metrics.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is X-Ray?",
+   "a": "A tracing service that shows request paths across services to find latency and errors.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor LLM cost on Bedrock?",
+   "a": "Tag requests, use CloudWatch metrics on token counts, Cost Explorer with cost allocation tags and budgets with alerts.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce training cost?",
+   "a": "Spot instances with checkpointing, right-sized instances, Savings Plans, early stopping and removing idle notebooks.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Savings Plans and Reserved Instances?",
+   "a": "Commitments for one or three years in exchange for discounts; Savings Plans are more flexible across instance families.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you orchestrate multi-step workflows?",
+   "a": "Step Functions with retries and branching for Lambda, SageMaker and Glue tasks, or MWAA for Airflow.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is EventBridge?",
+   "a": "A serverless event bus that routes events from AWS services and apps to targets such as Lambda and Step Functions.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build a data pipeline on AWS?",
+   "a": "Ingest with Kinesis or DMS, store in S3, transform with Glue or EMR, catalogue with the Glue Data Catalog and query with Athena or Redshift.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle multiple environments?",
+   "a": "Separate accounts for dev, staging and production via AWS Organizations, with the same IaC and promotion through the pipeline.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-account strategy?",
+   "a": "Using separate accounts for isolation of workloads, security and billing, managed with Organizations, Control Tower and SCPs.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a service control policy?",
+   "a": "An Organizations policy that sets maximum permissions for accounts, blocking actions regardless of IAM.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure high availability?",
+   "a": "Deploy across Availability Zones, use load balancers and autoscaling, multi-AZ data stores and health checks.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is disaster recovery for ML systems?",
+   "a": "Back up data and models in S3 with replication, keep IaC for rebuilds and define RTO and RPO with tested failover.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle model rollback?",
+   "a": "Keep prior model versions in the registry and shift endpoint traffic back through the pipeline or variant weights.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you scale endpoints?",
+   "a": "Application Auto Scaling on invocations per instance or custom metrics, with scheduled scaling for known peaks.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform load testing?",
+   "a": "Use tools such as Locust or k6 against endpoints, measure latency percentiles and throughput and set scaling thresholds.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version infrastructure and models together?",
+   "a": "Tag releases in Git, record model package ARNs in deployment config and keep pipelines reproducible.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot a failed SageMaker training job?",
+   "a": "Check CloudWatch logs, container errors, IAM permissions, data paths, instance quotas and resource limits.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you troubleshoot high endpoint latency?",
+   "a": "Check model size and batch settings, CPU or GPU saturation, cold starts, payload size, network path and downstream calls.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a runbook?",
+   "a": "A documented set of steps for diagnosing and resolving a specific operational issue.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you ensure compliance for AI workloads?",
+   "a": "Use AWS Artifact reports, tagging and Config rules, encryption, access reviews, audit logs and documented model governance.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "Tell me about a pipeline you automated end to end.",
+   "a": "Describe the manual process, services chosen, safeguards, results such as deployment time reduction and lessons.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is an AI DevOps engineer different from a traditional DevOps engineer?",
+   "a": "They handle ML-specific concerns such as data and model versioning, GPU infrastructure, training pipelines, model monitoring and LLM cost, on top of standard CI/CD and reliability work.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MLOps?",
+   "a": "MLOps applies DevOps practices to the machine learning lifecycle, covering data, training, deployment and monitoring. It aims for repeatable, automated and governed model delivery.",
+   "topic": "Role",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Amazon S3's role in ML workflows?",
+   "a": "S3 stores datasets, model artifacts and logs durably and cheaply, and integrates with SageMaker and analytics tools. Use versioning, lifecycle rules and encryption.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the SageMaker Model Registry?",
+   "a": "It catalogues model versions with metadata and approval status, enabling controlled promotion to deployment. It supports governance and traceability.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SageMaker Studio?",
+   "a": "It is an integrated development environment for building, training and deploying ML models on AWS. Check current documentation for its latest components.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Step Functions?",
+   "a": "It is a serverless workflow service that orchestrates AWS services using state machines with retries and error handling. It suits multi-step ML pipelines.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Lambda used for in AI systems?",
+   "a": "Lambda runs event-driven code for glue tasks like preprocessing, triggering pipelines or calling model endpoints. It has limits on runtime and memory, so check current documentation.",
+   "topic": "Services",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CodeDeploy?",
+   "a": "It automates application deployments to EC2, Lambda or ECS with strategies such as rolling and blue/green, and supports rollback on alarms.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What branching strategy suits ML projects?",
+   "a": "Trunk-based or simple feature-branch flows with pull requests, automated tests and gated promotion work well. Track data and model versions alongside code.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tests belong in an ML CI pipeline?",
+   "a": "Unit tests, data validation tests, training smoke tests, model quality thresholds and integration tests for the serving container. Failing any should block promotion.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Terraform and how does it relate to CDK?",
+   "a": "Terraform is a multi-cloud IaC tool using declarative HCL, while CDK defines AWS infrastructure in programming languages and synthesises to CloudFormation. Teams choose by language and multi-cloud needs.",
+   "topic": "IaC",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use remote state and locking in IaC?",
+   "a": "Remote state in shared storage keeps teams consistent, and locking prevents concurrent changes that corrupt state. In AWS this is often S3 with locking support.",
+   "topic": "IaC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Dockerfile best practice for ML images?",
+   "a": "Use small, pinned base images, multi-stage builds, layer caching, no secrets in layers and a non-root user. Scan images for vulnerabilities.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the AWS shared responsibility model?",
+   "a": "AWS secures the cloud infrastructure, and you secure what you put in it, such as IAM, data and configuration. The split shifts by service type.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS KMS?",
+   "a": "Key Management Service creates and controls encryption keys used to protect data in S3, EBS, SageMaker and more. It provides audit trails via CloudTrail.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Secrets Manager versus Parameter Store?",
+   "a": "Secrets Manager stores and rotates secrets with extra features, while Parameter Store holds configuration and simple secrets more cheaply. Choose by rotation and cost needs.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are CloudWatch Logs Insights?",
+   "a": "It is a query tool for searching and analysing log data in CloudWatch Logs with a purpose-built query language.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Cost Explorer and budgets?",
+   "a": "Cost Explorer visualises spend by service and tag, and Budgets alert when spending crosses thresholds. Tagging enables allocation.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tagging strategy helps ML cost control?",
+   "a": "Tag resources with team, project, environment and cost centre, enforced by policy. Tags let you attribute training and inference spend.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a SageMaker multi-model endpoint?",
+   "a": "It hosts many models behind one endpoint, loading them on demand to cut cost for many low-traffic models. It trades some latency on first load.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SageMaker Feature Store?",
+   "a": "It stores and serves features consistently for training and inference, with online and offline stores. It reduces training-serving skew.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "What are SageMaker inference options?",
+   "a": "Real-time endpoints, serverless, asynchronous and batch transform fit different latency and traffic patterns. Check current documentation for feature limits.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do managed spot training?",
+   "a": "Enable spot instances with checkpointing to S3 so interrupted jobs resume. It can cut training cost significantly.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SageMaker Clarify?",
+   "a": "It detects bias in data and models and explains predictions with feature attributions. It supports fairness and compliance reviews.",
+   "topic": "SageMaker",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure Amazon Bedrock access?",
+   "a": "Use IAM least privilege, VPC endpoints via PrivateLink, KMS encryption, logging and guardrails. Check current documentation for supported controls.",
+   "topic": "Bedrock",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Bedrock Guardrails?",
+   "a": "They apply configurable content filters, denied topics, sensitive-information handling and grounding checks to model inputs and outputs. They add policy enforcement independent of the prompt.",
+   "topic": "Bedrock",
+   "level": "Mid"
+  },
+  {
+   "q": "What is provisioned throughput on Bedrock?",
+   "a": "It reserves model capacity for consistent performance at a committed price, versus on-demand pay-per-token. Check current documentation for availability by model.",
+   "topic": "Bedrock",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement autoscaling on EKS for inference?",
+   "a": "Use Horizontal Pod Autoscaler with custom metrics and Karpenter or Cluster Autoscaler for nodes. Keep warm capacity because GPU startup is slow.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the NVIDIA device plugin on EKS?",
+   "a": "It exposes GPUs to Kubernetes as schedulable resources so pods can request them. GPU-optimised AMIs include the needed drivers.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are VPC endpoints?",
+   "a": "They privately connect your VPC to AWS services without traversing the internet. Gateway endpoints cover S3 and DynamoDB, while interface endpoints use PrivateLink.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is API Gateway used for with ML endpoints?",
+   "a": "It fronts inference with authentication, throttling, caching and usage plans. It simplifies exposing models safely.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is blue/green versus canary deployment for models?",
+   "a": "Blue/green swaps traffic between two full environments, while canary shifts a small percentage first and increases gradually. Both support fast rollback.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shadow deployment?",
+   "a": "A new model receives copies of production traffic without affecting users, so its outputs can be compared safely. It de-risks launches.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What are health checks and graceful shutdown for inference containers?",
+   "a": "Health endpoints let orchestrators route only to ready containers, and graceful shutdown finishes in-flight requests. This avoids dropped requests during deploys.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build CloudWatch dashboards and alarms as code?",
+   "a": "Define them in CDK or CloudFormation so they are versioned and reproducible. Include latency, errors, saturation and cost metrics.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GitOps?",
+   "a": "The desired state of infrastructure and deployments is stored in Git, and automation reconciles environments to it. Tools such as Argo CD or Flux are common.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage Python dependencies and reproducible environments?",
+   "a": "Pin versions with lock files, build immutable container images and cache wheels. Record the image digest with each model version.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design an MLOps platform on AWS for multiple teams?",
+   "a": "Use separate accounts, shared templates for pipelines, a central model registry, standardised IaC, guardrails through SCPs and tagging, and self-service with approvals. Balance autonomy and governance.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-region inference service?",
+   "a": "Deploy endpoints in two regions with Route 53 health-checked failover or latency routing, replicate model artifacts and data, and test failover regularly. Consider data residency.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you optimise LLM serving cost and latency on AWS?",
+   "a": "Right-size instances, use batching and quantisation, route by complexity to smaller models, cache responses and use provisioned capacity when steady. Measure before and after.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you prevent data exfiltration from ML environments?",
+   "a": "Use no-internet VPCs with endpoints, restrictive IAM and bucket policies, DLP monitoring and egress controls. Audit access with CloudTrail.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement IAM permission boundaries for ML teams?",
+   "a": "Boundaries cap the maximum permissions a role can grant, letting teams create roles safely within limits. Combine with SCPs for organisation-wide guardrails.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you define SLOs for an ML inference service?",
+   "a": "Choose indicators such as availability, latency percentiles and quality, set targets and error budgets, and alert on burn rate. Review them with stakeholders.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you diagnose a GPU out-of-memory failure in training?",
+   "a": "Check batch size, model and sequence length, memory fragmentation and multi-process usage, then reduce batch, use mixed precision, gradient checkpointing or sharding. Monitor GPU memory metrics.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you debug a model that performs worse in production than in testing?",
+   "a": "Check training-serving skew, feature pipelines, data drift, preprocessing differences and label delay. Compare logged production inputs with training data.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you do safe schema or data pipeline changes for ML?",
+   "a": "Version schemas, validate data contracts, run changes in staging with backfills and compare outputs, and roll out gradually. Notify downstream consumers.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you create an audit trail across data, code and models?",
+   "a": "Record dataset versions, code commit, container digest, parameters and metrics in the registry and metadata store, linked by IDs. This supports reproducibility and audits.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement FinOps for AI workloads?",
+   "a": "Tag and allocate costs, set budgets and anomaly detection, review utilisation, use spot and savings plans, and make cost a design metric. Report unit economics such as cost per request.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "Tell me about a time a deployment failed and how you handled it.",
+   "a": "Describe the situation, how you detected it, the rollback or mitigation, the root cause and the lasting fix such as tests or alarms. Emphasise calm communication and learning.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you balance speed of delivery with safety in ML releases?",
+   "a": "Automate tests and gated promotions, use canaries and fast rollback, and scale controls to the risk of the change. Low-risk changes ship quickly while high-risk ones get extra review.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  }
+ ]
+}

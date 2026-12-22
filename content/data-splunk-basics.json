@@ -1,0 +1,606 @@
+{
+ "title": "Splunk Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What are the three main processing tiers in a Splunk deployment?",
+   "a": "Data input (forwarders), indexing (indexers) and search management (search heads). They map to collecting, storing and searching data.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Splunk indexer?",
+   "a": "A Splunk Enterprise instance that parses incoming data, writes it to indexes as events and serves search requests against that data. Multiple indexers can be clustered.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a search head?",
+   "a": "The component that provides the search UI, coordinates searches by distributing them to indexers and merges the results. It also hosts dashboards, reports and alerts.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an index in Splunk?",
+   "a": "A repository where Splunk stores processed event data on disk, organized into buckets. Different indexes can have different retention and access settings.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are buckets and the stages of the bucket lifecycle?",
+   "a": "Buckets are directories of index data that move through hot, warm, cold, frozen and thawed states. Age and size settings drive the transitions.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens to data in the frozen state?",
+   "a": "By default it is deleted when buckets roll to frozen, unless you configure an archive script or path. Archived frozen data can later be thawed for search.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an indexer cluster?",
+   "a": "A group of indexers that replicate data using a replication factor and search factor, managed by a cluster manager. It provides high availability and data redundancy.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a search head cluster?",
+   "a": "A group of search heads that share configurations, knowledge objects and job artifacts, coordinated by a captain. It provides scalability and high availability for searching.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of the deployment server?",
+   "a": "It centrally distributes apps and configuration to forwarders and other Splunk instances in deployment clients. It is not for managing indexer clusters.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the license manager do?",
+   "a": "It tracks daily indexed volume against licensed capacity and enforces licensing, with licenses shared by peers. Check current documentation for license models, which change.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a universal forwarder?",
+   "a": "A lightweight agent that collects data and sends it to indexers with minimal processing and resource use. It does not parse events or provide a search UI.",
+   "topic": "Forwarders",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between universal and heavy forwarders?",
+   "a": "The universal forwarder is lightweight and forwards mostly raw streams. A heavy forwarder is a full Splunk Enterprise instance that can parse, filter, route and mask data before forwarding.",
+   "topic": "Forwarders",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which file defines where a forwarder sends data?",
+   "a": "`outputs.conf` defines target indexers or groups and load balancing. Inputs are set in `inputs.conf`.",
+   "topic": "Forwarders",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the default port for forwarder-to-indexer traffic?",
+   "a": "Port 9997 is the conventional receiving port configured on indexers. It can be changed, as it is just a configured listening port.",
+   "topic": "Forwarders",
+   "level": "Mid"
+  },
+  {
+   "q": "How does forwarder load balancing work?",
+   "a": "The forwarder rotates among the indexers listed in a target group at set intervals, spreading data across them. Indexer discovery can supply the peer list dynamically.",
+   "topic": "Forwarders",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `monitor` input stanza do?",
+   "a": "It tails files or directories and sends new content, using a path such as `[monitor:///var/log/app.log]`. Wildcards and recursion are supported.",
+   "topic": "Forwarders",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is indexer acknowledgment?",
+   "a": "A setting (`useACK`) where the forwarder waits for confirmation that an indexer has written data before dropping it from its queue. It reduces data loss at some performance cost.",
+   "topic": "Forwarders",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the HTTP Event Collector?",
+   "a": "An endpoint that accepts events over HTTP or HTTPS using token authentication. It lets applications send data directly without a forwarder.",
+   "topic": "Forwarders",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SPL?",
+   "a": "The Search Processing Language, a pipe-based query language used to search, transform and report on Splunk data. Commands are chained with `|`.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which SPL command filters events by a field value after the initial search?",
+   "a": "`where` evaluates an expression on results, such as `| where status>=500`. The initial search term filters events as they are retrieved.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `stats` command do?",
+   "a": "It computes aggregate statistics like `count`, `sum` and `avg`, optionally grouped with `by`. For example `| stats count by host`.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between `stats` and `eventstats`?",
+   "a": "`stats` replaces events with a summary table, while `eventstats` adds the aggregate value as a new field on each original event. `streamstats` computes running aggregates.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `table` command do?",
+   "a": "It displays selected fields as a table in the given order. It is a formatting command that drops other fields from output.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `top` command return?",
+   "a": "The most frequent values of a field with count and percent. `rare` returns the least frequent.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does `timechart` differ from `chart`?",
+   "a": "`timechart` always uses `_time` as the x-axis and buckets time with `span`. `chart` lets you choose the fields for both axes.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `rex` command do?",
+   "a": "It extracts fields using a regular expression with named capture groups, for example `| rex \"user=(?<user>\\w+)\"`. It can also use `mode=sed` for substitution.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `eval` command do?",
+   "a": "It computes expressions and assigns the result to a field, using functions like `if`, `case` and `strftime`. Example `| eval ratio=a/b`.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the `transaction` command and when should it be avoided?",
+   "a": "It groups related events into one transaction based on fields and time constraints. It is resource-intensive, so `stats` with a grouping field is usually preferred.",
+   "topic": "SPL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does `join` compare to using `stats` for combining data?",
+   "a": "`join` runs a subsearch with result limits and is slow on large data, while `stats` by a common field is typically faster and scales better. Prefer `stats` or lookups where possible.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a subsearch?",
+   "a": "A search in square brackets whose results feed the outer search, for example as filter terms. It has time and result-count limits.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `dedup` do?",
+   "a": "It removes duplicate events based on field values, keeping the first by default. Example `| dedup host`.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `fields` command do?",
+   "a": "It includes or excludes fields from results, such as `| fields - _raw`. Removing unneeded fields early can improve performance.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the `tstats` command?",
+   "a": "It runs statistical queries on indexed fields and accelerated data models, which makes it much faster than searching raw events. It works on indexed-time fields like `host`, `source` and `sourcetype`.",
+   "topic": "SPL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between transforming and streaming commands?",
+   "a": "Streaming commands process each event independently, so they can run on indexers in parallel. Transforming commands like `stats` need the full set and produce tables.",
+   "topic": "SPL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the search pipeline order of operations advice for performance?",
+   "a": "Filter as early as possible using indexes, time range and field terms, then extract and transform, and put costly commands late. Use `fields` early to drop unnecessary data.",
+   "topic": "SPL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the `append` command do?",
+   "a": "It adds the results of a subsearch to the end of the current results. `appendcols` adds columns, and `multisearch` runs searches in parallel.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `lookup` command do?",
+   "a": "It enriches events with fields from a lookup table by matching on a key field. Example `| lookup users.csv uid OUTPUT name`.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `sort` do?",
+   "a": "It orders results by field values, with `-` for descending, for example `| sort - count`. It has a default result limit unless `0` is given.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are time modifiers like `earliest=-24h@h`?",
+   "a": "They set the search time range, where `-24h` means 24 hours ago and `@h` snaps to the hour. `latest` sets the end.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are default fields in Splunk?",
+   "a": "Fields such as `host`, `source`, `sourcetype`, `index`, `_time` and `_raw` that are added to every event at index time. They are always available for searching.",
+   "topic": "Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between index-time and search-time field extraction?",
+   "a": "Index-time extraction writes fields into the index and costs storage, while search-time extraction happens at search and is more flexible. Search-time is generally recommended.",
+   "topic": "Fields",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sourcetype?",
+   "a": "A label that tells Splunk how to interpret data format, such as timestamp and line-breaking rules. It is set at input or index time.",
+   "topic": "Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which file configures field extractions and sourcetype parsing settings?",
+   "a": "`props.conf` defines extractions, timestamp and line breaking per sourcetype, while `transforms.conf` defines reusable transforms. Both live in apps' `local` directories.",
+   "topic": "Fields",
+   "level": "Mid"
+  },
+  {
+   "q": "What are calculated fields?",
+   "a": "Fields defined with an `eval` expression in knowledge settings that are computed automatically for a sourcetype at search time. They avoid repeating eval in searches.",
+   "topic": "Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are field aliases and why use them?",
+   "a": "They map one field name to another, such as `src_ip` to `src`, at search time. They help normalize data to a common schema.",
+   "topic": "Fields",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the lookup types in Splunk?",
+   "a": "CSV file lookups, KV store lookups, external (script) lookups and geospatial lookups. Choose based on size and update needs.",
+   "topic": "Lookups",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the KV store?",
+   "a": "A MongoDB-backed collection store in Splunk for key-value data that can be updated by record. It suits lookup data that changes often.",
+   "topic": "Lookups",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `inputlookup` do?",
+   "a": "It reads the contents of a lookup into the search results, and `outputlookup` writes results to a lookup. They are used to build or maintain lookups.",
+   "topic": "Lookups",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an automatic lookup?",
+   "a": "A lookup configured in props so that enrichment happens for every search on that sourcetype without using the `lookup` command. It is defined in knowledge settings.",
+   "topic": "Lookups",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Splunk dashboard?",
+   "a": "A page of panels showing visualizations driven by saved or inline searches. It can include inputs such as time pickers and drop-downs.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the two dashboard frameworks?",
+   "a": "Classic Simple XML dashboards and Dashboard Studio, which uses JSON definitions. Check current documentation for support and feature differences.",
+   "topic": "Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tokens in dashboards?",
+   "a": "Variables that capture user input or clicks and are substituted into searches, such as `$host_tok$`. They enable interactive dashboards.",
+   "topic": "Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a base search with post-process?",
+   "a": "A main search shared by several panels, each applying its own further filtering. It reduces load by running one search for many panels.",
+   "topic": "Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a report?",
+   "a": "A saved search with configured formatting that can be scheduled or embedded. It can also power dashboard panels.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Splunk alert?",
+   "a": "A saved search that runs on a schedule or in real time and triggers actions when conditions are met. Actions include email, webhooks and scripts.",
+   "topic": "Alerts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between scheduled and real-time alerts?",
+   "a": "Scheduled alerts run at intervals on a time range, while real-time alerts search continuously, using more resources. Scheduled is usually recommended.",
+   "topic": "Alerts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is throttling in alerts?",
+   "a": "A setting that suppresses repeat triggers for a period, optionally per field value. It prevents alert storms.",
+   "topic": "Alerts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a trigger condition?",
+   "a": "A rule such as number of results greater than zero, or a custom search, that decides when alert actions fire. It can fire once or for each result.",
+   "topic": "Alerts",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a scheduled search be skipped?",
+   "a": "When concurrent search limits are reached, the scheduler may skip or delay runs, which is recorded in `_internal` logs. Tune schedules and search concurrency to avoid it.",
+   "topic": "Alerts",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main ways to get data into Splunk?",
+   "a": "File monitoring, network inputs, scripted inputs, HTTP Event Collector, and add-ons for cloud or API sources. Forwarders typically collect it.",
+   "topic": "Data onboarding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Splunk add-on (TA)?",
+   "a": "A packaged app providing inputs, field extractions and CIM mappings for a specific data source. It usually has no dashboards.",
+   "topic": "Data onboarding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the steps in the data pipeline?",
+   "a": "Input, parsing, indexing and then search. Parsing handles line breaking and timestamps, and indexing writes events to disk.",
+   "topic": "Data onboarding",
+   "level": "Mid"
+  },
+  {
+   "q": "Which props settings control event line breaking?",
+   "a": "`SHOULD_LINEMERGE`, `LINE_BREAKER` and `BREAK_ONLY_BEFORE` among others. Setting `LINE_BREAKER` precisely is recommended for performance.",
+   "topic": "Data onboarding",
+   "level": "Mid"
+  },
+  {
+   "q": "How is timestamp extraction configured?",
+   "a": "With `TIME_PREFIX`, `TIME_FORMAT` and `MAX_TIMESTAMP_LOOKAHEAD` in `props.conf`. Wrong settings are a common cause of bad `_time` values.",
+   "topic": "Data onboarding",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you drop or route unwanted events before indexing?",
+   "a": "Use `props.conf` with `TRANSFORMS-` entries pointing to `transforms.conf` stanzas that set `DEST_KEY = queue` to `nullQueue` or change `_MetaData:Index`. This must run on a heavy forwarder or indexer.",
+   "topic": "Data onboarding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the btool command?",
+   "a": "`splunk btool <conf> list --debug` shows the merged effective configuration and the file each setting comes from. It helps debug precedence issues.",
+   "topic": "Data onboarding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is configuration file precedence?",
+   "a": "Settings are layered by directory context, with system local overriding app local and default, and the order differs between index-time and search-time contexts. Use btool to verify the result.",
+   "topic": "Data onboarding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Common Information Model?",
+   "a": "A shared field and event-category schema for normalizing data from different sources. Apps like Enterprise Security rely on it.",
+   "topic": "CIM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CIM data model?",
+   "a": "A set of fields and constraints for a domain such as Authentication or Network Traffic, used by tags and event types. Data must be tagged correctly to appear in them.",
+   "topic": "CIM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are event types and tags used for in CIM?",
+   "a": "Event types classify events by search, and tags label them, which data models use to include events. This is how raw events are mapped to a model.",
+   "topic": "CIM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data model acceleration?",
+   "a": "Precomputed summary data stored for a data model that makes `tstats` searches fast. It uses additional disk and ongoing summarization resources.",
+   "topic": "CIM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you validate that data is CIM compliant?",
+   "a": "Use the CIM Add-on setup and validation dashboards, and check that expected fields and tags populate data models. Using `datamodel` or `tstats` searches also helps.",
+   "topic": "CIM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Splunk Enterprise Security?",
+   "a": "A premium SIEM app for security monitoring, correlation searches, notable events and investigations. Check current documentation for product naming and features.",
+   "topic": "ITSI/ES",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a correlation search in ES?",
+   "a": "A scheduled search that identifies patterns across data and creates notable events or risk modifiers. They are built on CIM data models.",
+   "topic": "ITSI/ES",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a notable event?",
+   "a": "An alert-like record produced by correlation searches that analysts triage in the Incident Review dashboard. It carries status, owner and urgency.",
+   "topic": "ITSI/ES",
+   "level": "Mid"
+  },
+  {
+   "q": "What is risk-based alerting?",
+   "a": "An approach where detections assign risk scores to entities and alerts fire only when cumulative risk exceeds a threshold. It reduces alert volume.",
+   "topic": "ITSI/ES",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Splunk IT Service Intelligence?",
+   "a": "A premium app that models services, tracks KPIs and uses health scores and event analytics for monitoring. Check current documentation for current capabilities.",
+   "topic": "ITSI/ES",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a KPI in ITSI?",
+   "a": "A key performance indicator defined from a search that measures an aspect of a service. KPI results feed a service health score.",
+   "topic": "ITSI/ES",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a service in ITSI?",
+   "a": "A model of a business or IT service built from entities and KPIs, with dependencies on other services. It enables a service-centric view of health.",
+   "topic": "ITSI/ES",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Splunk SOAR?",
+   "a": "A security orchestration, automation and response product that runs playbooks on alerts. Product names and packaging change, so check current documentation.",
+   "topic": "ITSI/ES",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is search job inspection?",
+   "a": "The Job Inspector shows how a search ran, including phase timings and scanned versus returned events. It is used to find slow search components.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is it recommended to specify an index and time range in searches?",
+   "a": "It limits the data scanned, improving speed and resource use. Searching all indexes over all time is expensive.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a summary index?",
+   "a": "An index that stores precomputed results from scheduled searches, so later reports run on small summarized data. It is populated with `collect` or the summary indexing action.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are report accelerations?",
+   "a": "Automatically maintained summaries for a transforming report that speed repeated searches. They need disk space and apply to eligible searches.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `_internal` index contain?",
+   "a": "Splunk's own logs, such as `splunkd.log`, metrics and scheduler activity. It is used to monitor health and troubleshoot.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does `metrics.log` help diagnose?",
+   "a": "It records throughput, queue sizes and thruput metrics per processor. It helps spot indexing queue blocking.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes indexing queue blocking?",
+   "a": "Slow disk I/O, heavy parsing or regex, or insufficient indexers can fill queues and stall data flow. Monitor queue metrics and tune hardware or configuration.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are workload management rules?",
+   "a": "Policies that allocate CPU and memory resources to categories of searches and block or reroute them. They help protect critical workloads.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are knowledge objects?",
+   "a": "Configuration items like saved searches, lookups, field extractions, event types and tags that add structure to data. They have sharing permissions.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are roles and capabilities?",
+   "a": "Roles bundle capabilities and index access to control what users can do and search. Users are assigned one or more roles.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you restrict which indexes a role can search?",
+   "a": "Set allowed indexes on the role via `srchIndexesAllowed` or the UI. Default indexes control what is searched when none is specified.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Splunk Cloud versus Splunk Enterprise?",
+   "a": "Splunk Cloud is vendor-managed SaaS, while Enterprise is self-managed software. Features and naming change, so check current documentation.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Monitoring Console?",
+   "a": "A built-in app showing deployment health, indexing, search performance and resource usage. It is the first stop for operational monitoring.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `head` do?",
+   "a": "It returns the first N results, such as `| head 10`. `tail` returns the last N.",
+   "topic": "SPL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a time picker input?",
+   "a": "A dashboard control that lets users change the time range applied to panel searches. It sets a token with earliest and latest values.",
+   "topic": "Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a macro?",
+   "a": "A reusable search fragment saved with a name, optionally with arguments, called using backticks like `` `my_macro(arg)` ``. It simplifies repeated SPL.",
+   "topic": "SPL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a webhook alert action?",
+   "a": "It sends an HTTP POST with alert details to a URL. It lets Splunk integrate with chat or ticketing tools.",
+   "topic": "Alerts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Splunk `fishbucket`?",
+   "a": "A directory where the file monitor stores checksums of how far files were read. It prevents duplicate re-indexing of files.",
+   "topic": "Data onboarding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Splunk app?",
+   "a": "A packaged collection of configuration, dashboards and knowledge objects in the `apps` directory. It extends Splunk for a use case.",
+   "topic": "Data onboarding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are search-time tuning options for slow `stats` with high-cardinality fields?",
+   "a": "Reduce cardinality or dataset size, pre-filter with `tstats`, use summary indexes, or accelerate data models. Avoid unbounded `by` fields.",
+   "topic": "Performance",
+   "level": "Advanced"
+  }
+ ]
+}

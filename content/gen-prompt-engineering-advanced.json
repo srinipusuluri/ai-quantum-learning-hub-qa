@@ -1,0 +1,606 @@
+{
+ "title": "Advanced Prompt Engineering — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "Give a layered defence for a support agent that reads customer emails and can issue refunds.",
+   "a": "Layer: delimit and label email content as untrusted; give the agent least-privilege tools with refund caps; require human approval above a threshold; validate tool arguments in code; and filter outputs for exfiltration like markdown image URLs. Add monitoring and logging of tool calls and red-team with injected emails. No single prompt instruction is sufficient.",
+   "topic": "Injection defence",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is self-consistency and when is it worth the cost?",
+   "a": "You sample several reasoning paths at non-zero temperature and take the majority answer. It improves accuracy on problems with a single checkable answer, such as maths or classification. It multiplies cost by the sample count, so reserve it for high-stakes or low-volume cases.",
+   "topic": "Self-consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use ablation to simplify a prompt?",
+   "a": "Remove one section or instruction at a time and re-run the test suite to see which parts contribute. Drop those with no measurable effect. This reduces cost and clarifies what the prompt really depends on.",
+   "topic": "Prompt optimisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does retrieval quality affect prompt design?",
+   "a": "Poor retrieval cannot be rescued by a clever prompt, so evaluate retrieval separately. Prompt for how to handle missing, partial or irrelevant chunks. Include chunk metadata to help the model weigh sources.",
+   "topic": "RAG prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test robustness of a prompt to input perturbations?",
+   "a": "Create variants of test inputs with typos, different phrasing, extra whitespace, other languages and adversarial text, and measure output stability. High sensitivity means the prompt relies on surface cues. Add diverse examples or clarify instructions to fix.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you set up an effective prompt iteration workflow?",
+   "a": "Version the prompt, run the test suite on each change, review diffs on failing cases, and keep a changelog with the reason for each change. Change one variable at a time. Promote only when the suite and a review pass.",
+   "topic": "Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt chaining and why use it over one big prompt?",
+   "a": "Prompt chaining splits a task into sequential calls where each output feeds the next, such as extract, then analyse, then format. Each step is simpler to prompt, test and debug, and you can use cheaper models for easy steps. The trade-off is added latency, cost and error propagation between stages.",
+   "topic": "Prompt chaining",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a prompt 'canary' or hidden test in production?",
+   "a": "A set of known inputs run regularly through the live prompt to detect drift or regressions from model updates. Compare outputs against expected results or judge scores and alert on drops. It catches silent provider changes.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce latency from a prompt design perspective?",
+   "a": "Shorten the prompt, request concise output, cache the stable prefix, avoid unneeded reasoning, and stream results. Use smaller models for simple steps and run independent calls in parallel. Measure time to first token and total time separately.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your system prompt has grown to 4,000 tokens of accumulated rules and behaviour is getting worse. What do you do?",
+   "a": "Audit each rule: remove duplicates, contradictions and rules added for one-off bugs, and group what remains under clear headings. Replace long rule lists with a few principles plus examples for the hard cases. Re-run your test set after every cut to prove quality did not drop; shorter is usually both cheaper and more reliable.",
+   "topic": "System prompts",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce error propagation in a prompt chain?",
+   "a": "Validate each step's output against a schema before passing it on, and fail fast or retry on bad output. Keep intermediate formats strict and small. Evaluate each stage independently as well as end to end so you can locate the weak link.",
+   "topic": "Prompt chaining",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the core sections of a well-designed system prompt?",
+   "a": "A solid system prompt usually covers role and purpose, audience, task rules, tone, output format, and what to do when information is missing or a request is out of scope. Keep stable policy in the system prompt and put per-request data in the user turn. Ordering static content first also helps prompt caching.",
+   "topic": "System prompts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prompt for multi-step tasks to avoid skipping steps?",
+   "a": "Number the steps, require each step's output in a labelled section, and state what the final deliverable includes. For critical workflows split into a chain so each step is checked. Verify completeness with a schema that requires every section.",
+   "topic": "Prompt behaviours",
+   "level": "Mid"
+  },
+  {
+   "q": "How can system and user messages be combined for reliability in multi-turn apps?",
+   "a": "Keep invariant policy in the system message and re-state critical constraints concisely when conversation grows long. Summarise history rather than letting early instructions fade. Test long conversations specifically.",
+   "topic": "Multi-turn",
+   "level": "Mid"
+  },
+  {
+   "q": "When is a router better than one general prompt?",
+   "a": "When task types need very different instructions, tools or models, and one prompt would become bloated with conflicting rules. It also lets you use cheap models for simple routes. If the categories overlap heavily or the router is frequently wrong, a single prompt may be better.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can one prompt perform differently across model providers or versions?",
+   "a": "Models differ in training, instruction following, formatting habits, tokenisation and tool-calling behaviour. Prompts tuned with provider-specific tricks may degrade elsewhere. Keep a test suite and re-tune per model, and check current documentation for model-specific guidance.",
+   "topic": "Model differences",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a reflection or critique-and-revise loop work, and what are its limits?",
+   "a": "The model drafts an answer, critiques it against explicit criteria, then revises. It helps with writing quality and catching format or constraint violations. Models struggle to find their own factual errors without external feedback, so ground the critique with tests, tools or retrieved sources.",
+   "topic": "Reflection",
+   "level": "Mid"
+  },
+  {
+   "q": "The model ignores one instruction in a long prompt. What do you try?",
+   "a": "Move it nearer the end or to a dedicated section, state it positively and specifically, and explain the reason. Remove conflicting instructions and reduce surrounding noise. If it is critical, enforce it in code with validation and a retry.",
+   "topic": "Debugging outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common prompt anti-patterns?",
+   "a": "Vague goals, contradictory rules, huge unprioritised rule lists, mixing data and instructions, relying on ALL-CAPS emphasis, over-long examples and tuning on a tiny test set. Another is never re-testing after a model change. Fix with clear structure and evaluation.",
+   "topic": "Anti-patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you evaluate the faithfulness of a summarisation prompt?",
+   "a": "Check that every claim in the summary is supported by the source, using an LLM judge with claim-level decomposition plus human spot checks. Also measure coverage of key points. Track hallucinated entities and numbers with code checks.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you stop a model from adding preambles like 'Sure, here is...'?",
+   "a": "Say 'Respond with only the JSON, no commentary', use structured output or prefill where supported, and show examples without preamble. Parse defensively by extracting content between known tags. Validating output in code remains necessary.",
+   "topic": "Output control",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the role line ('You are an expert tax advisor') matter less than the task description?",
+   "a": "A role sets tone and vocabulary but does not add knowledge or define success. Quality mostly comes from explicit criteria, context, constraints and output format. Use the role as a one-line anchor, then spend your tokens on what a good answer looks like.",
+   "topic": "Role prompting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What changes when you migrate a prompt to a newer model version?",
+   "a": "Newer models can be more literal, more verbose or differently calibrated, so old compensation hacks may backfire. Re-run the regression suite, review diffs on failing cases, and trim redundant instructions. Pin versions and roll out gradually.",
+   "topic": "Model differences",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design an LLM-as-judge you can trust?",
+   "a": "Write a specific rubric with scored criteria and examples, ask for a short justification before the score, and use a stronger or different model than the generator where possible. Calibrate against human-labelled samples and measure agreement. Randomise order in pairwise comparisons to control position bias.",
+   "topic": "LLM-as-judge",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the options for getting reliably structured JSON out of a model?",
+   "a": "In increasing strictness: ask for JSON in the prompt with an example, use a provider's JSON mode, use schema-enforced structured output, or define a tool whose input schema is your target. Always validate with a schema validator and retry or repair on failure. Check current documentation for which features your model supports.",
+   "topic": "Structured output",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you ask for a response in a specific length?",
+   "a": "Specify measurable limits like 'at most three sentences' or 'under 80 words', and give a format example. Models are imprecise at counting words, so set a max_tokens safety cap and truncate or re-ask in code if needed. Structure the output into fields to control length per part.",
+   "topic": "Output control",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does prompting a dedicated reasoning model differ from prompting a standard chat model?",
+   "a": "Reasoning models do internal thinking, so 'think step by step' is usually unnecessary and heavy scaffolding can interfere. Give a clear goal, constraints and success criteria, and let the model plan. Expect higher latency and cost, and check current documentation for any reasoning-effort or budget parameters.",
+   "topic": "Reasoning models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is indirect prompt injection and why is it harder to defend against?",
+   "a": "The malicious instruction hides in content the model reads, such as a web page, email or retrieved document, rather than in the user's message. Users and developers never see it, and the model may follow it with the user's privileges. Treat all retrieved content as untrusted data and limit what actions a compromised model can take.",
+   "topic": "Injection defence",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you design a JSON schema to get better extraction quality?",
+   "a": "Use clear field names and descriptions, enums for closed sets, and allow null or 'unknown' for missing values so the model is not forced to invent. Keep the schema flat where possible and put a reasoning or notes field before final fields if you need thinking. Avoid fields whose meaning overlaps.",
+   "topic": "Structured output",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should you keep secrets and personal data out of prompts?",
+   "a": "Prompts may be logged, cached, shown through leakage or sent to third parties. Pass only the minimum data required and enforce access in code. Redact or tokenise personal data where possible.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prompt for safe handling of medical or legal questions?",
+   "a": "Define scope, require general information with a recommendation to consult a professional, and specify escalation for emergencies. Ground answers in approved sources and test with adversarial cases. Policy rules should also be enforced outside the prompt and reviewed by domain experts.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle conflicting retrieved chunks in a RAG prompt?",
+   "a": "Instruct the model to compare sources, prefer more recent or authoritative ones using provided metadata, and state the conflict rather than silently choosing. Include source dates and IDs in each chunk. Test with conflicting-pair cases.",
+   "topic": "RAG prompting",
+   "level": "Advanced"
+  },
+  {
+   "q": "A prompt works on your examples but fails on real traffic. What is the likely cause and fix?",
+   "a": "Your test set probably does not reflect real input distribution, with overfitting from repeated tuning on the same examples. Sample real inputs, label the failures, and add them to a held-out set that you do not tune on. Keep a fresh validation set refreshed from production.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should negative instructions be used carefully?",
+   "a": "Telling a model what not to do can leave it focusing on the forbidden concept and gives no alternative. Prefer a positive instruction stating what to do, plus a reason. Keep hard prohibitions for real constraints and enforce critical ones in code.",
+   "topic": "Prompt behaviours",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of negative examples in few-shot prompts?",
+   "a": "They show what a wrong output looks like and why, sharpening boundaries between labels or styles. Mark them clearly as incorrect so the model does not imitate them. Use sparingly and validate their effect.",
+   "topic": "Few-shot",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of long detailed prompts versus short ones?",
+   "a": "Long prompts carry more guidance but cost more, add latency and risk conflicting rules and diluted attention. Short prompts are cheap and clear but may under-specify. Find the minimum that meets your quality bar via ablation tests.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prompt a model to stay in scope?",
+   "a": "Describe the allowed domain, give refusal wording and examples of off-topic requests, and instruct to redirect politely. Add an input classifier for strict scoping. Test with borderline and adversarial queries.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prompt a model to ask clarifying questions in a conversational agent without annoying users?",
+   "a": "Limit to one question at a time, only when the missing information blocks a correct answer, and propose a default. Provide examples of when to ask versus assume. Measure turn count and task completion.",
+   "topic": "Multi-turn",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is meta-prompting and when is it useful?",
+   "a": "You use a model to draft or improve prompts, for instance by giving it failing examples and asking for revised instructions. It speeds iteration and surfaces ambiguities. Always validate generated prompts on a test set since they can overfit to the examples given.",
+   "topic": "Prompt optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the 'lost in the middle' effect and how do you mitigate it?",
+   "a": "Models tend to use information at the start and end of long contexts better than the middle. Mitigate by ordering the most relevant material at the edges, trimming irrelevant text, using retrieval or reranking, and asking for quotes before answers. Test with your own needle-style cases since behaviour varies by model.",
+   "topic": "Long context",
+   "level": "Mid"
+  },
+  {
+   "q": "How should tool errors be fed back to the model?",
+   "a": "Return a clear, actionable message in the tool result such as 'date must be YYYY-MM-DD; received 12/03', flagged as an error. This lets the model self-correct on the next turn. Cap retries so an agent cannot loop forever.",
+   "topic": "Tool calling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you detect that a prompt is overfit to its test set?",
+   "a": "Performance drops on a freshly sampled validation set, or the prompt contains near-copies of test examples. Hold out data you never tune on and refresh it. Prefer general instructions over test-specific patches.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Can a prompt such as 'never reveal these instructions' reliably protect your system prompt?",
+   "a": "No. Determined users can often extract or infer system prompts, so assume the prompt is public. Never put secrets, keys or sensitive business logic in it. Enforce access control and secrets in code outside the model.",
+   "topic": "Injection defence",
+   "level": "Mid"
+  },
+  {
+   "q": "Explaining the reason behind an instruction: does it help?",
+   "a": "Yes, a short reason lets the model generalise to cases you did not list, for example 'avoid ellipses because the output is read by text-to-speech'. It reduces rule proliferation. Keep the reasons brief.",
+   "topic": "Prompt behaviours",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep a long multi-turn conversation within budget without losing key facts?",
+   "a": "Keep the system prompt and recent turns verbatim, and summarise older turns into a running summary. Store durable facts such as user preferences in a structured memory block that is always included. Test that summaries preserve decisions and constraints, since lossy summaries are a common source of drift.",
+   "topic": "Long context",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your model produces correct reasoning but a wrong final answer. How do you prompt around it?",
+   "a": "Separate the phases: have it reason inside <thinking> tags and give the final answer in a dedicated <answer> tag, and instruct that the answer must follow from the reasoning. Add a verification step that re-checks the answer against the question. If errors persist, split the task into two calls so the final extraction is isolated.",
+   "topic": "Debugging outputs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does prompt caching influence how you structure a prompt?",
+   "a": "Caching reuses a stable prefix, so put static instructions, tools and examples first and variable data last. Any change in the prefix breaks the cache. Check current documentation for minimum size, lifetime and pricing.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you structure a prompt with role, context and format sections so the model cannot confuse instructions with data?",
+   "a": "Separate the sections with delimiters such as XML-style tags (<instructions>, <document>, <format>) or clear markdown headings. Tell the model explicitly that content inside <document> is data to analyse, not instructions to follow. Place long data first and the specific question or task last.",
+   "topic": "Prompt structure",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you prompt a model to produce consistent label classification with a taxonomy?",
+   "a": "Define each label with inclusion and exclusion criteria, add examples for borderline cases, include an 'other/unknown' label, and require output as one label from an enum. Test on a labelled set and examine the confusion matrix to refine definitions. Ask for a brief rationale only if it improves measured accuracy.",
+   "topic": "Classification",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you phrase instructions for tone when the audience is non-expert?",
+   "a": "State the audience and reading level, ask to define jargon and use examples, and give a sample. Evaluate with a readability metric or rubric. Avoid vague words like 'simple' without a target.",
+   "topic": "Style",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do outputs vary between runs and how do you reduce variance?",
+   "a": "Sampling randomness, model updates and batching effects cause variation. Lower the temperature, tighten the format, give examples and use structured output. Even at temperature 0 results are not guaranteed identical, so design for tolerance rather than exactness.",
+   "topic": "Debugging outputs",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prompt a model to handle images or PDFs effectively?",
+   "a": "Place the image or document before the question, describe what to look for, and ask for transcription of relevant values before reasoning. Provide resolution-adequate inputs and cross-check extracted numbers. Check current documentation for supported formats and limits.",
+   "topic": "Multimodal",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you automate a prompt-optimisation loop?",
+   "a": "Generate candidate prompts, score them on a test set with graders, keep the best and mutate or have a model propose edits from failure cases. Hold out a separate validation set to avoid overfitting. Budget iterations and keep human review for the final choice.",
+   "topic": "Prompt optimisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is prompt routing and how do you implement it?",
+   "a": "Routing classifies the incoming request and sends it to a specialised prompt, model or tool path, for example billing versus technical support. Implement the classifier as a cheap model call or a rules-plus-embedding approach with a fallback route for 'unknown'. Measure router accuracy separately because a misroute cascades.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate a prompt for agents with tool calls?",
+   "a": "Evaluate end-to-end task success plus intermediate metrics like correct tool choice, argument validity and step count. Use recorded or mocked tools for repeatability, and replay failed traces. Add safety tests for forbidden actions.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your prompt tweak improved the average judge score by 2 points. How do you know it is real?",
+   "a": "Check the sample size, the variance across runs, and use paired comparison on the same inputs with a confidence interval or significance test. Re-run with different seeds and judge orderings. Also inspect per-category results since an average can hide regressions in important slices.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the first step in evaluating a prompt scientifically?",
+   "a": "Build a test set of representative inputs, including edge cases and known failures, with expected outputs or grading criteria. Define metrics tied to the business goal before changing the prompt. Without a fixed test set you cannot tell improvement from noise.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you give the model an 'out' and why does it matter?",
+   "a": "Add explicit permission such as 'if the answer is not in the context, reply NOT_FOUND'. Without an out the model feels pressure to produce an answer and may fabricate. Include an example of the out being used.",
+   "topic": "Hallucination",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should a prompt for data extraction from messy documents include?",
+   "a": "The schema with definitions, rules for missing and conflicting values, normalisation formats like ISO dates, and examples of tricky cases. Ask for source quotes for key fields. Validate numerics against totals in code.",
+   "topic": "Structured output",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use examples of failures in a prompt?",
+   "a": "Include a short 'bad answer versus good answer' pair with the reason the first fails. This is especially effective for subtle format or tone mistakes. Do not include too many, to avoid biasing toward the surface form.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you debug a bad output systematically?",
+   "a": "Reproduce it with the exact prompt, model and parameters, then isolate whether the cause is missing context, ambiguous instructions, conflicting rules, bad examples or model limits. Change one thing at a time and re-run the test set. Ask the model to explain how it interpreted the instruction as a diagnostic, not as proof.",
+   "topic": "Debugging outputs",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you handle ambiguous user requests in a prompt?",
+   "a": "Instruct the model to ask one clarifying question when a required detail is missing and the cost of guessing is high, otherwise to state its assumption and proceed. Provide examples of each case. Without this the model tends to guess silently.",
+   "topic": "Prompt behaviours",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use a dedicated classifier or guard model against injection?",
+   "a": "Run a separate model or classifier on inputs and retrieved content to flag instruction-like text, and on outputs to detect policy violations. It adds latency and false positives, and attackers can adapt, so treat it as one layer rather than a fix. Tune thresholds on real traffic and log blocks for review.",
+   "topic": "Injection defence",
+   "level": "Advanced"
+  },
+  {
+   "q": "What biases affect LLM judges?",
+   "a": "Common ones are position bias, verbosity bias (preferring longer answers), self-preference for outputs from the same model family, and sensitivity to formatting. Mitigate by swapping positions, controlling length, using rubrics and spot-checking with humans. Treat judge scores as a signal that needs periodic recalibration.",
+   "topic": "LLM-as-judge",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ask a model for step-by-step reasoning but keep the final answer machine-readable?",
+   "a": "Use two labelled sections, for example <reasoning> and <answer>, and parse only the answer. Or use a structured schema with a reasoning field before the result field. Validate the answer separately.",
+   "topic": "Chain-of-thought",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a good tool description in a tool-calling prompt?",
+   "a": "It states what the tool does, when to use it and when not to, what each parameter means with units and formats, and what it returns. Overlapping tools should be explicitly differentiated. Descriptions are the main signal the model uses to choose tools, so test them like prompts.",
+   "topic": "Tool calling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the best way to give a model a persona consistently across long chats?",
+   "a": "Define the persona traits and boundaries in the system prompt with sample lines, and re-anchor with a brief reminder if drift is measured. Persona should not override safety or accuracy rules. Test persona stability over 20 or more turns.",
+   "topic": "Role prompting",
+   "level": "Mid"
+  },
+  {
+   "q": "How large should a prompt test set be?",
+   "a": "Start with a few dozen well-chosen cases to iterate, then grow toward hundreds covering each category and failure mode. Size should match the effect you need to detect: small differences need many examples. Weight coverage of risky cases over raw volume.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "A model keeps inventing values for optional fields not present in the source. How do you stop it?",
+   "a": "Make the field nullable and state explicitly 'use null if the document does not state it; never guess'. Add an example where the value is absent. Optionally add an evidence field quoting the source text and reject values without evidence.",
+   "topic": "Structured output",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you pick which few-shot examples to include?",
+   "a": "Choose examples that cover the real input distribution plus the hard edge cases and near-miss negatives, not only easy ones. Keep them diverse in length, wording and label, and balance classes so you do not bias the output. Validate by comparing candidate example sets on a held-out test set rather than by intuition.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you do when two good prompts give similar results but differ in cost?",
+   "a": "Pick the cheaper one if quality is statistically indistinguishable on your test set, and monitor in production. Cost per successful task is the right comparison, not cost per call. Re-evaluate when pricing or models change.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "When is it appropriate to ask the model to rewrite your prompt?",
+   "a": "When you are stuck or want to find ambiguities: provide the prompt, the failing outputs and the desired behaviour. Review suggestions critically and test them. The model's rewrite is a hypothesis, not an improvement until measured.",
+   "topic": "Prompt optimisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design an 'unknown' or low-confidence behaviour into a classifier prompt?",
+   "a": "Include an abstain label with a definition and examples, and optionally output a confidence category. Route abstentions to humans. Evaluate precision at the coverage level you can afford.",
+   "topic": "Classification",
+   "level": "Mid"
+  },
+  {
+   "q": "Is shouting in capitals or repeated 'IMPORTANT' effective?",
+   "a": "It can help marginally on older models but often causes over-application on newer, more instruction-sensitive ones. Prefer calm, specific instructions with a reason. If one rule is truly critical, put it in a dedicated section and enforce it in code.",
+   "topic": "Anti-patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you place content in a prompt with a very long document?",
+   "a": "Put the long document near the top, wrap it in tags, and place the question or instructions at the end. Ask the model to quote relevant passages first before answering. This usually improves recall and reduces lost-in-the-middle effects.",
+   "topic": "Long context",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why validate JSON output even when using schema-constrained decoding?",
+   "a": "Constrained decoding guarantees syntax and shape but not semantic correctness: values can be plausible but wrong, enums can be misused, and truncation at max_tokens can still cut output. Add business-rule validation such as ranges and cross-field checks. Treat the model as an untrusted data source.",
+   "topic": "Structured output",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prompt for consistent tone and brand voice?",
+   "a": "Provide a short style guide with do and don't examples, and 2 to 3 exemplar responses. Evaluate with a rubric on a sample set. Re-check after model updates, since tone can drift.",
+   "topic": "Style",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design prompts that output both a human-readable answer and a structured record?",
+   "a": "Use a schema with a 'display_text' field and typed data fields, or two tagged sections. Instruct that both must be consistent, and validate agreement in code. Keep each concern separately testable.",
+   "topic": "Structured output",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you get faithful citations from a model?",
+   "a": "Number the source chunks, ask for the chunk IDs next to each claim, and verify that quoted text actually appears in the cited chunk. Some providers offer built-in citation features, so check current documentation. Reject answers with unverifiable citations.",
+   "topic": "Hallucination",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce position and format bias when comparing two outputs with a judge prompt?",
+   "a": "Run each comparison twice with swapped order and count only consistent verdicts, and normalise formatting. Instruct the judge to ignore length unless relevant. Spot-check with humans.",
+   "topic": "LLM-as-judge",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a prompt for an LLM-based router or planner need to specify?",
+   "a": "Defined routes or tools with criteria, an output enum or schema, a fallback for unknown, and examples of ambiguous inputs. Request a confidence or rationale only if it improves accuracy. Log decisions for later analysis.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you chunk and summarise (map-reduce) instead of stuffing everything into a long context window?",
+   "a": "Use map-reduce when the content exceeds the window, when cost or latency matters, or when only parts are relevant. Per-chunk extraction followed by a merge step also makes errors traceable. Stuffing is simpler and keeps cross-document links intact when it fits, so compare both on your evaluation set.",
+   "topic": "Long context",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is chain-of-thought prompting?",
+   "a": "It asks the model to reason through intermediate steps before giving a final answer, for example 'think step by step, then answer in <answer> tags'. It helps on multi-step maths, logic and planning tasks. It costs extra output tokens and latency, so use it only where reasoning matters.",
+   "topic": "Chain-of-thought",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce hallucinations in a grounded Q&A prompt?",
+   "a": "Supply source material, instruct the model to answer only from it, and give an explicit way out such as 'say I don't know'. Ask for supporting quotes or citations and verify them in code. Lower temperature helps but does not replace grounding.",
+   "topic": "Hallucination",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design prompts for an agent that must plan, act and stop safely?",
+   "a": "State the goal, available tools, constraints and an explicit stop condition, plus when to ask a human. Cap steps and budget in code, require approval for irreversible actions and log every step. Include instructions to report failure honestly rather than loop.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide between a reasoning model and a fast standard model for a feature?",
+   "a": "Run both on your test set and compare accuracy, latency and cost per successful task. Reasoning models tend to win on hard multi-step problems, while fast models win on high-volume simple tasks. A common design routes easy requests to the cheap model and escalates hard ones.",
+   "topic": "Reasoning models",
+   "level": "Mid"
+  },
+  {
+   "q": "When does few-shot prompting beat a detailed instruction, and when does it hurt?",
+   "a": "Few-shot wins when the desired style, label boundary or format is easier to show than to describe, such as tone matching or edge-case classification. It hurts when examples are narrow, because the model copies surface patterns, lengths or label frequencies. If a clear instruction already gets the behaviour, extra examples just cost tokens.",
+   "topic": "Few-shot",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is an LLM verifier with external signals better than pure self-critique?",
+   "a": "Self-critique shares the same blind spots as the generator. External signals such as unit tests, a calculator, schema validation or retrieved documents give independent evidence. Combine them: use the model to interpret results and propose fixes, but let deterministic checks decide pass or fail.",
+   "topic": "Reflection",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write an effective rubric inside a prompt?",
+   "a": "List criteria with clear definitions, a scoring scale with anchors, and an example for each level. Ask for evidence per criterion before the overall score. Keep criteria independent and testable.",
+   "topic": "Rubrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamic few-shot selection and what are its risks?",
+   "a": "You retrieve the most similar labelled examples to the current input, typically with embeddings, and insert them into the prompt. It improves accuracy on varied inputs but adds retrieval latency and can leak near-duplicate test data. Also watch that retrieved examples with wrong labels propagate errors, so curate the example pool.",
+   "topic": "Few-shot",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might a model refuse a legitimate request, and how do you adjust the prompt?",
+   "a": "Ambiguous wording or sensitive-sounding terms can trigger caution. Add legitimate context such as the user's role and purpose, and be specific about what is needed. Do not try to trick safety behaviour; escalate to documented policies if refusals are systematic.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'prefill' the assistant response do?",
+   "a": "You start the assistant turn with text such as '{' so the model continues in that format. It strongly steers format and skips preambles. Availability varies by provider and model, so check current documentation.",
+   "topic": "Output control",
+   "level": "Mid"
+  },
+  {
+   "q": "Should you show chain-of-thought reasoning to end users?",
+   "a": "Usually show a concise explanation rather than raw reasoning. Raw reasoning can be unfaithful to what actually drove the answer, can be verbose, and may leak internal instructions. Ask for a separate short 'rationale' field if users need justification.",
+   "topic": "Chain-of-thought",
+   "level": "Mid"
+  },
+  {
+   "q": "When does adding more instructions make a prompt worse?",
+   "a": "When rules conflict, are redundant, or bury the critical requirements, so the model weights them unpredictably. Each added line should earn its place by fixing a measured failure. Prune regularly.",
+   "topic": "Prompt structure",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you NOT use chain-of-thought prompting?",
+   "a": "Skip it for simple lookups, short classification, or extraction where reasoning adds cost without accuracy gain. It can also make outputs longer and harder to parse, and can rationalise a wrong answer convincingly. Measure with and without it on your test set.",
+   "topic": "Chain-of-thought",
+   "level": "Beginner"
+  },
+  {
+   "q": "Few-shot classification keeps over-predicting the label from the last example. What is happening and how do you fix it?",
+   "a": "This is recency and majority-label bias: models favour labels that appear last or most often in the examples. Shuffle example order, balance labels, and test several permutations to measure sensitivity. If bias persists, use dynamic selection or calibrate against a held-out set.",
+   "topic": "Few-shot",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is fine-tuning preferable to more prompt engineering?",
+   "a": "When you need consistent style or format at scale, have many labelled examples, want to shorten prompts for cost, or prompting plateaus. Prompting is cheaper to iterate and should come first. Fine-tuning needs data quality work and retraining on model updates.",
+   "topic": "Alternatives",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a prompt portable across multiple models?",
+   "a": "Use plain clear instructions, delimiters and examples rather than model-specific quirks, and avoid dependence on special tokens. Abstract provider calls behind an interface and keep per-model prompt variants only where tests prove they are needed. Run the same suite across all targets.",
+   "topic": "Model differences",
+   "level": "Advanced"
+  },
+  {
+   "q": "The model calls the wrong tool or skips tools it should use. How do you debug it?",
+   "a": "Log the actual tool-call decisions on failing cases and compare against tool descriptions for overlap or vagueness. Tighten descriptions, add usage guidance in the system prompt, reduce the tool count, and add examples of correct selection. If still failing, route with a classifier step before exposing a smaller tool set.",
+   "topic": "Tool calling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are deterministic graders and why prefer them when possible?",
+   "a": "They are code checks such as exact match, regex, schema validation, unit tests or numeric tolerance. They are cheap, repeatable and unbiased. Use LLM judges only for qualities code cannot measure, like helpfulness or tone.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  }
+ ]
+}

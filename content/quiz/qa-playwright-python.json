@@ -1,0 +1,115 @@
+{
+ "title": "Playwright with Python — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does Playwright's auto-waiting do before a click?",
+   "options": [
+    "Pauses a fixed two seconds before every action",
+    "Waits until the element is visible and enabled",
+    "Retries the whole test three times",
+    "Waits for the network to be idle before each click"
+   ],
+   "answer": 1,
+   "explain": "Actionability checks make Playwright wait for the element to be ready before acting, removing most manual sleeps."
+  },
+  {
+   "q": "Which pytest-playwright fixture gives each test an isolated tab to work with?",
+   "options": [
+    "page",
+    "browser_type",
+    "playwright_server",
+    "tab_pool"
+   ],
+   "answer": 0,
+   "explain": "The page fixture provides a fresh page in a new browser context for each test."
+  },
+  {
+   "q": "Which locator is the most resilient way to find a submit button?",
+   "options": [
+    "page.locator('div > div:nth-child(3) button')",
+    "page.locator('xpath=//button[3]')",
+    "page.get_by_role('button', name='Submit')",
+    "page.locator('.btn-x7f2 > span')"
+   ],
+   "answer": 2,
+   "explain": "Role-based locators mirror how users and assistive tech see the page and survive markup changes."
+  },
+  {
+   "q": "Why prefer expect(locator).to_have_text() over a plain assert on text read once?",
+   "options": [
+    "It compares text case-insensitively by default",
+    "It reads the text once but gives clearer errors",
+    "It lowercases text before comparing",
+    "It retries until the text matches or times out"
+   ],
+   "answer": 3,
+   "explain": "Web-first assertions auto-retry, avoiding flaky checks against content that updates asynchronously."
+  },
+  {
+   "q": "How do you run only the tests marked as smoke?",
+   "options": [
+    "pytest -m smoke",
+    "pytest --smoke-only",
+    "pytest --browser smoke",
+    "pytest -k !smoke"
+   ],
+   "answer": 0,
+   "explain": "Markers are selected with -m, so tests decorated with @pytest.mark.smoke run alone."
+  },
+  {
+   "q": "What is the best way to reuse a logged-in session across many tests?",
+   "options": [
+    "Log in through the UI at the start of every test",
+    "Hard-code cookies into every test file",
+    "Save storage state once and load it per context",
+    "Share one page object across all workers"
+   ],
+   "answer": 2,
+   "explain": "Storage state stores cookies and local storage so contexts start authenticated without repeating the login."
+  },
+  {
+   "q": "How do you capture a popup window opened by clicking a link?",
+   "options": [
+    "Sleep a few seconds, then read the last tab",
+    "Use page.expect_popup() around the click",
+    "Reload the page after clicking the link",
+    "Disable popups and assert the URL only"
+   ],
+   "answer": 1,
+   "explain": "expect_popup waits for the popup event triggered by the click and returns that page object."
+  },
+  {
+   "q": "Which tool records a replayable timeline of actions, snapshots and network calls for a failed run?",
+   "options": [
+    "Codegen output saved to a text file",
+    "Inspector breakpoints in a headed run",
+    "The pytest cache directory",
+    "Trace viewer using a recorded trace"
+   ],
+   "answer": 3,
+   "explain": "Tracing saves a zip that opens in Trace Viewer, which is ideal for diagnosing CI-only failures."
+  },
+  {
+   "q": "What does sharding do when running a large Playwright suite on CI?",
+   "options": [
+    "Splits tests into parts run on separate machines",
+    "Runs each test on several browsers at the same time",
+    "Splits one test into steps that run concurrently",
+    "Disables context isolation to save memory"
+   ],
+   "answer": 0,
+   "explain": "Sharding divides the test set so each machine runs a portion in parallel, shortening total time."
+  },
+  {
+   "q": "Why can several xdist workers safely use the page fixture at once?",
+   "options": [
+    "All workers share one browser context with locks",
+    "Each test gets its own isolated browser context",
+    "Playwright serialises every click globally",
+    "Playwright queues page actions from all workers"
+   ],
+   "answer": 1,
+   "explain": "Per-test contexts keep cookies, storage and state isolated so parallel processes do not interfere."
+  }
+ ]
+}

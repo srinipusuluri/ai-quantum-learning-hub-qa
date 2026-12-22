@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Data Cloud Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is Salesforce Data Cloud in one paragraph for a non-technical stakeholder?",
+   "a": "Data Cloud is a platform that ingests data from many sources, harmonizes it into a common model, unifies it into customer profiles, and makes it available for segmentation, analytics, automation and AI. It sits alongside CRM rather than replacing it. Feature names and packaging change, so check current Salesforce documentation.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data stream in Data Cloud?",
+   "a": "A data stream is the configured ingestion of a dataset from a source, such as a CRM object, an S3 file, or an API feed. It defines the source, schema, refresh mode and frequency. Each stream lands data into a data lake object.",
+   "topic": "Data streams",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between full refresh and incremental upserts for a data stream?",
+   "a": "Full refresh replaces the dataset contents each time and suits small reference data. Upsert loads only new and changed rows using the primary key, which is more efficient for large tables. Choose based on volume, source ability to expose changes, and whether deletes must be reflected.",
+   "topic": "Data streams",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are deletions from the source handled in Data Cloud?",
+   "a": "Upsert streams don't automatically remove rows deleted at the source, so deletes need a separate mechanism such as delete files, deletion API calls or a full refresh. Plan this early so stale records don't feed segments. Check current Salesforce documentation for supported delete options.",
+   "topic": "Data streams",
+   "level": "Mid"
+  },
+  {
+   "q": "Name common ingestion options into Data Cloud.",
+   "a": "Salesforce CRM connector, Marketing Cloud, B2C Commerce, cloud storage such as Amazon S3, the Ingestion API, the Web and Mobile SDK, and MuleSoft or other connectors. Zero-copy federation to warehouses is also available. Check current Salesforce documentation for the list of connectors.",
+   "topic": "Connectors",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use the Ingestion API's streaming versus bulk mode?",
+   "a": "Streaming handles small, frequent records near real time, such as events from an application. Bulk handles large files loaded in scheduled jobs. Choose by latency need and volume, and check current documentation for payload limits.",
+   "topic": "Connectors",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Web and Mobile SDK feed Data Cloud, and what privacy issue must be handled?",
+   "a": "It collects behavioral events such as page views and purchases from sites and apps and sends them to Data Cloud. You must capture and honor consent, and anonymous IDs need to be linked to known profiles when users identify themselves. Work with the privacy team on consent banners.",
+   "topic": "Connectors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a DLO and a DMO?",
+   "a": "A data lake object stores ingested data in the source's shape. A data model object is part of the canonical model that data is mapped to for unification and use. Mapping connects fields from DLOs to DMOs.",
+   "topic": "DLO and DMO",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why map to the standard data model rather than create everything as custom DMOs?",
+   "a": "Standard DMOs, such as Individual, Contact Point and Sales Order, work with built-in identity resolution, segmentation, and Salesforce features, and keep consistency across sources. Custom DMOs are for concepts not covered. Overusing custom objects makes unification and reuse harder.",
+   "topic": "DLO and DMO",
+   "level": "Mid"
+  },
+  {
+   "q": "A source has a nested JSON order with line items and addresses. How do you model it in Data Cloud?",
+   "a": "Flatten into separate datasets, such as order header, order lines and address, as distinct DLOs with keys linking them. Map them to related DMOs like Sales Order and Sales Order Product, and addresses to Contact Point Address. Define relationships and primary keys explicitly.",
+   "topic": "DLO and DMO",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens if source fields don't match any standard DMO field?",
+   "a": "You can add custom fields to a DMO or create a custom DMO and map to it. Make sure the data type and key are right. Document the mapping.",
+   "topic": "DLO and DMO",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data model object category such as Profile, Engagement and Other, and why does it matter?",
+   "a": "A DMO's category affects how it behaves, such as Profile for entities, Engagement for time-stamped events with an event time field. Choosing the right category ensures proper behaviour in segmentation and insights. It's set when the DMO is created and is hard to change.",
+   "topic": "Data model",
+   "level": "Mid"
+  },
+  {
+   "q": "What are primary keys and relationships in a DMO and why does key design matter?",
+   "a": "Primary keys uniquely identify rows, and relationships link DMOs for joins in segments and insights. Bad keys cause duplicates or failed upserts. Prefer stable source keys.",
+   "topic": "Data model",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design keys when two source systems use overlapping customer IDs?",
+   "a": "Prefix or namespace the source ID with the system name to form a unique key, or use a composite key. Keep the original ID as an attribute. This avoids collisions while letting identity resolution link records across sources.",
+   "topic": "Data model",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does identity resolution do?",
+   "a": "It matches records from different sources that refer to the same person or account and links them into unified profiles. It uses match rules and reconciliation rules. The result is a unified individual used for segments and activation.",
+   "topic": "Identity resolution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between match rules and reconciliation rules?",
+   "a": "Match rules decide which records represent the same entity, for example by exact email or fuzzy name plus address. Reconciliation rules decide which value wins on the unified profile when sources conflict, such as most recent or source priority. Both need tuning.",
+   "topic": "Identity resolution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are fuzzy versus exact matching, and when should you use fuzzy?",
+   "a": "Exact needs equal values, and fuzzy tolerates variations such as nicknames or typos. Use fuzzy cautiously on names combined with other attributes since it raises false matches. Review samples after tuning.",
+   "topic": "Identity resolution",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate and tune identity resolution quality in practice?",
+   "a": "Review match statistics such as consolidation rate and sampled unified profiles, look for unusually large clusters, and test with known test customers. Adjust rules or add exclusions like shared emails. Repeat as new sources arrive, and check current documentation for analysis tools.",
+   "topic": "Identity resolution",
+   "level": "Advanced"
+  },
+  {
+   "q": "A shared family email is merging unrelated individuals. How do you fix it?",
+   "a": "Tighten rules by combining email with name or address, or add exclusion for known generic or shared values. Reprocess and check cluster sizes. Document the decision with business owners.",
+   "topic": "Identity resolution",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are common match keys for B2C and B2B?",
+   "a": "B2C uses email, phone, name with address, and loyalty IDs. B2B uses account IDs, domain or company name with address, and contact email. Prefer high-quality deterministic keys first.",
+   "topic": "Identity resolution",
+   "level": "Mid"
+  },
+  {
+   "q": "How do rulesets change affect existing unified profiles?",
+   "a": "Changes re-run resolution, possibly splitting or merging profiles and changing unified IDs, which affects downstream segments. Test in a sandbox and plan communication. Check current documentation on versioning of rulesets.",
+   "topic": "Identity resolution",
+   "level": "Advanced"
+  },
+  {
+   "q": "What objects does unification produce and how do you use them?",
+   "a": "It produces unified individual and link objects that connect source profiles to the unified profile, along with unified contact points. You use them in segments, insights and activation as the basis for a single customer view. Use the link tables to trace sources.",
+   "topic": "Unification",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a calculated insight?",
+   "a": "A calculated insight is a defined metric computed with SQL on DMO data, such as lifetime value or total purchases in 90 days. Results are stored and refreshed on a schedule. They can then be used in segments and activations.",
+   "topic": "Calculated insights",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use a calculated insight rather than a segment filter?",
+   "a": "Use one when you need an aggregate such as a sum, count, or average over related data, reused in many segments. Simple attribute filters belong in the segment. Insights also support measures and dimensions for analytics.",
+   "topic": "Calculated insights",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a customer lifetime value insight that is performant across hundreds of millions of orders?",
+   "a": "Define the SQL with the right grain, join Sales Order DMOs to the unified individual, filter by time windows, and aggregate by individual. Avoid unnecessary joins and wide selects, and schedule at an appropriate interval. Monitor run time and credit usage; check current documentation.",
+   "topic": "Calculated insights",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a calculated insight and a streaming insight?",
+   "a": "Calculated insights run on a schedule over batch data, and streaming insights compute metrics over a rolling window from real-time events. Use streaming for time-sensitive triggers. Check current documentation for availability.",
+   "topic": "Calculated insights",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a segment in Data Cloud?",
+   "a": "A segment is a dynamic group of individuals defined by filters on attributes, related data and insights. It is refreshed on a schedule or manually. Segments can be activated to downstream channels.",
+   "topic": "Segments",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the segment publish types and how do you choose a refresh schedule?",
+   "a": "Segments can be standard or rapid-publish with different refresh frequencies. Choose based on how time-sensitive the marketing or service use case is, and cost. Check current documentation for supported intervals.",
+   "topic": "Segments",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a segment count differ from expectations?",
+   "a": "Possible reasons include unmatched identity, stale ingestion, wrong join paths, filter logic using AND versus OR, or consent exclusions. Check the segment's filters, data freshness and unified profile coverage. Compare against a known sample.",
+   "topic": "Segments",
+   "level": "Mid"
+  },
+  {
+   "q": "A segment on purchases in the last 30 days is slow and costly. How do you optimise it?",
+   "a": "Precompute purchase aggregates in a calculated insight and filter on that, rather than scanning raw orders. Narrow containers, reduce nested filters and use the right refresh. Monitor processing metrics.",
+   "topic": "Segments",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are waterfall segments?",
+   "a": "They prioritize audience membership across multiple segments so an individual only appears in the first they qualify for, for a given activation. Useful to avoid over-messaging. Check current documentation for availability.",
+   "topic": "Segments",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an activation target?",
+   "a": "It is the destination where a segment is sent, such as Marketing Cloud, an ad platform, cloud storage or other systems. An activation maps the segment to the target and selects attributes and contact points. Activations run on the segment's schedule.",
+   "topic": "Activation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do you need to configure when activating a segment to an ad platform?",
+   "a": "Create the activation target and authenticate, choose the contact points such as email or phone to send, and select attributes. Ensure consent and hashing requirements are met. Check partner-specific documentation.",
+   "topic": "Activation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are data actions and how do they differ from segment activations?",
+   "a": "Data actions trigger on events or insights, sending to targets like webhooks, platform events or Marketing Cloud for real-time use. Segment activation sends audiences in batches. Use data actions for event-driven reactions.",
+   "topic": "Activation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data space?",
+   "a": "A data space is a logical partition for data and metadata to separate brands, regions or business units within one Data Cloud org. It controls which data and objects users see. Check current Salesforce documentation for licensing.",
+   "topic": "Data spaces",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you create separate data spaces?",
+   "a": "When different brands, regions or regulatory regimes need separated data, segments and access. Not for minor team differences. Plan permissions and sharing of objects into spaces.",
+   "topic": "Data spaces",
+   "level": "Mid"
+  },
+  {
+   "q": "Design the data spaces approach for a global company with EU and US customers under different privacy regimes.",
+   "a": "Separate data spaces by region or brand where residency or policy requires it, with region-specific consent and access rules. Share only common reference data if allowed. Review with legal and consider data residency options per current documentation.",
+   "topic": "Data spaces",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is zero-copy federation?",
+   "a": "It lets Data Cloud query data in external platforms such as Snowflake, BigQuery or Databricks without copying. Data stays at source while appearing as external objects. Check current documentation for supported platforms and features.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are trade-offs of query federation versus ingesting data?",
+   "a": "Federation avoids duplication and keeps data fresh, but depends on source performance and availability and may have feature limits. Ingestion gives speed and full platform capability but costs storage and processing. Choose per dataset by size and use case.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer has 5 TB of order history in Snowflake. How do you decide how to use it in Data Cloud?",
+   "a": "Federate or share the data for large history used occasionally, and ingest or materialize derived summaries for real-time segments and agent grounding. Measure query latency and cost. Revisit as usage patterns emerge.",
+   "topic": "Federation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data sharing in the opposite direction, from Data Cloud to a warehouse?",
+   "a": "Data Cloud can share data out to platforms such as Snowflake or BigQuery so analysts use it there without ETL. This supports BI and ML. Check current documentation for supported targets.",
+   "topic": "Federation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of consent in Data Cloud?",
+   "a": "Consent records capture what individuals permitted, such as marketing emails, and must be ingested and respected in segments and activations. Use consent DMOs and filters. Legal and privacy review should define it.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you implement a right-to-be-forgotten request in Data Cloud?",
+   "a": "Use the supported deletion or consent APIs to remove the individual's data from the unified profile and source DLOs, and delete in source systems too. Verify downstream activated destinations are updated. Check current documentation on processing time.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What data classification and access controls exist in Data Cloud?",
+   "a": "You can tag fields with data classifications and use permission sets, data space access and policies to limit usage. Combine with Trust Layer and masking for AI use. Check current documentation for policy features.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a governance model for Data Cloud across marketing, service and analytics teams?",
+   "a": "Define data owners per domain, a request process for new streams, naming and mapping standards, and role-based permissions. Add change control for identity rules and insights, and monitoring of quality and credit use. Review regularly.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data lineage and why does it matter in Data Cloud?",
+   "a": "Lineage shows how data flows from source through DLO and DMO to segments and activations. It helps with debugging, impact analysis and audits. Document it even where tooling is limited.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What data quality problems commonly break Data Cloud use cases?",
+   "a": "Missing or inconsistent keys, duplicate records, bad date formats, inconsistent country or phone formats, and stale feeds. Fix at source or with transforms before mapping. Add monitoring.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you transform data during ingestion?",
+   "a": "You can use formula fields on data streams and batch or streaming data transforms to clean and reshape data. Do light normalization such as email lowercase and trimming. Check current documentation for transform features.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "Phone numbers arrive in five formats and identity resolution is missing matches. What do you do?",
+   "a": "Normalize numbers to E.164 through a formula or transform before mapping, and use the normalized field in the match rule. Reprocess and compare match rates. Fix at source if possible.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Data Cloud help Agentforce?",
+   "a": "It provides unified customer context and a retrieval layer so agents ground responses in relevant data. Retrievers and search indexes expose unstructured and structured data to prompts. Check current documentation for supported grounding setup.",
+   "topic": "Agentforce",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt grounding with Data Cloud data?",
+   "a": "Prompt templates can merge fields or retrieve results from Data Cloud so the model uses real customer data rather than guessing. Retrieval returns relevant chunks or records. Apply masking and access rules.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "What are retrievers, and what is the difference between structured and unstructured grounding?",
+   "a": "A retriever fetches relevant content from a search index, such as chunks from knowledge articles, or from structured DMO data. Unstructured grounding uses vector or hybrid search over documents, and structured uses records and fields. Choose by question type.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "An agent gives outdated answers despite updated knowledge documents. How do you diagnose in Data Cloud?",
+   "a": "Check ingestion schedule and last successful refresh, whether the search index was rebuilt, and whether retriever filters exclude new content. Test retrieval results directly. Fix the pipeline timing.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate retrieval quality for an agent grounded on Data Cloud?",
+   "a": "Build a test set of real questions with expected sources, review whether the retriever returns the right chunks, and tune chunking, filters and index fields. Track failures over time. Check current Salesforce tools for testing.",
+   "topic": "Agentforce",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you prevent an agent from exposing data a user shouldn't see when using Data Cloud grounding?",
+   "a": "Apply access controls on data spaces and objects, filter retrieval by user context where supported, and use masking and Trust Layer features. Test with low-privilege users. Check current documentation on permission enforcement.",
+   "topic": "Agentforce",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a search index in Data Cloud and what affects its quality?",
+   "a": "It indexes unstructured content split into chunks for semantic and keyword search. Quality depends on source cleanliness, chunking strategy, metadata and refresh. Check current documentation.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your chunking splits tables from PDFs badly and answers are wrong. What do you try?",
+   "a": "Review chunking options, preprocess documents to convert tables to text, add metadata, and test retrieval on sample questions. Consider structured sources for tabular facts. Iterate with evaluations.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is Data Cloud usage typically measured and what drives cost?",
+   "a": "It is consumption-based using credits tied to activities such as ingestion, processing, queries and activations. Check current Salesforce documentation and your contract for credit definitions and rates. Don't quote numbers from memory.",
+   "topic": "Consumption",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer's credit usage doubled. How do you investigate and control it?",
+   "a": "Use consumption reports to see which activity grew, such as streams, transforms, insights or segment refreshes. Reduce frequencies, remove unused streams and insights, and replace heavy full refreshes with upserts. Set alerts.",
+   "topic": "Consumption",
+   "level": "Advanced"
+  },
+  {
+   "q": "What design choices reduce credit consumption?",
+   "a": "Ingest only needed fields and objects, use incremental loads, schedule insights and segments no more often than required, and avoid duplicated pipelines. Review unused assets regularly. Verify against current pricing.",
+   "topic": "Consumption",
+   "level": "Mid"
+  },
+  {
+   "q": "What affects segment and insight performance?",
+   "a": "Data volume, join complexity, number of related objects, filter structure and refresh schedule. Pre-aggregate with insights and simplify filters. Test with production-scale data.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do batch and streaming data transforms differ?",
+   "a": "Batch transforms process data on a schedule and handle large reshaping, and streaming transforms process near real time with limited operations. Choose by latency and complexity. Check current documentation.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the phases of a typical Data Cloud implementation?",
+   "a": "Discovery of use cases and data, data model and mapping design, ingestion setup, identity resolution, insights and segments, activation, and governance with testing. Start with one use case. Iterate.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prioritize use cases for a first Data Cloud release?",
+   "a": "Choose a use case with clear business value, available quality data, few sources and measurable outcome, such as abandoned-cart segments. Avoid trying to unify everything first. Prove value, then expand.",
+   "topic": "Implementation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What questions would you ask in discovery for Data Cloud?",
+   "a": "Which decisions or experiences need data, what sources and keys exist, data volumes and freshness, consent and privacy constraints, and success metrics. Also existing marketing and analytics tools. Identify owners.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "A customer wants a real-time 360 view in a service console fed from five systems. Walk through your architecture.",
+   "a": "Ingest via streaming where needed, map to the standard model, resolve identity, and surface unified data via the console component or APIs. Decide which data stays federated and what needs low-latency. Define fallback behaviour and monitor freshness.",
+   "topic": "Implementation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test a Data Cloud implementation?",
+   "a": "Validate mappings with sample records, check row counts and keys, review identity resolution samples, verify segment counts against source queries, and test activations in a sandbox target. Use UAT with business users.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "What environment strategy applies to Data Cloud?",
+   "a": "Use sandbox where available for configuration and test, with metadata deployed through packaging or change processes. Data volumes in sandbox may differ. Check current documentation for sandbox support.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage Data Cloud metadata changes like DMOs and streams across environments?",
+   "a": "Use data kits and packaging to promote configuration where supported, with source control and a release process. Test mappings after deployment. Check current Salesforce documentation for supported metadata.",
+   "topic": "Implementation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can developers query Data Cloud data?",
+   "a": "Via Data Cloud SQL through the Query API or Connect API, Data Cloud queries in tools, and analytics using Tableau. Use ANSI-like SQL on DMOs and DLOs. Check current documentation for syntax and limits.",
+   "topic": "Query",
+   "level": "Mid"
+  },
+  {
+   "q": "What does an unified individual ID give you?",
+   "a": "A single stable identifier for a resolved person across sources so you can join their data. It lets segments and insights work per person. It may change if rules change.",
+   "topic": "Query",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Salesforce CRM connector bring data into Data Cloud?",
+   "a": "You select objects and fields to create data streams from CRM, with refresh schedules and mapped DMOs. Data is a copy and may lag. Keep field selection minimal.",
+   "topic": "CRM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can Data Cloud data be used back in Salesforce CRM?",
+   "a": "Through related lists, copy fields, data graphs, flows triggered by data actions, and page components. Choose by latency and need. Check current documentation for available features.",
+   "topic": "CRM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide whether a calculation lives in a CRM formula field or a Data Cloud insight?",
+   "a": "Use CRM formulas for simple, single-record calculations needing real-time display. Use insights for cross-source, aggregated metrics over large history. Consider where consumers need the value and refresh requirements.",
+   "topic": "CRM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a data graph?",
+   "a": "A data graph precomputes related data into a JSON-like structure for fast retrieval, such as an individual with orders and cases. It supports real-time lookups for personalization and agents. Check current documentation for refresh behaviour.",
+   "topic": "Data graphs",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would a data graph be better than querying DMOs directly?",
+   "a": "When low-latency access to a denormalized entity view is needed, such as in real-time personalisation or agent actions. Querying DMOs suits ad hoc analysis. Weigh freshness and storage cost.",
+   "topic": "Data graphs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Data Cloud relate to Marketing Cloud?",
+   "a": "Data Cloud provides unified profiles and segments, and Marketing Cloud uses them for journeys and messaging through activation. They are separate products. Check current documentation for integration options.",
+   "topic": "Marketing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a typical marketing use case for Data Cloud?",
+   "a": "Build a segment of customers who abandoned a cart and activate it to email and ads. The unified profile ensures accurate targeting and suppression. Consent is respected.",
+   "topic": "Marketing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a service use case for Data Cloud?",
+   "a": "An agent or service rep sees a unified profile with orders, interactions and sentiment, and the AI uses it to personalise answers. Insights flag churn risk. It reduces handle time.",
+   "topic": "Service",
+   "level": "Beginner"
+  },
+  {
+   "q": "Two sources hold different email addresses for the same person. Which wins in the unified profile?",
+   "a": "Reconciliation rules decide, such as most recent, source priority or frequency. Define with the business which source is most trusted. Keep alternates as contact points.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "The business reports profile counts dropped overnight after an ingestion change. What do you check?",
+   "a": "Check whether a key mapping changed, causing over-merging, or whether a stream failed or was set to full refresh incorrectly. Compare ruleset versions and record counts, and review logs. Roll back the change if needed.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "Marketing wants email segments excluding unsubscribed users. How do you implement?",
+   "a": "Ingest consent or opt-out data into the consent DMOs, link it to unified individuals, and add an exclusion filter in the segment. Verify with a test contact. Also enforce at activation.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "A retailer has online, store and call-center data and wants a single customer view with privacy compliance. Outline your approach.",
+   "a": "Ingest each channel with consistent keys, map to standard DMOs, run identity resolution with deterministic rules first, and manage consent as a core object. Use data spaces if regions differ and governance for access. Phase delivery by use case.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "Source data arrives hourly but the segment needs updates within minutes. Options?",
+   "a": "Use streaming ingestion and rapid segment publishing where supported, or data actions on events. Evaluate cost and complexity. Check current documentation for latency guarantees.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for a customer with 50 million profiles and frequent segment refreshes within a credit budget?",
+   "a": "Pre-aggregate in insights, limit segment count and refresh frequency, use incremental ingestion and prune unused data. Monitor consumption and tune. Review contract capacity.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "A segment includes people who should not be contacted by phone. What do you check?",
+   "a": "Check consent data flows, the contact point type used in activation, and exclusion filters. Confirm timing of consent updates. Audit the activation output.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure access to Data Cloud?",
+   "a": "Use permission sets and roles for Data Cloud features, data space access, and restrict who can create streams, insights and activations. Use audit logs. Check current documentation for permission names.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the privacy risks of unifying data and how do you mitigate them?",
+   "a": "Unification can expose data to users who only had access to one source, and enable overuse of data beyond consent. Mitigate with purpose-based consent, data spaces, field-level controls and review. Document lawful basis.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can Data Cloud support predictive models?",
+   "a": "It can host unified features for models, integrate with Einstein or external ML such as via federation and model builder options, and activate predictions as fields. Check current documentation for available tooling.",
+   "topic": "AI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Einstein Trust Layer's relevance to Data Cloud grounding?",
+   "a": "It masks sensitive data and applies protections such as zero data retention agreements with model providers when prompts are built with grounded data. It helps limit exposure. Check current documentation for specifics.",
+   "topic": "AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor Data Cloud pipelines?",
+   "a": "Review data stream refresh history, error counts, row counts and processing times, plus identity resolution and segment run status. Set alerts where available and run recurring checks. Build runbooks.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you check when a data stream shows errors?",
+   "a": "Check connection credentials, schema changes at source, bad rows and type mismatches, and mapping errors. Review the refresh history for error messages. Fix and rerun.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when a source schema changes?",
+   "a": "New or renamed fields don't map automatically, and type changes can fail ingestion. Update the stream schema and mappings and test. Use change communication with source owners.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a Data Cloud consultant or architect typically do?",
+   "a": "They gather requirements, design the data model and identity strategy, configure ingestion and insights, and plan governance and activation. They partner with marketing, data and security teams. They also advise on cost.",
+   "topic": "Roles",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain Data Cloud to a skeptical CIO worried about another data silo?",
+   "a": "Explain that it harmonizes and activates data and can federate rather than copy, so it complements the warehouse. Show the targeted use cases and governance. Be honest about overlap and costs.",
+   "topic": "Roles",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you position Data Cloud versus a customer's existing CDP or data warehouse?",
+   "a": "Assess overlap: if the customer has a mature CDP, Data Cloud may add value through native Salesforce integration and Agentforce grounding. Warehouse-centric firms may prefer federation. Base the recommendation on use cases, skills and total cost.",
+   "topic": "Roles",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a customer data platform and how does Data Cloud fit?",
+   "a": "A CDP unifies customer data from many sources to create profiles used for marketing and experiences. Data Cloud provides that capability natively with Salesforce data and more. It goes beyond with real-time and AI use.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Data Cloud and a CRM database?",
+   "a": "CRM stores transactional records for business processes, while Data Cloud ingests multi-source data at scale for unification and activation. They complement each other. Data flows between them.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are engagement DMOs and why do they need an event time field?",
+   "a": "They hold time-stamped events like clicks or purchases, and the event time lets Data Cloud order and filter by time windows. Missing or wrong timestamps break time-based segments. Ensure time zone consistency.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a contact point in Data Cloud?",
+   "a": "A contact point is a way to reach an individual, such as an email address, phone number or postal address. Activations send to contact points. They have their own DMOs and consent.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  }
+ ]
+}

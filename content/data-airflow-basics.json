@@ -1,0 +1,606 @@
+{
+ "title": "Apache Airflow Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is Apache Airflow?",
+   "a": "An open-source platform for authoring, scheduling and monitoring workflows as code, written in Python. It orchestrates tasks rather than processing data itself.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a DAG?",
+   "a": "A Directed Acyclic Graph is a collection of tasks with defined dependencies and no cycles, representing a workflow. It defines the schedule and structure, not what the tasks do.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main components of Airflow?",
+   "a": "The scheduler, webserver (API server in recent versions), metadata database, executor and workers, plus the DAG files folder and a triggerer for deferrable tasks. Check current documentation for version-specific components.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the metadata database used for?",
+   "a": "It stores DAG runs, task instance states, connections, variables, XCom and other configuration and history. PostgreSQL or MySQL is recommended for production rather than SQLite.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Airflow scheduler do?",
+   "a": "It parses DAG files, creates DAG runs based on schedules, and queues task instances whose dependencies are met. It hands tasks to the executor.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an operator?",
+   "a": "A template that defines a unit of work, such as `BashOperator`, `PythonOperator` or `SQLExecuteQueryOperator`. Instantiating an operator in a DAG creates a task.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a task and a task instance?",
+   "a": "A task is a node defined in the DAG, while a task instance is a specific run of that task for a particular DAG run and logical date. Task instances have states like `running` or `success`.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common task states?",
+   "a": "`queued`, `running`, `success`, `failed`, `skipped`, `up_for_retry`, `upstream_failed` and `up_for_reschedule`, among others. The UI colors tasks by state.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set task dependencies?",
+   "a": "Use the bitshift operators, for example `task_a >> task_b`, or `set_downstream`/`set_upstream`. Lists and `chain()` express fan-out and fan-in.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a BashOperator?",
+   "a": "It runs a bash command or script as a task. The command can be templated with Jinja.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a PythonOperator?",
+   "a": "It executes a Python callable, passing arguments through `op_args` and `op_kwargs`. The TaskFlow `@task` decorator is the modern alternative.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you define a DAG schedule?",
+   "a": "Set the `schedule` argument (named `schedule_interval` in older versions) to a cron expression, a preset like `@daily`, a timedelta or a dataset or timetable. Use `None` for manual triggering.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is start_date?",
+   "a": "The date from which the DAG may begin scheduling runs. The first run occurs after the first schedule interval following `start_date` completes.",
+   "topic": "Scheduling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the logical date (formerly execution_date)?",
+   "a": "It marks the start of the data interval a run covers, not when it actually runs. A daily run for the 1st typically executes just after the 1st ends.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What does catchup do?",
+   "a": "When `catchup=True`, the scheduler creates runs for every missed interval since `start_date`. Setting it to `False` runs only the latest interval.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Airflow's data interval variables?",
+   "a": "Values like `data_interval_start` and `data_interval_end` describe the time range the run processes. Use them in templates for incremental loads.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is XCom?",
+   "a": "Cross-communication lets tasks exchange small amounts of data stored in the metadata database. Return values from `@task` functions are pushed automatically.",
+   "topic": "XCom",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is XCom suitable for large data?",
+   "a": "No, it is meant for small metadata such as IDs or file paths. Large data should go to external storage like S3, with only the reference passed via XCom.",
+   "topic": "XCom",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sensor?",
+   "a": "A special operator that waits for a condition, such as a file landing or an external task finishing, before succeeding. Examples are `FileSensor` and `S3KeySensor`.",
+   "topic": "Sensors",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are sensor modes?",
+   "a": "`poke` holds a worker slot while sleeping between checks, while `reschedule` releases the slot between checks. Deferrable sensors free resources more efficiently using the triggerer.",
+   "topic": "Sensors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an executor?",
+   "a": "The component that determines how and where task instances run. Examples include `LocalExecutor`, `CeleryExecutor` and `KubernetesExecutor`.",
+   "topic": "Executors",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use LocalExecutor versus CeleryExecutor?",
+   "a": "`LocalExecutor` runs tasks as processes on the scheduler machine and suits small setups, while `CeleryExecutor` distributes tasks to a pool of workers via a message broker. Check current documentation for newer executor options.",
+   "topic": "Executors",
+   "level": "Mid"
+  },
+  {
+   "q": "What does KubernetesExecutor do?",
+   "a": "It launches each task in its own Kubernetes pod, providing isolation and per-task resources. It scales to zero when idle.",
+   "topic": "Executors",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Airflow connection?",
+   "a": "A stored set of credentials and settings, such as host, login and schema, used to reach external systems. Hooks and operators reference them by `conn_id`.",
+   "topic": "Connections",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Airflow variables?",
+   "a": "Key-value pairs stored in Airflow, accessed with `Variable.get()` or templates like `{{ var.value.my_var }}`. They are for configuration, not frequently changing data.",
+   "topic": "Connections",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a hook?",
+   "a": "A hook is an interface to an external system that handles connection logic, such as `PostgresHook` or `S3Hook`. Operators use hooks internally.",
+   "topic": "Connections",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the TaskFlow API?",
+   "a": "A decorator-based way to write DAGs using `@dag` and `@task` so plain Python functions become tasks and data passing via XCom is implicit. It reduces boilerplate.",
+   "topic": "TaskFlow",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you configure retries?",
+   "a": "Set `retries` and `retry_delay` in `default_args` or on a task, optionally with `retry_exponential_backoff`. Failed tasks go to `up_for_retry` until attempts run out.",
+   "topic": "Retries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is default_args?",
+   "a": "A dictionary of arguments applied to all tasks in a DAG, such as `owner`, `retries` and `retry_delay`. A task's own arguments override it.",
+   "topic": "Retries",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do DAG files get into Airflow?",
+   "a": "They are placed in the `dags_folder` via a shared volume, git-sync sidecar, bundles or by baking them into images. The scheduler scans the folder periodically.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Airflow CLI used for?",
+   "a": "Commands like `airflow dags list`, `airflow dags trigger`, `airflow tasks test` and `airflow db migrate` let you manage and test workflows. Check current documentation for command names in your version.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where can you see task logs?",
+   "a": "In the UI by opening a task instance's Logs tab, or on the filesystem or remote storage such as S3 if remote logging is configured. Logs are essential for debugging failures.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What UI views does Airflow offer for a DAG?",
+   "a": "Grid, Graph, Calendar, Gantt and Code views, among others, for run history, dependencies, duration and source. Names vary slightly by version.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should DAG files avoid heavy top-level code?",
+   "a": "The scheduler parses DAG files repeatedly, so slow imports, API calls or database queries at module level degrade scheduler performance. Move work inside tasks.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean for a task to be idempotent?",
+   "a": "Running it multiple times with the same inputs produces the same result without side effects like duplicates. This makes retries and reruns safe.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test a single task from the CLI?",
+   "a": "Run `airflow tasks test <dag_id> <task_id> <date>`, which executes it without recording state in the database. It is useful for quick debugging.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "Why avoid using datetime.now() for logic in tasks?",
+   "a": "It makes runs non-reproducible and breaks backfills. Use the run's logical date or data interval via templates instead.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a manual trigger and can you pass parameters?",
+   "a": "You can trigger a DAG from the UI, CLI or API and provide a `conf` JSON accessible through `dag_run.conf` or `params`. Define `params` with defaults for validation.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of tags on a DAG?",
+   "a": "Tags are labels used to group and filter DAGs in the UI. They have no effect on execution.",
+   "topic": "Scheduling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between schedule and timetable?",
+   "a": "A schedule can be a cron string or timedelta, while a timetable is a custom Python class that defines run times and data intervals for irregular patterns. Use timetables for rules cron can't express.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are datasets (assets) and data-aware scheduling?",
+   "a": "DAGs can declare outputs as datasets and other DAGs can schedule on those datasets, running when producers update them. In newer versions this concept is renamed assets, so check current documentation.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What do max_active_runs and max_active_tasks control?",
+   "a": "`max_active_runs` limits concurrent DAG runs for a DAG, and `max_active_tasks` limits running task instances across its runs. They help protect downstream systems.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are pools?",
+   "a": "Pools limit concurrency of tasks by assigning them slots, for example to cap connections to a database. Tasks reference a pool with `pool=` and optional `pool_slots`.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is priority_weight?",
+   "a": "It determines the order in which queued tasks are executed when slots are scarce, with higher values first. `weight_rule` controls how weights propagate along dependencies.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "What are trigger rules?",
+   "a": "They define when a task runs based on upstream states, such as `all_success` (default), `one_failed`, `all_done` or `none_failed_min_one_success`. They are useful for cleanup and join tasks after branches.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "How does BranchPythonOperator work?",
+   "a": "It runs a callable that returns the `task_id` (or list) of the downstream path to follow, and other paths are skipped. A joined task after the branch typically needs a suitable trigger rule.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamic task mapping?",
+   "a": "Using `.expand()` creates a variable number of parallel task instances at runtime from an input list, such as `process.expand(file=files)`. `partial()` supplies constant arguments.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are task groups?",
+   "a": "`TaskGroup` visually and logically groups related tasks in the UI without affecting scheduling semantics, replacing SubDAGs. Groups can be nested.",
+   "topic": "Tasks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are SubDAGs discouraged?",
+   "a": "They were prone to deadlocks and concurrency problems and are deprecated or removed in recent versions. Use task groups or dynamic mapping instead.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the PythonVirtualenvOperator and ExternalPythonOperator?",
+   "a": "They run a Python callable in an isolated virtualenv or a pre-existing Python environment to avoid dependency conflicts. The external variant reuses an existing interpreter and is faster.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the DockerOperator or KubernetesPodOperator used for?",
+   "a": "They run a task inside a container image, isolating dependencies and allowing any language. `KubernetesPodOperator` launches the container as a pod on a cluster.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Jinja templating work in Airflow?",
+   "a": "Fields listed in an operator's `template_fields` are rendered at runtime with macros and context like `{{ ds }}` and `{{ data_interval_start }}`. You can add custom macros and user-defined filters.",
+   "topic": "Templating",
+   "level": "Mid"
+  },
+  {
+   "q": "What does {{ ds }} give you?",
+   "a": "The logical date as a `YYYY-MM-DD` string. Related values include `ds_nodash`, `ts` and `data_interval_end`.",
+   "topic": "Templating",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do XComs get pulled in classic operators?",
+   "a": "Use `ti.xcom_pull(task_ids=\"x\", key=\"return_value\")` in code or `{{ ti.xcom_pull(task_ids='x') }}` in templates. With TaskFlow you just pass the function's return value as an argument.",
+   "topic": "XCom",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom XCom backend?",
+   "a": "It overrides how XCom values are stored, for example writing large payloads to S3 and keeping a reference in the database. Configure it with `xcom_backend` in settings.",
+   "topic": "XCom",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are deferrable operators?",
+   "a": "Operators that suspend themselves and hand waiting to the async triggerer process, freeing worker slots until an event fires. Many provider sensors and operators support `deferrable=True`.",
+   "topic": "Sensors",
+   "level": "Mid"
+  },
+  {
+   "q": "What are sensor timeout and soft_fail?",
+   "a": "`timeout` bounds how long a sensor waits before failing, and `soft_fail=True` marks it skipped instead of failed on timeout. `poke_interval` sets the check frequency.",
+   "topic": "Sensors",
+   "level": "Mid"
+  },
+  {
+   "q": "How does CeleryExecutor flow work?",
+   "a": "The scheduler pushes task commands to a broker like Redis or RabbitMQ, and Celery workers pull and execute them, reporting state to the database. Workers are scaled horizontally.",
+   "topic": "Executors",
+   "level": "Mid"
+  },
+  {
+   "q": "What are multiple executors?",
+   "a": "Recent versions allow configuring more than one executor, and tasks choose one via the `executor` argument. Check current documentation for availability.",
+   "topic": "Executors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can connections be defined besides the UI?",
+   "a": "Through environment variables like `AIRFLOW_CONN_MY_CONN`, the CLI, the API, or a secrets backend such as AWS Secrets Manager or HashiCorp Vault. Environment and secrets backends avoid storing credentials in the database.",
+   "topic": "Connections",
+   "level": "Mid"
+  },
+  {
+   "q": "How are variables best used in DAG code?",
+   "a": "Avoid `Variable.get()` at top level because it hits the database on every parse. Use Jinja templates `{{ var.value.x }}` or call it inside tasks.",
+   "topic": "Connections",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a backfill?",
+   "a": "Running a DAG for past data intervals, via `airflow backfill create` or `airflow dags backfill` depending on version, or via catchup. It requires idempotent tasks.",
+   "topic": "Backfills",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does clearing a task differ from a backfill?",
+   "a": "Clearing resets task instance states for an existing run so they rerun, while a backfill creates runs for historical intervals. Clearing with downstream and recursive options re-executes dependent tasks.",
+   "topic": "Backfills",
+   "level": "Mid"
+  },
+  {
+   "q": "What are task callbacks?",
+   "a": "`on_failure_callback`, `on_success_callback`, `on_retry_callback` and `sla_miss_callback` run functions on state changes, typically to send alerts. Callbacks receive the task context.",
+   "topic": "Retries",
+   "level": "Mid"
+  },
+  {
+   "q": "What are execution_timeout and dagrun_timeout?",
+   "a": "`execution_timeout` fails a task that runs longer than the limit, while `dagrun_timeout` fails a whole DAG run past the limit. Both prevent hung workflows.",
+   "topic": "Retries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Airflow Helm chart?",
+   "a": "The official chart deploys Airflow on Kubernetes with configurable executors, git-sync, persistence and database settings. Check current documentation for chart values.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What does airflow.cfg versus environment variables configuration look like?",
+   "a": "Settings live in `airflow.cfg` and can be overridden by environment variables of the form `AIRFLOW__SECTION__KEY`. Environment variables take precedence.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor Airflow with metrics?",
+   "a": "Enable StatsD (or OpenTelemetry in newer versions) to emit scheduler heartbeat, task duration and queue metrics to Prometheus or Grafana. Alert on scheduler heartbeat gaps and queued task growth.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How should secrets be handled in Airflow?",
+   "a": "Use a secrets backend and connections instead of hard-coding credentials in DAGs or variables. Fernet encryption protects stored connection passwords.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How should heavy data processing be done?",
+   "a": "Offload to external engines such as Spark, dbt or warehouse SQL and let Airflow only orchestrate. Workers should not be used as compute for large transformations.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good incremental load pattern?",
+   "a": "Parameterize each run by its data interval and write to a partition or use merge/upsert for that interval. Combined with idempotency, reruns and backfills stay safe.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you unit test DAGs?",
+   "a": "Load the `DagBag` and assert there are no import errors, expected task counts and dependencies, and test callables directly. In CI use `dag.test()` or pytest for integration checks.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the scheduler loop work?",
+   "a": "The scheduler's DAG processor parses files and serializes DAGs to the database, then the scheduling loop creates runs, checks dependencies and sets tasks to `scheduled`, then `queued` for the executor. Multiple schedulers can run in HA using row-level locks.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is DAG serialization and why does it matter?",
+   "a": "DAGs are stored as JSON in the metadata database so the webserver and other components need not parse Python files. Version-sensitive behavior should be checked in current documentation.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between the triggerer and a worker?",
+   "a": "The triggerer runs many async `trigger` coroutines in one event loop for deferred tasks, while workers run synchronous task code. This lets thousands of waits use minimal resources.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do task heartbeats and zombie tasks work?",
+   "a": "Running tasks heartbeat to the database, and if heartbeats stop (e.g., a killed worker) the scheduler marks the task as a zombie and fails or retries it. Tune `scheduler_zombie_task_threshold`.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle cross-DAG dependencies?",
+   "a": "Options include `ExternalTaskSensor`, `TriggerDagRunOperator`, dataset or asset scheduling, and the REST API. Dataset scheduling is generally the most decoupled approach.",
+   "topic": "Scheduling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for late-arriving data and SLAs?",
+   "a": "Use sensors or asset triggers for data readiness, rerun windows for late data, and deadline alerts or callbacks for SLAs. Note that SLA features have changed across versions, so check current documentation.",
+   "topic": "Scheduling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale Airflow for thousands of tasks?",
+   "a": "Tune parallelism, pool and concurrency settings, run multiple schedulers, use deferrable operators, scale workers or Kubernetes pods, and size the database and connection pooling (e.g. PgBouncer). Reduce DAG parse time as well.",
+   "topic": "Executors",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of KubernetesExecutor versus CeleryExecutor?",
+   "a": "Kubernetes gives per-task isolation and autoscaling but has pod startup latency, while Celery has low latency with persistent workers but needs a broker and capacity planning. CeleryKubernetes executors blend both.",
+   "topic": "Executors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an idempotent load into a warehouse?",
+   "a": "Write data for the run's interval to a staging table, then atomically swap or `MERGE` it into the target keyed on the interval, or delete-then-insert within a transaction. Reruns then overwrite rather than duplicate.",
+   "topic": "Best practices",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce DAG parse time?",
+   "a": "Avoid top-level heavy imports and I/O, generate DAGs efficiently, split large files, and tune `min_file_process_interval` and parsing processes. Use `airflow dags report` to find slow files.",
+   "topic": "Best practices",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage dependencies and environments for many teams?",
+   "a": "Use containerized tasks (KubernetesPodOperator), virtualenv operators, separate images per team, or multiple deployments, with a CI process that validates DAGs. Keep the core environment minimal to avoid conflicts.",
+   "topic": "Best practices",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you perform an upgrade of Airflow safely?",
+   "a": "Back up the metadata database, read release notes, test in staging, run `airflow db migrate` and upgrade provider packages with pinned constraints. Pause DAGs or plan downtime as needed, and check current documentation.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot tasks stuck in queued or scheduled state?",
+   "a": "Check pool and concurrency limits, executor capacity, worker or broker health, scheduler heartbeat and parse errors. Logs for the scheduler and executor typically reveal the bottleneck.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is access control handled in Airflow?",
+   "a": "Role-based access control manages permissions to DAGs and UI features, with authentication via the configured auth manager, such as database, LDAP or OAuth. Check current documentation as auth managers changed in Airflow 3.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What changed between Airflow 2 and Airflow 3 conceptually?",
+   "a": "Airflow 3 introduced a task execution interface and API server so tasks no longer access the metadata database directly, along with assets, DAG versioning and a new UI. Verify specifics in the current documentation.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you not use Airflow?",
+   "a": "It is a batch-oriented orchestrator, so it is a poor fit for sub-second event streaming or heavy data processing inside tasks. Use a stream processor or engine for those and orchestrate around them.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you safely run a large backfill?",
+   "a": "Limit concurrency with `max_active_runs` and pools, make tasks idempotent, process in date order if needed using `depends_on_past`, and test on a small range first. Monitor downstream load and costs.",
+   "topic": "Backfills",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a DAG run?",
+   "a": "A DAG run is one execution instance of a DAG for a specific logical date or data interval. It contains the task instances for that run and has its own state.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does depends_on_past do?",
+   "a": "When true, a task instance runs only if the same task succeeded in the previous DAG run. It enforces sequential processing across runs but can stall everything after one failure.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the ShortCircuitOperator?",
+   "a": "It evaluates a callable and, if the result is falsy, skips all downstream tasks. It is useful for conditional pipelines such as skipping on holidays.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the LatestOnlyOperator?",
+   "a": "It skips downstream tasks unless the current run is the most recent scheduled one. It is useful for tasks that should not run during backfills.",
+   "topic": "Tasks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Airflow params?",
+   "a": "`params` define typed, validated runtime parameters with defaults that can be overridden when triggering a DAG, and are available as `{{ params.name }}`. They use JSON Schema for validation.",
+   "topic": "Templating",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of providers in Airflow?",
+   "a": "Providers are separately installable packages containing operators, hooks, sensors and connection types for external systems, such as `apache-airflow-providers-amazon`. They are versioned independently of core.",
+   "topic": "Connections",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are logs stored remotely?",
+   "a": "Enable remote logging and point it at S3, GCS, Azure Blob or similar with a connection so task logs persist after pods or workers disappear. This is essential on ephemeral infrastructure.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should tasks be atomic?",
+   "a": "Each task should do one well-defined unit of work so failures can be retried or cleared without redoing unrelated steps. It also makes monitoring clearer.",
+   "topic": "Best practices",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Airflow handle DAG versioning and what is the effect of changing a DAG mid-run?",
+   "a": "Older versions run whatever the latest parsed code is, so changing tasks mid-run can cause inconsistent behavior, while Airflow 3 adds DAG versioning to tie runs to a version. Check current documentation for details.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you tune parallelism settings?",
+   "a": "The relevant limits are `parallelism` (global), `max_active_tasks_per_dag`, `max_active_runs_per_dag`, pool slots and executor-specific limits such as Celery worker concurrency. The tightest limit determines actual concurrency.",
+   "topic": "Executors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement alerting and observability for pipelines beyond task failure?",
+   "a": "Combine callbacks, metrics, SLA or deadline checks, and data quality tasks such as row-count or freshness checks, plus lineage via OpenLineage. Alert on missing runs and scheduler health too.",
+   "topic": "Best practices",
+   "level": "Advanced"
+  }
+ ]
+}

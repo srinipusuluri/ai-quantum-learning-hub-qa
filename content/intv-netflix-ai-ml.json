@@ -1,0 +1,606 @@
+{
+ "title": "Netflix AI/ML Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "How should you prepare for a Netflix ML interview?",
+   "a": "Understand recommendation, personalisation and experimentation, strong coding and ML fundamentals, large-scale systems, and Netflix's culture of freedom and responsibility. Process details vary by team, so confirm with the recruiter.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is personalisation central to a streaming service?",
+   "a": "With a huge catalogue, relevant ranking and artwork help members find something to watch quickly, improving satisfaction and retention.",
+   "topic": "Product",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is collaborative filtering?",
+   "a": "Recommending items based on patterns in user-item interactions, such as users with similar histories liking similar items.",
+   "topic": "Recommendation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is matrix factorisation?",
+   "a": "Decomposing the user-item interaction matrix into low-dimensional user and item factors whose product predicts preferences.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is content-based filtering?",
+   "a": "Recommending items similar to those a user liked using item attributes such as genre, cast and text embeddings.",
+   "topic": "Recommendation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the cold-start problem?",
+   "a": "New users or titles lack interaction data. Use content features, popularity, onboarding signals and exploration.",
+   "topic": "Recommendation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a two-tower model?",
+   "a": "Separate neural towers embed users and items so similarity can be computed fast with vector search for candidate retrieval.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe a typical recommender architecture.",
+   "a": "Candidate generation from several sources, a ranking model scoring candidates with rich features, re-ranking for diversity and rules, and logging for learning.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use multiple stages in recommendation?",
+   "a": "The catalogue is too large to score fully with a heavy model, so cheap retrieval narrows candidates before expensive ranking.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a recommender offline?",
+   "a": "Precision@k, recall@k, NDCG, MAP and coverage, using time-based splits, while knowing offline gains may not match online results.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can offline metrics mislead?",
+   "a": "Logged data reflects past recommendations (selection bias), so models are evaluated on items users were shown. Online experiments are the real test.",
+   "topic": "Metrics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is position bias?",
+   "a": "Items shown higher get more clicks regardless of relevance, so training on clicks needs correction such as propensity weighting.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is explore-exploit?",
+   "a": "Balancing showing known good items with trying uncertain ones to learn, using bandit methods like epsilon-greedy, UCB or Thompson sampling.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a contextual bandit?",
+   "a": "A bandit that picks actions using context features, learning a policy from reward feedback, used for artwork and row selection.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is A/B testing?",
+   "a": "Randomly assigning members to variants and comparing metrics for statistically significant differences.",
+   "topic": "Experimentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics might a streaming A/B test use?",
+   "a": "Streaming hours, retention, play starts and quality, plus guardrails like startup time and errors. Choose metrics tied to long-term value, not only short clicks.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you size an experiment?",
+   "a": "Use baseline variance, minimum detectable effect, significance level and power to compute sample size and duration.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common experiment pitfalls?",
+   "a": "Peeking, multiple comparisons, novelty effects, interference between users and sample ratio mismatch.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is interleaving?",
+   "a": "Mixing results from two rankers in one list and seeing which gets more engagement, giving high sensitivity with less traffic.",
+   "topic": "Experimentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is causal inference and why does it matter here?",
+   "a": "Estimating the effect of a change, not just correlation, using randomisation or methods such as difference-in-differences and uplift modelling.",
+   "topic": "Experimentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is uplift modelling?",
+   "a": "Predicting the incremental effect of a treatment on each user to target those it helps.",
+   "topic": "Experimentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design the home page personalisation?",
+   "a": "Rows generated from different algorithms, ranked per member by context and predicted interest, with diversity, freshness and testing of layouts.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you personalise artwork for titles?",
+   "a": "Use a contextual bandit selecting among candidate images based on member preferences, measuring play-through.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a 'continue watching' feature?",
+   "a": "Track playback progress, rank by recency and completion likelihood, sync across devices with low-latency storage.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle implicit feedback?",
+   "a": "Treat plays, watch time and completion as noisy positives, model confidence levels and carefully treat absence as unknown, not negative.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What features are valuable for ranking?",
+   "a": "Member history, title attributes, context such as time and device, popularity and freshness, and cross features between member and title.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is learning to rank?",
+   "a": "Training models to order items using pointwise, pairwise or listwise losses, such as LambdaRank.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are embeddings for titles and members?",
+   "a": "Dense vectors learned from interactions or content that capture similarity for retrieval and as ranking features.",
+   "topic": "Recommendation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you ensure diversity in recommendations?",
+   "a": "Re-rank with methods such as maximal marginal relevance or determinantal point processes, balancing relevance with variety.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sequence modelling for recommendations?",
+   "a": "Using RNNs or transformers over a member's recent viewing sequence to predict next interests.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale model training?",
+   "a": "Distributed training with data parallelism, efficient data pipelines, mixed precision and incremental retraining.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you serve recommendations at low latency?",
+   "a": "Precompute where possible, cache, use approximate nearest neighbour retrieval, keep rankers light and set timeouts with fallbacks.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store and why use one?",
+   "a": "A system serving the same feature definitions offline and online to avoid skew and encourage reuse.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor a recommender in production?",
+   "a": "Track engagement metrics, coverage, latency, data freshness and drift, with alerts and quick rollback.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "What is feedback loop bias?",
+   "a": "Recommendations shape the data used to retrain, reinforcing popular items and narrowing exposure. Counter with exploration and debiasing.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Netflix culture affect interviews?",
+   "a": "The culture memo emphasises context over control, high performance, candour and judgement. Show independent decision-making, feedback and impact.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'freedom and responsibility' mean for you?",
+   "a": "Being trusted to make decisions without heavy process, while being accountable for results; give examples where you acted independently and learned from outcomes.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you give candid feedback?",
+   "a": "Be specific, timely and kind, focusing on behaviour and impact, and be open to receiving it too.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about a decision you made with incomplete information.",
+   "a": "Explain the context, how you gathered what you could, the call you made, the outcome and what you would do differently.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "What coding questions are likely?",
+   "a": "Data structures and algorithms in a language such as Python, plus data manipulation with SQL or pandas, explained with complexity.",
+   "topic": "Coding",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write code to compute the top-k most frequent items in a stream.",
+   "a": "Use a hash map for counts and a min-heap of size k, giving O(n log k) time; for approximate streaming use count-min sketch.",
+   "topic": "Coding",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you compute cosine similarity between users?",
+   "a": "Represent users as vectors of ratings or embeddings, dot product divided by the product of norms, using sparse operations for scale.",
+   "topic": "Coding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between precision@k and recall@k?",
+   "a": "Precision@k is the fraction of top k recommendations that are relevant; recall@k is the fraction of all relevant items found in the top k.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is NDCG?",
+   "a": "Normalised Discounted Cumulative Gain, a ranking metric rewarding relevant items placed higher with a logarithmic discount.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with seasonality and trends in popularity?",
+   "a": "Include time features, recency weighting, trending signals and retrain regularly to adapt to new releases.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What privacy considerations apply to viewing data?",
+   "a": "Minimise and anonymise data, secure access, comply with regulations and be transparent with members about use.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the impact of generative AI on streaming?",
+   "a": "Possible uses include richer search, content understanding, summaries and production tooling, balanced with quality, rights and safety considerations.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build semantic search for titles?",
+   "a": "Embed titles and queries, retrieve with vector search, combine with keyword and popularity signals, rerank and evaluate with click data.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What questions would you ask the interviewer?",
+   "a": "Ask how experiments guide decisions, how teams own models end to end, what challenges face personalisation next and how impact is measured.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you structure a take-home or case presentation?",
+   "a": "State the problem and metric, show baseline and approach, present results with uncertainty, discuss limitations and propose next steps.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Netflix interview loop typically flow?",
+   "a": "Expect a recruiter screen, technical conversations with team members covering ML, coding and system design, and culture-focused discussions. Formats vary by team, so ask your recruiter.",
+   "topic": "Approach",
+   "level": "Mid"
+  },
+  {
+   "q": "What signals does Netflix have about member behaviour?",
+   "a": "Plays, searches, ratings, browsing, pauses and completion give rich implicit feedback, plus context such as device and time. Respect privacy when using them.",
+   "topic": "Product",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between candidate generation and ranking?",
+   "a": "Candidate generation narrows millions of titles to hundreds using cheap models, while ranking scores them with richer features. This balances recall against latency.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a re-ranking stage for business rules and diversity?",
+   "a": "Take ranked candidates and apply constraints such as maturity filters, diversity or freshness through greedy or optimisation-based selection. Measure their effect on engagement and fairness.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is negative sampling and why is it used?",
+   "a": "For implicit feedback, unobserved items are sampled as negatives to train models efficiently. Sampling strategy, such as popularity-based or hard negatives, strongly affects quality.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the issue with popularity bias and how can you mitigate it?",
+   "a": "Models over-recommend popular titles, harming discovery and niche content. Use debiasing, re-weighting, exposure-aware losses or re-ranking for long-tail coverage.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a graph neural network use for recommendation?",
+   "a": "GNNs propagate information over user-item graphs to learn embeddings that capture higher-order relations. They help sparse data but add serving and scaling complexity.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do transformers model viewing sequences?",
+   "a": "Self-attention over a member's recent interactions predicts the next item, capturing order and context. Training uses masked or next-item objectives and serving needs efficient inference.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle new titles with no interaction data?",
+   "a": "Use content features such as metadata, artwork and text embeddings, plus exploration to gather early feedback. Bandits help allocate initial exposure.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-task learning in recommendation?",
+   "a": "A shared model predicts several outcomes such as click, watch time and completion. Shared representations help, but loss weighting must avoid one objective dominating.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you optimise for long-term satisfaction rather than clicks?",
+   "a": "Model long-term proxies such as retention and satisfaction, use delayed-reward methods or surrogate metrics validated by long experiments. Avoid optimising clickbait.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between MAP and NDCG?",
+   "a": "MAP averages precision at positions of relevant items with binary relevance, while NDCG supports graded relevance and discounts by rank. Choose based on label type.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is coverage and novelty in recommender evaluation?",
+   "a": "Coverage is the share of catalogue ever recommended, and novelty measures how unfamiliar recommended items are. They complement accuracy metrics.",
+   "topic": "Metrics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is counterfactual or off-policy evaluation?",
+   "a": "It estimates how a new policy would perform using logged data from an old one, via inverse propensity weighting or doubly robust methods. It needs logged propensities and has high variance.",
+   "topic": "Metrics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the sample ratio mismatch (SRM)?",
+   "a": "SRM occurs when observed allocation differs from the planned split, signalling bugs in assignment or logging. Check it with a chi-square test before trusting results.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle network effects or interference in experiments?",
+   "a": "Use cluster or time-based randomisation and account for spillovers in analysis. Standard user-level A/B tests can be biased when users influence each other.",
+   "topic": "Experimentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is CUPED?",
+   "a": "CUPED reduces variance by adjusting the metric using pre-experiment covariates. It shortens experiments or increases sensitivity.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle multiple testing across many metrics?",
+   "a": "Pre-register primary metrics, apply corrections such as Bonferroni or false discovery rate control and treat secondary results as exploratory. Otherwise false positives accumulate.",
+   "topic": "Experimentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a holdback group?",
+   "a": "A long-running group excluded from new features to measure cumulative impact. It detects effects that fade or compound over time.",
+   "topic": "Experimentation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is statistical significance versus practical significance?",
+   "a": "Significance says an effect is unlikely to be chance, while practical significance asks if it is large enough to matter. Report effect size and intervals.",
+   "topic": "Experimentation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you detect novelty effects?",
+   "a": "Examine effect over time since exposure and segment by new versus returning users. Run long enough for the effect to stabilise.",
+   "topic": "Experimentation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design search for a streaming catalogue?",
+   "a": "Combine text matching with typo tolerance, entity understanding and personalised ranking, plus semantic retrieval for vague queries. Evaluate with click and null-rate metrics.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a notification or email recommendation system?",
+   "a": "Choose items and timing per member with a ranking model and constraints on frequency, with measurement on long-term engagement and opt-outs. Add guardrails against fatigue.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you generate recommendations for a shared household profile?",
+   "a": "Model profile-level and context signals such as device and time, and allow separate profiles or session-aware models. Noise from multiple viewers is a core challenge.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a trailer or preview selection system?",
+   "a": "Treat it as personalised content selection with bandits, using features of video segments and member history. Measure downstream plays, not just clicks.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design an ML platform for many recommender teams?",
+   "a": "Provide shared feature stores, experiment tooling, training orchestration, model registry and monitoring. Standardise interfaces while letting teams own models.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model distillation and why use it in serving?",
+   "a": "A smaller student model learns from a large teacher to retain accuracy with lower latency and cost. It is common for ranking models under tight budgets.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce serving cost for embedding retrieval?",
+   "a": "Use approximate nearest neighbour indexes, quantisation and pre-computation of item embeddings, with caching of popular results. Tune recall against latency.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage online-offline consistency?",
+   "a": "Compute features from shared definitions, log features at serving time for training and compare distributions. Skew is a leading cause of production regressions.",
+   "topic": "ML systems",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is shadow deployment?",
+   "a": "A new model receives live traffic and logs predictions without influencing users. It validates latency and behaviour before an A/B test.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle training on very large data?",
+   "a": "Use distributed training with data parallelism, mixed precision, sharded datasets and checkpointing. Optimise input pipelines to keep accelerators busy.",
+   "topic": "ML systems",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you retrain a recommender: frequency and triggers?",
+   "a": "Retrain on a schedule such as daily or when drift metrics exceed thresholds, with validation gates. Freshness needs versus cost determine cadence.",
+   "topic": "ML systems",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe a time you disagreed with a colleague on a technical approach.",
+   "a": "Use a structured story: context, differing views, the data you used, how you reached a decision and the result. Show respect and willingness to be convinced.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle receiving harsh feedback?",
+   "a": "Listen, clarify the specifics, reflect and act, then follow up on progress. Show the feedback improved your work.",
+   "topic": "Behavioural",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do you want to work at Netflix?",
+   "a": "Link your interests in personalisation at scale to specific products and the culture of ownership. Avoid generic answers.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about a time you stopped a project that was not working.",
+   "a": "Describe the evidence, how you communicated, what you salvaged and the lessons learned. It shows judgement and context-driven decision making.",
+   "topic": "Behavioural",
+   "level": "Advanced"
+  },
+  {
+   "q": "Write code to compute NDCG@k for a ranked list.",
+   "a": "Compute DCG as the sum of rel_i divided by log2(i+1) over the top k, then divide by the ideal DCG from sorting relevances descending. Return 0 if ideal DCG is 0.",
+   "topic": "Coding",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement a simple item-based collaborative filter?",
+   "a": "Build an item-user matrix, compute cosine similarity between items and score unseen items by weighted similarity to the user's items. Use sparse matrices for scale.",
+   "topic": "Coding",
+   "level": "Mid"
+  },
+  {
+   "q": "Implement a reservoir sampler for a stream.",
+   "a": "Keep the first k items, then for item i replace a random reservoir slot with probability k/i. This yields a uniform sample without knowing stream length.",
+   "topic": "Coding",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you compute a moving average of watch time per user efficiently?",
+   "a": "Maintain a running sum and a deque of recent values for a fixed window, updating in constant time. For large scale use a stream processor with keyed state.",
+   "topic": "Coding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is differential privacy and where might it apply?",
+   "a": "It adds calibrated noise so that results reveal little about any individual. It can be used when publishing aggregate analytics or training with DP-SGD, trading accuracy for privacy.",
+   "topic": "Privacy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How could LLMs improve content understanding?",
+   "a": "LLMs can generate tags, summaries and embeddings from scripts, subtitles and metadata to enrich cold-start and search. Validate outputs against human labels.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a conversational recommender?",
+   "a": "Use an LLM for dialogue and intent understanding, grounded by a retrieval and ranking system over the catalogue to avoid invented titles. Evaluate satisfaction and hallucination rate.",
+   "topic": "LLM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are risks of LLM-generated recommendation explanations?",
+   "a": "Explanations may be fabricated or misleading. Ground them in real features and test that they match the model's actual drivers.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you assess fairness in recommendations?",
+   "a": "Measure exposure and outcomes across creators or member groups, and look for systematic under-exposure. Mitigate with constraints or re-ranking while checking effects on utility.",
+   "topic": "Fairness",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are concerns about engagement optimisation?",
+   "a": "Optimising for time spent can promote addictive or low-quality behaviour. Include well-being, satisfaction and diversity in objectives.",
+   "topic": "Ethics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you communicate model results to non-technical partners?",
+   "a": "Lead with the business question and decision, use simple visuals and quantify uncertainty. Avoid jargon and state recommendations.",
+   "topic": "Approach",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle a case study with ambiguous requirements?",
+   "a": "Clarify goals and constraints, state assumptions, propose a baseline and iterate through metrics, data and experiments. Show your prioritisation reasoning.",
+   "topic": "Approach",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a watchlist signal?",
+   "a": "Titles a member adds to My List show intent beyond plays. It is a useful but sparse feature for ranking and for timing reminders.",
+   "topic": "Recommendation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is click-through rate and why is it insufficient alone?",
+   "a": "CTR is clicks divided by impressions. It can reward clickbait, so pair it with watch time, completion and retention.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  }
+ ]
+}

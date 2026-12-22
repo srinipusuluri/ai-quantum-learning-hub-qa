@@ -1,0 +1,606 @@
+{
+ "title": "AI System Design Interview — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "How do you approach an AI system design interview?",
+   "a": "Clarify requirements and constraints, define success metrics, sketch the data and model flow, choose components, discuss trade-offs, then cover evaluation, scaling, safety and monitoring. Think aloud and state assumptions.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "What clarifying questions should you ask first?",
+   "a": "Who are the users, what is the goal, scale, latency, accuracy and cost targets, data availability, privacy and compliance needs and how success will be measured.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a good structure for the answer?",
+   "a": "Requirements, high-level architecture, data pipeline, model choice, serving, evaluation and monitoring, scaling and cost, risks and iteration plan.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you define success metrics?",
+   "a": "Pair a business metric, such as conversion or resolution rate, with model metrics like precision, recall or answer quality, plus guardrail metrics for latency, cost and safety.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a RAG-based question answering system for company documents.",
+   "a": "Ingest and chunk documents with metadata and permissions, embed and index them in a vector store with hybrid search, rerank, generate answers with citations from retrieved context, enforce access control and monitor retrieval and answer quality.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle permissions in an enterprise RAG system?",
+   "a": "Store ACL metadata with each chunk, filter by the authenticated user's entitlements at query time on the server and test with unauthorised users. Never retrieve first and hide later.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a RAG system?",
+   "a": "Measure retrieval recall and precision on labelled questions, answer faithfulness and relevance with a golden set and judges, plus latency, cost and user feedback.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a customer support chatbot.",
+   "a": "Classify intent, retrieve policy and account data, generate grounded answers, call tools for actions within limits, escalate to humans on low confidence or sensitive topics, log everything and measure resolution, CSAT and escalation rate.",
+   "topic": "Chatbot",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide between a fine-tuned model, prompting and RAG?",
+   "a": "Start with prompting, add RAG for knowledge, and fine-tune for consistent style, format or latency at scale, after evaluation shows the gap.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a semantic search system.",
+   "a": "Embed documents and queries, store vectors in an ANN index with metadata filters, combine with BM25, rerank the top results with a cross-encoder and evaluate with recall@k, MRR and click data.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a recommendation system.",
+   "a": "Use candidate generation (collaborative filtering or embeddings), then a ranking model with rich features, apply business rules and diversity, serve with low latency and evaluate with offline metrics and A/B tests.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle the cold start problem?",
+   "a": "Use content features, popularity, onboarding questions and exploration strategies such as bandits for new users or items until behaviour data accumulates.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a fraud detection system.",
+   "a": "Stream transactions, compute real-time and historical features, score with a model plus rules, route uncertain cases to review, handle extreme class imbalance and feedback delays and monitor drift and false positives.",
+   "topic": "Classification",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with class imbalance and delayed labels?",
+   "a": "Use class weights or sampling, precision-recall metrics and threshold tuning, and design evaluation around label delay, using proxies until true labels arrive.",
+   "topic": "Classification",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a real-time ML inference service.",
+   "a": "Model behind an API with autoscaling, feature retrieval from a low-latency store, caching, request batching, timeouts and fallbacks, tracing and canary deployments.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "Batch or real-time inference: how do you choose?",
+   "a": "Batch is cheaper and simpler for results needed periodically; real-time is needed when decisions depend on fresh input within milliseconds or seconds.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce inference latency?",
+   "a": "Use smaller or optimised models, quantisation, caching, batching, hardware acceleration, precomputed features, streaming outputs and region-local deployment.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale LLM serving?",
+   "a": "Use inference servers with continuous batching such as vLLM, GPU autoscaling, KV caching, quantisation, request routing across models and queues with rate limits.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a document processing pipeline using AI.",
+   "a": "Ingest files, OCR and layout parsing, classify, extract fields with models, validate against rules, send low-confidence items to human review and store results with audit trails.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a data pipeline for training ML models.",
+   "a": "Ingest from sources, validate and clean, transform with versioned code, store datasets with lineage, split without leakage, orchestrate on a schedule and register outputs.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store and when do you need one?",
+   "a": "A shared store for features with offline and online views that prevents training-serving skew and enables reuse. It pays off when many models share features or serve online.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid training-serving skew?",
+   "a": "Use the same feature code for both, version transformations, validate distributions and test the serving path against training outputs.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure data quality?",
+   "a": "Schema and range checks, freshness and completeness monitoring, anomaly detection, ownership and automated alerts that block bad data from training and serving.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build an evaluation framework?",
+   "a": "Define golden datasets, automated metrics, LLM or human judges with rubrics, regression tests in CI, online experiments and a process to turn production failures into new tests.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run an A/B test for a model?",
+   "a": "Randomise users, define primary and guardrail metrics, size the sample for statistical power, run long enough to cover cycles and check for novelty effects and segment differences.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shadow deployment?",
+   "a": "The new model runs on live traffic but its outputs are not shown, allowing comparison with the current model before any user impact.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor an ML system in production?",
+   "a": "Track input drift, prediction distributions, quality metrics when labels arrive, latency, errors, cost and business KPIs, with alerts and retraining triggers.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "When and how do you retrain?",
+   "a": "On a schedule, on detected drift or performance drops, or when enough new data arrives. Validate the candidate against the champion and promote through staged rollout.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "Design guardrails for a generative AI product.",
+   "a": "Input moderation, prompt injection defences, output validation and policy checks, PII redaction, restricted tools, rate limits, human escalation and monitoring with incident response.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure an AI agent that can take actions?",
+   "a": "Least-privilege scoped tools, approval for sensitive actions, sandboxed execution, step and spend limits, audit logs and treating retrieved content as untrusted.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a multi-agent workflow for research reports.",
+   "a": "A planner splits the question, researcher agents search and extract evidence with citations, a writer drafts, a reviewer checks claims, with shared state, step limits, tracing and human review before publishing.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What trade-offs exist between a single agent and multiple agents?",
+   "a": "One agent is simpler, cheaper and easier to debug; multiple agents add specialisation and parallelism but cost more and fail in coordination. Start with one and split only when needed.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control costs in an LLM product?",
+   "a": "Route by difficulty, cache, shorten prompts, limit output, batch offline work, use smaller models where quality allows and monitor cost per feature and user.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for reliability with third-party model APIs?",
+   "a": "Retries with backoff, timeouts, circuit breakers, fallbacks to another model or provider, queueing, caching and graceful degradation of features.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a circuit breaker?",
+   "a": "A pattern that stops calling a failing dependency for a while after repeated errors, avoiding cascades and giving it time to recover.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle personal data in AI systems?",
+   "a": "Minimise and redact, encrypt, control access, set retention, respect consent and regional rules and choose providers with suitable terms.",
+   "topic": "Privacy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain model decisions to stakeholders?",
+   "a": "Use feature importance, SHAP examples, clear documentation and confidence indicators, and show what data influenced results, especially in regulated domains.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test for bias and fairness?",
+   "a": "Evaluate metrics across demographic and other groups, examine error disparities, improve data coverage, set thresholds and review regularly with domain experts.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an image classification service.",
+   "a": "Store and label data, train or fine-tune a pretrained CNN or ViT with augmentation, evaluate per class, serve via GPU or optimised CPU endpoint with batching and monitor drift and confusion cases.",
+   "topic": "Vision",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a voice assistant pipeline.",
+   "a": "Streaming speech-to-text, intent and dialogue handling with an LLM and tools, text-to-speech, with strict latency budgets per stage, barge-in handling and fallbacks.",
+   "topic": "Speech",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design caching for AI applications?",
+   "a": "Cache embeddings, retrieval results, tool outputs and, carefully, model responses with semantic matching, setting TTLs and invalidation for freshness and per-user privacy.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose a vector database?",
+   "a": "Consider scale, latency, filtering needs, hybrid search, operations burden, cost and ecosystem. pgvector suits moderate scale; dedicated systems suit large or high-throughput needs.",
+   "topic": "Components",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose between build and buy?",
+   "a": "Buy for commodity capabilities and speed, build where it differentiates the product or data control is critical. Consider cost, risk, lock-in and team skills.",
+   "topic": "Strategy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you plan an MVP for an AI feature?",
+   "a": "Pick one narrow use case, start with prompting and existing APIs, create a small evaluation set, add human review, ship to a small group and iterate on measured failures.",
+   "topic": "Strategy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle human review at scale?",
+   "a": "Route only uncertain or high-risk cases, give reviewers clear tools and context, sample the rest for quality, and feed corrections back into evaluation data.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common failure modes in AI systems?",
+   "a": "Data drift, hallucinations, latency spikes, cost blowouts, prompt injection, silent quality decay and brittle integrations. Plan monitoring and fallbacks for each.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you version and roll back AI components?",
+   "a": "Version prompts, models, indexes and configs together, deploy through flags or canaries and keep the previous version ready for instant rollback.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a multi-tenant AI platform?",
+   "a": "Isolate tenant data and indexes, enforce per-tenant quotas and budgets, attribute cost, apply tenant-specific policies and never share context or caches across tenants.",
+   "topic": "Platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would you say at the end of a design answer?",
+   "a": "Summarise the design, name the main trade-offs and risks, describe how you would measure success and outline next iterations such as scaling, extra evaluation or new data sources.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle prompt and context management in LLM systems?",
+   "a": "Keep prompts versioned, trim and summarise history, retrieve only relevant context, enforce token budgets and test changes against a fixed evaluation set before release.",
+   "topic": "LLM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose chunking and indexing strategy for a RAG system?",
+   "a": "Pick chunk size and overlap based on document structure, test against a retrieval eval set, and consider hierarchical or parent-child chunks. Add metadata for filtering and keep an ingestion pipeline that can re-index.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce irrelevant retrieval in RAG?",
+   "a": "Use hybrid search, metadata filters, reranking, query rewriting and a relevance threshold with a fallback response. Measure recall and precision on labelled queries.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep a RAG index fresh?",
+   "a": "Use change data capture or scheduled crawls with incremental embedding, tombstone deleted documents and track document versions. Monitor index lag as an SLO.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you add citations to RAG answers?",
+   "a": "Return source ids and passage spans with each retrieved chunk, instruct the model to cite them and verify citations post hoc. Show links so users can check.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle multi-hop questions in RAG?",
+   "a": "Decompose the query into sub-questions, retrieve iteratively and combine evidence, or use an agentic loop with a step budget. Evaluate end-to-end because errors compound.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle escalation to a human agent?",
+   "a": "Detect low confidence, sensitive topics or user frustration, then hand off with conversation summary and context. Track escalation rate and resolution as quality metrics.",
+   "topic": "Chatbot",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you manage conversation memory?",
+   "a": "Keep recent turns verbatim, summarise older ones and store durable facts in a user profile with consent. Cap tokens and let users view and delete memory.",
+   "topic": "Chatbot",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate search quality?",
+   "a": "Use labelled relevance judgements with metrics such as NDCG, MRR and recall@k, plus online click and success metrics. Review failures by query segment.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a two-stage retrieval and ranking pipeline?",
+   "a": "A cheap candidate generator (ANN or keyword) retrieves hundreds of items, and a heavier ranker re-scores the top ones using richer features. This balances latency against quality.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you avoid feedback loops in recommenders?",
+   "a": "Add exploration, debias logged data with inverse propensity techniques and monitor diversity. Without this, models only reinforce what they already show.",
+   "topic": "Recommendation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle real-time personalisation?",
+   "a": "Stream user events into a feature store for fresh features and combine with precomputed embeddings. Keep a fallback to popular or contextual results if the feature path fails.",
+   "topic": "Recommendation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you choose a threshold for a classifier?",
+   "a": "Use the precision-recall curve against the business cost of false positives and negatives, and revisit it as base rates shift. Consider different thresholds per segment.",
+   "topic": "Classification",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a content moderation system?",
+   "a": "Combine fast rules and classifiers for clear cases with model or human review for borderline ones, with appeals and audit logs. Track precision, recall and reviewer load per policy category.",
+   "topic": "Classification",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dynamic batching and when is it useful?",
+   "a": "Requests arriving within a short window are grouped into one batch to use the accelerator efficiently. Good for throughput, with a small added latency you must bound.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between GPUs, CPUs and specialised accelerators?",
+   "a": "Match hardware to model size, latency and cost: small models often run fine on CPU, large ones need GPUs or accelerators. Benchmark cost per request on your own workload.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you do autoscaling for GPU inference?",
+   "a": "Scale on queue depth or concurrency rather than CPU, account for slow model load times with warm pools and set maximum limits for cost. Test cold-start behaviour.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you route requests among multiple models?",
+   "a": "Use a router that picks a cheaper model for easy requests and escalates hard ones based on rules, classifiers or confidence. Evaluate quality and cost of the cascade.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design idempotent pipelines?",
+   "a": "Make each step safe to re-run by using deterministic keys, upserts and checkpoints. This enables retries and backfills without duplicates.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you orchestrate ML workflows?",
+   "a": "Use a workflow engine such as Airflow, Kubeflow or a managed service to define dependencies, retries, schedules and lineage. Keep steps containerised and parameterised.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version datasets and models?",
+   "a": "Track data snapshots, code, config and metrics together in a registry so any model can be reproduced. Tools such as DVC or MLflow are common.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create labels at scale and ensure their quality?",
+   "a": "Combine guidelines, annotator training, overlap for agreement measurement, spot audits and model-assisted labelling. Track inter-annotator agreement and refine ambiguous rules.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data lineage and why does it matter?",
+   "a": "Lineage records where data came from and how it was transformed. It aids debugging, compliance and impact analysis when a source changes.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle data drift detection?",
+   "a": "Compare live feature distributions against a reference using metrics such as PSI or KS tests, and alert past thresholds. Pair with performance monitoring when labels arrive.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a golden dataset for an LLM app?",
+   "a": "Collect real or representative queries, write expected answers or rubrics with domain experts and cover edge cases and failures. Version it and grow it from production incidents.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do regression testing for prompts and models?",
+   "a": "Run the golden set in CI on every prompt or model change and compare scores against a baseline with thresholds. Review diffs by hand for subjective cases.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate an agent end to end?",
+   "a": "Score task success, tool-call correctness, step count, cost and safety on scripted scenarios, with traces for debugging. Include adversarial cases and run multiple trials because of variance.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a canary release for models?",
+   "a": "A new model serves a small slice of traffic while metrics are compared with the current one, then traffic expands if healthy. Automatic rollback guards against regressions.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a rollback plan?",
+   "a": "Keep the previous model and prompt versions deployable behind a flag, with config-based switching and tested runbooks. Rollback should not need a rebuild.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics would you track for an LLM application?",
+   "a": "Latency, cost, error rate, token usage, quality scores from sampled evals, user feedback, refusal and escalation rates, and safety flags. Slice by customer and use case.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect quality regressions without labels?",
+   "a": "Use proxy signals such as feedback, LLM-judge sampling, consistency checks, embedding drift and business outcomes. Calibrate proxies periodically against human review.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you defend against prompt injection in a system design?",
+   "a": "Separate trusted and untrusted content, restrict tool scope, require confirmation for risky actions, filter outputs and monitor. Assume injection will sometimes succeed and limit blast radius.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design PII redaction in an AI pipeline?",
+   "a": "Detect PII with rules and models before sending to the model or logs, replace with tokens and re-insert after if needed. Apply the same to stored traces.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design tool permissions for an agent?",
+   "a": "Use least-privilege scoped credentials per tool, read-only by default, approval for irreversible actions and per-user identity propagation. Log all calls.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you bound agent loops and cost?",
+   "a": "Set maximum steps, token and time budgets, detect repeated actions and fail gracefully with a summary. Alert on runaway sessions.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you estimate cost for an LLM feature before launch?",
+   "a": "Estimate average input and output tokens per request, multiply by volume and price, add retrieval and infrastructure costs and a safety margin. Validate with a pilot.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use a smaller or distilled model?",
+   "a": "When quality is sufficient for the task, since it lowers latency and cost. Validate on your eval set before switching.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design fallback behaviour when the model fails?",
+   "a": "Retry with backoff, fail over to a secondary model or provider, or degrade to cached or rule-based answers. Tell the user clearly when quality is reduced.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set SLOs for an AI product?",
+   "a": "Define latency, availability and quality targets per use case with error budgets, and measure them continuously. Quality SLOs need sampled evaluation.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle regulatory requirements such as the EU AI Act?",
+   "a": "Classify the system's risk level, document data, testing and human oversight, and maintain logs and transparency notices. Check current legal guidance with counsel.",
+   "topic": "Responsible AI",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a model card?",
+   "a": "A document describing a model's intended use, data, performance, limitations and risks. It supports transparency and responsible deployment.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design an OCR and document extraction system?",
+   "a": "Use layout analysis and OCR or a multimodal model, validate fields against schemas and rules and route low-confidence cases to humans. Measure field-level accuracy.",
+   "topic": "Vision",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an LLM gateway?",
+   "a": "A central service for auth, routing, rate limits, caching, logging, redaction and cost attribution across providers. It lets teams swap models without app changes.",
+   "topic": "Platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a feedback loop from users to improve the system?",
+   "a": "Capture thumbs, edits and outcomes with context, review them, add failures to eval and training sets and ship fixes. Respect privacy and consent.",
+   "topic": "Platform",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle ambiguity or missing requirements in a design interview?",
+   "a": "State your assumptions explicitly, confirm them with the interviewer and design for the most likely case while noting alternatives. Show you can proceed under uncertainty.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you discuss trade-offs effectively?",
+   "a": "Name the options, compare on latency, cost, quality, complexity and risk, then recommend one with reasons. Mention what would change your decision.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between business, model and system metrics?",
+   "a": "Business metrics measure outcomes like revenue or resolution, model metrics measure quality like accuracy, and system metrics measure latency and uptime. Link them so improvements matter.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you plan on-call and incident response for an AI system?",
+   "a": "Define severity levels, runbooks for model, data and provider failures, dashboards and post-incident reviews. Include quality incidents, not only outages.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an AI coding assistant for an IDE.",
+   "a": "Combine context gathering from the open files and repo index, a latency-tuned completion model, an agent mode with sandboxed tools and tests, caching and privacy controls. Measure acceptance rate and defect impact.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design an email or document summarisation feature.",
+   "a": "Chunk long content, summarise hierarchically, preserve key entities and actions, and offer source links. Evaluate with human ratings and check for hallucinated details.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a text-to-SQL analytics assistant.",
+   "a": "Provide schema context via retrieval, generate SQL with a model, validate it with a parser and read-only credentials, and show the query for review. Evaluate execution accuracy on a labelled question set.",
+   "topic": "Design",
+   "level": "Mid"
+  }
+ ]
+}

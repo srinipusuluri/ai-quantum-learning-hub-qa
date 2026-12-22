@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Computing Advanced — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Why does qubit routing add SWAP gates?",
+   "a": "Hardware allows two-qubit gates only between connected qubits. When a circuit needs interaction between non-adjacent qubits, SWAPs move states to adjacent positions. Each SWAP is typically three CNOTs, so routing can substantially increase error.",
+   "topic": "Circuit compilation",
+   "level": "Mid"
+  },
+  {
+   "q": "Which gate maps the Bloch vector to its antipode, and why is this not a physical operation on all states?",
+   "a": "The universal-NOT, mapping any state to its orthogonal one, is an antiunitary operation and cannot be performed by a physical unitary. X maps only specific states properly, for example |0> to |1>. A perfect universal NOT would require inversion of the sphere, which is not a rotation.",
+   "topic": "Bloch sphere",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the threshold for fault tolerance related to the noise model assumptions?",
+   "a": "Threshold theorems assume noise below a constant rate, with limits on correlation between errors and the ability to do parallel operations and fast measurements. Violations, such as long-range correlated errors, can break them. The numerical value depends on the code and model.",
+   "topic": "Noise models",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Holevo bound?",
+   "a": "It bounds the classical information accessible from an ensemble of quantum states by the Holevo quantity chi. As a consequence, n qubits can transmit at most n classical bits of information when decoded. This is why quantum states do not offer exponential data storage in a retrievable sense.",
+   "topic": "Quantum information",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is the input/output (data loading) problem a barrier to many speedups?",
+   "a": "Loading a classical vector of N numbers into a quantum state generally takes O(N) time, wiping out exponential speedups. QRAM could help but is hard to build and has its own overheads. Therefore end-to-end speedups need careful accounting.",
+   "topic": "Quantum advantage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the no-cloning theorem's practical consequence for error correction?",
+   "a": "One cannot copy an unknown state to protect it as classical repetition does. Quantum codes instead spread information across entangled states and measure syndromes without learning the data. This is why quantum error correction is non-trivial.",
+   "topic": "Quantum information",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a point on the surface of the Bloch sphere represent?",
+   "a": "A pure single-qubit state, parameterised by polar angle theta and azimuth phi as cos(theta/2)|0> + e^{i phi} sin(theta/2)|1>. Poles are |0> and |1>, and the equator holds states like |+> and |->. Global phase is ignored.",
+   "topic": "Bloch sphere",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the main difference between analog and digital quantum simulation?",
+   "a": "Analog simulation engineers a device whose natural dynamics mimic the target system. Digital simulation breaks evolution into gates, for example via Trotter steps, on a gate-based device. Analog is often more scalable now but less flexible and harder to error-correct.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the trace distance and what does it mean operationally?",
+   "a": "For states rho and sigma, it is half the trace norm of their difference. It equals the maximum probability bias for distinguishing the two states with an optimal measurement. It ranges from 0 to 1.",
+   "topic": "Quantum information",
+   "level": "Mid"
+  },
+  {
+   "q": "What properties must a valid density matrix satisfy?",
+   "a": "It must be Hermitian, positive semidefinite and have trace 1. These conditions guarantee that all measurement probabilities are real, non-negative and sum to one. Pure states additionally satisfy rho^2 = rho.",
+   "topic": "Density matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a point inside the Bloch ball represent?",
+   "a": "A mixed state, with distance from the centre equal to the Bloch vector length. The centre is the maximally mixed state I/2. Decoherence shrinks the vector toward the centre.",
+   "topic": "Bloch sphere",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do we need density matrices when state vectors exist?",
+   "a": "A state vector only describes a pure state with complete knowledge. A density matrix rho also describes statistical mixtures, such as a qubit prepared randomly in |0> or |1>, and reduced states of subsystems of an entangled system. Expectation values come from Tr(rho O).",
+   "topic": "Density matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a projective measurement?",
+   "a": "A measurement described by orthogonal projectors that sum to identity; outcome i occurs with probability <psi|P_i|psi> and the state collapses to P_i|psi> normalised. Measuring in the computational basis is the standard case. It is repeatable: measuring again gives the same result.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is claiming quantum advantage difficult to verify?",
+   "a": "Classical algorithms improve, sometimes reducing the claimed gap, and hardness assumptions may not hold for the noisy experiment performed. Verification for large instances can itself be classically infeasible. Fair comparisons need the best classical baselines.",
+   "topic": "Quantum advantage",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can the Bloch sphere not be directly generalised to two qubits?",
+   "a": "Two-qubit states need 15 real parameters, not a three-dimensional picture, and entanglement has no simple geometric analogue. Each qubit's reduced state is a Bloch vector, but correlations require a 3x3 correlation tensor. The geometry of the two-qubit state space is much more complex.",
+   "topic": "Bloch sphere",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does non-Markovian noise complicate analysis?",
+   "a": "Markovian models assume the environment has no memory, so each gate's noise is independent. Real devices have correlated noise, such as slow drift or two-level defects, that persists between operations. This can break assumptions of error correction thresholds.",
+   "topic": "Noise models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does it mean for a gate set to be universal?",
+   "a": "Any unitary on n qubits can be approximated to arbitrary precision by circuits from the set. Typically this means single-qubit gates plus an entangling two-qubit gate, or a discrete set such as Clifford+T. Exact implementation of all unitaries is usually impossible with a finite set.",
+   "topic": "Universal gate sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between coherent and incoherent errors?",
+   "a": "Coherent errors are unitary, such as a systematic over-rotation, and can accumulate quadratically in amplitude. Incoherent errors are stochastic and accumulate roughly linearly in probability. Coherent errors can be more damaging and can be converted to stochastic ones by randomized compiling.",
+   "topic": "Noise models",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do noise levels limit near-term advantage?",
+   "a": "Without error correction, errors accumulate with circuit size, so output fidelity decays exponentially in gate count. Deep circuits become indistinguishable from noise. Some argue noisy circuits become classically simulable at large size.",
+   "topic": "Quantum advantage",
+   "level": "Mid"
+  },
+  {
+   "q": "Which kinds of problems are most promising for quantum computers?",
+   "a": "Simulation of quantum systems (chemistry, materials), factoring and related number-theoretic problems, and possibly certain optimisation or sampling tasks. Many other problems show only quadratic or no known speedup. It is wise to hedge predictions about timelines.",
+   "topic": "Quantum advantage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Pauli error model and why is it popular?",
+   "a": "It assumes errors are random Pauli operators applied with certain probabilities. It is efficiently simulable for Clifford circuits and fits many error correction analyses. Real hardware noise is more complex, which twirling partially bridges.",
+   "topic": "Noise models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tell a pure state from a mixed state using the density matrix?",
+   "a": "Compute the purity Tr(rho^2). It equals 1 for a pure state and is less than 1 for a mixed state, with a minimum of 1/d for a d-dimensional system. Equivalently, a pure state has a single nonzero eigenvalue equal to 1.",
+   "topic": "Density matrices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does BQP stand for and what does it capture?",
+   "a": "Bounded-error quantum polynomial time: decision problems solvable by a quantum computer in polynomial time with error probability at most 1/3. It is the quantum analogue of BPP. The error can be reduced exponentially by repetition.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do compilers decompose multi-controlled gates?",
+   "a": "Hardware natively supports only one- and two-qubit gates. A gate like a 3-controlled X must be broken into many two-qubit gates, with or without ancillas. Ancilla-assisted constructions reduce gate count but use more qubits.",
+   "topic": "Circuit compilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is entanglement entropy not enough for mixed states?",
+   "a": "For mixed total states, the reduced entropy also counts classical correlations or noise, not just entanglement. Measures such as entanglement of formation, distillable entanglement, negativity and relative entropy of entanglement are used instead. Many are hard to compute in general.",
+   "topic": "Entanglement measures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is randomized benchmarking?",
+   "a": "Randomized benchmarking applies random Clifford sequences of increasing length followed by the inverse and measures survival probability. The decay rate gives an average gate error that is insensitive to state preparation and measurement errors. It does not reveal detailed error structure.",
+   "topic": "Noise models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is purification and why is it useful?",
+   "a": "Any mixed state on system A can be written as the reduced state of a pure state on A plus a reference system R. This lets one treat noise as unitary interaction with an environment. It underpins Stinespring dilation and many proofs in quantum information.",
+   "topic": "Density matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between circuit depth and gate count?",
+   "a": "Gate count is the total number of operations, while depth is the length of the longest dependency chain, counting parallel layers once. Depth relates to runtime and decoherence exposure, gate count to total error. Two-qubit gate depth is often the most relevant metric.",
+   "topic": "Circuit compilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the PPT criterion and when is it sufficient?",
+   "a": "The Peres-Horodecki criterion says a separable state has a positive partial transpose. For 2x2 and 2x3 systems, PPT is also sufficient for separability. In higher dimensions there exist bound entangled states that are PPT yet entangled.",
+   "topic": "Entanglement measures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does it mean that a classical computer can simulate a quantum computer?",
+   "a": "A classical machine can store the 2^n amplitudes and update them gate by gate, using exponential time and memory. Cleverer approaches use polynomial space with exponential time. Hence BQP is inside PSPACE.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between measuring in X, Y and Z bases in hardware?",
+   "a": "Hardware typically measures in Z. For X, apply a Hadamard before measuring, and for Y apply S-dagger then H. This rotates the desired basis onto the computational basis.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "What are classical shadows?",
+   "a": "A protocol that uses randomised measurements to build a compact classical representation of a state from few copies. It can estimate many observables, such as local ones, using a number of samples that scales logarithmically with the number of observables. Cost grows for observables with high weight.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dephasing and how does it relate to T2?",
+   "a": "Dephasing destroys off-diagonal coherences without changing populations, effectively randomising the phase. It is described by phase-flip or phase-damping channels. T2 combines relaxation and pure dephasing: 1/T2 = 1/(2 T1) + 1/T_phi.",
+   "topic": "Noise models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between query complexity and time complexity speedups?",
+   "a": "Query complexity counts calls to an oracle and allows rigorous lower bounds, such as Omega(sqrt N) for search. Time complexity counts all operations, including implementing the oracle. A query speedup does not automatically yield a real-world runtime speedup.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must many quantum computers operate at very low temperatures?",
+   "a": "Superconducting qubits need millikelvin temperatures to reduce thermal excitation and to enter the superconducting state. Other platforms such as trapped ions and neutral atoms use laser cooling and vacuum instead. Details depend on technology.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the area law for entanglement and why does it matter for classical simulation?",
+   "a": "Ground states of many gapped local Hamiltonians have entanglement entropy scaling with the boundary rather than the volume. In 1D this makes matrix product states efficient. States violating the area law, such as those from deep random circuits, are hard for tensor networks.",
+   "topic": "Entanglement measures",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does measurement disturb quantum states?",
+   "a": "A measurement outcome is only definite for eigenstates of the observable; otherwise the state collapses, losing information about superposition. Non-commuting observables cannot all be sharply defined, and extracting information about one disturbs another. Information-gain versus disturbance trade-offs are formalised in quantum information.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do repeated runs of a quantum circuit give a distribution rather than one answer?",
+   "a": "Measurement outcomes are probabilistic, so a circuit is run many times (shots) to estimate probabilities. Algorithms are designed so that the correct answer has high probability. Post-processing then extracts it.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do sampling problems like boson sampling or random circuit sampling give hardness arguments?",
+   "a": "Exact classical sampling would collapse the polynomial hierarchy under complexity assumptions. These arguments concern worst-case or average-case hardness of approximate sampling. They are the theoretical basis for demonstrating quantum advantage without a useful application.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Toffoli plus Hadamard a universal gate set for real amplitudes?",
+   "a": "The set {Toffoli, H} can generate any real orthogonal transformation approximately, in a sense of real quantum computation. It cannot create complex phases, but it still suffices for BQP computations since complex amplitudes can be encoded using an extra qubit. Shi and Aharonov showed this.",
+   "topic": "Universal gate sets",
+   "level": "Mid"
+  },
+  {
+   "q": "Is a large amount of entanglement sufficient for quantum speedup?",
+   "a": "No. Stabilizer circuits can create highly entangled states yet are efficiently simulable classically by the Gottesman-Knill theorem. Entanglement is typically necessary but not sufficient; non-Clifford resources such as magic are also needed. Low-entanglement states can sometimes be simulated efficiently with tensor networks.",
+   "topic": "Entanglement measures",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a unitary evolution relate to the Schrodinger equation?",
+   "a": "The state evolves as |psi(t)> = exp(-iHt/hbar)|psi(0)>, with H the Hamiltonian. A quantum gate corresponds to an evolution for particular time under some H. Gates are therefore unitary matrices.",
+   "topic": "Quantum information",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is optimal qubit mapping and routing easy?",
+   "a": "No; the mapping problem generalises subgraph isomorphism and optimal routing is NP-hard in general. Practical compilers use heuristics such as SABRE or A*-like search. Different compilers give different results, so benchmarking against your target circuit matters.",
+   "topic": "Circuit compilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does a quantum computer break the Church-Turing thesis?",
+   "a": "No, quantum computers compute the same set of functions as classical ones, just potentially more efficiently. A classical computer can simulate any quantum computer, with exponential overhead. The quantum challenge is to the strong (efficiency) version of the thesis.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Gottesman-Knill theorem?",
+   "a": "Circuits composed of Clifford gates, computational basis preparation, and Pauli measurements can be simulated classically in polynomial time. It works by tracking stabilizer generators rather than amplitudes. Therefore quantum advantage requires non-Clifford resources.",
+   "topic": "Universal gate sets",
+   "level": "Mid"
+  },
+  {
+   "q": "How is entanglement entropy defined for a pure bipartite state?",
+   "a": "It is the von Neumann entropy of either reduced state, S = -Tr(rho_A log2 rho_A). Equivalently S = -sum lambda_i^2 log2 lambda_i^2 over Schmidt coefficients. A Bell pair has 1 ebit, the maximum for two qubits.",
+   "topic": "Entanglement measures",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a POVM do things a projective measurement on the same system cannot?",
+   "a": "It can discriminate non-orthogonal states unambiguously with some chance of an inconclusive result, which no projective measurement on a qubit can. The three-outcome trine measurement for a qubit is an example. This is made possible by ancilla in Naimark dilation.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the density matrix of the maximally mixed qubit state, and why is it special?",
+   "a": "It is I/2, the identity divided by two, which sits at the centre of the Bloch ball. It yields 50/50 outcomes for measurements in every basis and has maximal von Neumann entropy of 1 bit. It is also the reduced state of either half of a Bell pair.",
+   "topic": "Density matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the local Hamiltonian problem important?",
+   "a": "It asks whether the ground-state energy of a k-local Hamiltonian is below one threshold or above another, and is QMA-complete (Kitaev). It is the quantum analogue of SAT. It shows that finding ground states is hard even for quantum computers in the worst case.",
+   "topic": "Complexity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the concept of a magic state in resource theories?",
+   "a": "Magic is non-stabilizer-ness, a resource enabling universal computation beyond Clifford operations. A magic state such as T-type state can be consumed using Clifford operations plus measurements to implement a non-Clifford gate. Measures include stabilizer rank and mana.",
+   "topic": "Quantum information",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is randomized compiling (Pauli twirling)?",
+   "a": "Random Pauli gates are inserted before and after noisy gates in ways that leave the ideal circuit unchanged. Averaging over the twirls turns arbitrary noise into a stochastic Pauli channel. This makes error models easier to predict and mitigate.",
+   "topic": "Noise models",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a POVM?",
+   "a": "A positive operator-valued measure is a set of positive operators E_i summing to identity, giving outcome probabilities Tr(rho E_i). It generalises projective measurement and can have more outcomes than the dimension. It can be implemented by a unitary on a larger system followed by projective measurement (Naimark's theorem).",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the status of classical spoofing of random circuit sampling experiments?",
+   "a": "Several classical simulation algorithms, including tensor-network methods and approaches exploiting noise, have been proposed to reproduce or approach the claimed results. The conclusions depend on the experiment and fidelity metric. Check the current literature for the latest status.",
+   "topic": "Complexity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do single-qubit rotations Rx, Ry, Rz act on the Bloch sphere?",
+   "a": "Each rotates the Bloch vector by the given angle about the corresponding axis. Rz changes phase, rotating around the vertical axis, while Rx and Ry change populations. Any single-qubit unitary is a rotation of the sphere up to global phase.",
+   "topic": "Bloch sphere",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the Aaronson-Arkhipov boson sampling result considered important?",
+   "a": "It argued that sampling the output of linear optical networks is hard classically, under conjectures about permanents and the polynomial hierarchy. It offered a path to advantage with simpler hardware than universal quantum computers. Photon loss and noise complicate real implementations.",
+   "topic": "Complexity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a depolarizing channel?",
+   "a": "With probability p it replaces the state with the maximally mixed state, otherwise it leaves it unchanged. Equivalent forms apply random Pauli errors X, Y, Z with equal probability. It is a simple, widely used noise model.",
+   "topic": "Noise models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the ZX-calculus and how is it used in compilation?",
+   "a": "The ZX-calculus is a graphical language representing quantum circuits as diagrams of Z and X spiders with rewrite rules. It enables simplification, T-count reduction and circuit extraction. Extraction back to a circuit can be hard, so tools combine rewriting with careful extraction.",
+   "topic": "Circuit compilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum non-demolition measurement?",
+   "a": "It measures an observable without disturbing its future measurement outcomes, because the measurement interaction commutes with the observable. Dispersive readout of qubits approximates this for the Z observable. It allows repeated measurement and underpins syndrome extraction.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the quantum measurement problem?",
+   "a": "It is the question of how and why a superposition yields one definite outcome. Interpretations such as Copenhagen, many-worlds, and objective collapse theories differ, but predict the same experimental statistics for standard cases. Quantum computing works regardless of interpretation.",
+   "topic": "Measurement",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a quadratic speedup mean practically after error-correction overhead?",
+   "a": "Because fault-tolerant quantum operations are far slower than classical ones, a quadratic speedup helps only for very large problem sizes or long classical runtimes. Some analyses suggest the crossover can be impractically far for modest problems. Resource estimates need to include the error correction overhead.",
+   "topic": "Quantum advantage",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is T2 bounded by 2 T1?",
+   "a": "Energy relaxation alone destroys coherence at rate 1/(2T1), so even without additional dephasing, T2 cannot exceed 2*T1. Pure dephasing only adds more decay. The relation is 1/T2 = 1/(2T1) + 1/T_phi.",
+   "topic": "Noise models",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is known about the relationship between BQP and classical classes?",
+   "a": "P is contained in BPP, which is contained in BQP, which is contained in PP and in PSPACE. It is not known whether BQP equals BPP, but evidence such as oracle separations suggests they differ. A proof of separation from P would also separate P from PSPACE.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gate cancellation and commutation analysis in compilers?",
+   "a": "Compilers merge or remove adjacent gates that multiply to identity, such as two H gates or adjacent CNOTs, and reorder commuting gates to expose more cancellations. This reduces gate count and depth. It is applied after decomposing to a native basis.",
+   "topic": "Circuit compilation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do dynamic circuits change compilation?",
+   "a": "Dynamic circuits include mid-circuit measurement and classically conditioned gates. The compiler must schedule classical feed-forward latency and avoid decohering idle qubits. Support for such features differs by backend, so check current documentation.",
+   "topic": "Circuit compilation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dequantization?",
+   "a": "It refers to classical algorithms, inspired by quantum ones, that match their performance under comparable input models, notably Tang's algorithm for recommendation systems. It has weakened claimed exponential speedups for several quantum machine learning algorithms. Assumptions about data access are the key.",
+   "topic": "Quantum advantage",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is monogamy of entanglement stated?",
+   "a": "If two qubits are maximally entangled, neither can be entangled with a third system. The CKW inequality quantifies this for three qubits using concurrence. This property underlies the security of quantum key distribution.",
+   "topic": "Entanglement measures",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does idling cause errors?",
+   "a": "Qubits decohere over time even when no gate acts on them, due to T1 and T2 processes. Longer circuit duration increases idle errors. Dynamical decoupling pulses can mitigate dephasing during idle periods.",
+   "topic": "Noise models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a native gate set and why does decomposition into it matter?",
+   "a": "Each device implements only a few physical operations, such as sqrt(X), Rz and CZ or ECR. All circuit gates must be translated into those. Choosing the decomposition affects fidelity and duration, and virtual Rz gates are often free.",
+   "topic": "Circuit compilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Bell inequalities and what does a CHSH violation show?",
+   "a": "CHSH bounds a combination of correlations at 2 for any local hidden variable model. Quantum mechanics can reach 2*sqrt2 (Tsirelson bound). Experimental violations show correlations cannot be explained by local realism.",
+   "topic": "Entanglement measures",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do two different ensembles of pure states sometimes give the same density matrix?",
+   "a": "The density matrix only encodes quantities that affect measurement statistics, not the particular decomposition. For example, an equal mixture of |0> and |1> and an equal mixture of |+> and |-> both give I/2. This is why ensemble interpretation of a mixed state is not unique.",
+   "topic": "Density matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "How does quantum volume attempt to characterise a device?",
+   "a": "Quantum volume is based on the largest random square circuit (width = depth) that a device can run with heavy-output probability above a threshold. It combines qubit number, connectivity and fidelity. It is one benchmark among many, and has limitations.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gate teleportation?",
+   "a": "It applies a gate to a qubit using entangled resource states, measurement and classical correction instead of directly acting on the data. It is used to implement non-Clifford gates fault-tolerantly. The required correction is a Clifford operation for certain gates.",
+   "topic": "Circuit compilation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is circuit cutting?",
+   "a": "It splits a large circuit into smaller subcircuits that fit on small devices, then combines results classically. It costs a sampling overhead that grows exponentially with the number of cuts. It is useful when few cuts suffice.",
+   "topic": "Circuit compilation",
+   "level": "Mid"
+  },
+  {
+   "q": "How should one critically assess a quantum advantage claim?",
+   "a": "Check the problem definition, the best classical baseline and its resources, the verification method, and the fidelity achieved. Consider whether the problem is useful and whether assumptions are realistic. Look for independent replication or classical rebuttals.",
+   "topic": "Quantum advantage",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Solovay-Kitaev theorem say?",
+   "a": "Any single-qubit unitary can be approximated to accuracy epsilon using O(log^c(1/epsilon)) gates from a finite universal set closed under inverses, with c around 3.97 in the original proof. This means compilation overhead is only polylogarithmic. Better approaches exist, such as optimal synthesis for Clifford+T.",
+   "topic": "Universal gate sets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is negativity?",
+   "a": "Negativity is based on the partial transpose of the density matrix: it is the sum of absolute values of the negative eigenvalues. A state with nonzero negativity is certainly entangled. It is efficiently computable, making it widely used.",
+   "topic": "Entanglement measures",
+   "level": "Mid"
+  },
+  {
+   "q": "What distinguishes quantum supremacy, quantum advantage and practical utility?",
+   "a": "Supremacy refers to a quantum device doing some task beyond reach of classical computers, regardless of usefulness. Advantage tends to mean outperforming classical on a task of some practical relevance. Utility refers to useful results at scale. Claims are debated; check current literature.",
+   "topic": "Quantum advantage",
+   "level": "Mid"
+  },
+  {
+   "q": "What does gate fidelity of 99.9% mean for a 1000-gate circuit?",
+   "a": "If errors were independent, success probability is about 0.999^1000, roughly 37%. This shows why deep circuits need very high fidelity or error correction. Real error behaviour can differ from independence.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the oracle separation of Raz and Tal show?",
+   "a": "They constructed an oracle relative to which BQP is not contained in the polynomial hierarchy. This is evidence that quantum computers can do things beyond the classical hierarchy. It is relative to an oracle, so does not settle unrelativised questions.",
+   "topic": "Complexity",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does estimating an expectation value need many shots?",
+   "a": "Each shot yields one random outcome, so the statistical error scales as 1/sqrt(shots). Halving the error requires four times as many shots. This is a bottleneck in variational algorithms.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between global and relative phase?",
+   "a": "Global phase multiplies the entire state and has no observable effect. Relative phase between components of superposition changes interference outcomes. Controlled operations can convert a global phase of the target operation into an observable relative phase.",
+   "topic": "Quantum information",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is CNOT plus single-qubit gates enough for universality?",
+   "a": "Any multi-qubit unitary can be decomposed into single-qubit rotations and CNOTs (Barenco et al.). CNOT supplies the entangling capability and single-qubit gates provide arbitrary local control. This is why hardware typically offers just a native two-qubit gate and single-qubit rotations.",
+   "topic": "Universal gate sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quantum channel and how is it represented by Kraus operators?",
+   "a": "A quantum channel is a completely positive trace-preserving (CPTP) map on density matrices. In Kraus form, rho -> sum_k K_k rho K_k^dagger with sum_k K_k^dagger K_k = I. Noise models such as depolarizing, amplitude damping and dephasing are all written this way.",
+   "topic": "Density matrices",
+   "level": "Advanced"
+  },
+  {
+   "q": "Is BQP believed to contain NP-complete problems?",
+   "a": "No, it is widely believed that BQP does not contain NP-complete problems, though this is unproven. Oracle results show that quantum search cannot solve unstructured search faster than quadratically. Shor's problems, factoring and discrete log, are not known to be NP-complete.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is QMA?",
+   "a": "Quantum Merlin-Arthur is the class where a quantum verifier checks a quantum proof state in polynomial time. It is the quantum analogue of NP. The local Hamiltonian problem is QMA-complete.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean for a bipartite pure state to be entangled, mathematically?",
+   "a": "It cannot be written as a tensor product of states of the two subsystems. Equivalently its Schmidt decomposition has more than one nonzero coefficient. A product state has Schmidt rank 1.",
+   "topic": "Entanglement measures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you obtain the state of one qubit from a two-qubit entangled state?",
+   "a": "Take the partial trace over the other qubit. For a Bell state (|00>+|11>)/sqrt2, tracing out one qubit leaves I/2, a maximally mixed state. This shows that the whole can be pure while the parts are completely uncertain.",
+   "topic": "Density matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Clifford+T universal while Clifford alone is not?",
+   "a": "Clifford gates (H, S, CNOT) map Pauli operators to Pauli operators and can be simulated classically in polynomial time. Adding the T gate leaves this group and, with Clifford, densely generates the unitaries. Hence T gates are the source of quantum computational power in this model.",
+   "topic": "Universal gate sets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the principle of deferred measurement?",
+   "a": "Any mid-circuit measurement followed by classically controlled operations can be replaced by a controlled quantum operation and measurement at the end. The outputs are statistically identical. It simplifies analysis though real devices may benefit from mid-circuit measurement.",
+   "topic": "Measurement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Bloch-vector representation of a single-qubit density matrix?",
+   "a": "rho = (I + r.sigma)/2 where r = (x,y,z) is the Bloch vector and sigma are the Pauli matrices. Positivity requires |r| <= 1, with |r| = 1 for pure states. Purity is Tr(rho^2) = (1+|r|^2)/2.",
+   "topic": "Density matrices",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are examples of tasks where provable exponential quantum advantage is established?",
+   "a": "Shor's factoring is believed (not proven) to be exponentially faster. Oracle-based tasks such as Simon's problem have proven separations in query complexity. Some recent results show advantage in learning and in certain communication problems. The practical relevance varies.",
+   "topic": "Quantum advantage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is crosstalk?",
+   "a": "Crosstalk is unwanted interaction where operating on one qubit influences its neighbours, for example residual ZZ coupling or drive leakage. It produces correlated errors that independent noise models miss. Mitigation includes frequency allocation, scheduling and echoes.",
+   "topic": "Noise models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Schmidt decomposition?",
+   "a": "Any bipartite pure state can be written as sum_i lambda_i |a_i>|b_i> with orthonormal bases on each side and non-negative Schmidt coefficients. The number of nonzero terms is the Schmidt rank. It is computed via the singular value decomposition of the coefficient matrix.",
+   "topic": "Entanglement measures",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum state tomography?",
+   "a": "Estimating a density matrix by measuring many copies in a set of bases. A full n-qubit tomography requires exponentially many measurements. Maximum likelihood is common for obtaining a physical estimate.",
+   "topic": "Measurement",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between positive and completely positive maps, and why does it matter?",
+   "a": "A positive map keeps single-system density matrices positive, but may fail when applied to half of an entangled system. Complete positivity requires that map tensor identity on any ancilla remains positive. Physical evolutions must be completely positive; the transpose is the standard positive but not completely positive example.",
+   "topic": "Density matrices",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do the diagonal and off-diagonal elements of a density matrix mean?",
+   "a": "Diagonal elements are populations, the probabilities of measuring each computational basis state. Off-diagonal elements are coherences, which encode relative phase and interference ability. Decoherence typically suppresses off-diagonals while populations may remain.",
+   "topic": "Density matrices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is fidelity between quantum states?",
+   "a": "For pure states it is |<psi|phi>|^2; for mixed states, Uhlmann's fidelity is (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2, though conventions vary on squaring. It quantifies how close two states are. Fidelity of 1 means identical states.",
+   "topic": "Quantum information",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SPAM error?",
+   "a": "State preparation and measurement error is imperfection in initialising qubits and reading out. It is often among the larger error sources and can be partially corrected by calibration matrices. Benchmarking methods try to separate it from gate error.",
+   "topic": "Noise models",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is entanglement considered a resource?",
+   "a": "Tasks such as teleportation, superdense coding and some quantum speedups consume or require entanglement. Under local operations and classical communication, entanglement cannot be created, only transformed. Resource theories quantify how much you have and what you can do with it.",
+   "topic": "Entanglement measures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is amplitude damping and what physical process does it model?",
+   "a": "It models energy relaxation where |1> decays to |0> with probability gamma. It is non-unital, pushing states toward |0> rather than toward I/2. It corresponds to T1 processes.",
+   "topic": "Noise models",
+   "level": "Mid"
+  }
+ ]
+}

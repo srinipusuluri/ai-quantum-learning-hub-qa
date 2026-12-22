@@ -1,0 +1,606 @@
+{
+ "title": "AWS Solutions Architect Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "How do you choose an AWS Region for a workload?",
+   "a": "Consider latency to your users, data residency and compliance rules, availability of the services you need, pricing differences and the availability of a suitable second Region for disaster recovery. Some newer services and features launch in a subset of Regions first, so check current documentation.",
+   "topic": "Global Infrastructure",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the shared responsibility model?",
+   "a": "AWS is responsible for security of the cloud, meaning facilities, hardware, and the managed service infrastructure. The customer is responsible for security in the cloud: data, IAM, configuration, and network controls. The split shifts with the service, for example EC2 versus Lambda.",
+   "topic": "Well-Architected",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a Region, an Availability Zone and an edge location?",
+   "a": "A Region is a geographic area with multiple isolated AZs. An AZ is one or more data centers with independent power and networking. Edge locations are CloudFront and Route 53 points of presence that cache content close to users.",
+   "topic": "High Availability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make a web application highly available on AWS?",
+   "a": "Spread instances across at least two AZs behind an Application Load Balancer, use an Auto Scaling group with health checks, and place databases in Multi-AZ configuration. Avoid local state by using S3, ElastiCache or a database. Remove single points of failure such as a single NAT gateway.",
+   "topic": "High Availability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between high availability and fault tolerance?",
+   "a": "High availability minimises downtime by removing single points of failure, but a brief interruption during failover is acceptable. Fault tolerance aims for no interruption at all, usually through full redundancy and greater cost. Most workloads target high availability and reserve fault tolerance for critical systems.",
+   "topic": "High Availability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Define RTO and RPO.",
+   "a": "RTO is the maximum acceptable time to restore service after a disaster. RPO is the maximum acceptable data loss measured in time. They drive the DR strategy and its cost.",
+   "topic": "Disaster Recovery",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Elastic Disaster Recovery?",
+   "a": "It continuously replicates source servers, on premises or in AWS, to a low-cost staging area in a target Region. During a disaster you launch recovery instances from the replicated data, typically achieving RPO in seconds and RTO in minutes. It is cheaper than keeping a full warm standby running, and you should check current documentation for supported sources.",
+   "topic": "Disaster Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a pilot light DR strategy?",
+   "a": "A minimal core of the environment, usually data replication and the database, runs continuously in the DR region while compute is off or scaled to zero. On disaster you start and scale the rest. It gives recovery in tens of minutes at low cost.",
+   "topic": "Disaster Recovery",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose S3 over EBS or EFS?",
+   "a": "S3 is object storage for massive, durable, web-accessible data such as media, backups and data lakes. EBS is block storage attached to one instance, and EFS is a shared POSIX file system for many instances. Choose by access pattern.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS DataSync and when would you use it?",
+   "a": "DataSync is a managed service that transfers data between on-premises storage, other clouds and AWS storage services such as S3, EFS and FSx over the network. It handles scheduling, encryption, integrity checks and incremental transfers. Use it for migrations and recurring syncs when the network bandwidth is adequate.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Amazon VPC Lattice?",
+   "a": "VPC Lattice is a service-networking layer that lets services in different VPCs and accounts discover and talk to each other with consistent authentication, authorisation and observability. It avoids building a mesh of peering or Transit Gateway routes for application traffic. Check current documentation for supported targets and features.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a NAT gateway and why do private subnets need one?",
+   "a": "A NAT gateway lets instances in private subnets start outbound connections to the internet, for example for patches, while blocking unsolicited inbound traffic. It lives in a public subnet with an Elastic IP and is referenced by the private route table. It is managed and scales automatically, but charges apply per hour and per GB.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do VPC peering and Transit Gateway differ?",
+   "a": "Peering is a one-to-one non-transitive connection between VPCs. Transit Gateway is a regional hub that connects many VPCs and on-premises networks with transitive routing. Use Transit Gateway when the number of connections grows.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you connect two VPCs in different Regions?",
+   "a": "Use inter-Region VPC peering for a simple pair, or Transit Gateway peering when many VPCs are involved. Traffic travels over the AWS backbone and is encrypted, but CIDR ranges must not overlap and routes must be added on both sides. Remember that inter-Region data transfer is billed.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Route 53 offer beyond basic DNS?",
+   "a": "Routing policies such as weighted, latency-based, failover, geolocation and multi-value answer, plus health checks. This enables traffic distribution and DNS failover between regions. It also supports private hosted zones for VPCs.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use CloudFront?",
+   "a": "To cache and accelerate static and dynamic content from edge locations, reduce origin load and add protection with WAF and Shield. It also provides HTTPS termination and signed URLs. It is a common front for S3 and ALB origins.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use EC2, ECS/Fargate and Lambda?",
+   "a": "EC2 for full control or special hardware, containers on ECS or EKS when you want portable packaging with Fargate removing server management, and Lambda for short event-driven functions. Decide by control, runtime duration and operational overhead. Many systems mix them.",
+   "topic": "Compute",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain On-Demand, Reserved/Savings Plans and Spot pricing models.",
+   "a": "On-Demand is pay as you go with no commitment. Savings Plans and Reserved Instances give discounts for a 1 or 3 year commitment. Spot uses spare capacity at deep discounts but can be interrupted, so it suits fault-tolerant workloads. Check current AWS pricing.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between RDS, Aurora, DynamoDB and Redshift?",
+   "a": "RDS and Aurora for relational OLTP, with Aurora adding higher performance and managed scaling. DynamoDB for key-value or document access at scale with predictable latency. Redshift for analytical OLAP queries over large datasets.",
+   "topic": "Databases",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ElastiCache used for?",
+   "a": "It provides managed Redis or Memcached for in-memory caching to cut database load and latency. Typical uses are session stores, leaderboards and caching query results. Cache invalidation and TTL design are the key concerns.",
+   "topic": "Databases",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the principle of least privilege and how do you apply it on AWS?",
+   "a": "Grant only the permissions needed for a task. Use IAM roles instead of long-lived keys, scope policies to specific actions and resources, and review with IAM Access Analyzer. Add permission boundaries and SCPs for guardrails.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between IAM users, groups, roles and policies?",
+   "a": "Users are identities for people or apps, groups collect users, and roles are assumable identities with temporary credentials. Policies are JSON documents defining permissions and attach to any of them. Prefer roles for services and federated access.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you encrypt data at rest and in transit on AWS?",
+   "a": "At rest use KMS-managed keys with S3, EBS and RDS encryption, and at transit use TLS with ACM-issued certificates. Customer-managed keys give control of rotation and policies. Enforce with policies and Config rules.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main levers for AWS cost optimization?",
+   "a": "Right-size resources, use commitments for steady usage, use Spot for flexible workloads, shut down idle resources, pick the right storage tier and reduce data transfer. Tag and track costs with Cost Explorer and Budgets. Review regularly.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools help you understand and control AWS spend?",
+   "a": "Cost Explorer for analysis, Budgets for alerts, Cost and Usage Report for detailed data, Cost Anomaly Detection, and Compute Optimizer for right-sizing. Cost allocation tags attribute spend to teams. Trusted Advisor adds checks.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the 7 Rs of migration?",
+   "a": "Retire, Retain, Rehost, Relocate, Repurchase, Replatform and Refactor. They range from doing nothing or lift-and-shift to re-architecting for cloud native. Each application is assigned an R based on business value and effort.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lift-and-shift and when is it appropriate?",
+   "a": "Rehost moves servers as-is to EC2, often with Application Migration Service. It is fast and suits deadlines such as data center exits. It gains fewer cloud benefits, so optimization often follows.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What AWS services help migrate databases?",
+   "a": "AWS Database Migration Service replicates data with minimal downtime, and the Schema Conversion Tool or its successor helps with heterogeneous schema conversion. Change data capture keeps source and target in sync until cutover. Check current AWS documentation for supported engines.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Snow Family used for?",
+   "a": "Physical devices for moving large data sets or computing at the edge where the network is slow or unavailable. You load data on a device, ship it, and AWS imports it into S3. Check current AWS documentation for the current device lineup.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does decoupling mean and which AWS services help achieve it?",
+   "a": "Decoupling lets components scale and fail independently using queues and events instead of direct calls. SQS, SNS, EventBridge and Kinesis are common choices. It improves resilience and elasticity.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a monolith and a microservices architecture?",
+   "a": "A monolith deploys all functionality as one unit, which is simple to build and test early on. Microservices split the system into independently deployable services, giving team autonomy and independent scaling at the cost of operational and networking complexity. On AWS, microservices often use containers or Lambda with API Gateway and messaging.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an Application Load Balancer, Network Load Balancer and Gateway Load Balancer?",
+   "a": "ALB operates at layer 7 with path and host routing. NLB works at layer 4 with very high throughput, static IPs and low latency. GLB inserts third-party virtual appliances such as firewalls into the traffic path.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Auto Scaling group and what scaling policies exist?",
+   "a": "An ASG keeps a fleet of instances at a desired size across AZs. Policies include target tracking, step scaling, scheduled and predictive scaling. Target tracking on a metric such as average CPU is the simplest.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS Organizations and why use it?",
+   "a": "It manages multiple accounts with consolidated billing and hierarchical OUs, and lets you apply Service Control Policies. Multiple accounts isolate workloads and limit blast radius. Control Tower helps set up a governed landing zone.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Shield and WAF?",
+   "a": "WAF filters HTTP requests with rules against attacks such as SQL injection and bots. Shield protects against DDoS, with Standard enabled by default and Advanced giving more protection and support. They are commonly used with CloudFront and ALB.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is EBS and what volume types exist at a high level?",
+   "a": "EBS provides persistent block storage for EC2 in volume types for general purpose SSD, provisioned IOPS SSD, throughput-optimized HDD and cold HDD. Pick by IOPS versus throughput needs. Snapshots back up to S3 and can be copied across regions.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use EFS versus FSx?",
+   "a": "EFS is a managed NFS file system for Linux workloads that scales automatically. FSx offers purpose-built file systems: Windows File Server for SMB and Active Directory, Lustre for HPC, and NetApp ONTAP and OpenZFS. Choose by protocol and performance needs.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS Outposts and when would you use it?",
+   "a": "Outposts places AWS-managed infrastructure and services in your own data centre or facility, with the same APIs as the cloud. It suits workloads needing very low latency to on-premises systems or local data processing and residency. It is a long-term commitment, so compare it with Local Zones and a regular Region.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean to design for failure?",
+   "a": "Assume components will fail and build automated recovery: redundancy across AZs, health checks, retries with backoff, and stateless services. Test failure with game days or chaos engineering. The goal is graceful degradation rather than perfect components.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design an architecture for a web application that must survive the loss of an entire AZ with no manual intervention.",
+   "a": "Run ALB and an ASG across three AZs sized so remaining AZs can absorb the lost capacity, with Multi-AZ Aurora or RDS for automatic failover, and no single-AZ dependencies like one NAT gateway. Keep sessions in ElastiCache or DynamoDB. Test with AZ failure simulations.",
+   "topic": "High Availability",
+   "level": "Advanced"
+  },
+  {
+   "q": "Your application on RDS Multi-AZ shows 60 seconds of failover. The business needs near-zero. What options exist?",
+   "a": "Aurora with replicas offers faster failover, and RDS Proxy can preserve connections during failover. For lower still, use application-level retries, Aurora Global Database or multi-writer designs depending on requirements. Also revisit whether the application tolerates reconnection.",
+   "topic": "High Availability",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare warm standby and active-active. When is active-active justified?",
+   "a": "Warm standby runs a scaled-down but functional copy that scales up on failover, with RTO of minutes. Active-active serves traffic from multiple regions all the time, giving near-zero RTO but with complexity for data consistency and higher cost. Justify it only for mission-critical workloads with strict RTO and RPO.",
+   "topic": "Disaster Recovery",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design cross-region DR for a database-backed application with an RPO of under a minute?",
+   "a": "Use Aurora Global Database or DynamoDB global tables for continuous replication with low lag, and keep infrastructure defined as code in the DR region. Failover through Route 53 health checks or application recovery controls. Test failover regularly and monitor replication lag.",
+   "topic": "Disaster Recovery",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you validate that a DR plan actually works?",
+   "a": "Run regular failover exercises and game days measuring actual RTO and RPO against targets. Automate recovery runbooks and restore backups to verify integrity. Document and fix gaps found, and repeat after significant changes.",
+   "topic": "Disaster Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main challenges of multi-region architectures?",
+   "a": "Data replication and consistency, latency between regions, higher cost, operational complexity, and deployment coordination. Decide which data requires strong consistency and which can be eventually consistent. Use multi-region only when availability, latency or compliance justifies it.",
+   "topic": "Multi-Region",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you route users to the closest healthy region?",
+   "a": "Use Route 53 latency-based routing with health checks, or Global Accelerator for anycast static IPs and fast failover over the AWS backbone. CloudFront can handle static content. Global Accelerator avoids DNS caching delays in failover.",
+   "topic": "Multi-Region",
+   "level": "Mid"
+  },
+  {
+   "q": "A client's S3 bill is high due to large amounts of rarely accessed data. What do you do?",
+   "a": "Analyze access with Storage Lens or S3 analytics, then apply lifecycle rules to move to Infrequent Access or Glacier tiers, or enable Intelligent-Tiering. Expire old versions and incomplete multipart uploads. Account for retrieval costs and minimum storage durations.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Your NAT gateway costs are unexpectedly high. How do you investigate and reduce them?",
+   "a": "Use VPC flow logs or Cost Explorer to find the heavy talkers. Add gateway endpoints for S3 and DynamoDB and interface endpoints for chatty AWS services, and keep traffic in the same AZ. Consider NAT instances only in non-critical environments.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Savings Plans differ from Reserved Instances and how do you decide what to buy?",
+   "a": "Savings Plans commit to a spend per hour and apply flexibly across instance families, regions or services depending on the type. Reserved Instances commit to specific instance attributes. Analyze steady baseline usage in Cost Explorer and cover the baseline, leaving burst to On-Demand or Spot.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "When is Spot a bad choice?",
+   "a": "For workloads that cannot tolerate interruption, such as single-instance databases or stateful jobs without checkpointing. Spot fits stateless, fault-tolerant work, with diversification across instance types and AZs. Handle the interruption notice gracefully.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plan a large migration of 500 servers to AWS?",
+   "a": "Discover and assess with Application Discovery Service and Migration Hub, group servers into waves by dependencies, and decide an R strategy for each. Build a landing zone first, pilot a small wave, then automate with Application Migration Service. Define cutover and rollback plans.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a 50 TB on-premises database with minimal downtime?",
+   "a": "Do an initial full load with DMS or native backup and restore, then use CDC to keep the target in sync until cutover. Ensure network bandwidth is adequate, or use Snowball for the bulk load. Validate data and rehearse the cutover.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "A client has a 100 TB archive and a 100 Mbps link. How do you move the data?",
+   "a": "At 100 Mbps this would take months, so use Snow Family devices for the bulk transfer and then DataSync or online transfer for deltas. Alternatively provision Direct Connect if long-term bandwidth is needed. Calculate transfer time against the deadline first.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose replatform over refactor?",
+   "a": "Replatform makes modest changes, such as moving a self-managed database to RDS, for quick wins with low risk. Refactor re-architects for cloud native benefits but takes longer and costs more. Pick refactor when the application is strategic and the benefits justify the investment.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a scalable architecture for a photo-sharing application.",
+   "a": "Upload images directly to S3 using presigned URLs, trigger Lambda to create thumbnails, store metadata in DynamoDB, and serve through CloudFront. Use Cognito for auth and SQS to decouple processing. This scales without managing servers.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a secure three-tier architecture in a VPC.",
+   "a": "Put the ALB in public subnets, application instances in private subnets, and the database in isolated private subnets across at least two AZs. Chain security groups so each tier only accepts traffic from the previous one. Use NAT or endpoints for outbound traffic and WAF on the ALB.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "A legacy app stores sessions in server memory and can't scale horizontally. How do you fix it?",
+   "a": "Externalize session state into ElastiCache or DynamoDB, or use stateless tokens such as JWTs. As a stopgap you could use sticky sessions on the ALB but they hurt balance and failure handling. Then enable Auto Scaling.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design for a traffic spike such as a flash sale?",
+   "a": "Use CloudFront caching, Auto Scaling with scheduled and predictive scaling, and queue-based buffering with SQS to smooth writes. Pre-warm load balancers or request higher limits ahead of time, and load-test beforehand. Use DynamoDB on-demand or provisioned capacity with autoscaling.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you host a static website with global low latency and HTTPS?",
+   "a": "Store content in a private S3 bucket and serve it through CloudFront with Origin Access Control, an ACM certificate in us-east-1 and a Route 53 alias record. Add WAF if needed. This is cheap, scalable and avoids servers.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "An on-premises application needs to access S3 privately without traversing the internet. What are the options?",
+   "a": "Use Direct Connect or VPN to a VPC with an S3 interface endpoint, so on-premises traffic reaches S3 over private IPs. Gateway endpoints do not work from on-premises. Add endpoint policies and bucket policies for restriction.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you grant cross-account access to an S3 bucket securely?",
+   "a": "Use a bucket policy that allows a specific principal or role in the other account, and have that account grant its role the S3 permissions. Alternatively have the other account assume a role in the bucket-owning account. Require TLS and consider access points for scale.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you restrict developers from launching resources in unapproved regions?",
+   "a": "Apply an SCP at the OU level with a deny on actions when aws:RequestedRegion is not in the approved list, with exceptions for global services. SCPs set maximum permissions and do not grant access by themselves. Test carefully before enforcing broadly.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you centralise audit logs from many AWS accounts?",
+   "a": "Create an organisation trail in CloudTrail that delivers to an S3 bucket in a dedicated log archive account, protected with Object Lock, tight bucket policies and encryption. Aggregate AWS Config data and findings centrally, and consider Security Lake for normalised analysis. Restrict who can modify or delete logs.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "An application on RDS is slow under read-heavy load. What do you consider?",
+   "a": "Add read replicas and route reads to them, add ElastiCache for hot queries, tune indexes and queries with Performance Insights, and scale instance size if needed. Aurora may give better read scaling. Verify that the bottleneck is the database first.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between EBS volume types for a database workload?",
+   "a": "For latency-sensitive transactional databases use provisioned IOPS SSD volumes, or general purpose SSD for moderate needs. Size IOPS and throughput to the workload and the instance limits. Monitor queue depth and burst balance.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you decide between SQS, SNS, EventBridge and Kinesis?",
+   "a": "SQS for point-to-point buffering and work queues, SNS for pub/sub fan-out, EventBridge for event routing with filtering and SaaS or AWS events, and Kinesis for ordered high-throughput streams with replay. Choose by delivery pattern and ordering needs.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you recommend containers on ECS/EKS instead of Lambda?",
+   "a": "When workloads run longer, need custom runtimes or steady high throughput, or require portability and Kubernetes tooling. Lambda is better for spiky, event-driven work with low operational overhead. Evaluate cost at sustained load.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce cross-AZ data transfer costs without losing HA?",
+   "a": "Keep chatty tiers AZ-local with zone-aware routing, and use cross-zone load balancing selectively. Review architecture for unnecessary cross-AZ replication and use caches. Balance this against availability, since AZ independence is the goal.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Two pillars conflict: Reliability wants multi-region active-active, Cost wants less. How do you resolve it in a design review?",
+   "a": "Tie the decision to business impact: quantify cost of downtime versus cost of the architecture, and choose the cheapest strategy that meets RTO and RPO. Often a tiered approach works, with active-active for critical services and backup or pilot light for others. Document the trade-off and revisit it.",
+   "topic": "Well-Architected",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design an active-active multi-region architecture for a global e-commerce platform and explain the data layer.",
+   "a": "Use Route 53 or Global Accelerator for routing, regional stacks behind ALBs, DynamoDB global tables or Aurora Global Database for data, and S3 cross-region replication. Resolve write conflicts by designing per-region ownership of data or accepting last-writer-wins semantics where appropriate. Replicate events with EventBridge and design for replication lag.",
+   "topic": "Multi-Region",
+   "level": "Advanced"
+  },
+  {
+   "q": "DynamoDB global tables use last-writer-wins. What application-design implications does this have?",
+   "a": "Concurrent writes to the same item in different regions are resolved by timestamp, so one update can be silently lost. Route writes for an item to a home region, use idempotent operations, or model data as append-only events. Avoid counters and read-modify-write patterns across regions.",
+   "topic": "Multi-Region",
+   "level": "Advanced"
+  },
+  {
+   "q": "Regulators require RPO of zero and RTO under five minutes. How do you approach this on AWS?",
+   "a": "Zero RPO requires synchronous replication, such as Multi-AZ within a region, which AWS provides for many services but cross-region is asynchronous. A multi-AZ architecture with automatic failover may satisfy it for AZ failures, and for region failures you must discuss with stakeholders what is achievable. Be honest about physics: cross-region synchronous replication adds latency and is rarely offered natively.",
+   "topic": "Disaster Recovery",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you protect against ransomware or malicious deletion of backups?",
+   "a": "Use AWS Backup with vault lock for immutable backups, cross-account and cross-region copies, and S3 Object Lock in compliance mode. Restrict deletion permissions with SCPs and MFA delete. Test restores regularly.",
+   "topic": "Disaster Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "You are migrating a monolith with a shared Oracle database to AWS. Outline an incremental strategy.",
+   "a": "Start with rehost to EC2 or RDS for Oracle to exit the data center, then use the strangler fig pattern to extract services and move their data to purpose-built databases. Use DMS and the schema conversion tool for heterogeneous migration and consider licensing cost. Keep a clear dependency map.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a business case for migration and avoid cost surprises?",
+   "a": "Compare TCO of the current estate with right-sized AWS costs using Migration Evaluator, include migration labor, dual-running periods and licensing. Model benefits like agility and reduced downtime. Plan FinOps governance early with budgets and tagging.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "Design network connectivity for 50 VPCs across 10 accounts, on-premises, and inspection of all east-west traffic.",
+   "a": "Use Transit Gateway with route tables segmenting environments, shared via RAM, and attach VPCs and Direct Connect or VPN. Route traffic through a centralized inspection VPC with Network Firewall or Gateway Load Balancer appliances using appliance mode. Plan non-overlapping CIDRs and check current AWS documentation for limits.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "Two VPCs have overlapping CIDR ranges and must communicate. What can you do?",
+   "a": "Peering and Transit Gateway cannot route between overlapping CIDRs. Options are PrivateLink to expose specific services, NAT-based approaches, or re-IP one VPC. PrivateLink is usually the cleanest for service-level access.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a multi-account governance model for 100 teams with a security baseline.",
+   "a": "Use Control Tower or Organizations with OUs by environment, SCP guardrails, centralized logging and security tooling accounts, and delegated administrators for GuardDuty, Security Hub and Config. Provide account vending with baseline IaC. Give teams autonomy within guardrails.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for data residency and sovereignty requirements?",
+   "a": "Restrict regions with SCPs, keep data and KMS keys in approved regions, and control replication and backups. Account for services that route data globally, such as some control planes or CloudFront. Document data flows and use Config and Macie for verification.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "A global user base complains of high latency to a single-region API. Evaluate options.",
+   "a": "Use CloudFront for cacheable responses, Global Accelerator to optimize network path, or deploy the API in more regions with latency routing and replicated data. Evaluate whether the latency is network, application or database based first. The choice depends on read versus write patterns and consistency needs.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a cost-optimized architecture for a batch processing workload that runs nightly for 4 hours.",
+   "a": "Use Spot Instances via AWS Batch or EMR with diversified instance types and checkpointing, store data in S3, and scale to zero outside the window. Consider Fargate Spot for containerized jobs. Compare against Lambda if the tasks are short and parallel.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement FinOps across a large organization?",
+   "a": "Establish tagging and account structure for allocation, provide showback or chargeback dashboards, set budgets and anomaly alerts, and review commitments centrally. Give engineers visibility and ownership, and embed cost reviews into architecture decisions. Automate waste cleanup.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a system to be resilient to a regional service impairment of a dependency such as DynamoDB or S3?",
+   "a": "Reduce reliance on control-plane operations during failure, use static stability by pre-provisioning capacity, and fail over to a second region with replicated data. Use caches and graceful degradation for read paths. Test with fault injection.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain static stability and why AWS recommends it.",
+   "a": "A statically stable system continues operating when a dependency fails without needing to make changes, for example pre-scaled capacity across AZs instead of launching instances during an AZ outage. It avoids relying on control planes that may be impaired during incidents. It costs some extra capacity but improves reliability.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose a cell-based architecture and what does it give you?",
+   "a": "Cells are isolated, identical copies of a service stack that each serve a subset of customers, with a thin router in front. A failure or bad deployment affects only one cell, limiting blast radius, and scaling is by adding cells. It adds routing and operational complexity, suited to large critical platforms.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare event sourcing with CRUD for an order system on AWS and the trade-offs.",
+   "a": "Event sourcing stores state changes as immutable events, giving audit, replay and temporal queries, using services like Kinesis, DynamoDB streams or EventBridge. It adds complexity in projections, schema evolution and eventual consistency. CRUD is simpler when audit and replay are not requirements.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between S3 Standard and S3 Glacier retrieval in practical terms?",
+   "a": "Standard gives millisecond access for active data. Glacier classes are cheaper for archives but retrieval can take from milliseconds to hours depending on class and tier, and may carry retrieval fees. Check current AWS documentation for retrieval options.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "A company wants to give 10,000 external partners secure file upload via SFTP into S3. What do you propose?",
+   "a": "Use AWS Transfer Family with SFTP endpoint backed by S3, integrate identity with a custom provider or Directory Service, and place it in a VPC if you need fixed IPs. Process uploads with S3 event notifications. This avoids managing SFTP servers.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a loosely coupled order processing pipeline that never loses an order?",
+   "a": "Accept orders into SQS (or an event bus) after durable write, process with idempotent consumers, and use a dead-letter queue for failures. Use SNS fan-out for downstream systems and monitor queue depth. At-least-once delivery requires idempotency.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you secure and scale an API used by mobile clients?",
+   "a": "Use API Gateway with Cognito authorizers, throttling, WAF and caching, backed by Lambda or containers. Use CloudFront if global. Add usage plans and keys for partners and monitor with CloudWatch and X-Ray.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a data backup strategy for a mixed estate of EC2, RDS and EFS.",
+   "a": "Use AWS Backup with centralized plans by tag, cross-region and cross-account copies, lifecycle to cold storage and vault lock for immutability. Set retention to match compliance and test restores. Monitor with backup audit reports.",
+   "topic": "Design Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you let an application running on EC2 access S3 without embedding credentials?",
+   "a": "Attach an IAM instance profile whose role grants the needed S3 permissions, and the SDK will fetch temporary credentials from the instance metadata service. Enforce IMDSv2. Scope the policy to the specific bucket and prefix.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does AWS IAM policy evaluation work when identity policies, resource policies, SCPs and permission boundaries combine?",
+   "a": "An explicit deny anywhere wins. Otherwise access needs an allow in every applicable guardrail layer (SCP, permission boundary) plus an allow from identity or resource policy. For same-account access either an identity or a resource policy allow can be enough.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you diagnose a slow web application end to end?",
+   "a": "Start with user-facing signals such as CDN and ALB response times, then use tracing, for example X-Ray, to find which tier adds latency. Check database metrics and Performance Insights for slow queries, and look for missing caching or saturated connection pools. Fix the biggest contributor first and measure again.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose an EC2 instance family for a workload?",
+   "a": "Match to the bottleneck: compute-optimized for CPU-bound, memory-optimized for in-memory databases, storage-optimized for high IOPS, and accelerated for GPUs. Consider Graviton for price-performance. Use Compute Optimizer and load testing to confirm.",
+   "topic": "Compute",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you pick DynamoDB over Aurora, and what do you give up?",
+   "a": "DynamoDB suits known access patterns, massive scale and single-digit-millisecond latency with serverless operations. You give up ad hoc queries, joins and flexible relational modeling. Aurora is better when query flexibility and transactions across entities matter.",
+   "topic": "Databases",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for a shared file system across Linux EC2 instances in multiple AZs?",
+   "a": "Use EFS with mount targets in each AZ, choosing performance and throughput modes to fit the workload. Use lifecycle management to cheaper storage classes. For latency-sensitive or Windows needs consider FSx.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent cascading failures between services?",
+   "a": "Use timeouts, retries with exponential backoff and jitter, circuit breakers, bulkheads and load shedding. Put queues between services and limit concurrency. Health checks should be shallow enough not to remove the whole fleet when a dependency fails.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "A system must process 1 million events per second in order per customer and allow replay. Which services and what partitioning?",
+   "a": "Kinesis Data Streams or MSK with partition key by customer ID to preserve per-key order, enough shards or partitions for throughput, and consumers that checkpoint offsets. Watch for hot keys. Consider retention and enhanced fan-out for multiple consumers.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Walk through how you would respond to leaked AWS access keys found in a public repository.",
+   "a": "Immediately deactivate the key, review CloudTrail for activity and revoke sessions, then rotate and look for persistence such as new users, roles or keys. Check for resources created, notably in unused regions. Prevent recurrence with secret scanning, short-lived credentials and SCPs.",
+   "topic": "Security",
+   "level": "Mid"
+  }
+ ]
+}

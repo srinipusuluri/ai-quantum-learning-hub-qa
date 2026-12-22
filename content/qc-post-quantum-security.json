@@ -1,0 +1,606 @@
+{
+ "title": "Post-Quantum Cryptography & Quantum Security — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "What is the shortest vector problem?",
+   "a": "Given a lattice basis, find the shortest nonzero lattice vector. It is believed hard in high dimension for both classical and quantum algorithms. Approximate versions underlie cryptographic security.",
+   "topic": "Lattice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What were notable attacks on PQC candidates during the competition?",
+   "a": "Several candidates were broken or weakened, including a multivariate scheme broken by classical attack and an isogeny-based key exchange broken by a classical attack on its auxiliary information. These breaks show the importance of long analysis. Check the literature for details on specific attacks.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "What are some real-world deployments of PQC today?",
+   "a": "Major browsers, cloud providers and messaging and VPN software have deployed hybrid post-quantum key exchange in various products. Check current vendor documentation for what is enabled by default.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does symmetric encryption need to change for the quantum era?",
+   "a": "Mostly it needs longer keys, with AES-256 widely recommended for long-term protection. Modes and constructions remain valid. Protocol-level key exchange is the bigger change.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a chosen-ciphertext attack and why do KEMs defend against it?",
+   "a": "An attacker submits crafted ciphertexts to a decapsulation oracle and learns about the secret key from responses. Practical KEMs use transforms such as Fujisaki-Okamoto to achieve CCA security. Implementation must avoid leaking decryption failures.",
+   "topic": "Implementation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Open Quantum Safe project?",
+   "a": "It is an open-source effort providing liboqs, a library of post-quantum algorithms, and integrations with protocols such as TLS and SSH for prototyping. It is intended for experimentation rather than as a production-validated solution. Check current documentation for status.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a KEM differ from public-key encryption?",
+   "a": "A KEM only transports a random symmetric key, which is then used with symmetric encryption. This is simpler to analyse and fits hybrid encryption. Most post-quantum standards for key establishment are expressed as KEMs.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "What is elliptic-curve cryptography and why is it vulnerable?",
+   "a": "It uses the difficulty of the elliptic-curve discrete logarithm problem to build key exchange and signatures with small keys. Shor's algorithm solves this problem efficiently on a quantum computer. Smaller key sizes may even mean fewer qubits are needed than for RSA.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the main practical difference developers see when switching to PQC?",
+   "a": "Keys, ciphertexts and signatures are larger, and some operations have different performance profiles. APIs often follow the KEM model rather than Diffie-Hellman. Protocols and storage must handle the bigger sizes.",
+   "topic": "Implementation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Shor's algorithm use period finding?",
+   "a": "It reduces factoring to finding the period of the function a^x mod N, which the quantum Fourier transform extracts efficiently. The period then yields a nontrivial factor of N with high probability via classical number theory. The quantum speed-up comes entirely from the period-finding step.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "Why did NIST standardise more than one signature scheme?",
+   "a": "Different schemes trade off signature size, public-key size, speed and security assumptions. A hash-based scheme offers conservative security assumptions at the cost of size or speed, while lattice schemes are more compact and faster. Having diverse options reduces risk if one assumption fails.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does Shor's algorithm threaten RSA and elliptic-curve cryptography?",
+   "a": "Shor's algorithm factors integers and computes discrete logarithms in polynomial time on a large fault-tolerant quantum computer. RSA security rests on factoring, and Diffie-Hellman and elliptic-curve schemes rest on discrete logarithms. A sufficiently large quantum computer would therefore break these public-key systems.",
+   "topic": "Threat",
+   "level": "Beginner"
+  },
+  {
+   "q": "What role do hardware security modules play in PQC migration?",
+   "a": "HSMs hold keys and perform operations, so they must support PQC algorithms and updates. Vendors have started adding support, but validation status varies. Check current vendor and FIPS validation information.",
+   "topic": "Agility",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does randomness quality matter in cryptography?",
+   "a": "Keys, nonces and signatures need unpredictable randomness, and weak randomness has caused real-world breaks. Biased or predictable values let attackers guess keys. Entropy sources must be tested and health-monitored.",
+   "topic": "QRNG",
+   "level": "Mid"
+  },
+  {
+   "q": "Why was the NIST process considered a public, multi-round evaluation?",
+   "a": "Candidates were published openly, so cryptographers worldwide analysed and attacked them over several rounds. This exposed weaknesses, such as breaks of some submissions, before standardisation. Transparency builds confidence but does not give formal guarantees.",
+   "topic": "Standards",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a hybrid key exchange?",
+   "a": "It combines a classical key exchange, such as an elliptic-curve one, with a post-quantum KEM and derives the final key from both. Security holds if either component remains unbroken. It is a common transitional approach.",
+   "topic": "Hybrid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What other organisations produce PQC guidance or standards?",
+   "a": "Besides NIST, bodies such as the IETF, ETSI, ISO/IEC and national agencies including those in the United States, United Kingdom, Germany, France and others publish guidance. Their recommendations can differ in details such as hybrid use or KEM choices. Check current publications for your jurisdiction.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs of Classic McEliece versus lattice KEMs?",
+   "a": "Classic McEliece has a long security track record and small ciphertexts but public keys that are hundreds of kilobytes or more. Lattice KEMs are much more compact and faster to generate keys. Which is preferable depends on whether key size or conservative assumptions matter more; check current standards status.",
+   "topic": "Code",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is the output of a random number generator tested and conditioned?",
+   "a": "Raw entropy is estimated using standards such as NIST SP 800-90 series, then extractors or hash-based conditioning remove bias. Health tests monitor failures online. Check the current standards documents for requirements.",
+   "topic": "QRNG",
+   "level": "Mid"
+  },
+  {
+   "q": "What are decryption failures in lattice KEMs?",
+   "a": "Because noise is added, a legitimate decryption can occasionally fail with a tiny probability. Parameters make the probability negligible, but attackers could exploit failures if they leaked. Parameter selection and the CCA transform handle this.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does diversity of mathematical assumptions matter for the PQC portfolio?",
+   "a": "If a single family is broken, a standard relying solely on it would fail. Having lattice, hash and code-based options provides fallback. This motivates standardising multiple schemes and supporting hybrid constructions.",
+   "topic": "Other",
+   "level": "Advanced"
+  },
+  {
+   "q": "Does a quantum computer break all cryptography?",
+   "a": "No. Shor's algorithm affects public-key schemes based on factoring and discrete logarithms, while symmetric ciphers and hash functions are affected much less. Post-quantum schemes based on other hard problems are designed to resist known quantum attacks. Careful migration, not panic, is the right response.",
+   "topic": "Threat",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the cost of hybrid TLS?",
+   "a": "Larger handshake messages from big post-quantum keys and ciphertexts, some added computation, and potential issues with middleboxes or packet fragmentation. Impact is usually modest for most applications but can matter for constrained or latency-sensitive systems. Measure in your environment.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do hash-based signatures work at a high level?",
+   "a": "They build digital signatures from the security of a hash function using one-time signatures combined in Merkle trees. Security relies only on hash properties, a conservative assumption. Trade-offs are larger signatures or state management.",
+   "topic": "Hash",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are 'Q-Day' and its uncertainty?",
+   "a": "Q-Day is a popular term for the day a quantum computer can break current public-key cryptography. No one knows when, or whether on a specific schedule, it will occur. Planning therefore focuses on being ready in time rather than predicting a date.",
+   "topic": "Threat",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are zero-knowledge and advanced primitives in a post-quantum context?",
+   "a": "Beyond KEMs and signatures, protocols like zero-knowledge proofs, threshold signatures and homomorphic encryption need post-quantum versions. Lattice-based constructions often support these. The area is less standardised than basic primitives.",
+   "topic": "Other",
+   "level": "Mid"
+  },
+  {
+   "q": "How have resource estimates for breaking RSA-2048 changed over time?",
+   "a": "Published estimates fell from hundreds of millions of physical qubits in early analyses to far lower figures as algorithms, error-correction schemes and assumptions improved. They still need a large fault-tolerant machine many orders of magnitude beyond current devices. Estimates depend on assumptions about error rates and cycle times, so check the latest papers.",
+   "topic": "Threat",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do lattice schemes need careful parameter choice?",
+   "a": "Security depends on dimension, modulus and noise distribution, and best known attacks such as lattice reduction have complex cost models. Too-small parameters invite attack, while too-large ones hurt performance. Standard parameter sets reflect extensive analysis; use those rather than inventing your own.",
+   "topic": "Lattice",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean for a cryptosystem to be quantum-safe or quantum-resistant?",
+   "a": "Its security assumptions are not known to be broken by efficient quantum algorithms. It does not mean provably secure against all quantum attacks, since hardness assumptions remain unproven. Confidence comes from cryptanalysis and standardisation review.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a post-quantum certificate?",
+   "a": "It is a digital certificate whose public key and signature use post-quantum or hybrid algorithms. It is larger than a classic one. Standards and CA support are still developing; check current status.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between QKD and PQC?",
+   "a": "QKD uses quantum physics and special hardware to distribute keys with information-theoretic security guarantees under assumptions. PQC uses classical algorithms believed hard for quantum computers and runs on ordinary hardware. They solve overlapping but different problems.",
+   "topic": "QKDvsPQC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What role does authentication play in QKD deployments?",
+   "a": "QKD needs authenticated classical channels, usually via pre-shared keys or digital signatures, otherwise man-in-the-middle attacks are possible. Using PQC signatures for authentication is a natural combination. This makes QKD's security dependent on authentication choices.",
+   "topic": "QKDvsPQC",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pros and cons of hash-based signatures?",
+   "a": "The pros are minimal and well-understood assumptions and good quantum resistance. The cons are large signatures, slower signing, or state-handling risk depending on type. They are attractive as a conservative choice for long-lived roots of trust.",
+   "topic": "Hash",
+   "level": "Mid"
+  },
+  {
+   "q": "How does PQC affect PKI and certificates?",
+   "a": "Certificate chains grow with large post-quantum signatures and keys, affecting handshake size and storage. Roots, intermediates and CA software must support new algorithms. Transition options include hybrid or composite certificates; check current CA/Browser and IETF work.",
+   "topic": "Agility",
+   "level": "Mid"
+  },
+  {
+   "q": "What should a security engineer tell the business about quantum risk?",
+   "a": "The risk is real but timing is uncertain, and long-lived data is exposed now through harvest-now-decrypt-later. Standards exist or are emerging, so a staged migration beginning with inventory is sensible. Rely on current guidance from national agencies and standards bodies.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can post-quantum algorithms run on ordinary computers?",
+   "a": "Yes. They are classical algorithms that run on today's hardware, including phones and servers, with larger data sizes. Some benefit from hardware acceleration.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do many agencies prefer PQC over QKD for general use?",
+   "a": "PQC is software-deployable on existing networks, scales without special links, and covers authentication and signatures. QKD needs dedicated hardware, has distance and trusted-node limits and does not itself provide authentication. Check current agency statements.",
+   "topic": "QKDvsPQC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is symmetric versus asymmetric cryptography?",
+   "a": "Symmetric cryptography uses the same secret key to encrypt and decrypt, and is fast. Asymmetric uses a public and private key pair, enabling key exchange and signatures. Quantum computing most severely affects the asymmetric kind.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is discovering all cryptographic usage hard?",
+   "a": "Cryptography appears in applications, libraries, hardware, embedded devices, third-party services and protocols, often hidden. Static and dynamic analysis, network scanning and vendor questionnaires are all needed. Incomplete inventories are a leading risk for migration.",
+   "topic": "Agility",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are lattice-based cryptosystems?",
+   "a": "They derive security from the hardness of problems on lattices, such as finding short vectors, or noisy linear problems like Learning With Errors. They are efficient, versatile and have been selected for the main NIST standards. No efficient quantum algorithm for these problems is known.",
+   "topic": "Lattice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a key encapsulation mechanism (KEM)?",
+   "a": "A KEM lets one party generate a shared secret and encapsulate it under the other party's public key, producing a ciphertext the key owner decapsulates. It replaces Diffie-Hellman-style key exchange in many protocols. It is typically designed to be secure against chosen-ciphertext attacks.",
+   "topic": "Standards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is information-theoretic security and how does it differ from computational security?",
+   "a": "Information-theoretic security holds against adversaries with unlimited computing power, as with the one-time pad or ideal QKD. Computational security holds only because breaking is infeasible with bounded resources, as with RSA or lattice schemes. Quantum computing threatens only the latter.",
+   "topic": "Quantum",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main attack classes on lattice schemes?",
+   "a": "They include lattice reduction algorithms such as BKZ with sieving or enumeration, hybrid attacks, and algebraic or combinatorial attacks. Side-channel and fault attacks target implementations rather than the maths. Parameter sets are chosen against the best known attacks with margins.",
+   "topic": "Lattice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the challenges of migrating long-lived roots of trust?",
+   "a": "Root keys and hardware security modules may be embedded in devices for decades, so signing algorithm changes must be planned before deployment. Dual or hybrid trust anchors can bridge. Roots with stateful hash-based signatures are one option.",
+   "topic": "Agility",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between LWE, Ring-LWE and Module-LWE?",
+   "a": "LWE uses unstructured matrices, giving the most conservative assumption but larger keys. Ring-LWE uses polynomial rings for compactness and speed at the cost of extra algebraic structure. Module-LWE sits between, giving flexibility to scale security by changing module rank.",
+   "topic": "Lattice",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are digital signatures a distinct migration challenge from key exchange?",
+   "a": "Key exchange protects confidentiality against harvest-now attacks, so it is urgent. Signatures only need to be unforgeable at the time of verification, though long-lived signed artefacts and root certificates raise the stakes. Signature sizes of post-quantum schemes are larger, affecting certificates, firmware and constrained devices.",
+   "topic": "Threat",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which systems should be prioritised for post-quantum migration?",
+   "a": "Prioritise systems protecting data with long confidentiality needs, key exchange exposed to network capture, and long-lived signatures and roots of trust. Then consider less critical systems. Regulatory timelines also drive order.",
+   "topic": "Agility",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Shor's algorithm a bigger threat than Grover's algorithm?",
+   "a": "Shor gives an exponential speed-up against RSA and elliptic-curve problems, making them breakable. Grover gives only a quadratic speed-up for search, which can be countered by doubling key sizes. Public-key replacement is therefore required, while symmetric crypto only needs larger parameters.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the first steps in an organisational PQC migration plan?",
+   "a": "Start with a cryptographic inventory, classify data by sensitivity and lifetime, assess vendors and dependencies, and define priorities. Then pilot hybrid or PQC in non-critical systems and build roadmaps. Follow current national guidance and timelines.",
+   "topic": "Agility",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are claims of breaking RSA with small quantum devices often misleading?",
+   "a": "Some reports use tiny numbers or classical preprocessing, or fit the problem to the answer, without demonstrating scalable Shor's algorithm. Real RSA-2048 breaking needs error-corrected logical qubits far beyond current machines. Evaluate such claims critically and check expert commentary.",
+   "topic": "Quantum",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quasi-cyclic code-based KEM?",
+   "a": "These schemes add structure to codes, such as quasi-cyclic form, to shrink key sizes compared with unstructured McEliece. The structure may offer attackers additional leverage, so security analysis is more delicate. Candidates have been considered in NIST's ongoing rounds; check current publications.",
+   "topic": "Code",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure the performance impact of PQC in an application?",
+   "a": "Benchmark key generation, encapsulation, signing and verification, as well as handshake size, latency and memory, under realistic load and network conditions. Test constrained devices separately. Compare against current algorithms to identify bottlenecks.",
+   "topic": "Agility",
+   "level": "Advanced"
+  },
+  {
+   "q": "What constraints affect migration for embedded and IoT devices?",
+   "a": "Limited memory, bandwidth and compute make large keys and signatures harder, and long device lifetimes mean updating may be impossible. Firmware signing and secure boot need early attention because they are hard to change later. Supply-chain planning is key.",
+   "topic": "Agility",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between security categories or levels in NIST PQC?",
+   "a": "NIST defines levels tied to the difficulty of breaking reference primitives such as AES-128, AES-192 and AES-256 key search or SHA collision search. Parameter sets are labelled to match these. Choose the level according to your risk and policy; check current NIST guidance.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "Is it safe to wait until quantum computers exist before migrating?",
+   "a": "Waiting is risky because of harvest-now-decrypt-later and the long time migration takes in large organisations. Starting with inventory and pilots is low-cost. Many agencies urge beginning now.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between stateful and stateless hash-based signatures?",
+   "a": "Stateful schemes need to track which one-time keys were used, and reuse breaks security. Stateless schemes use larger structures and random selection to avoid state tracking at the cost of larger signatures and slower signing. Stateless ones are easier to deploy safely in general settings.",
+   "topic": "Hash",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do lattice-based KEMs have larger keys and ciphertexts than elliptic-curve ones?",
+   "a": "Their public keys and ciphertexts are vectors or polynomials with hundreds or thousands of coefficients, giving sizes in the order of kilobytes rather than tens of bytes. Computation is often fast, but bandwidth increases. This affects protocols with size limits, such as UDP-based or constrained ones.",
+   "topic": "Lattice",
+   "level": "Mid"
+  },
+  {
+   "q": "Can QKD and PQC be combined?",
+   "a": "Yes, a defence-in-depth design can use QKD-derived keys alongside PQC or classical key exchange, so the final key is secure if either holds. It may suit high-assurance links. Cost and complexity must be justified by the threat model.",
+   "topic": "QKDvsPQC",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'quantum-safe' mean as a general term?",
+   "a": "It covers approaches that remain secure against quantum computers, including post-quantum algorithms, QKD, and symmetric cryptography with sufficient key lengths. It is a marketing and policy term rather than a precise technical class. Check what a vendor means by it.",
+   "topic": "QKDvsPQC",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you use vetted libraries rather than implementing PQC yourself?",
+   "a": "Cryptographic implementations are error-prone, and small mistakes create vulnerabilities. Standard libraries receive review, testing and validation. Follow maintained open-source libraries or validated modules, and check current release notes.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is code-based cryptography?",
+   "a": "It uses the hardness of decoding a random linear error-correcting code, as in the McEliece cryptosystem proposed in 1978. It has withstood decades of cryptanalysis. The main drawback is very large public keys in classic variants.",
+   "topic": "Code",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should the two shared secrets in a hybrid scheme be combined?",
+   "a": "They should be fed through a key derivation function together with context such as the transcript, not simply XORed without care, so that the result is secure if either secret is. Standards specify concatenation or KDF-based combiners. Follow published specifications rather than designing your own.",
+   "topic": "Hybrid",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of rejection sampling in lattice signatures?",
+   "a": "Signature values must not leak information about the secret key, so some schemes sample candidate signatures and reject those whose distribution would reveal secret structure. This yields signatures independent of the secret. It affects signing time, which varies and requires constant-time care in implementation.",
+   "topic": "Lattice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Merkle tree in signature schemes?",
+   "a": "It combines many one-time public keys into a single root public key via hashing, so the root authenticates each one-time key through an authentication path. This lets one public key sign many messages. It is the structure behind hash-based signatures and also used in blockchains.",
+   "topic": "Hash",
+   "level": "Mid"
+  },
+  {
+   "q": "What is certified or device-independent randomness?",
+   "a": "Randomness certified by Bell-test violation guarantees unpredictability without trusting the internal workings of devices. It needs loophole-free Bell experiments, giving low rates. Source-independent and semi-device-independent variants trade assumptions for speed.",
+   "topic": "QRNG",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is NIST's post-quantum cryptography project?",
+   "a": "NIST ran a multi-year public competition and evaluation to select algorithms for key establishment and digital signatures that resist quantum attacks. Chosen algorithms are published as federal standards. Check current NIST publications for the exact standards, names and dates.",
+   "topic": "Standards",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is data confidentiality lifetime important in quantum planning?",
+   "a": "Data that must stay secret for decades, such as medical or state secrets, is more exposed to future decryption than short-lived data. It determines urgency of migration for each system. Classify data to prioritise.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the concerns about implementing Gaussian sampling for lattice schemes?",
+   "a": "Discrete Gaussian sampling is hard to implement in constant time and is prone to timing or other side-channel leakage. Some schemes avoid it by using uniform or centred binomial distributions. Implementation choice is part of scheme design and affects security.",
+   "topic": "Lattice",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is there no proof that post-quantum schemes are quantum-safe?",
+   "a": "Their security is based on conjectured hardness of problems, and proofs would imply separations in complexity theory that are unresolved. Confidence derives from years of public cryptanalysis. Some candidates have been broken late in the process, as illustrated by attacks on previously promising schemes.",
+   "topic": "Threat",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is Grover's quadratic speed-up less alarming in practice than the raw numbers suggest?",
+   "a": "Grover's iterations are inherently serial and cannot be parallelised efficiently, so splitting the work over many machines yields less benefit than classical parallelism. Each iteration requires a deep, error-corrected circuit implementing the cipher. Cost analyses suggest attacking AES-128 would be extremely expensive; check current NIST and academic estimates.",
+   "topic": "Threat",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a signature versus a key exchange in simple terms?",
+   "a": "A signature proves who created a message and that it was not altered, while key exchange lets two parties agree on a shared secret. Public-key systems provide both, and both need post-quantum replacements. They are standardised separately.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "Do I need to replace my AES encryption with PQC?",
+   "a": "No. AES is symmetric and remains acceptable, ideally with 256-bit keys for long-term needs. What needs replacing is the public-key algorithms used to exchange keys and sign data.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do the terms PQC, quantum-safe and quantum-resistant differ?",
+   "a": "They are used loosely and often interchangeably to mean algorithms secure against quantum computers. PQC is the most precise and refers to classical algorithms. Clarify definitions in contracts and vendor claims.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are side-channel attacks important for PQC implementations?",
+   "a": "Timing, power and fault attacks can leak secret keys even when the maths is sound. Lattice schemes have operations such as sampling and polynomial arithmetic that are tricky to make constant-time. Implementation hardening is as important as algorithm choice.",
+   "topic": "Implementation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are stateful hash-based signatures and why are they used?",
+   "a": "Schemes like LMS and XMSS build signatures from hash functions with a one-time key state that must never be reused. They have small public keys and strong security assumptions, suited to firmware signing. Mismanaging state can break security, so they need careful operational controls.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are blockchains exposed to quantum attacks?",
+   "a": "Many chains use elliptic-curve signatures, and a quantum attacker could derive a private key from a public key. Addresses whose public key is already revealed are most exposed. Migration needs community consensus on new signature schemes, which is a governance challenge.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quantum random number generator?",
+   "a": "A QRNG derives random bits from quantum processes such as photon path choice, vacuum noise or detection timing. Quantum theory guarantees such outcomes are unpredictable in principle. It supplies high-quality entropy for keys.",
+   "topic": "QRNG",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where can you follow current PQC standards updates?",
+   "a": "Follow NIST's PQC project pages and publications, IETF working groups, ETSI and your national cybersecurity agency. Vendor release notes tell you which algorithms are supported. Dates and names change, so check current sources.",
+   "topic": "Quantum",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build crypto-agility into a system?",
+   "a": "Avoid hard-coding algorithms, use well-defined cryptographic interfaces, support algorithm negotiation and versioned formats, and keep a cryptographic inventory. Automate certificate and key rotation. Test regularly with alternative algorithms.",
+   "topic": "Agility",
+   "level": "Mid"
+  },
+  {
+   "q": "Is QKD post-quantum cryptography?",
+   "a": "No, the term post-quantum cryptography usually refers to classical algorithms resistant to quantum attacks. QKD is a quantum cryptography technique. Both fall under the broader term quantum-safe security.",
+   "topic": "QKDvsPQC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum cryptanalysis beyond Shor and Grover?",
+   "a": "Researchers study quantum attacks on lattice problems, hash collision finding, and structured symmetric ciphers, with some results for specific weakened constructions. No efficient quantum attack on the standardised lattice schemes is known. Check current cryptanalysis literature.",
+   "topic": "Quantum",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Learning With Errors problem?",
+   "a": "Given many noisy linear equations modulo q, the task is to recover a secret vector, where small random errors prevent ordinary Gaussian elimination. Its hardness is linked to worst-case lattice problems. Variants with algebraic structure, such as Ring-LWE and Module-LWE, make schemes more efficient.",
+   "topic": "Lattice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Mosca's inequality?",
+   "a": "It states that if X is how long data must remain secure, Y is the time needed to migrate to quantum-safe cryptography, and Z is the time until a cryptographically relevant quantum computer arrives, then you have a problem when X + Y > Z. It frames migration urgency in terms of three uncertain durations. It is a planning heuristic, not a prediction.",
+   "topic": "Threat",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is crypto-agility?",
+   "a": "It is the ability to replace cryptographic algorithms and parameters quickly without redesigning systems. It requires abstraction layers, configuration-driven choices and inventory. It is central to coping with both PQC migration and future breaks.",
+   "topic": "Agility",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a cryptographic bill of materials (CBOM)?",
+   "a": "It is an inventory listing the cryptographic assets, algorithms, keys, certificates and libraries used by software or systems. It helps find quantum-vulnerable uses. It complements the software bill of materials.",
+   "topic": "Agility",
+   "level": "Mid"
+  },
+  {
+   "q": "Does quantum computing threaten hash functions such as SHA-256?",
+   "a": "Grover reduces preimage search from 2^n to about 2^(n/2), and collision finding has at best modest quantum speed-ups under known algorithms. SHA-256 therefore retains substantial security margin. Hash-based signatures rely on this property.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Grover's algorithm affect symmetric keys?",
+   "a": "Grover searches an unstructured space of N items in about sqrt(N) steps, so brute-forcing a k-bit key takes roughly 2^(k/2) quantum operations. AES-128 then offers about 64 bits of quantum security in that model, while AES-256 offers about 128. Practical Grover attacks also carry large overhead and poor parallelisation, so many guidelines recommend 256-bit keys as a margin.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do some agencies recommend additional PQC algorithms beyond NIST selections?",
+   "a": "Some agencies favour conservative, well-understood designs such as stateful hash-based signatures for firmware or code-based or other KEMs for diversity. Policy and risk preference differ. Hybrid approaches are also commonly recommended during transition.",
+   "topic": "Standards",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should risk governance treat PQC migration?",
+   "a": "It should be treated as a multi-year programme with executive sponsorship, budget, vendor management and metrics, similar to other large technology transitions. Dependencies on suppliers and standards timelines must be tracked. Regular reassessment is needed as guidance and threats evolve.",
+   "topic": "Agility",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you assess whether your data is exposed to harvest-now-decrypt-later?",
+   "a": "Estimate how long data must stay confidential, how long migration will take, and when a cryptographically relevant quantum computer might exist. Mosca's inequality says you are at risk if confidentiality lifetime plus migration time exceeds the time until such a machine. Because the timeline is uncertain, use conservative assumptions.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "How do QRNGs compare with classical hardware random number generators?",
+   "a": "Both can provide good entropy if well designed, but QRNGs offer a physical model that ties randomness to quantum behaviour. Real devices still have classical noise and imperfections, so post-processing and testing are needed. Certification matters more than the label.",
+   "topic": "QRNG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is isogeny-based cryptography and what happened to SIKE?",
+   "a": "It relies on the hardness of finding isogenies between elliptic curves, offering small keys. SIKE, a leading candidate, was broken by a classical attack in 2022, showing risks in newer assumptions. Other isogeny-based approaches continue as research, with signature schemes explored.",
+   "topic": "Other",
+   "level": "Mid"
+  },
+  {
+   "q": "Which widely used protocols depend on quantum-vulnerable cryptography?",
+   "a": "TLS key exchange and certificates, SSH, VPNs such as IPsec, code signing, email signing, PKI, blockchain signatures, and secure boot chains all use RSA or elliptic curves in many deployments. Each must be inventoried and migrated. Symmetric parts of these protocols mostly remain acceptable.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "What security assumptions differ between QKD and PQC?",
+   "a": "PQC depends on computational hardness conjectures, whereas QKD depends on quantum mechanics and on correct implementation, with device assumptions and authentication. QKD protects against future mathematical advances, but exposes different risks such as side channels. Neither is risk-free.",
+   "topic": "QKDvsPQC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a cryptographically relevant quantum computer?",
+   "a": "It is a quantum computer capable of running Shor's algorithm at the scale needed to break real public-key sizes, such as 2048-bit RSA or common elliptic curves. This needs many logical qubits and extensive error correction. Estimates of required resources and arrival dates vary, so check current research and agency assessments.",
+   "topic": "Threat",
+   "level": "Mid"
+  },
+  {
+   "q": "What is harvest-now-decrypt-later?",
+   "a": "An adversary records encrypted traffic today and stores it, planning to decrypt it once a capable quantum computer exists. Data with long confidentiality lifetimes, such as health, government or intellectual property, is at risk. This is why migration begins before such machines are built.",
+   "topic": "Threat",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test interoperability of PQC deployments?",
+   "a": "Use standard test vectors and known-answer tests, run interoperability trials across libraries and vendors, and watch for differences in encoding and parameter versions. Pilot environments help find middlebox and fragmentation problems. Track updates, since draft specifications evolve.",
+   "topic": "Implementation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use hybrid cryptography during the transition?",
+   "a": "PQC algorithms are relatively new and may have undiscovered weaknesses, while classical algorithms are well tested but quantum-vulnerable. A hybrid gives protection against both risks. Some agencies recommend hybrid, while others allow PQC-only; check current guidance.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "Which kinds of algorithms did NIST select, at a general level?",
+   "a": "The selections include a lattice-based key encapsulation mechanism, lattice-based and hash-based digital signature schemes, and further candidates continuing evaluation including a code-based approach. Names have changed from the original submission names to formal standard names. Check current NIST publications for exact names, numbers and dates.",
+   "topic": "Standards",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is state management a danger for stateful hash-based signatures?",
+   "a": "If a one-time key is used twice, for example after restoring a backup or running on duplicated machines, an attacker may forge signatures. Hardware security modules and strict controls are needed. This makes them better suited to controlled environments such as firmware signing.",
+   "topic": "Hash",
+   "level": "Advanced"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Amazon Bedrock — 100 Questions",
+ "category": "Cloud AI Platforms",
+ "questions": [
+  {
+   "q": "What is Amazon Bedrock?",
+   "a": "A fully managed AWS service that provides access to foundation models from several providers through a single API, with tools for RAG, agents, guardrails and customisation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which kinds of models does Bedrock offer?",
+   "a": "Text, chat, image and embedding models from providers such as Anthropic, Amazon, Meta, Mistral, Cohere and others. Availability varies by region.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Do you need to manage servers with Bedrock?",
+   "a": "No. It is serverless; AWS handles infrastructure and scaling while you call APIs and pay by usage or provisioned capacity.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a foundation model?",
+   "a": "A large model trained on broad data that can be adapted to many tasks through prompting, RAG or fine-tuning.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get access to a model?",
+   "a": "Enable model access for your account in the Bedrock console for the chosen region, accepting the provider's terms where required.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Bedrock runtime APIs?",
+   "a": "InvokeModel and InvokeModelWithResponseStream for model-specific payloads, and the unified Converse and ConverseStream APIs for chat across models.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Converse API?",
+   "a": "A consistent interface for multi-turn conversations, system prompts, tool use and inference settings that works across supported models.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you call Bedrock from Python?",
+   "a": "Use boto3 with the bedrock-runtime client, for example client.converse(modelId=..., messages=[...]).",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between bedrock and bedrock-runtime clients?",
+   "a": "bedrock handles control-plane operations like listing models and customisation jobs; bedrock-runtime is for invoking models.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "What inference parameters can you set?",
+   "a": "Temperature, topP, maximum tokens and stop sequences, with some model-specific options.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Bedrock pricing models?",
+   "a": "On-demand pay per token or image, batch inference at a discount, and Provisioned Throughput for committed capacity and customised models.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Provisioned Throughput?",
+   "a": "Reserved model units for guaranteed capacity and consistent performance, required for custom models and billed hourly.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are inference profiles and cross-region inference?",
+   "a": "Profiles route requests across regions to improve availability and throughput, while managing quotas and capacity.",
+   "topic": "API",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce Bedrock cost?",
+   "a": "Choose the smallest suitable model, cache prompts, shorten context, use batch inference and set output limits.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt caching in Bedrock?",
+   "a": "Reusing the processed prefix of a long prompt across requests on supported models to lower cost and latency.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Knowledge Bases for Bedrock?",
+   "a": "A managed RAG capability that ingests documents, creates embeddings, stores them in a vector store and retrieves context for generation.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which vector stores can Knowledge Bases use?",
+   "a": "Options include OpenSearch Serverless, Aurora PostgreSQL with pgvector, Pinecone, Redis and others, as the service supports.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What APIs support RAG in Bedrock?",
+   "a": "Retrieve returns relevant chunks; RetrieveAndGenerate retrieves and produces a grounded answer with citations.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is chunking in a knowledge base?",
+   "a": "Splitting documents into pieces before embedding, with fixed-size, hierarchical, semantic or custom strategies.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What embedding models are available?",
+   "a": "Titan Embeddings and Cohere Embed models, among others, used for semantic search and RAG.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Agents for Amazon Bedrock?",
+   "a": "Managed agents that plan multi-step tasks, call your APIs through action groups and query knowledge bases using a foundation model.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are action groups?",
+   "a": "Definitions of actions an agent can perform, described by an OpenAPI schema or function details and backed by a Lambda function.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is return of control in agents?",
+   "a": "The agent returns the action parameters to your application to execute, rather than calling Lambda directly, giving you control of execution.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is AgentCore?",
+   "a": "An AWS offering for deploying and operating agents at scale with runtime, memory, identity and observability capabilities.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is multi-agent collaboration in Bedrock?",
+   "a": "A supervisor agent coordinates specialised sub-agents to handle complex tasks.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Bedrock Guardrails?",
+   "a": "Configurable safeguards that filter harmful content, deny topics, redact PII, filter words and check grounding for inputs and outputs.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can Guardrails be used with models outside Bedrock?",
+   "a": "Yes, the ApplyGuardrail API can evaluate text independently of the model.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is contextual grounding check?",
+   "a": "A guardrail that checks whether responses are grounded in source content and relevant to the query to reduce hallucinations.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is automated reasoning in guardrails?",
+   "a": "A feature that uses formal logic to verify responses against defined policies and reduce factual errors in rule-based domains.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What customisation options exist?",
+   "a": "Prompt engineering, RAG, fine-tuning, continued pre-training and model distillation, depending on the model.",
+   "topic": "Customisation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is fine-tuning in Bedrock?",
+   "a": "Training a copy of a base model on labelled prompt-completion data stored in S3, which is then used through Provisioned Throughput.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continued pre-training?",
+   "a": "Training on unlabelled domain text to add knowledge before using the model.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model distillation in Bedrock?",
+   "a": "Using a larger teacher model to generate data to train a smaller, faster student model for a specific use case.",
+   "topic": "Customisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Bedrock Model Evaluation?",
+   "a": "Tools for automatic and human evaluation of models and RAG pipelines on metrics such as accuracy, robustness and toxicity.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Bedrock Playground?",
+   "a": "A console area to try models, prompts and parameters without writing code.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Prompt Management?",
+   "a": "A feature to create, version and reuse prompts with variables across applications.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Prompt Flows?",
+   "a": "A visual builder to chain prompts, models, knowledge bases and functions into workflows.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How is data protected in Bedrock?",
+   "a": "Data is encrypted in transit and at rest with KMS, and AWS states that prompts and completions are not used to train the base models or shared with providers.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you keep Bedrock traffic private?",
+   "a": "Use VPC interface endpoints through AWS PrivateLink so calls do not traverse the public internet.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How is access controlled?",
+   "a": "Using IAM policies that allow actions such as bedrock:InvokeModel on specific model ARNs, applying least privilege.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you audit Bedrock usage?",
+   "a": "CloudTrail logs API calls, CloudWatch provides metrics, and model invocation logging can send prompts and responses to S3 or CloudWatch Logs.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What compliance programmes does Bedrock support?",
+   "a": "Frameworks such as SOC, ISO, HIPAA eligibility and GDPR alignment, confirmed in AWS Artifact for your region and model.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Bedrock differ from SageMaker?",
+   "a": "Bedrock offers managed access to ready foundation models by API; SageMaker is a broader platform to build, train and host your own models.",
+   "topic": "Comparison",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle throttling errors?",
+   "a": "Retry with exponential backoff, request quota increases, use cross-region inference or provisioned throughput.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stream responses?",
+   "a": "Use ConverseStream or InvokeModelWithResponseStream to receive tokens incrementally and improve perceived latency.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a document Q&A bot on Bedrock?",
+   "a": "Store documents in S3, create a knowledge base, call RetrieveAndGenerate with a guardrail, log invocations and evaluate answer quality.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build a serverless chatbot?",
+   "a": "API Gateway and Lambda call Converse, with DynamoDB for conversation history, a knowledge base for context and guardrails for safety.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are multimodal capabilities?",
+   "a": "Some models accept images or documents alongside text for tasks like captioning and extraction, and image models generate pictures.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Amazon Nova and Titan models?",
+   "a": "Amazon's own foundation model families, covering text, multimodal understanding, image generation and embeddings.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are best practices for production Bedrock apps?",
+   "a": "Pick models by evaluation, use guardrails, cache and limit tokens, monitor cost and latency, handle retries and version prompts.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model provider on Bedrock?",
+   "a": "Providers such as Anthropic, Amazon, Meta, Mistral and others supply models through a unified Bedrock interface. The available list changes, so check current documentation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is customer data used to train the base models on Bedrock?",
+   "a": "AWS states that prompts and completions are not used to train the base foundation models or shared with model providers. Verify current terms in the Bedrock data protection documentation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What IAM permission is needed to invoke a model?",
+   "a": "The caller needs permissions such as bedrock:InvokeModel and InvokeModelWithResponseStream on the model or inference profile ARN. Scope them to specific models for least privilege.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "In which Regions is Bedrock available?",
+   "a": "Availability of Bedrock and each model varies by Region. Check the current documentation for the model-by-Region matrix.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between InvokeModel and Converse?",
+   "a": "InvokeModel uses each provider's native request body format, while Converse offers a consistent message-based interface across models. Converse simplifies switching models.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a token and how does it affect cost?",
+   "a": "Models read and write tokens, which are pieces of text, and on-demand pricing is usually per input and output token. Shorter prompts and capped outputs reduce spend.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the maximum context window?",
+   "a": "It varies per model, so check each model's specification in current documentation. Exceeding it causes a validation error.",
+   "topic": "API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is RetrieveAndGenerate?",
+   "a": "An API that retrieves chunks from a knowledge base and generates a grounded answer in one call, with citations. Retrieve alone returns the chunks for custom prompting.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are documents ingested into a knowledge base?",
+   "a": "You point it to a data source like S3, and a sync job parses, chunks, embeds and indexes content into the vector store. Re-sync after documents change.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an agent alias?",
+   "a": "An alias is a pointer to a specific agent version used for deployment, so applications call a stable alias while you update versions behind it.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What types of filters do Guardrails offer?",
+   "a": "Content filters, denied topics, word filters, sensitive information filters, contextual grounding and others. Check current documentation for the full list.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is PII redaction in Guardrails?",
+   "a": "Sensitive information filters can detect and block or mask items like names, emails and card numbers in inputs and outputs. You choose the action per entity type.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Bedrock Data Automation capability?",
+   "a": "It extracts structured insights from documents, images, audio and video. Check current documentation for supported modalities and outputs.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is batch inference in Bedrock?",
+   "a": "It processes large sets of prompts asynchronously from S3 at a reduced price compared with on-demand. It suits non-interactive jobs such as bulk summarisation.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an embedding model versus a text generation model?",
+   "a": "An embedding model returns vectors for search and similarity, while a generation model produces text. RAG uses both.",
+   "topic": "Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Converse API handle tool use?",
+   "a": "You pass tool definitions in toolConfig, the model returns a toolUse block, and you run the tool and send a toolResult back. It follows the same loop across supported models.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you get structured JSON output from Bedrock models?",
+   "a": "Use tool definitions with a schema, clear prompt instructions or model-specific JSON modes where supported, and validate the output in code. Always handle parse failures.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the system prompt parameter in Converse?",
+   "a": "The system field carries instructions separate from the user messages, setting role and constraints. Support and behaviour can vary by model.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle large inputs such as documents with Converse?",
+   "a": "Send documents or images as content blocks if the model supports them, or extract text and chunk it. Watch the context window and cost.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "What are stop sequences?",
+   "a": "Strings that make the model stop generating when produced. They help control output format and length.",
+   "topic": "API",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you estimate and monitor Bedrock spend?",
+   "a": "Use CloudWatch token metrics, invocation logs, cost allocation tags and application inference profiles per team or app. Set AWS Budgets alerts.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What are application inference profiles?",
+   "a": "User-created inference profiles wrapping a model that let you tag and track cost and usage per application. They also support cross-region routing in some cases.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What CloudWatch metrics does Bedrock publish?",
+   "a": "Metrics include invocation counts, latency, errors, throttles and token counts. Use them for dashboards and alarms.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model invocation logging?",
+   "a": "It records prompts, responses and metadata to S3 or CloudWatch Logs for auditing and debugging. Protect the logs since they may contain sensitive data.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement retries and backoff?",
+   "a": "Use exponential backoff with jitter for throttling and transient errors, and SDK retry configuration. Also queue requests or request quota increases for sustained load.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage service quotas?",
+   "a": "Quotas on requests and tokens per minute apply per model and Region. Monitor usage and request increases through Service Quotas well before launch.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do metadata filters work in Knowledge Bases?",
+   "a": "You attach metadata to documents and filter retrieval on those attributes, for example by department or year. It supports access scoping and relevance.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reranking in Knowledge Bases?",
+   "a": "A reranker model rescoring retrieved chunks can improve relevance before generation. Check current documentation for supported reranker models.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle structured data in Bedrock Knowledge Bases?",
+   "a": "Knowledge Bases can support querying structured stores through natural language to SQL features. Check current documentation for supported sources.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce hallucinations in a Bedrock RAG app?",
+   "a": "Use good chunking and retrieval, instruct the model to answer only from context, enable contextual grounding checks and return citations. Evaluate with a test set.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do agents use knowledge bases?",
+   "a": "You associate a knowledge base with an agent so it can query documents during reasoning. The agent decides when retrieval is needed.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you trace what an agent did?",
+   "a": "Enable trace to see the reasoning steps, tool calls, knowledge base lookups and guardrail actions. It is essential for debugging.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the limits of agent orchestration for complex workflows?",
+   "a": "Agent behaviour is non-deterministic, so strict multi-step processes may need Step Functions or custom orchestration. Use agents where flexibility is valuable.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Guardrails apply to both inputs and outputs?",
+   "a": "They evaluate user prompts before the model and responses after it, blocking or masking content per policy. You can configure different strengths.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the ApplyGuardrail API?",
+   "a": "It evaluates arbitrary text against a guardrail without invoking a model. It enables use with other LLMs or custom pipelines.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you choose prompt engineering or RAG over fine-tuning?",
+   "a": "Start with prompting and RAG because they are cheaper and faster, and fine-tune when you need consistent style, format or domain behaviour they cannot achieve. Fine-tuning does not reliably add fresh facts.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Custom Model Import?",
+   "a": "It lets you bring supported open-weight model artifacts into Bedrock for serverless inference. Check current documentation for supported architectures.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Bedrock Marketplace?",
+   "a": "It offers access to additional specialised models deployed on managed endpoints. Pricing and operation differ from serverless models, so check current documentation.",
+   "topic": "Customisation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you encrypt Bedrock resources with your own keys?",
+   "a": "Use customer managed KMS keys for custom models, knowledge bases and logs where supported. KMS key policies control access.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What does PrivateLink do for Bedrock?",
+   "a": "It creates VPC interface endpoints so traffic to Bedrock stays on the AWS network. Combine with endpoint policies to restrict use.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you defend a Bedrock app against prompt injection?",
+   "a": "Apply guardrails, separate trusted instructions from untrusted data, limit tool permissions, validate tool arguments and require human approval for risky actions. Test with adversarial prompts.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design human approval in an agent workflow?",
+   "a": "Use return of control so the application confirms sensitive actions before executing them. Log approvals for audit.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-model routing layer on Bedrock?",
+   "a": "Classify requests by complexity and send simple ones to cheaper models and hard ones to stronger models, with fallbacks on failure. Measure quality, cost and latency with an evaluation set.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you architect a multi-tenant Bedrock SaaS?",
+   "a": "Isolate tenants with IAM and metadata filters, per-tenant tags and quotas, separate keys where required, and application inference profiles for cost attribution. Apply guardrails consistently.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a resilient multi-region Bedrock deployment?",
+   "a": "Use cross-region inference or deploy in two Regions with failover logic, replicate knowledge base data and handle model availability differences. Test failover regularly.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run LLM-as-a-judge evaluations in Bedrock?",
+   "a": "Model evaluation can use a judge model to score outputs against metrics like correctness and helpfulness. Calibrate the judge against human ratings.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you set up regression testing for prompts and models?",
+   "a": "Maintain a versioned golden dataset, run it on each prompt or model change, and compare metrics and failures. Gate releases on thresholds.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for latency in a chat application?",
+   "a": "Stream tokens, use smaller models where possible, cache prompts and responses, minimise context and consider latency-optimised inference options. Check current documentation for available features.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide between on-demand and Provisioned Throughput?",
+   "a": "Use on-demand for variable or low volume, and provisioned for steady high volume or guaranteed capacity with commitment. Compare cost per token at your utilisation.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you pick a model for a task on Bedrock?",
+   "a": "Shortlist by capability, context window, latency, price and Region availability, then compare on your own evaluation set. Re-evaluate as new models release.",
+   "topic": "Models",
+   "level": "Mid"
+  }
+ ]
+}

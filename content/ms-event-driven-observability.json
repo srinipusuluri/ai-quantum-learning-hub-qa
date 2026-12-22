@@ -1,0 +1,606 @@
+{
+ "title": "Event-Driven Systems & Microservices Observability — 100 Questions",
+ "category": "APIs & Microservices",
+ "questions": [
+  {
+   "q": "What does SQS visibility timeout do?",
+   "a": "After a consumer receives a message, it is hidden from others for the visibility timeout; if not deleted within it, the message becomes visible again for redelivery. Set it longer than processing time, extending it for long jobs. Too short causes duplicate processing; check current documentation for limits.",
+   "topic": "Delivery",
+   "level": "Mid"
+  },
+  {
+   "q": "What does mTLS provide in a mesh?",
+   "a": "Mutual TLS gives both encryption in transit and strong service identity because each side presents and verifies a certificate. The mesh automates certificate issuance and rotation. It also enables identity-based authorization policies between services.",
+   "topic": "Mesh",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design autoscaling for consumers based on lag without causing instability?",
+   "a": "Scale on lag per partition or time-lag combined with processing rate rather than raw lag, cap replicas at the partition count and at what downstream systems tolerate, and use cooldowns plus gradual scale-in to avoid rebalance storms. Consider KEDA-style event-driven scaling; check current documentation. Test with realistic bursts and verify rebalance behavior under scale changes.",
+   "topic": "Backpressure",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare buffering, dropping and throttling as responses to overload in an event pipeline.",
+   "a": "Buffering absorbs short bursts but increases latency and risks exhausting memory or retention if overload persists. Dropping (sampling or discarding low-priority events) preserves latency for important data but loses information, acceptable for telemetry but not payments. Throttling producers moves pressure upstream, which is fair if producers can slow down. Real systems combine priorities with all three.",
+   "topic": "Backpressure",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you increase partitions on a keyed topic without breaking ordering?",
+   "a": "Adding partitions changes the hash mapping so new events for a key may land elsewhere while old ones remain, breaking per-key order during the transition. Safer approach: create a new topic with more partitions, dual-publish or mirror, drain consumers on the old topic, then switch. Plan partition counts for growth upfront.",
+   "topic": "Partitioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a breaking schema change that cannot be made backward compatible?",
+   "a": "Publish to a new topic or a new major version of the event type, run both versions in parallel with a translator or dual publish, migrate consumers, then retire the old one on telemetry. Keep a deprecation timeline. Replaying old history may need upcasters.",
+   "topic": "Schema",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is structured logging and why use it?",
+   "a": "Logging as machine-readable records (usually JSON) with consistent fields such as timestamp, level, service, trace ID and message, instead of free text. It makes searching, filtering and aggregating across many services feasible. Avoid logging secrets and personal data.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run an effective game day or failure injection exercise for an event-driven system?",
+   "a": "Define a steady-state hypothesis such as lag stays under 60 s, then inject faults: kill consumers, delay or partition the broker, create a poison message, slow a downstream. Observe detection, alerting, mitigations and runbooks, with abort criteria and a defined blast radius. Record findings as follow-up work and rerun.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce schema compatibility in CI/CD rather than at runtime?",
+   "a": "Run registry compatibility checks or schema diff tools in pull requests, failing builds that break rules, and generate code from the registered schema. Producers register in a controlled pipeline step, not automatically at runtime in production. Contract tests with sample payloads add confidence.",
+   "topic": "Schema",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a queue and a topic?",
+   "a": "A queue delivers each message to one consumer among competing consumers, which suits work distribution. A topic (publish/subscribe) delivers each message to every subscriber or subscriber group. Systems differ in terminology, so check how each product models these.",
+   "topic": "Brokers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name the four golden signals.",
+   "a": "Latency, traffic, errors and saturation, from Google's SRE book. They give a compact health view for any service. For example, p99 latency, requests per second, error rate and CPU or queue saturation.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a message broker?",
+   "a": "Middleware that receives messages from producers and delivers them to consumers, decoupling them in time and location. It buffers messages, enables fan-out and provides delivery guarantees. Examples include Kafka, RabbitMQ, Amazon SQS/SNS and Google Pub/Sub.",
+   "topic": "Brokers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are RED and USE methods?",
+   "a": "RED (rate, errors, duration) describes request-driven service health, and USE (utilization, saturation, errors) describes resource health such as CPUs, disks and queues. Use RED for services and USE for infrastructure. Together they give a systematic dashboard layout.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is retention and compaction in Kafka?",
+   "a": "Retention deletes data after a time or size limit, while log compaction keeps only the latest record per key, useful for changelog or state topics. Compacted topics let consumers rebuild current state without full history. Tombstone records (null values) delete keys.",
+   "topic": "Brokers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a service mesh?",
+   "a": "An infrastructure layer, usually sidecar proxies or node agents controlled by a control plane, that handles service-to-service networking features such as mTLS, retries, timeouts, traffic splitting and telemetry without application code changes. Examples include Istio and Linkerd. It trades complexity for uniform capabilities.",
+   "topic": "Mesh",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when a producer is faster than consumers over a long period?",
+   "a": "Backlog and lag grow until retention expires and messages are lost, or broker storage fills. You must scale consumers, optimize processing, shed or sample low-value events, or throttle producers. Monitor lag and the age of the oldest message as primary indicators.",
+   "topic": "Backpressure",
+   "level": "Mid"
+  },
+  {
+   "q": "What are your first steps when a production service shows elevated errors?",
+   "a": "Check recent changes (deploys, flags, config), look at golden-signal dashboards, narrow scope by endpoint, version, region or dependency, and consult traces and logs for a sample failing request. Mitigate first (rollback or disable a flag), then investigate the cause. Communicate status to stakeholders.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do Avro and Protobuf differ for event schemas?",
+   "a": "Both are compact binary formats with schema evolution rules. Avro keeps the schema separate (often in a registry) and uses field names with resolution between writer and reader schemas, while Protobuf uses numbered fields and is widely used for gRPC. Pick by ecosystem and tooling; JSON Schema is easier to read but larger.",
+   "topic": "Schema",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you achieve effectively exactly-once between Kafka and a relational database?",
+   "a": "Store the consumed offset in the same database transaction as the business update and on restart seek to the stored offset, or use an inbox table with message IDs and upserts. This avoids the two-system atomic commit problem. Alternatively use CDC and idempotent sinks.",
+   "topic": "Delivery",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how you would tune a Kafka consumer to avoid frequent rebalances under long-running processing.",
+   "a": "Reduce max.poll.records so each batch finishes within max.poll.interval.ms, or raise the interval, offload processing to worker threads while keeping polling alive with pause and resume, use static membership and cooperative sticky assignment, and set sensible session timeouts. Avoid pod churn from aggressive autoscaling. Verify parameter names and defaults in current documentation.",
+   "topic": "Consumer groups",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the CloudEvents specification for?",
+   "a": "A standard envelope with common attributes (id, source, type, time, specversion) for describing events across systems and protocols. It aids interoperability between producers, brokers and consumers. Check current documentation for the current spec version.",
+   "topic": "Schema",
+   "level": "Mid"
+  },
+  {
+   "q": "Briefly compare Kafka, RabbitMQ and SQS.",
+   "a": "Kafka is a distributed append-only log with partitions, retention and replay, suited to high-throughput streams. RabbitMQ is a traditional broker with flexible routing (exchanges, bindings) and per-message acknowledgements. SQS is a managed queue service with simple operations and little to run. Choose by routing needs, throughput, replay and operational model.",
+   "topic": "Brokers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is event-carried state transfer versus event notification?",
+   "a": "Notification events only signal that something changed and consumers fetch details; event-carried state transfer includes the changed data so consumers update local copies. The latter increases autonomy and resilience. A third style, event sourcing, uses events as the system of record.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a consumer group rebalance and why can it hurt?",
+   "a": "When members join, leave or crash, partitions are reassigned, and during eager rebalancing consumption pauses. Frequent rebalances from slow processing (exceeding max poll interval) or unstable pods cause lag spikes and duplicates. Use cooperative rebalancing, static membership and tuned poll settings; check current documentation.",
+   "topic": "Consumer groups",
+   "level": "Mid"
+  },
+  {
+   "q": "What is backpressure?",
+   "a": "A mechanism by which a slow consumer signals or forces producers or upstream stages to slow down so that queues and memory do not overflow. Implementations include bounded queues, pull-based consumption, reactive streams demand and rate limits. Without it, overload causes memory exhaustion or lost data.",
+   "topic": "Backpressure",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you apply backpressure in a pull-based consumer?",
+   "a": "The consumer controls its own pace by polling only when it has capacity, limiting max records per poll and in-flight work with bounded queues, and pausing partitions if downstream is saturated. The broker simply buffers the backlog. This is a major benefit of pull-based logs over push.",
+   "topic": "Backpressure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an offset in Kafka?",
+   "a": "The sequential position of a message within a partition. Consumers track and commit their offsets, so after a restart they resume from the last committed one. Resetting offsets allows reprocessing.",
+   "topic": "Consumer groups",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make a consumer idempotent?",
+   "a": "Use a deterministic business key or message ID and either an upsert, a unique constraint or an inbox table of processed IDs within the same transaction as the side effect. For external calls pass the ID as an idempotency key. Make the effect, not the receipt, idempotent.",
+   "topic": "Delivery",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the three pillars of observability?",
+   "a": "Logs (discrete events), metrics (numeric time series) and traces (the path of a request across services). Each answers different questions, and they are most useful when correlated by shared IDs. Profiles and events are increasingly added as further signals.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you tie SLOs and error budgets to release decisions across many services?",
+   "a": "Define SLOs per user journey and per service, track burn rates on a shared dashboard, and set policy such as slowing risky releases or prioritizing reliability when a budget is nearly exhausted. Dependencies' SLOs bound what you can promise. Revisit targets with product owners using data.",
+   "topic": "SLO",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you debug a latency regression using traces?",
+   "a": "Compare traces before and after the regression, look at the critical path to find the span that grew, correlate with deploy markers and dependencies, and check attributes such as query or cache hit. Then reproduce with load tests. Exemplars link metrics spikes to specific traces.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a runbook and what should it contain for a message-driven system?",
+   "a": "A step-by-step guide for responding to a specific alert, listing symptoms, dashboards, likely causes, safe mitigation commands (pause consumer, scale, redrive DLQ) and escalation contacts. Keep it versioned and tested during game days. Link it from the alert itself.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the head-of-line blocking problem with retries in an ordered partition?",
+   "a": "If you retry a failing message in place, all later messages on that partition wait behind it. Moving it to a retry topic unblocks the partition but breaks ordering for that key. Decide per use case whether strict order or throughput matters, and sometimes park the whole key.",
+   "topic": "DLQ",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design alerts for a microservice?",
+   "a": "Alert on symptoms tied to SLOs (error rate, latency, burn rate) rather than causes like CPU, route pages only for user-impacting issues and attach runbooks and dashboards. Use multi-window burn-rate alerts for precision. Tickets handle non-urgent trends.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you measure and alert on end-to-end freshness across multiple async hops?",
+   "a": "Stamp each event with its original creation time at the source, propagate it, and emit a histogram of now minus source time at each stage and at the final sink. Alert on SLO burn of the percentile freshness. Add synthetic events or heartbeats to detect stalled pipelines when no real traffic exists.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle exactly-once-like semantics when a consumer both writes to a database and publishes a new event?",
+   "a": "Apply the outbox pattern in the consumer: in one local transaction, record the processed message ID (inbox), update state and insert the outgoing event into the outbox, then relay it asynchronously. Duplicates are skipped via the inbox, and downstream events may repeat but consumers there dedupe too. This avoids a dual write between the database and the broker.",
+   "topic": "Delivery",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find the root cause when a downstream failure causes errors in several upstream services?",
+   "a": "Start from a service dependency map, find the deepest failing service whose own dependencies are healthy by looking at error traces and metrics, and check time ordering of onset. The first failing component is usually the cause, and others are symptoms. Confirm using traces that show the error origin span.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "You see intermittent 504s at the gateway, but each service's dashboards look healthy. How do you proceed?",
+   "a": "Inspect traces for the affected requests to see where time is spent, compare gateway timeout against downstream timeouts, check connection pool exhaustion, DNS, load balancer and keep-alive settings, and look at tail latency percentiles rather than averages. Also check for retries hiding behind healthy averages and for uneven instance health. Add gateway-level metrics and exemplars.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you trace across an asynchronous message flow?",
+   "a": "Put the trace context in message headers when producing, and in the consumer start a span that either continues the producer's trace (child) or is linked to it (span link), the latter being common for batch consumers. Add messaging attributes like destination and message ID. Processing delay becomes visible as the gap between spans.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use a broker instead of direct HTTP calls between services?",
+   "a": "It decouples producers and consumers in time, buffers spikes, enables several independent consumers, and allows retries and replay. Cost: another component to operate, eventual consistency and harder tracing. Use it where decoupling and resilience matter more than immediate responses.",
+   "topic": "Brokers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OpenTelemetry?",
+   "a": "A vendor-neutral, open-source set of APIs, SDKs and a collector for generating and exporting traces, metrics and logs. It standardizes instrumentation and context propagation so you can switch backends without re-instrumenting. Check current documentation for the signal and language maturity.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the challenges of tracing across a Kafka pipeline with batching and fan-in?",
+   "a": "A consumer processing a batch handles messages from many traces, so a single parent is impossible; use span links to each message's context, and one span per message where affordable. Fan-out creates many child traces. Sampling decisions must be consistent, and high volume pushes toward sampling or aggregated metrics.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you preserve order while processing in parallel?",
+   "a": "Partition by entity key so that events for one entity are handled sequentially by one worker, while different entities run in parallel. Within a consumer use per-key queues or serial executors. Global ordering is generally unnecessary and prohibitively slow.",
+   "topic": "Ordering",
+   "level": "Mid"
+  },
+  {
+   "q": "What should each log line contain in a microservice?",
+   "a": "Timestamp, level, service name and version, environment, trace and span IDs or correlation ID, a clear message and relevant structured fields such as tenant or entity ID, excluding secrets and unnecessary personal data. Consistency across services makes cross-service queries possible. Use sampling or levels to control volume.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "When should a consumer commit its offset: before or after processing?",
+   "a": "After processing gives at-least-once (a crash causes reprocessing, so handlers must be idempotent), while committing before gives at-most-once (a crash loses the message). Most systems commit after and use idempotency. Batch commits trade throughput against duplicate window.",
+   "topic": "Delivery",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a schema registry?",
+   "a": "A central service storing versioned schemas and checking compatibility when producers register changes. Messages carry a schema ID so consumers fetch the right schema. It prevents breaking changes from being published.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "What features does a service mesh give for traffic management?",
+   "a": "Weighted routing and canary releases, retries, timeouts, circuit breaking and outlier detection, fault injection, mirroring of traffic and locality-aware load balancing, configured declaratively in the control plane. This moves resilience policy out of application code. Check the chosen mesh's documentation for features.",
+   "topic": "Mesh",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a log-based broker versus a traditional queue broker?",
+   "a": "A log-based broker like Kafka keeps messages in an ordered, retained log that consumers read by offset, so messages are not deleted on consumption and can be replayed. A traditional queue broker removes a message once acknowledged. Logs favor streaming and reprocessing; queues favor task distribution.",
+   "topic": "Brokers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare head-based and tail-based trace sampling.",
+   "a": "Head-based decides at trace start (for example 10%) and is cheap but may drop the rare failing traces. Tail-based decides after seeing the whole trace, keeping errors and slow traces, but requires buffering spans in a collector layer. Many setups combine them.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you correlate a metric anomaly with traces and logs?",
+   "a": "Use exemplars on histogram metrics linking buckets to trace IDs, consistent resource attributes (service, version, region) across signals, and logs carrying trace IDs so you can pivot between them. A unified backend or consistent naming makes pivoting quick. Standard semantic conventions help.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What compatibility mode would you choose for events and why?",
+   "a": "Backward compatibility (or full transitive) is common because consumers can be upgraded before producers and can read old data when replaying history. Forward compatibility fits when producers upgrade first. Transitive modes check against all prior versions, which matters for replays.",
+   "topic": "Schema",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor a message-driven service differently from an HTTP one?",
+   "a": "Track queue depth, consumer lag, age of oldest message, processing time, retry and DLQ rates and throughput per consumer, alongside the usual error and resource metrics. Latency becomes end-to-end freshness rather than request time. SLOs can be defined on message processing delay.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cardinality in metrics and why does it matter?",
+   "a": "Cardinality is the number of unique label combinations; each creates a time series. Labels such as user ID or request ID explode storage and query cost. Keep metric labels bounded and put high-cardinality detail in logs or traces.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an SLO in the context of a microservice?",
+   "a": "A target for a service level indicator over a window, such as 99.9% of requests under 300 ms over 30 days. It defines acceptable reliability and drives alerting and error-budget decisions. See the SRE bank for deeper coverage.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "A new deploy caused a slow memory climb and eventual restarts of consumers. How do you diagnose it in production safely?",
+   "a": "Compare memory graphs by version, take heap profiles or dumps from one instance (using continuous profiling tools or on-demand endpoints), and look for unbounded caches, leaked listeners or buffers sized by message backlog. Roll back or restart gradually to limit impact while analyzing. Add memory limits and alerts and a regression test.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you scale a slow consumer group?",
+   "a": "First profile whether processing, downstream calls or the poll loop is the bottleneck, then add consumers up to the partition count, increase partitions if needed, batch work or use parallel handlers per key. Beyond partitions, extra consumers sit idle. Also scale or protect downstream dependencies.",
+   "topic": "Consumer groups",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose the number of partitions for a topic?",
+   "a": "Base it on target throughput divided by per-partition throughput and the maximum desired consumer parallelism, with headroom for growth. More partitions increase parallelism but also overhead, rebalance time and end-to-end latency, and increasing later changes key-to-partition mapping. Measure rather than guess.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you investigate growing consumer lag?",
+   "a": "Check whether producers increased rate, whether consumers are slower (profile processing time and downstream latency), whether rebalances or crashes are occurring, and whether a poison message is stuck. Compare per-partition lag to identify skew. Scale or fix, then confirm lag decreases.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Kafka over RabbitMQ or SQS?",
+   "a": "Choose Kafka for high-throughput streams, event retention and replay, multiple independent consumers and stream processing. Choose RabbitMQ for flexible routing, per-message TTL and priorities and complex workflows, and SQS for simple, fully managed task queues. Operational skills and cloud platform also matter.",
+   "topic": "Brokers",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a complete failure-handling strategy for an order consumer that calls a flaky payment API.",
+   "a": "Classify errors: transient ones go through delayed retry topics with exponential backoff and jitter and a circuit breaker so the consumer pauses when the API is down, permanent ones go to a DLQ with context. Use idempotency keys on API calls, per-key ordering where needed, and alerts on retry and DLQ rates. Provide a redrive tool and runbook.",
+   "topic": "DLQ",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you safely replay messages from a DLQ?",
+   "a": "Fix the underlying bug or data first, then redrive in a controlled rate to avoid overloading consumers, ensuring handlers are idempotent since some may have partially succeeded. Keep an audit of redriven messages and watch for repeated DLQ arrivals. Tag redriven messages to distinguish them.",
+   "topic": "DLQ",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design event names and granularity?",
+   "a": "Name events in past tense around business facts (InvoicePaid, not InvoiceUpdated), keep them cohesive, and prefer meaningful business events over low-level CRUD change events that leak internals. Too coarse loses information and too fine creates chatty flows. Include an ID, timestamp, version and correlation ID.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes reordering even in a partitioned log, and how do you cope?",
+   "a": "Producer retries without idempotence, multiple in-flight requests, repartitioning when partition count changes, and consumer-side parallelism can reorder events. Enable idempotent producers, keep per-key handling serial and include version or sequence numbers so consumers can discard stale events. Do not change partition counts casually for keyed topics.",
+   "topic": "Ordering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is consumer lag and how is it used?",
+   "a": "Lag is the difference between the latest offset in a partition and the consumer group's committed offset, measuring how far behind consumers are. It is a primary health metric and autoscaling signal. Alert on sustained growth or time-based lag rather than raw counts alone.",
+   "topic": "Consumer groups",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how Kafka transactions and idempotent producers work and what they do not cover.",
+   "a": "The idempotent producer attaches producer ID and sequence numbers so the broker drops duplicates from retries per partition. Transactions let a producer atomically write to multiple partitions and commit consumer offsets, with read_committed consumers seeing only committed data. They cover Kafka-to-Kafka flows only, not side effects in databases or APIs, which need idempotency; check current documentation.",
+   "topic": "Delivery",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is distributed tracing?",
+   "a": "Recording the path and timing of a request across services as a trace made up of spans, one per operation, linked by parent-child relationships. It shows where latency and errors occur in the call graph. Tools include Jaeger, Zipkin and commercial APM products.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs of using the database as a queue versus a dedicated broker?",
+   "a": "A database queue (SELECT FOR UPDATE SKIP LOCKED) gives transactional enqueueing with business data and simple operations at modest scale, but it adds load, lacks fan-out and replay features and is limited in throughput. A broker scales and offers richer semantics but introduces dual writes unless used with an outbox. Choose the DB queue for low volume and strong atomicity needs.",
+   "topic": "Brokers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a hot partition and how do you fix it?",
+   "a": "One partition receives disproportionate traffic because of a skewed key, causing lag and uneven load. Fix by choosing a finer key (for example customer plus sub-entity), salting keys when ordering across the salted parts is not needed, or splitting hot entities. Monitor per-partition throughput and lag.",
+   "topic": "Partitioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a correlation ID?",
+   "a": "A unique identifier generated at the entry of a request and propagated through every service call and message, and included in every log line. It lets you find all logs related to one transaction. Distributed tracing formalizes it through trace IDs.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an acknowledgement (ack) in messaging?",
+   "a": "A signal from the consumer to the broker that a message was processed successfully so it can be removed or the offset advanced. Without an ack within a timeout, the broker redelivers it. Acknowledge after processing for at-least-once, before processing for at-most-once.",
+   "topic": "Delivery",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can mesh retries and application retries together cause problems?",
+   "a": "They multiply attempts, for example 3 mesh retries times 3 app retries equals 9, amplifying load during outages, and mesh retries on non-idempotent requests may duplicate side effects. Define retry ownership in one layer, restrict mesh retries to safe conditions, and use retry budgets. Align timeouts across layers too.",
+   "topic": "Mesh",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a multi-region event-driven architecture and what are the main trade-offs?",
+   "a": "Options include active-passive with replicated topics (for example mirroring) for failover, or active-active with region-local topics and conflict-aware consumers. Replication is asynchronous, so failover may lose or duplicate recent events, requiring idempotency and reconciliation. Latency, cost and offset translation make it complex; check current documentation for tooling.",
+   "topic": "Brokers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evolve an event-driven system's topology (who publishes what) while keeping it understandable?",
+   "a": "Maintain an event catalog or AsyncAPI documentation with owners, schemas, consumers and sample payloads, generated and checked in CI. Use tracing and consumer registries to know who depends on each topic before changes. Establish naming and governance conventions and deprecation policies.",
+   "topic": "Events",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design ordering guarantees for a system where events for an account can be produced by multiple services.",
+   "a": "Ordering across independent producers is not defined by the broker, so add a monotonically increasing per-account version assigned by the owning service, or funnel changes through the owner that serializes them. Consumers apply events only if the version is next and buffer or re-fetch on gaps. Use the account ID as the key so related events remain in one partition.",
+   "topic": "Ordering",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are metric types counter, gauge and histogram?",
+   "a": "A counter only increases (requests total), a gauge goes up and down (queue depth, memory) and a histogram records the distribution of values in buckets (latency), enabling percentiles. Choose the type that supports the questions you ask. Rates are computed from counters.",
+   "topic": "Metrics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an event and a command message?",
+   "a": "An event states a fact that already happened (OrderPlaced) and the publisher does not care who listens. A command is a request for a specific action (ChargeCard) addressed to one handler and can be rejected. Mixing them creates hidden coupling.",
+   "topic": "Events",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the fan-out pattern with SNS and SQS or topic subscriptions?",
+   "a": "A publisher sends one message to a topic and each subscriber has its own queue, so every consumer gets a copy and processes at its own pace with independent retries and DLQs. It avoids one slow subscriber affecting others. It is a common AWS design; similar patterns exist elsewhere.",
+   "topic": "Brokers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the security benefits and caveats of mesh-enforced mTLS and authorization policies?",
+   "a": "The mesh gives uniform encryption, workload identity and policy such as only service A may call B's endpoints, with no code changes. Caveats: proxies become critical infrastructure and a larger attack surface, policy misconfiguration can cause outages, and mTLS does not replace end-user authentication or application authorization. Plan certificate and control plane operations.",
+   "topic": "Mesh",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does context propagation work in OpenTelemetry?",
+   "a": "The trace context (trace ID, span ID, flags) is injected into outbound requests or message headers using a propagator, such as the W3C traceparent header, and extracted by the receiver to continue the trace. Message systems carry it in message headers or attributes. Missing propagation through a queue or thread boundary breaks traces.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you define SLOs for an asynchronous pipeline?",
+   "a": "Use freshness or end-to-end delay (for example 99% of events processed within 60 seconds), success rate of processing without DLQ, and completeness (no loss). Measure from event timestamp to completion. Alert on burn rate of these objectives rather than queue depth alone.",
+   "topic": "SLO",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design observability for a platform with 300 microservices and a limited budget?",
+   "a": "Standardize on OpenTelemetry with a collector tier for sampling and filtering, enforce structured logs with trace IDs, keep metric cardinality bounded, use tail-based sampling for errors and latency, and tiered retention (hot, warm, cold). Provide golden dashboards and SLO alerts from templates. Review costs per team and drop unused signals.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do producers achieve durability in Kafka?",
+   "a": "Through settings such as acks=all with min.insync.replicas, replication factor of 3 and idempotent producer enabled, so a message is acknowledged only after being written to enough replicas. This trades latency for safety. Check current documentation for defaults and best practice configs.",
+   "topic": "Delivery",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the partition key affect ordering and load?",
+   "a": "Messages with the same key go to the same partition, preserving their relative order, for example all events for one order ID. A skewed key (one hot customer) overloads one partition. Choose a key with high cardinality that matches the ordering requirement.",
+   "topic": "Partitioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the risk of using events for request/reply behavior?",
+   "a": "Treating events as hidden remote calls (publish and wait for a specific response) recreates synchronous coupling with worse debuggability and timeouts. If you need a reply, use a command with a reply channel or a synchronous call. Events should be fire-and-forget facts.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the OpenTelemetry Collector and why use it?",
+   "a": "A vendor-agnostic service that receives, processes (batching, filtering, sampling, enriching) and exports telemetry to one or more backends. It decouples applications from backend choices and centralizes credentials and policy. It can run as an agent per node or a gateway.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a dead-letter queue?",
+   "a": "A queue where messages are sent after they cannot be processed successfully, for example after exceeding a retry limit or failing validation. It prevents poison messages from blocking the main flow and keeps them for inspection and replay. Alert on its depth.",
+   "topic": "DLQ",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are at-most-once, at-least-once and exactly-once delivery?",
+   "a": "At-most-once never redelivers, so messages may be lost. At-least-once redelivers until acknowledged, so duplicates may occur. Exactly-once means each message affects state once, which in practice is achieved by at-least-once plus idempotent or transactional processing.",
+   "topic": "Delivery",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is rollback often the first mitigation?",
+   "a": "It restores the last known good state quickly without needing to understand the root cause under pressure. Investigation then continues with less urgency. It works best when deployments are small, reversible and backward-compatible with data.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the sidecar overhead and what are alternatives?",
+   "a": "Sidecars add CPU, memory and latency per pod and operational complexity for injection and upgrades. Alternatives include ambient or node-level proxies (as in newer Istio modes), eBPF-based data planes, and library-based approaches such as gRPC xDS. Check current documentation for maturity.",
+   "topic": "Mesh",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a partition in Kafka?",
+   "a": "A topic is divided into partitions, each an ordered, append-only log stored on a broker and replicated. Partitions provide parallelism and scale, and ordering is guaranteed only within one partition. A message key determines the partition by hashing.",
+   "topic": "Partitioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a broker-level versus application-level retry delay mechanism?",
+   "a": "Some brokers support delayed delivery or per-queue TTL with dead-lettering (RabbitMQ, SQS delay) to implement delayed retries. Kafka lacks per-message delay, so teams use retry topics with different delays or consumer-side scheduling. Pick based on broker capabilities and ordering needs.",
+   "topic": "Brokers",
+   "level": "Mid"
+  },
+  {
+   "q": "What should an event payload contain: full state or only changed IDs?",
+   "a": "Event-carried state transfer includes enough data for consumers to avoid calling back, improving decoupling but increasing size and coupling to the schema. Notification events with only IDs are small but force callbacks that reintroduce coupling and load. A balanced design includes the stable facts consumers commonly need.",
+   "topic": "Schema",
+   "level": "Mid"
+  },
+  {
+   "q": "Why define schemas for events?",
+   "a": "Schemas document the structure, enable validation and generated code, and let you enforce compatibility rules so changes do not break consumers. Common formats are Avro, Protobuf and JSON Schema. Without them, events become informal contracts that drift.",
+   "topic": "Schema",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug an issue that only happens in production for a small subset of users?",
+   "a": "Use traces and logs filtered by user, tenant, version or region to identify the pattern, compare feature flag states, and reproduce using captured requests in staging. Add targeted temporary logging or dynamic debug sampling. Avoid attaching debuggers to production; rely on observability.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a consumer group?",
+   "a": "A set of consumers sharing a group ID that together consume a topic, with each partition assigned to exactly one consumer in the group. This scales processing horizontally and different groups each receive all messages independently. Adding consumers beyond the number of partitions yields idle consumers.",
+   "topic": "Consumer groups",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does a message broker guarantee global message ordering?",
+   "a": "Usually not. Ordering is typically guaranteed only within a partition (Kafka) or a single queue with a single consumer, and parallel consumers or retries can reorder. If you need order for related events, route them by key to the same partition or queue.",
+   "topic": "Ordering",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you protect a downstream database from a surge of events being consumed?",
+   "a": "Bound consumer concurrency and batch sizes, apply rate limiting or token buckets to the writer, use bulk writes, and let the broker absorb the surge as lag. Autoscale consumers only within what the database can handle, and use adaptive concurrency based on latency. Alert when lag exceeds freshness SLO and shed non-critical writes if necessary.",
+   "topic": "Backpressure",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do reactive streams handle backpressure?",
+   "a": "Subscribers signal demand (request(n)) to publishers, which emit no more than requested, propagating demand upstream through the pipeline. Libraries such as Project Reactor, RxJava and Akka Streams implement it. It avoids unbounded buffers within a process.",
+   "topic": "Backpressure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a span?",
+   "a": "A single timed operation within a trace, such as an HTTP handler or database query, with a start time, duration, attributes and a parent span. Spans nest to form the trace tree. They carry status and events for errors.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design retry and DLQ handling for a consumer?",
+   "a": "Retry transient failures with backoff (using delayed retry topics or queues so one failing message does not block others), cap attempts, then send to a DLQ with metadata such as error, attempt count and original topic. Provide tooling to inspect and redrive messages after fixing the cause. Distinguish permanent errors (send to DLQ immediately) from transient ones.",
+   "topic": "DLQ",
+   "level": "Mid"
+  }
+ ]
+}

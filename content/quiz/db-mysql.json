@@ -1,0 +1,115 @@
+{
+ "title": "MySQL — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which storage engine is the default in modern MySQL and supports transactions and row-level locking?",
+   "options": [
+    "MyISAM",
+    "MEMORY",
+    "CSV",
+    "InnoDB"
+   ],
+   "answer": 3,
+   "explain": "InnoDB provides ACID transactions, foreign keys and row locking; MyISAM does not."
+  },
+  {
+   "q": "Why use utf8mb4 instead of MySQL's legacy utf8 character set?",
+   "options": [
+    "utf8mb4 supports four-byte characters such as emoji; legacy utf8 does not",
+    "utf8mb4 always stores text using fewer bytes per character than utf8",
+    "utf8mb4 is a requirement for any column that stores numbers",
+    "Legacy utf8 cannot store any accented letters at all, such as an e with an acute"
+   ],
+   "answer": 0,
+   "explain": "MySQL's utf8 is limited to three bytes per character, so full Unicode needs utf8mb4."
+  },
+  {
+   "q": "What distinguishes TRUNCATE from DELETE without a WHERE clause?",
+   "options": [
+    "TRUNCATE can be limited to chosen rows with a WHERE condition",
+    "TRUNCATE also drops the table definition along with the rows",
+    "TRUNCATE removes all rows quickly and resets AUTO_INCREMENT",
+    "TRUNCATE always fires a row-level trigger for each deleted row"
+   ],
+   "answer": 2,
+   "explain": "TRUNCATE is DDL-like, cannot filter rows and resets the counter; DELETE logs rows individually."
+  },
+  {
+   "q": "What is a covering index?",
+   "options": [
+    "An index that spans several tables at once",
+    "An index containing every column a query needs, so no table lookup occurs",
+    "An index that MySQL creates automatically on every foreign key column of a table",
+    "An index kept only in memory and never written down to disk"
+   ],
+   "answer": 1,
+   "explain": "The query is answered from the index alone, shown as 'Using index' in EXPLAIN."
+  },
+  {
+   "q": "What does HAVING do in a MySQL query?",
+   "options": [
+    "Filters groups after aggregation",
+    "Filters individual rows before grouping",
+    "Orders the final result set by the value of an aggregate",
+    "Limits the number of rows that are returned to the client"
+   ],
+   "answer": 0,
+   "explain": "WHERE runs before GROUP BY; HAVING conditions apply to the aggregated results."
+  },
+  {
+   "q": "What does SHOW PROCESSLIST display?",
+   "options": [
+    "The history of every query run since the server was started",
+    "The list of all tables in the schema with their row counts",
+    "The schedule of all the events and the planned backups",
+    "Current connections and the statements they are running"
+   ],
+   "answer": 3,
+   "explain": "It helps spot long-running or blocked queries, and KILL can end them."
+  },
+  {
+   "q": "What is the InnoDB buffer pool?",
+   "options": [
+    "A disk area in which the binary logs are kept and rotated",
+    "A memory area caching data and index pages, often sized to most of the RAM",
+    "A queue that holds the pending connections from clients",
+    "A cache that holds the full text and results of previously run queries for reuse"
+   ],
+   "answer": 1,
+   "explain": "A well-sized buffer pool reduces disk reads; on a dedicated server it is commonly set to a majority of memory."
+  },
+  {
+   "q": "How does TIMESTAMP differ from DATETIME in MySQL?",
+   "options": [
+    "DATETIME is stored in UTC, while TIMESTAMP is stored exactly as it was written",
+    "TIMESTAMP stores only the date part and drops any time of day",
+    "TIMESTAMP is stored in UTC and converted using the session time zone",
+    "DATETIME is automatically converted using the session time zone"
+   ],
+   "answer": 2,
+   "explain": "TIMESTAMP values shift with the time zone setting; DATETIME is stored as given."
+  },
+  {
+   "q": "What is the pitfall of comparing an indexed string column to a number, such as WHERE phone = 5551234?",
+   "options": [
+    "MySQL rejects the whole query with a data type mismatch error",
+    "The number is silently converted into NULL during the comparison",
+    "MySQL always builds a temporary index to answer the query",
+    "The column is cast row by row, so the index may not be used"
+   ],
+   "answer": 3,
+   "explain": "Implicit conversion of the column prevents index lookup and can also match unexpected rows."
+  },
+  {
+   "q": "What is a GTID in MySQL replication?",
+   "options": [
+    "A globally unique identifier assigned to each committed transaction",
+    "A named group of tables that are replicated together as a unit",
+    "A token that grants a user permission to read the binary log",
+    "A timestamp showing the last time that a replica had connected"
+   ],
+   "answer": 0,
+   "explain": "GTIDs make it easier to track which transactions a replica has applied and to fail over."
+  }
+ ]
+}

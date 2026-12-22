@@ -1,0 +1,606 @@
+{
+ "title": "Microservices Architecture — 100 Questions",
+ "category": "APIs & Microservices",
+ "questions": [
+  {
+   "q": "What is a context map and which relationship patterns exist?",
+   "a": "A context map shows bounded contexts and how they relate. Patterns include partnership, shared kernel, customer-supplier, conformist, anticorruption layer, open host service and published language. They make dependencies and power dynamics between teams explicit.",
+   "topic": "DDD",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'you build it, you run it' mean for a service team?",
+   "a": "The team that develops a service is also responsible for operating it in production, including on-call, monitoring and incident response. This creates strong incentives for quality and operability. It requires platform support so teams are not overloaded.",
+   "topic": "Teams",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you balance team autonomy against company-wide standardization in a microservice organization?",
+   "a": "Standardize the things that must be common and are expensive to vary (security, observability, identity, deployment mechanics) as paved-road platform defaults, and let teams choose within them for everything else. Make the paved road the easiest path so adoption is voluntary. Allow documented exceptions with owners accepting the extra cost.",
+   "topic": "Teams",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the CAP theorem influence microservice design decisions?",
+   "a": "During a network partition a system must choose between consistency and availability for the affected operation, and partitions are a reality between services. Many microservice designs choose availability with eventual consistency for most operations, while keeping strongly consistent behavior inside a single service's datastore where needed. Decide per use case, such as payments versus product browsing.",
+   "topic": "Fundamentals",
+   "level": "Advanced"
+  },
+  {
+   "q": "Teams complain that every feature requires changes in five services. How do you diagnose and fix it?",
+   "a": "Measure which services co-change per feature, then reassess boundaries against the user journeys. Options include merging chatty or co-changing services, moving capabilities to align with a stream-aligned team, or introducing a clearer anticorruption boundary. Also check that teams are aligned to value streams, not to technical components.",
+   "topic": "Teams",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you maintain transactional behavior formerly provided by a single ACID transaction when it is split across services?",
+   "a": "Redesign the business process to tolerate eventual consistency, using sagas with compensating actions, idempotent steps and the outbox pattern. Analyze which invariants are truly required to be atomic and keep those inside one aggregate or service. Communicate relaxed guarantees to the business, since some processes need UX changes such as a pending state.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a typical CI/CD pipeline per microservice look like?",
+   "a": "Each service has its own repo or pipeline: build, unit tests, contract tests, container image build and scan, deploy to staging, integration smoke tests, then progressive rollout to production. Pipelines are independent so a change deploys without others. Infrastructure and config are version-controlled.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does documentation and discoverability work for a large service landscape?",
+   "a": "Use a service catalog (such as Backstage) listing owners, API specs, dependencies, runbooks and SLOs, with OpenAPI or AsyncAPI definitions published automatically from CI. Good discoverability reduces duplicate services and onboarding time. Keep it generated from source where possible so it does not rot.",
+   "topic": "Teams",
+   "level": "Mid"
+  },
+  {
+   "q": "A CTO wants microservices to 'move faster', but delivery is slow due to unclear requirements and manual QA. What do you say?",
+   "a": "Microservices address coupling in code and deployment, not process bottlenecks, so they will not fix slow requirements or manual testing. Diagnose the value stream first: automate testing, shorten feedback loops and clarify ownership. Revisit service extraction only if deployment contention or scaling is measured as the constraint.",
+   "topic": "When not to use",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a monolith and what are its advantages?",
+   "a": "A monolith is a single deployable unit containing all application functionality. It is simple to develop, test, debug and deploy early on, and calls between modules are in-process, fast and transactional. Many successful products stay monolithic for years.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are containers commonly used for microservices?",
+   "a": "They package a service with its dependencies into a consistent, portable, fast-starting unit, and orchestrators like Kubernetes schedule and scale them. They are not required, since services can run on VMs or serverless, but they simplify uniform deployment. See the related Docker and Kubernetes banks for details.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a microservices architecture?",
+   "a": "An application is built as a set of small, independently deployable services, each organized around a business capability and owning its own data. Services communicate over the network via APIs or messages. The goal is independent change, deployment and scaling, at the cost of distributed-system complexity.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you advise a five-person startup on architecture?",
+   "a": "Start with a well-structured modular monolith, one repository, one pipeline and one database with clear module schemas. Invest in tests, observability and clean boundaries so extraction is possible later. Extract services only when team size, scaling or deployment contention justify the operational cost.",
+   "topic": "When not to use",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the trade-off between replicating data locally and calling the owner synchronously?",
+   "a": "Local replicas improve availability, latency and autonomy, but add staleness, storage duplication, and the need to handle updates and deletes (including privacy erasure). Synchronous calls always return current data but couple availability and add latency. Choose replicas for read-heavy, slowly changing data and sync calls where freshness is critical.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the 'inverse Conway maneuver'?",
+   "a": "Deliberately structuring teams to match the desired target architecture, so the organization encourages that architecture to emerge. For example, create cross-functional teams per business capability before splitting a monolith. It treats org design as an architecture tool.",
+   "topic": "Teams",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do feature flags support microservice delivery?",
+   "a": "They decouple deployment from release, allowing code to ship dark and be enabled gradually per user, tenant or percentage. They enable fast kill switches and trunk-based development. They need hygiene: ownership, expiry and cleanup, or flags accumulate as technical debt.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the strangler fig pattern?",
+   "a": "Incrementally replace parts of a legacy system by routing selected functionality to new services through a facade or proxy, while the rest continues to hit the old system. Over time the old system shrinks until it can be retired. It avoids risky big-bang rewrites.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is change data capture and why use it in microservices?",
+   "a": "CDC reads a database's transaction log and emits row changes as events, without changing application code. It is useful for publishing events reliably (with an outbox table), for replication into read models, and for migrating from monoliths. Tools such as Debezium implement it; check current documentation for supported databases.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design multi-tenant versus single-tenant deployments for a microservice platform?",
+   "a": "Multi-tenant shares infrastructure with logical isolation (tenant IDs, row-level security, quotas), giving efficiency but risks noisy neighbors and larger blast radius. Single-tenant (or cell-based) gives isolation and per-tenant customization but multiplies operational cost. Cell-based architecture groups tenants into independent full-stack cells to limit blast radius while keeping cost manageable.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the risks of dual-writing during a data migration and how do you mitigate them?",
+   "a": "Writes to two stores can partially fail, leaving them inconsistent, and ordering differences can cause divergence. Mitigate by making one store the source of truth, using CDC or an outbox instead of application dual writes where possible, running reconciliation jobs, and comparing reads in shadow mode. Cut over only after discrepancy rates are near zero.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does service discovery work in Kubernetes?",
+   "a": "Each Service gets a stable virtual IP and a DNS name such as orders.shop.svc.cluster.local, and kube-proxy or the CNI load-balances to healthy pod endpoints selected by readiness. Clients simply call the DNS name. Headless Services return pod IPs directly when clients need to balance themselves.",
+   "topic": "Discovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a modular monolith?",
+   "a": "A single deployable application whose code is split into well-defined modules with explicit interfaces and enforced boundaries, ideally with separate data schemas per module. It gives much of the design discipline of microservices without network calls or separate deployments. It is also a good stepping stone: modules with clean boundaries can later be extracted into services.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Should each microservice have its own repository?",
+   "a": "Both polyrepo and monorepo work. Polyrepo gives clear ownership and independent pipelines but makes cross-cutting changes and shared tooling harder; monorepo eases refactoring and consistency but needs build tooling that builds and tests only what changed. The choice matters less than enforcing independent deployability.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you choose messaging over request/response?",
+   "a": "When the caller does not need an immediate answer, when work can be buffered and processed at the consumer's pace, when several consumers need the same event, or when you need resilience to downstream outages. Use request/response when the user needs the result right now and consistency is required. Many systems mix both.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Backend for Frontend (BFF) pattern?",
+   "a": "A dedicated backend per client type (web, mobile, partner) that aggregates and shapes data from downstream services for that client's needs. It prevents one generic API from being bloated by conflicting requirements. Each BFF is typically owned by the frontend team it serves.",
+   "topic": "Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a health check endpoint design that works with orchestrators?",
+   "a": "Provide separate liveness (is the process stuck and should be restarted) and readiness (can it serve traffic now, including critical dependencies) endpoints. Avoid making liveness depend on downstream services, or an outage elsewhere will restart healthy pods. Readiness removes the instance from load balancing without killing it.",
+   "topic": "Discovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an aggregate in DDD?",
+   "a": "A cluster of entities and value objects treated as a single consistency unit with one root entity through which all changes go. Invariants are enforced inside the aggregate within one transaction. Transactions should not span aggregates, which maps naturally to service and data boundaries.",
+   "topic": "DDD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is event storming and how does it help find boundaries?",
+   "a": "A collaborative workshop where domain experts and developers place domain events, commands, actors and aggregates on a timeline using sticky notes. Clusters of related events and differing vocabulary reveal bounded contexts and natural seams. It surfaces disagreements early, before code is written.",
+   "topic": "DDD",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'database per service' mean?",
+   "a": "Each service owns its data store and no other service accesses it directly; others must use its API or consume its events. This enables independent schema evolution and technology choice. The trade-off is that cross-service joins and transactions are no longer simple.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you route traffic in a strangler migration?",
+   "a": "Put a facade (reverse proxy, gateway or edge function) in front, and route by path, header, tenant or percentage to old or new implementations. Start with read-only or low-risk endpoints and use shadow traffic to compare results. Flip routes gradually with fast rollback.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "Two services need strongly consistent data from each other on every request. What are your options?",
+   "a": "Question the boundary first: if they need strong consistency constantly, they probably belong in one service or one aggregate. If a split must remain, replicate the needed data via events with explicit staleness limits, or move the transactional invariant into a single owner. Avoid distributed transactions across them unless unavoidable.",
+   "topic": "Service boundaries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you prevent cascading failures across a deep service graph?",
+   "a": "Use timeouts shorter than the caller's deadline, deadline propagation, circuit breakers, bulkheads, load shedding and retry budgets, and limit call depth. Prefer async flows for non-critical paths and cache fallbacks. Test with fault injection and map critical paths so that tier-one services do not depend synchronously on tier-three ones.",
+   "topic": "Communication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for partial failure in an API composition call?",
+   "a": "Fan out in parallel with strict timeouts, mark each downstream call as required or optional, and return partial results with fallbacks for optional parts (for example omit recommendations). Use circuit breakers and cached values to reduce the blast radius. Document the degraded behavior in the API contract.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle foreign keys that cross a boundary you are splitting?",
+   "a": "Replace the database constraint with a reference by ID, enforce integrity through the owning service API or events, and accept eventual consistency or tombstone handling. Where the relation is truly needed for queries, keep a denormalized copy of needed fields. Plan for orphaned references and reconciliation jobs.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an API gateway and a service mesh?",
+   "a": "A gateway handles north-south traffic from external clients into the system (auth, routing, rate limits). A service mesh handles east-west service-to-service traffic with mTLS, retries, traffic shaping and telemetry via proxies. They are complementary and sometimes overlap in features.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep a denormalized read model correct when events can arrive late, duplicated or out of order?",
+   "a": "Make projections idempotent by tracking the last applied event version or sequence per entity and ignoring older ones, and upsert rather than insert. Use per-entity partition keys to preserve order and handle gaps by re-fetching the source or replaying. Provide a full rebuild path from the event log or source snapshots.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a domain concept used by many services, such as Customer?",
+   "a": "Do not build a single canonical Customer model. Let each bounded context hold only the attributes it needs, keyed by a shared customer ID, and have one context be the system of record for identity data publishing change events. Others keep local projections. This avoids a central god-service and coupling through a shared schema.",
+   "topic": "Service boundaries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle database schema changes in a service that runs multiple versions during a rolling deploy?",
+   "a": "Use expand and contract migrations: add new columns or tables in a backward-compatible way, deploy code that handles both, backfill, then remove the old structures in a later release. Avoid renames and destructive changes in one step. Old and new versions must both work against the same schema during rollout.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pick the first service to extract from a monolith?",
+   "a": "Choose a capability with clear boundaries, limited data coupling and real business benefit (such as different scaling needs or high change rate), but not the most critical or the most tangled. Early successes build tooling and confidence. Avoid starting with the core domain's most entangled part.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How big should a microservice be?",
+   "a": "There is no line-count answer; a service should be small enough for one team to own and understand, and large enough to own a meaningful business capability and its data. Signs it is too small include chatty calls and needing to change several together. Signs it is too large include multiple teams colliding and unrelated reasons to change.",
+   "topic": "Service boundaries",
+   "level": "Mid"
+  },
+  {
+   "q": "How should configuration be managed in microservices?",
+   "a": "Keep configuration out of the code and image, supplied via environment variables, config maps or a central config service, and vary it per environment. Secrets go in a secrets manager, not in source control. The same artifact should be promoted unchanged across environments, as in twelve-factor apps.",
+   "topic": "Config",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the twelve-factor app methodology and how does it relate to microservices?",
+   "a": "It is a set of practices for cloud-native services, including config in the environment, stateless processes, port binding, disposability, dev/prod parity and logs as event streams. Following them makes services easy to deploy, scale and replace. Check current documentation for the full list of factors.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an anticorruption layer and when do you use it?",
+   "a": "A translation layer that protects your model from a foreign or legacy model by converting data and concepts at the boundary. It is used when integrating with a legacy system or third party whose model you do not want to leak into your domain. It costs extra code but keeps your context clean, especially during strangler migrations.",
+   "topic": "DDD",
+   "level": "Mid"
+  },
+  {
+   "q": "What is branch by abstraction?",
+   "a": "Introduce an abstraction over the existing implementation, build the new implementation behind the same interface, switch consumers over progressively (possibly via a flag), then delete the old one. It lets you change internals on the main branch without long-lived branches. It is a common technique inside the strangler approach.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "What are signs a service should be split?",
+   "a": "Different parts have different scaling or availability needs, multiple teams frequently conflict in the same code, release cadence differs among its parts, or it hosts several unrelated business capabilities. Split along bounded contexts and data ownership. Verify that the proposed seam has few cross-calls first.",
+   "topic": "Service boundaries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an API gateway?",
+   "a": "A single entry point in front of services that handles routing, authentication, rate limiting, TLS termination and sometimes request aggregation. It hides internal topology from clients. Keep business logic out of it to avoid a new monolith bottleneck.",
+   "topic": "Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do microservices relate to SOA?",
+   "a": "Both split systems into services, but classic SOA often emphasized shared enterprise buses, heavy standards (SOAP, WS-*) and shared data, with central governance. Microservices favor lightweight protocols, decentralized data and governance, and smart endpoints with dumb pipes. In practice microservices are often described as a refined, more decentralized take on SOA.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "Name the main benefits of microservices.",
+   "a": "Independent deployment and release cadence, independent scaling of hot components, technology flexibility per service, fault isolation, and the ability to align teams to services. These benefits only materialize when boundaries are well chosen and teams are truly autonomous. Otherwise you inherit the costs without the gains.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent services without owners (orphans)?",
+   "a": "Maintain a service catalog with a named owning team, on-call rotation and runbook for every service, and enforce it via CI checks or platform tooling. Review ownership when teams reorganize. Unowned services are a leading source of security and reliability incidents.",
+   "topic": "Teams",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage and communicate the evolution of architecture over time?",
+   "a": "Record decisions with architecture decision records, keep living diagrams (such as C4 model) generated from code or the service catalog, and define fitness functions that automatically test architectural properties like dependency rules and latency budgets. Review them periodically against metrics. This keeps the architecture evolvable rather than frozen or accidental.",
+   "topic": "Fundamentals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you share reference data (such as countries or product catalog) between services?",
+   "a": "Options: a service owns it and others call its API with caching, publish change events so consumers maintain local replicas, or ship it as a versioned library or file for truly static data. Local replicas increase resilience at the cost of staleness. Decide based on change frequency and how stale a consumer can tolerate.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you evaluate whether an organization is ready for microservices?",
+   "a": "Check automated CI/CD, infrastructure as code, centralized logging and monitoring, on-call culture, API governance, and teams empowered to own services end to end. Also check that domain boundaries are understood. Missing prerequisites predict a distributed monolith.",
+   "topic": "When not to use",
+   "level": "Mid"
+  },
+  {
+   "q": "What steps are involved in extracting a service with its data from a monolith?",
+   "a": "Identify the seam, introduce an interface inside the monolith, move the code behind it, add a routing facade, migrate data (often dual-writing or CDC with verification), switch reads, then remove the old code and tables. Run both paths in shadow mode to compare results. Keep rollback possible until confidence is high.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Conway's law?",
+   "a": "Organizations design systems that mirror their communication structures. If three teams build a compiler, you get a three-pass compiler. For microservices it means service boundaries and team boundaries should be aligned deliberately.",
+   "topic": "Teams",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is infrastructure as code and why is it essential for microservices?",
+   "a": "Infrastructure is defined in version-controlled declarative files (Terraform, CloudFormation, Helm) so environments are reproducible, reviewable and automatable. With many services, manual provisioning does not scale and causes drift. It also enables ephemeral test environments.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of orchestration through a central API gateway or aggregator?",
+   "a": "Business logic accumulates in the gateway, making it a bottleneck and a single team's dependency, and it becomes tightly coupled to many services. Keep it to cross-cutting concerns (auth, routing, rate limiting) and use dedicated composer or BFF services for aggregation. Treat the gateway as infrastructure, not an application.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is temporal coupling and how do you reduce it?",
+   "a": "It is when a service can only work if another is available at that exact moment, as in synchronous call chains. Reduce it with asynchronous messaging, local caches or replicated read data, and by avoiding deep chains. Availability of a chain is the product of each member's availability.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you detect that your boundaries are wrong using production data?",
+   "a": "Analyze change coupling (files or services that change together in commits and pull requests), call-graph chattiness, tracing data showing deep synchronous chains, and incident correlation. High co-change and high call volume between two services suggest merging or moving a capability. Use metrics such as lead time per team to confirm the cost.",
+   "topic": "Service boundaries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement a global query such as 'search all orders by customer name' across order and customer services?",
+   "a": "Maintain a denormalized search index or read model fed by events from both services that stores the combined fields, and query that. Handle out-of-order and late events with versioning and idempotent upserts. Accept eventual consistency and surface staleness limits, with a rebuild path from event history.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you migrate a monolith with a 2 TB database to services with minimal downtime?",
+   "a": "Carve out data by bounded context, first as separate schemas inside the same database, then replicate to new stores via CDC while the monolith still writes. Route reads to the new service gradually using the strangler facade, verify with shadow comparisons, and cut writes over during a short, rehearsed window with a rollback plan. Avoid moving everything at once.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a report that needs joins across services' data?",
+   "a": "Do not join across service databases. Build a read-optimized store (data warehouse, search index or CQRS projection) fed by events or change data capture from each service. Accept that the data is eventually consistent and lagging by a defined amount.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage shared libraries across many services?",
+   "a": "Keep them small and technical (logging, auth clients, telemetry), version them semantically, and never put business logic or shared domain models in them. A heavily shared domain library re-creates a monolith through coupling, because updating it forces every service to upgrade. Prefer sidecars or platform features for cross-cutting concerns when possible.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do technical-layer service splits (UI service, business service, data service) go wrong?",
+   "a": "A single feature change then requires coordinated changes in every layer service, creating lockstep releases and high latency from chained calls. Boundaries should follow business capabilities so a feature is delivered mostly within one service. Layered splits are a classic distributed monolith recipe.",
+   "topic": "DDD",
+   "level": "Mid"
+  },
+  {
+   "q": "How do commands, events and queries differ in service messaging?",
+   "a": "A command asks a specific service to do something and can be rejected; an event states that something already happened and has zero or more subscribers; a query reads data without changing it. Mixing them up leads to coupling, such as events that secretly demand a reaction. Name events in the past tense and commands imperatively.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy a change that spans two services with a breaking interface change?",
+   "a": "Use expand and contract: first make the provider support both old and new contracts, deploy it, migrate consumers one by one, then remove the old contract once telemetry shows no usage. Never require simultaneous deployment. Feature flags and contract tests make each step safe and reversible.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is service discovery?",
+   "a": "The mechanism by which services find the network locations of other service instances, which change dynamically with scaling and failures. It can be client-side (client queries a registry) or server-side (a load balancer or platform resolves it). In Kubernetes, DNS names for Services fulfil this role.",
+   "topic": "Discovery",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose between serverless functions and long-running services for a microservice?",
+   "a": "Functions suit spiky, event-driven, short tasks with low idle cost and no server management, but have cold starts, execution limits and harder local testing. Long-running services suit steady traffic, low latency, connection reuse and complex runtimes. Many systems mix both; check provider documentation for current limits.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calculate availability of a synchronous call chain?",
+   "a": "Multiply the availabilities: five services each at 99.9% give about 99.5% combined (0.999^5), roughly 3.6 hours downtime a month. Parallel redundancy improves it, but chains degrade it. This motivates fewer hops, async flows and graceful degradation.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is a shared database across services an anti-pattern?",
+   "a": "It creates hidden coupling: any schema change can break other services, and you cannot deploy or scale them independently. Ownership of data rules becomes unclear and contention occurs. It is acceptable only as a short transitional step during migration.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'independently deployable' really mean?",
+   "a": "You can release one service to production without coordinating a release of other services and without redeploying them. It requires backward-compatible APIs, versioned contracts, and no shared release train. If you must deploy three services together every time, you have a distributed monolith.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle data deletion and privacy requests (such as GDPR erasure) across services?",
+   "a": "Define a system of record for personal data, publish a deletion event, and require each service holding copies to erase or anonymize, with an auditable tracking of completion. Minimize replicated personal data and keep it out of logs and event payloads where possible. Backups and event logs need a retention or crypto-shredding strategy.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What hidden costs of microservices do teams often underestimate?",
+   "a": "Platform investment, on-call burden, cross-service debugging, duplicated cross-cutting code, integration and end-to-end testing, data consistency work, cloud cost from many small deployments, and coordination for API changes. These costs scale with service count. Count them before splitting.",
+   "topic": "When not to use",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you enforce deadline propagation across a multi-hop request?",
+   "a": "Pass the remaining time budget (a deadline timestamp or timeout header, as gRPC does) from the edge down to each call, and have each service set its client timeouts below the remaining budget and abort work when it expires. This prevents doing useless work for requests the caller already gave up on. It also reduces retry storms and queue buildup.",
+   "topic": "Communication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you govern API and architecture decisions without a central bottleneck?",
+   "a": "Use lightweight guardrails: architecture decision records, an API style guide with automated linting, and a guild or forum for advice rather than approval. Platform defaults enforce security and observability. Escalate only for cross-team contracts and costly irreversible choices.",
+   "topic": "Teams",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should you NOT use microservices?",
+   "a": "For small teams, early-stage products with unclear domain boundaries, or organizations lacking CI/CD, monitoring and automation maturity. A well-structured monolith is faster to build and cheaper to run in those cases. Splitting too early also locks in wrong boundaries that are costly to change.",
+   "topic": "When not to use",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is API composition?",
+   "a": "A composer service (or gateway) calls several services and joins their results in memory to answer a query that spans data owned by different services. It is simple but adds latency and availability coupling, and can struggle with large joins or pagination. CQRS read models are an alternative for heavy cross-service queries.",
+   "topic": "Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you split a shared table that two future services both write to?",
+   "a": "First identify which service should own each column or row set, then separate writes: one owner writes and the other consumes via API or events. During transition, use dual writes with verification or CDC, a synchronization period, and finally remove the old writer. Resolve conflicting semantics before moving any data.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why use asynchronous APIs or webhooks for long-running operations?",
+   "a": "Holding a connection open for minutes ties up resources and breaks on timeouts. Return 202 Accepted with a status resource URL, then let clients poll or receive a callback or event on completion. This also gives a natural place for retries and idempotency keys.",
+   "topic": "Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "What do Team Topologies' four team types mean for microservices?",
+   "a": "Stream-aligned teams own a flow of business value and its services, platform teams provide self-service infrastructure, enabling teams help others adopt skills, and complicated-subsystem teams own deep specialist components. The aim is to minimize cognitive load and handoffs. Interaction modes (collaboration, X-as-a-service, facilitating) define how teams work together.",
+   "topic": "Teams",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pitfalls of letting services share a common event schema library?",
+   "a": "Every consumer and producer upgrades in lockstep, which defeats independent deployment, and changes ripple across the fleet. Prefer schema registries with compatibility rules and consumers that tolerate unknown fields (tolerant reader). Share contracts as versioned definitions, not as compiled domain code.",
+   "topic": "Communication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a cell-based architecture and when do you use it?",
+   "a": "The system is deployed as many identical, independent cells, each serving a subset of users or tenants, with a thin router in front. A failure or bad deploy affects only one cell, limiting blast radius and enabling safer rollouts. It suits large-scale systems with strict availability goals, at the cost of routing complexity and extra capacity.",
+   "topic": "Fundamentals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are signs that two services should be merged?",
+   "a": "They always change and deploy together, they make many synchronous calls to each other per request, they share a data model, or the same team owns both and suffers coordination overhead. Merging reduces latency and complexity. It is a legitimate, healthy refactoring, not a failure.",
+   "topic": "Service boundaries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a bounded context?",
+   "a": "A boundary within which a domain model and its language are consistent and unambiguous. The word 'Customer' may mean different things in Billing and in Support, and each context has its own model. Bounded contexts are the best starting candidates for service boundaries.",
+   "topic": "DDD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a service template or golden path?",
+   "a": "A starter that bootstraps a new service with CI/CD, logging, metrics, tracing, health endpoints, security defaults and deployment manifests already wired. It lowers cognitive load and keeps services consistent without a central gatekeeper. It is a core platform engineering tool for microservice fleets.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How many services can one team reasonably own?",
+   "a": "There is no fixed number, but ownership is limited by cognitive load: a team must understand, operate and be on-call for everything it owns. A common heuristic is a handful of services per team. Without platform automation, even a few services can overwhelm a small team.",
+   "topic": "Teams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between synchronous and asynchronous communication between services?",
+   "a": "Synchronous means the caller waits for a response (REST, gRPC), creating temporal coupling: both must be up at the same time. Asynchronous uses messages or events through a broker, so the sender continues without waiting and the receiver processes later. Async improves resilience and decoupling but adds eventual consistency and complexity.",
+   "topic": "Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name the main costs of microservices.",
+   "a": "Network latency and failures, distributed data consistency, harder debugging and testing, operational overhead (deployment, monitoring, tracing), versioning of APIs, and the need for platform maturity. Every in-process call becomes a remote call that can fail or be slow. Organizational overhead also grows with the number of services.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a big-bang rewrite to microservices risky?",
+   "a": "It delays value for a long time, requires freezing or duplicating feature work, and hides integration problems until late. The business knowledge embedded in the old system is easily lost. Incremental extraction delivers value and learning continuously.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'smart endpoints, dumb pipes' mean?",
+   "a": "Business logic lives in services, while the communication layer (HTTP or a simple broker) only transports messages without orchestration or transformation logic. This avoids the logic-heavy enterprise service bus pattern that becomes a bottleneck. Service meshes and brokers should stay infrastructure, not hold domain rules.",
+   "topic": "Fundamentals",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide where to draw service boundaries?",
+   "a": "Align them to business capabilities and bounded contexts rather than technical layers, so that most changes touch one service. Look for high cohesion inside and low coupling between, and for data that changes together. Use domain-driven design workshops such as event storming to discover them.",
+   "topic": "Service boundaries",
+   "level": "Beginner"
+  },
+  {
+   "q": "When does a service mesh become worthwhile compared with client libraries?",
+   "a": "A mesh moves mTLS, retries, timeouts, traffic shifting and telemetry into sidecars or node proxies, which pays off with many services, polyglot stacks and strict security requirements. It adds operational complexity, resource overhead and another failure domain. With few services or a single language, libraries or platform defaults may suffice; check current documentation for mesh options.",
+   "topic": "Discovery",
+   "level": "Advanced"
+  },
+  {
+   "q": "Is polyglot persistence always a good idea?",
+   "a": "It allows each service to use the best store (relational, document, search, graph), but each new technology adds operational burden, skills, backups and security work. A pragmatic rule is to standardize on a few well-supported stores and justify exceptions. Platform support largely determines whether polyglot is sustainable.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose REST versus gRPC for service-to-service calls?",
+   "a": "REST over HTTP/JSON is simple, widely supported and good for public or browser-facing APIs. gRPC uses HTTP/2 and Protobuf, giving smaller payloads, strict contracts, streaming and generated clients, which suits internal high-throughput calls. Choose based on client types, performance needs and tooling; check current documentation for language support.",
+   "topic": "Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the trade-offs of orchestration versus choreography at the architecture level.",
+   "a": "Orchestration uses a central coordinator that knows the flow, giving visibility and simple reasoning but concentrating coupling in the orchestrator. Choreography has services reacting to events with no central controller, giving loose coupling but making the end-to-end flow hard to see and change. Large flows often use orchestration within a bounded context and events between contexts.",
+   "topic": "Communication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is ubiquitous language?",
+   "a": "A shared vocabulary used by developers and domain experts within one bounded context, reflected directly in code, APIs and conversations. It reduces translation errors between business and engineering. The same term may legitimately mean something different in another context.",
+   "topic": "DDD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a distributed monolith?",
+   "a": "A system split into multiple services that are so tightly coupled (shared database, synchronous call chains, lockstep releases) that they must change and deploy together. It has all the operational pain of microservices and none of the independence. It is the most common failure mode of poorly planned migrations.",
+   "topic": "Fundamentals",
+   "level": "Beginner"
+  },
+  {
+   "q": "Describe a case where moving back from microservices to a monolith is justified.",
+   "a": "When services are tightly coupled, teams are small, latency and operational costs outweigh benefits, and most changes touch several services. Consolidating into a modular monolith can cut infrastructure cost, simplify debugging and speed delivery. It is a rational response to wrong boundaries, not a defeat.",
+   "topic": "When not to use",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between canary, blue-green and rolling deployments?",
+   "a": "Rolling replaces instances gradually in place; blue-green runs a full parallel environment and switches traffic at once, giving instant rollback but double capacity; canary sends a small share of traffic to the new version and expands based on metrics. Canary gives the best risk control for production changes. All need backward-compatible data and APIs.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare client-side and server-side service discovery.",
+   "a": "In client-side discovery the caller queries a registry and load-balances itself, giving flexibility but pushing logic into every client library. In server-side discovery a router or platform (such as a Kubernetes Service or cloud load balancer) resolves and balances, keeping clients simple. Most modern platforms favor server-side or mesh-based approaches.",
+   "topic": "Discovery",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a query that needs data from three services?",
+   "a": "Options include API composition at a BFF, a materialized read model built from events (CQRS), or client-side parallel calls. Composition is simple but adds latency and partial-failure cases; read models give fast queries but eventual consistency. Choose by latency needs, data size and tolerance for staleness.",
+   "topic": "Communication",
+   "level": "Mid"
+  }
+ ]
+}

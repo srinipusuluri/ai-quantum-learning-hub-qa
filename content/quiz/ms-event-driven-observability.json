@@ -1,0 +1,115 @@
+{
+ "title": "Event-Driven Systems & Microservices Observability — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What are the three classic pillars of observability?",
+   "options": [
+    "CPU, RAM and disk",
+    "Build, test and deploy",
+    "Logs, metrics and traces",
+    "Queues, topics and streams"
+   ],
+   "answer": 2,
+   "explain": "These telemetry types together show what happened, how much and where time was spent."
+  },
+  {
+   "q": "What is consumer lag?",
+   "options": [
+    "The time a broker needs to start up again after a restart",
+    "The gap between the newest message and what a consumer has processed",
+    "The delay between a producer sending and the broker acknowledging a write",
+    "The size of the payload in each message"
+   ],
+   "answer": 1,
+   "explain": "Growing lag means consumers are falling behind producers."
+  },
+  {
+   "q": "Why make a consumer idempotent?",
+   "options": [
+    "Messages are always delivered exactly once",
+    "It makes the broker process messages faster",
+    "It removes the need for logging",
+    "Messages may be delivered more than once"
+   ],
+   "answer": 3,
+   "explain": "Duplicate delivery is normal under at-least-once semantics, so repeat processing must be safe."
+  },
+  {
+   "q": "What is a dead-letter queue (DLQ) for?",
+   "options": [
+    "Holding repeatedly failing messages for later inspection",
+    "Archiving messages that were processed successfully for replay",
+    "Encrypting messages with a separate key per topic",
+    "Balancing partitions across the available consumers"
+   ],
+   "answer": 0,
+   "explain": "Poison messages are moved aside so they do not block the main flow."
+  },
+  {
+   "q": "What is backpressure?",
+   "options": [
+    "Encrypting backups before storing them offsite",
+    "A way to slow producers when consumers cannot keep up",
+    "A database lock held during long-running transactions",
+    "Compressing log files to save disk space"
+   ],
+   "answer": 1,
+   "explain": "It prevents unbounded queue growth and overload."
+  },
+  {
+   "q": "What do the RED metrics measure?",
+   "options": [
+    "Reads, edits and deletes performed on a database",
+    "Replicas, endpoints and domains of a service",
+    "Rate, errors and duration of requests",
+    "Retries, evictions and drops of cached entries"
+   ],
+   "answer": 2,
+   "explain": "RED focuses on the request experience of a service."
+  },
+  {
+   "q": "How does distributed tracing correlate a request across services?",
+   "options": [
+    "Trace context is passed along in headers or message metadata",
+    "All services share one process so context is automatic",
+    "Each service infers the parent call by comparing request timestamps",
+    "Logs are merged afterwards by matching the host names"
+   ],
+   "answer": 0,
+   "explain": "Propagating trace and span IDs links work done in different services."
+  },
+  {
+   "q": "What is the trade-off of tail-based trace sampling compared with head-based?",
+   "options": [
+    "It decides whether to keep a trace before the request begins",
+    "It discards any trace that contains an error span",
+    "It needs no collector or buffering component at all",
+    "It keeps errors and slow traces but needs more buffering"
+   ],
+   "answer": 3,
+   "explain": "Tail sampling decides after seeing the whole trace, which is smarter but costlier."
+  },
+  {
+   "q": "How do you preserve per-entity ordering while processing in parallel?",
+   "options": [
+    "Shuffle messages round-robin across all partitions for balance",
+    "Use a single consumer for the whole topic at all times",
+    "Partition by key so one entity's events share a partition",
+    "Ignore ordering completely and accept any sequence"
+   ],
+   "answer": 2,
+   "explain": "Keyed partitioning keeps order per key while allowing parallelism across keys."
+  },
+  {
+   "q": "What does the Kafka setting acks=all on a producer provide?",
+   "options": [
+    "Acknowledge as soon as the leader writes it to its local log",
+    "Acknowledge only after all in-sync replicas have the write",
+    "Send no acknowledgement at all, to maximise throughput",
+    "Take the acknowledgement from the consumer, not the broker"
+   ],
+   "answer": 1,
+   "explain": "The leader waits for every in-sync replica; combined with min.insync.replicas this keeps the write if a broker fails."
+  }
+ ]
+}

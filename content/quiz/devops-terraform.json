@@ -1,0 +1,115 @@
+{
+ "title": "Terraform & Infrastructure as Code — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a key benefit of Infrastructure as Code?",
+   "options": [
+    "Eliminating the need for any cloud provider",
+    "Making all changes happen instantly without review",
+    "Repeatable, version-controlled infrastructure",
+    "Removing the need for testing"
+   ],
+   "answer": 2,
+   "explain": "Defining infrastructure in code enables review, history, and consistent repeatable deployments."
+  },
+  {
+   "q": "What does terraform init do?",
+   "options": [
+    "Applies the saved plan and updates the state file",
+    "Destroys all managed resources",
+    "Formats the configuration files",
+    "Downloads providers and initializes the backend"
+   ],
+   "answer": 3,
+   "explain": "Init prepares the working directory by installing providers and modules and configuring the backend."
+  },
+  {
+   "q": "What does terraform plan show?",
+   "options": [
+    "The cost billed by the cloud provider for each resource last month",
+    "A dependency graph image of all resources running in the account",
+    "The changes Terraform would make without applying them",
+    "The contents of the provider source code"
+   ],
+   "answer": 2,
+   "explain": "Plan compares configuration, state, and real resources to preview actions."
+  },
+  {
+   "q": "What is a data source in Terraform?",
+   "options": [
+    "A resource block Terraform creates before all others",
+    "A read-only lookup of existing information",
+    "A remote location where Terraform stores its state",
+    "A type of input variable"
+   ],
+   "answer": 1,
+   "explain": "Data sources fetch information defined outside the current configuration without managing it."
+  },
+  {
+   "q": "Why use a remote backend with locking?",
+   "options": [
+    "To make plans run faster by caching provider downloads",
+    "To avoid needing providers at all",
+    "To encrypt the HCL source files",
+    "To share state safely and prevent concurrent writes"
+   ],
+   "answer": 3,
+   "explain": "Remote state allows team collaboration, and locking prevents two applies corrupting state."
+  },
+  {
+   "q": "What does marking a variable sensitive = true actually do?",
+   "options": [
+    "Hides the value in CLI output but not in state",
+    "Encrypts the value inside the state file",
+    "Prevents the value from being used in resources",
+    "Stores the value in a cloud secrets manager"
+   ],
+   "answer": 0,
+   "explain": "Sensitive redacts display output, but values can still be present in plain text in state."
+  },
+  {
+   "q": "How do you force a specific resource to be recreated in modern Terraform?",
+   "options": [
+    "terraform refresh -force ADDRESS",
+    "terraform apply -replace=ADDRESS",
+    "terraform validate -recreate ADDRESS",
+    "terraform fmt -replace ADDRESS"
+   ],
+   "answer": 1,
+   "explain": "The -replace option marks a resource for destroy and recreate in the next plan."
+  },
+  {
+   "q": "What does lifecycle prevent_destroy do?",
+   "options": [
+    "Stops the resource from ever being modified",
+    "Hides the resource from the state file",
+    "Causes plans that would destroy the resource to fail",
+    "Deletes the resource after an apply"
+   ],
+   "answer": 2,
+   "explain": "It adds a safeguard against accidental deletion of critical resources."
+  },
+  {
+   "q": "What is configuration drift?",
+   "options": [
+    "Real infrastructure differing from the declared configuration",
+    "Terraform versions differing between developers' machines over time",
+    "Provider plugins becoming outdated",
+    "State file growing too large"
+   ],
+   "answer": 0,
+   "explain": "Drift occurs when resources are changed outside Terraform, and plan can reveal it."
+  },
+  {
+   "q": "How should CI authenticate to a cloud provider ideally?",
+   "options": [
+    "A long-lived admin key committed to the repository",
+    "Short-lived credentials via workload identity or OIDC",
+    "The developer's personal password",
+    "Credentials hard-coded in the module"
+   ],
+   "answer": 1,
+   "explain": "Short-lived federated credentials avoid storing durable secrets in pipelines."
+  }
+ ]
+}

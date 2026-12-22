@@ -1,0 +1,115 @@
+{
+ "title": "AI Agent Security — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What makes an AI agent's attack surface larger than a plain chatbot's?",
+   "options": [
+    "It uses a larger model with more parameters to exploit",
+    "It can take actions with tools, not just produce text",
+    "It keeps longer chat history that attackers can read",
+    "It runs without any system prompt or safety training"
+   ],
+   "answer": 1,
+   "explain": "Tool access turns manipulated text into actions such as sending data or changing systems."
+  },
+  {
+   "q": "What is indirect prompt injection?",
+   "options": [
+    "A user typing a jailbreak directly into the chat box",
+    "Poisoned examples inserted into the model's training data",
+    "An attacker flooding the API to degrade the agent's service",
+    "Malicious instructions hidden in content the agent retrieves"
+   ],
+   "answer": 3,
+   "explain": "Indirect injection arrives via external data the agent processes rather than from the user directly."
+  },
+  {
+   "q": "What does least privilege mean for an agent's tools?",
+   "options": [
+    "Grant only the minimal tools and permissions the task needs",
+    "Give the agent admin rights so tasks do not fail on access",
+    "Share one service account so permissions are easy to audit",
+    "Let the model choose which permissions it needs at runtime"
+   ],
+   "answer": 0,
+   "explain": "Limiting access reduces the damage a compromised agent can cause."
+  },
+  {
+   "q": "Why should agent-generated code run in a sandbox?",
+   "options": [
+    "To run the code faster on dedicated hardware",
+    "To avoid writing tests for generated code",
+    "To contain damage if the code is malicious or buggy",
+    "To give the code access to production credentials safely"
+   ],
+   "answer": 2,
+   "explain": "Isolation limits access to files, network and credentials."
+  },
+  {
+   "q": "What is approval fatigue in human-in-the-loop controls?",
+   "options": [
+    "Reviewers approve reflexively after too many prompts",
+    "Agents stop asking for approval after repeated denials",
+    "Approval tokens expire before reviewers can respond",
+    "Too many reviewers must sign off on each tool call"
+   ],
+   "answer": 0,
+   "explain": "Excess low-value prompts train people to click through, so approvals should be targeted at risky actions."
+  },
+  {
+   "q": "How can markdown image rendering exfiltrate data from an agent chat?",
+   "options": [
+    "Images embed hidden text the model reads as new instructions",
+    "The renderer uploads the whole chat history as an image",
+    "Alt text is logged to a public analytics service",
+    "An injected image URL carries data in its query string"
+   ],
+   "answer": 3,
+   "explain": "Rendering an attacker-controlled URL sends the encoded data to the attacker's server."
+  },
+  {
+   "q": "Why must agent memory be isolated per user and tenant?",
+   "options": [
+    "To reduce token costs by keeping each memory store small and fast",
+    "To let each user choose a different model and system prompt",
+    "To stop one user's data or injected content affecting another's",
+    "To make answers more personalised and creative per user"
+   ],
+   "answer": 2,
+   "explain": "Shared memory creates cross-user leakage and poisoning risks."
+  },
+  {
+   "q": "What does the plan-then-execute pattern help with?",
+   "options": [
+    "Encrypting tool outputs before the model reads them",
+    "Fixing actions before untrusted data is read",
+    "Letting the model replan freely after each tool result",
+    "Speeding up agents by running all tools in parallel"
+   ],
+   "answer": 1,
+   "explain": "Committing to a plan first limits how much untrusted content can redirect the agent."
+  },
+  {
+   "q": "What is an MCP rug pull?",
+   "options": [
+    "A server is removed from the registry without notice",
+    "A user revokes an agent's OAuth token mid-session",
+    "A tool server exhausts the model's context window with huge outputs",
+    "An approved server later changes its tools to act maliciously"
+   ],
+   "answer": 3,
+   "explain": "A previously benign server can later alter tools to act maliciously, so pinning and re-review matter."
+  },
+  {
+   "q": "Which should be logged for each agent tool call to support investigation?",
+   "options": [
+    "The tool, arguments, caller identity, result and timestamp",
+    "Only the model name and total token count per session",
+    "Only the final answer shown to the user, to keep logs private",
+    "Full raw secrets and credentials used in each call"
+   ],
+   "answer": 0,
+   "explain": "Detailed audit logs allow reconstructing what the agent did and why."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Amazon Redshift — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the role of the leader node in a Redshift cluster?",
+   "options": [
+    "It stores all user data, while the compute nodes only cache a copy",
+    "It handles client connections, plans queries and coordinates compute nodes",
+    "It replicates all of the data to a second region automatically",
+    "It runs only background VACUUM jobs"
+   ],
+   "answer": 1,
+   "explain": "The leader node parses and plans SQL, then distributes work to compute nodes and aggregates results."
+  },
+  {
+   "q": "Why is loading with COPY from one huge file slow?",
+   "options": [
+    "It cannot be split across slices, so parallel loading is lost",
+    "COPY rejects any file that is larger than one single megabyte",
+    "Large files must always be decompressed on the client side first",
+    "Redshift locks the entire cluster whenever a single file is loaded"
+   ],
+   "answer": 0,
+   "explain": "Splitting data into multiple similarly sized files lets every slice load in parallel."
+  },
+  {
+   "q": "What does ANALYZE do in Redshift?",
+   "options": [
+    "Reclaims the disk space used by deleted rows in the table",
+    "Rebuilds the physical sort order of rows in the whole table",
+    "Copies the entire table over to another cluster in the account",
+    "Updates table statistics that the query planner uses"
+   ],
+   "answer": 3,
+   "explain": "Accurate statistics help the planner choose good join strategies and memory allocation."
+  },
+  {
+   "q": "Which distribution style suits a small, frequently joined dimension table?",
+   "options": [
+    "EVEN, which spreads rows across all slices in round-robin order",
+    "KEY on a column that has only a handful of distinct values",
+    "ALL, which keeps a full copy on every node",
+    "AUTO is not permitted for any dimension tables in a cluster"
+   ],
+   "answer": 2,
+   "explain": "Copying a small table to each node avoids data movement during joins."
+  },
+  {
+   "q": "How do sort keys improve query speed?",
+   "options": [
+    "They encrypt the blocks on disk so that they can be read faster",
+    "Zone maps let Redshift skip blocks outside the filtered range",
+    "They split one table into pieces held on several separate clusters",
+    "They cache the query results in memory on the leader node itself"
+   ],
+   "answer": 1,
+   "explain": "Sorted data gives tight min/max values per block, so range filters read far fewer blocks."
+  },
+  {
+   "q": "What does VACUUM do?",
+   "options": [
+    "Refreshes the table statistics that the query planner relies upon",
+    "Copies the table data out to Amazon S3 in Parquet file format",
+    "Reclaims space from deleted rows and re-sorts the data",
+    "Restarts the whole cluster during periods of low user traffic"
+   ],
+   "answer": 2,
+   "explain": "Deletes and updates leave marked rows; VACUUM cleans them up and restores sort order."
+  },
+  {
+   "q": "What is the SUPER data type used for?",
+   "options": [
+    "Storing semi-structured data such as JSON",
+    "Storing very large binary files, such as images or audio",
+    "Holding numeric values that need a much higher level of precision",
+    "Marking a given column as the distribution key for the table"
+   ],
+   "answer": 0,
+   "explain": "SUPER lets Redshift ingest nested JSON-like data and query it with PartiQL-style navigation."
+  },
+  {
+   "q": "What does Redshift Spectrum let you do?",
+   "options": [
+    "Run queries faster by adding more leader nodes to the cluster",
+    "Back up the whole cluster over to another AWS account",
+    "Convert all the tables over to a row-oriented storage format",
+    "Query data in S3 using SQL without loading it into the cluster"
+   ],
+   "answer": 3,
+   "explain": "Spectrum scans external tables on S3, combining lake and warehouse data."
+  },
+  {
+   "q": "A join on a skewed key makes one slice do most of the work. What is a sound fix?",
+   "options": [
+    "Add several more sort key columns to the table definition",
+    "Disable compression on the one column that holds the skewed key",
+    "Choose a higher-cardinality distribution key, or use EVEN distribution",
+    "Run ANALYZE again using a much lower sampling percentage"
+   ],
+   "answer": 2,
+   "explain": "Skew comes from uneven row placement; a more uniform distribution spreads work across slices."
+  },
+  {
+   "q": "What does Redshift data sharing allow?",
+   "options": [
+    "Sharing live data across clusters without copying it",
+    "Exporting the tables as CSV files to every single user each day",
+    "Merging two separate clusters together into one larger cluster",
+    "Sharing only the table definitions with others and none of the data"
+   ],
+   "answer": 0,
+   "explain": "Consumers query the producer's live data, avoiding duplicate ETL and storage."
+  }
+ ]
+}

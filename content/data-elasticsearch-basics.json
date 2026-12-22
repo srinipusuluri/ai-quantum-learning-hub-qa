@@ -1,0 +1,606 @@
+{
+ "title": "Elasticsearch Basics — 100 Questions",
+ "category": "Data & Observability Platforms",
+ "questions": [
+  {
+   "q": "What is Elasticsearch?",
+   "a": "A distributed search and analytics engine built on Apache Lucene that stores JSON documents and exposes a REST API. It is the core of the Elastic Stack.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an index in Elasticsearch?",
+   "a": "A logical collection of documents with similar characteristics, stored across one or more shards. It is roughly analogous to a table in a database.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a document?",
+   "a": "A JSON object stored in an index, identified by an `_id`. It is the basic unit of data that can be indexed and searched.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you index a document with a specific ID?",
+   "a": "Send `PUT /my-index/_doc/1` with a JSON body. Using `POST /my-index/_doc` instead auto-generates the ID.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `_search` endpoint do?",
+   "a": "It runs a query against one or more indices and returns matching hits, for example `GET /my-index/_search`. A request body carries the query DSL.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an alias?",
+   "a": "A secondary name that points to one or more indices, allowing you to switch or combine indices without changing client code. Aliases can include filters.",
+   "topic": "Indices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data stream?",
+   "a": "An abstraction for append-only time series data that routes writes to hidden backing indices and rolls them over automatically. It requires a `@timestamp` field.",
+   "topic": "Indices",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the `_bulk` API help?",
+   "a": "It performs many index, update or delete actions in one request, reducing overhead. The body uses newline-delimited JSON.",
+   "topic": "Indices",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check the number of documents in an index?",
+   "a": "Use `GET /my-index/_count` or look at `_cat/indices`. Both return the document count.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `_reindex` do?",
+   "a": "It copies documents from one index to another, optionally transforming or filtering them. It is used for mapping changes that cannot be applied in place.",
+   "topic": "Indices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an index template and a component template?",
+   "a": "An index template defines settings, mappings and aliases applied to matching new indices. Component templates are reusable blocks composed into index templates.",
+   "topic": "Indices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a shard?",
+   "a": "A subdivision of an index that is a self-contained Lucene index, allowing data to be distributed across nodes. Each document lives in exactly one primary shard.",
+   "topic": "Shards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a replica shard?",
+   "a": "A copy of a primary shard that provides redundancy and extra search capacity. It is never allocated on the same node as its primary.",
+   "topic": "Shards",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can you change the number of primary shards after index creation?",
+   "a": "Not directly, because it determines document routing. You can use the split or shrink APIs or reindex into a new index.",
+   "topic": "Shards",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Elasticsearch route a document to a shard?",
+   "a": "By hashing the routing value, which defaults to the document `_id`, modulo the number of primary shards. Custom routing can be provided.",
+   "topic": "Shards",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems arise from too many small shards?",
+   "a": "Each shard consumes heap and file handles and adds cluster state overhead, which hurts stability. Prefer fewer, appropriately sized shards, and check current documentation for sizing guidance.",
+   "topic": "Shards",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shard allocation awareness?",
+   "a": "A setting that spreads primaries and replicas across attribute values such as racks or zones, so one failure does not lose all copies. Node attributes define the zones.",
+   "topic": "Shards",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a mapping?",
+   "a": "The schema definition for an index that specifies field names, data types and how they are indexed. It can be explicit or dynamic.",
+   "topic": "Mappings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dynamic mapping?",
+   "a": "Elasticsearch automatically detects new fields and assigns types when documents are indexed. It can be set to `true`, `false` or `strict` to control behavior.",
+   "topic": "Mappings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between `text` and `keyword` field types?",
+   "a": "`text` is analyzed and used for full-text search, while `keyword` is stored as is for exact match, sorting and aggregations. Many fields use both via multi-fields.",
+   "topic": "Mappings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are multi-fields?",
+   "a": "A feature to index the same value in several ways, such as `title` as text and `title.keyword` as keyword. It supports both search and aggregation.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a mapping explosion?",
+   "a": "Uncontrolled creation of many fields from dynamic mapping, which bloats cluster state and memory. Limits like `index.mapping.total_fields.limit` help guard against it.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you change the type of an existing field?",
+   "a": "Not in place, because data was indexed with the original type. You must create a new index with the correct mapping and reindex.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the `nested` type used for?",
+   "a": "It indexes arrays of objects as separate hidden documents so that fields in the same object can be queried together correctly. Queries need the `nested` query.",
+   "topic": "Mappings",
+   "level": "Mid"
+  },
+  {
+   "q": "What are runtime fields?",
+   "a": "Fields computed at query time using scripts rather than being indexed. They add flexibility but are slower than indexed fields.",
+   "topic": "Mappings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does `_source` contain?",
+   "a": "The original JSON document body as it was indexed, returned in search hits. It can be filtered or disabled, though disabling affects reindex and update features.",
+   "topic": "Mappings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `doc_values` do?",
+   "a": "It stores a column-oriented on-disk structure used for sorting, aggregations and scripting. It is enabled by default for most field types except analyzed text.",
+   "topic": "Mappings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an analyzer?",
+   "a": "A component that turns text into tokens, made of character filters, a tokenizer and token filters. It is applied at index time and, by default, at search time.",
+   "topic": "Analyzers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the standard analyzer do?",
+   "a": "It splits text on word boundaries per the Unicode algorithm, lowercases tokens and removes most punctuation. It is the default analyzer.",
+   "topic": "Analyzers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you test an analyzer?",
+   "a": "Use the `_analyze` API, passing the analyzer name and text, to see the produced tokens. It helps debug search behavior.",
+   "topic": "Analyzers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between index-time and search-time analyzers?",
+   "a": "The `analyzer` is used when indexing, and `search_analyzer` can differ for query text. Different analyzers are used for features such as edge n-gram autocomplete.",
+   "topic": "Analyzers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a synonym token filter used for?",
+   "a": "It expands or maps equivalent terms like `tv` and `television` so searches match either. It can be applied at index or query time.",
+   "topic": "Analyzers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are edge n-grams used for?",
+   "a": "They index prefixes of terms to support autocomplete and search-as-you-type. They increase index size.",
+   "topic": "Analyzers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a normalizer?",
+   "a": "Like an analyzer for `keyword` fields, applying filters such as lowercase without tokenizing. It enables case-insensitive exact matching.",
+   "topic": "Analyzers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Query DSL?",
+   "a": "The JSON-based query language of Elasticsearch, with leaf queries and compound queries. It is sent in the body of `_search`.",
+   "topic": "Query DSL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `match` query do?",
+   "a": "It analyzes the query text and finds documents containing the resulting terms in a field. It is the standard full-text query.",
+   "topic": "Query DSL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `term` query do?",
+   "a": "It looks for the exact term in an inverted index without analyzing it. It should be used on `keyword`, numeric or date fields rather than analyzed `text`.",
+   "topic": "Query DSL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the clauses of a `bool` query?",
+   "a": "`must`, `filter`, `should` and `must_not`. `must` and `should` affect scoring, while `filter` and `must_not` do not.",
+   "topic": "Query DSL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between query context and filter context?",
+   "a": "Query context computes relevance scores, while filter context answers yes or no and is cacheable. Use filters for exact conditions.",
+   "topic": "Query DSL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `range` query do?",
+   "a": "It matches documents with field values in a given range, using operators `gt`, `gte`, `lt` and `lte`. It works for numbers, dates and strings.",
+   "topic": "Query DSL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is `match_phrase`?",
+   "a": "A query that finds terms in order and adjacent, optionally with `slop` for flexibility. It is used for phrase matching.",
+   "topic": "Query DSL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `multi_match` query do?",
+   "a": "It runs a match query across several fields, with options for the combination type such as `best_fields` and `cross_fields`. Field boosts are supported.",
+   "topic": "Query DSL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you paginate deep result sets?",
+   "a": "Use `search_after` with a sort and optionally a point in time. `from` and `size` are limited by `index.max_result_window`, which defaults to 10,000.",
+   "topic": "Query DSL",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the `query_string` query do?",
+   "a": "It parses a Lucene-style query syntax with operators and wildcards. It is powerful but can throw syntax errors, so `simple_query_string` is safer for user input.",
+   "topic": "Query DSL",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are leading wildcard queries slow?",
+   "a": "Without a known prefix, Elasticsearch must scan many terms in the dictionary. Alternatives are n-grams, `wildcard` field type or reverse indexing.",
+   "topic": "Query DSL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are aggregations?",
+   "a": "Operations that summarize data over search results, such as counts, averages and buckets. They are defined under `aggs` in a search request.",
+   "topic": "Aggregations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main categories of aggregations?",
+   "a": "Bucket, metric and pipeline aggregations. Bucket groups documents, metric computes values, and pipeline works on other aggregation output.",
+   "topic": "Aggregations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `terms` aggregation do?",
+   "a": "It creates a bucket for each unique field value with document counts, similar to `GROUP BY`. It is typically used on `keyword` fields.",
+   "topic": "Aggregations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the `date_histogram` aggregation do?",
+   "a": "It buckets documents into time intervals such as `1d` or by calendar interval. It is used for time series charts.",
+   "topic": "Aggregations",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can `terms` aggregation counts be approximate?",
+   "a": "Each shard returns its top terms, so rare terms may be missed or counts off across shards. Increasing `shard_size` improves accuracy.",
+   "topic": "Aggregations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the `cardinality` aggregation?",
+   "a": "It estimates the count of distinct values using the HyperLogLog++ algorithm. It trades exactness for speed and memory.",
+   "topic": "Aggregations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a composite aggregation used for?",
+   "a": "It paginates through all buckets across multi-source keys efficiently. It supports iteration with `after_key`.",
+   "topic": "Aggregations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a pipeline aggregation?",
+   "a": "One that takes the output of other aggregations as input, such as `derivative` or `moving_avg`. It enables computations like rate changes.",
+   "topic": "Aggregations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Elasticsearch score documents by default?",
+   "a": "With BM25, which considers term frequency, inverse document frequency and field length normalization. Scores appear as `_score` in hits.",
+   "topic": "Relevance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does boosting a field or query do?",
+   "a": "It increases or decreases the weight of a clause in the score, for example `title^3`. It tunes relevance.",
+   "topic": "Relevance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is `function_score`?",
+   "a": "A query that modifies scores using functions such as field values, decay or scripts. It blends relevance with business signals like popularity or recency.",
+   "topic": "Relevance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is reciprocal rank fusion?",
+   "a": "A method to combine rankings from multiple retrievers, such as lexical and vector search, into a single list. Check current documentation for availability and licensing tiers.",
+   "topic": "Relevance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might scores differ across shards?",
+   "a": "IDF statistics are computed per shard by default, which can skew scoring on small datasets. `dfs_query_then_fetch` computes global statistics at extra cost.",
+   "topic": "Relevance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an ingest pipeline?",
+   "a": "A series of processors that transform documents before indexing, such as `grok`, `rename` and `set`. Pipelines run on ingest nodes.",
+   "topic": "Ingest",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you apply a pipeline to indexing?",
+   "a": "Pass `?pipeline=name` in the request or set `index.default_pipeline` in the index settings. A `final_pipeline` setting also exists.",
+   "topic": "Ingest",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you handle ingest processor failures?",
+   "a": "Use the `on_failure` block to handle errors, or `ignore_failure` for non-critical steps. Failed documents can be redirected or tagged.",
+   "topic": "Ingest",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is index lifecycle management?",
+   "a": "A feature that automates index management through phases hot, warm, cold, frozen and delete based on age or size. Policies define actions per phase.",
+   "topic": "ILM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the rollover action?",
+   "a": "It creates a new index when the current one reaches a set age, size or document count. It is used with aliases or data streams.",
+   "topic": "ILM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the benefits of tiered data?",
+   "a": "Moving older data to cheaper hardware reduces cost while keeping it searchable. Searchable snapshots extend this with object storage.",
+   "topic": "ILM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are searchable snapshots?",
+   "a": "A feature allowing indices stored in a snapshot repository to be searched without a full local copy. Check current documentation for licensing and tiers.",
+   "topic": "ILM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do the cluster health colors mean?",
+   "a": "Green means all shards are allocated, yellow means primaries are allocated but some replicas are not, and red means some primaries are unassigned. Check with `_cluster/health`.",
+   "topic": "Cluster health",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is a single-node cluster often yellow?",
+   "a": "Replicas cannot be allocated to the same node as their primary, so they remain unassigned. Setting replicas to 0 or adding a node resolves it.",
+   "topic": "Cluster health",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find out why a shard is unassigned?",
+   "a": "Call `GET _cluster/allocation/explain`, which returns the reasons and decisions. It is the main tool for diagnosing allocation issues.",
+   "topic": "Cluster health",
+   "level": "Mid"
+  },
+  {
+   "q": "What are node roles?",
+   "a": "Roles such as master-eligible, data, ingest, coordinating and machine learning define a node's responsibilities. They are configured via `node.roles`.",
+   "topic": "Cluster health",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the master node do?",
+   "a": "The elected master manages cluster state, index creation and shard allocation. It does not handle search traffic unless it also has other roles.",
+   "topic": "Cluster health",
+   "level": "Mid"
+  },
+  {
+   "q": "What is split brain and how does Elasticsearch avoid it?",
+   "a": "Two parts of a cluster each electing a master. Modern versions use a quorum-based voting configuration managed automatically to prevent it.",
+   "topic": "Cluster health",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the disk watermarks?",
+   "a": "Thresholds (low, high, flood stage) that trigger allocation limits and eventually make indices read-only when disks fill. Settings and defaults should be verified in current documentation.",
+   "topic": "Cluster health",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Kibana?",
+   "a": "The visualization and management UI for Elasticsearch, with Discover, Dashboard, Lens and Dev Tools. It requires a connection to a cluster.",
+   "topic": "Kibana",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data view in Kibana?",
+   "a": "A definition that tells Kibana which indices or data streams to query and which field is the time field. Formerly called an index pattern.",
+   "topic": "Kibana",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Discover used for?",
+   "a": "Searching, filtering and inspecting documents interactively with KQL and time ranges. It is often the first stop for log exploration.",
+   "topic": "Kibana",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is KQL?",
+   "a": "The Kibana Query Language, a simplified syntax like `status:200 and host:web*` for filtering. It differs from Lucene syntax.",
+   "topic": "Kibana",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Dev Tools Console?",
+   "a": "A Kibana tool for sending REST requests to Elasticsearch with syntax help. It is commonly used for experimentation.",
+   "topic": "Kibana",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Beats?",
+   "a": "Lightweight data shippers such as Filebeat, Metricbeat and Packetbeat. They send data to Elasticsearch or Logstash.",
+   "topic": "Beats/Logstash",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Logstash?",
+   "a": "A server-side data pipeline with inputs, filters and outputs that ingests, transforms and ships data. It is heavier than Beats but more flexible.",
+   "topic": "Beats/Logstash",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use Logstash instead of ingest pipelines?",
+   "a": "When you need complex transformations, many input or output types or buffering with persistent queues. Simpler cases can use ingest pipelines.",
+   "topic": "Beats/Logstash",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Elastic Agent?",
+   "a": "A unified agent managed by Fleet that collects logs, metrics and security data, replacing multiple Beats. Check current documentation for current feature parity.",
+   "topic": "Beats/Logstash",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Filebeat do?",
+   "a": "It tails log files and ships events. It tracks read positions in a registry.",
+   "topic": "Beats/Logstash",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is vector search?",
+   "a": "Finding documents whose embeddings are nearest to a query embedding rather than by keyword. It supports semantic similarity search.",
+   "topic": "Vector search",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which field type stores embeddings?",
+   "a": "`dense_vector`, with `dims` and a similarity metric such as cosine. It enables kNN search.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is approximate kNN search?",
+   "a": "A search that uses an HNSW graph to quickly find nearest vectors, trading small accuracy loss for speed. It is configured via the `knn` option in search.",
+   "topic": "Vector search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hybrid search?",
+   "a": "Combining lexical queries like BM25 with vector search and merging results, for example with reciprocal rank fusion. It often improves relevance.",
+   "topic": "Vector search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is semantic search with `semantic_text`?",
+   "a": "A field type that handles inference and embedding generation for you. Features and naming change, so check current documentation.",
+   "topic": "Vector search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the refresh interval control?",
+   "a": "How often new documents become visible to search, defaulting to 1 second. Increasing it can improve indexing throughput.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you speed up bulk indexing?",
+   "a": "Use bulk requests of moderate size, increase the refresh interval, disable replicas temporarily and use multiple threads. Monitor for rejections.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the force merge API for?",
+   "a": "It reduces segments in an index, mainly for read-only indices. It should not be run on actively written indices.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How much heap should be given to Elasticsearch?",
+   "a": "Typically up to half of RAM and not above about 30-31 GB to keep compressed object pointers. Leave the rest for the file system cache; check current documentation for sizing.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the slow log?",
+   "a": "A log of queries or indexing operations exceeding thresholds set via index settings. It helps identify expensive requests.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes `429 Too Many Requests` during indexing?",
+   "a": "Write thread pool queues fill up, so bulk requests are rejected. Reduce load, add capacity or retry with backoff.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do circuit breakers protect nodes?",
+   "a": "They estimate memory use of requests and reject those that would exceed limits, avoiding out-of-memory errors. Parent and field data breakers are examples.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the inverted index?",
+   "a": "A data structure mapping terms to the documents containing them, enabling fast full-text search. It is the foundation of Lucene search.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is near real-time search?",
+   "a": "New documents become searchable only after a refresh, not instantly. This makes search near real-time, about one second by default.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when you delete a document?",
+   "a": "It is marked as deleted and physically removed during segment merges. It stops appearing in searches immediately after refresh.",
+   "topic": "Indices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is optimistic concurrency control in Elasticsearch?",
+   "a": "Writes use `if_seq_no` and `if_primary_term` to ensure a document has not changed since it was read. A conflicting write returns a 409 error.",
+   "topic": "Indices",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cross-cluster replication?",
+   "a": "A feature to replicate indices from a leader cluster to follower clusters for disaster recovery or locality. Check current documentation for license requirements.",
+   "topic": "Cluster health",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure Elasticsearch?",
+   "a": "Enable TLS, authentication and role-based access control, which are on by default in recent versions. Use API keys and least-privilege roles.",
+   "topic": "Cluster health",
+   "level": "Beginner"
+  }
+ ]
+}

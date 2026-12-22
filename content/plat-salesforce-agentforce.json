@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Agentforce Basics — 100 Questions",
+ "category": "Cloud AI Platforms",
+ "questions": [
+  {
+   "q": "What is Salesforce Agentforce?",
+   "a": "Agentforce is Salesforce's platform for building and deploying autonomous AI agents that can understand requests, reason, and take actions across Salesforce data and workflows. Agents are grounded in company data and governed by trust and security controls.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an Agentforce agent?",
+   "a": "An agent is a configured AI assistant defined by a role, a set of topics, and actions it may run. It interprets user input in natural language and chooses which actions to perform to fulfil the request.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does an Agentforce agent differ from a traditional chatbot?",
+   "a": "Traditional chatbots follow scripted decision trees, while Agentforce agents use an LLM-based reasoning engine to interpret intent and choose actions dynamically. They can also execute work in Salesforce rather than only returning canned answers.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a topic in Agentforce?",
+   "a": "A topic is a category of job the agent can handle, such as order management or case triage. It contains a description, scope, instructions and the actions relevant to that job.",
+   "topic": "Topics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the topic classification description important?",
+   "a": "The agent uses topic descriptions to decide which topic matches the user's request, so vague or overlapping descriptions cause misrouting. Clear, distinct descriptions improve routing accuracy.",
+   "topic": "Topics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are topic instructions?",
+   "a": "Instructions are natural-language rules within a topic that guide how the agent behaves and when it uses particular actions. They should be specific, concise and non-contradictory.",
+   "topic": "Topics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an agent action?",
+   "a": "An action is a unit of work an agent can perform, such as looking up a record, updating data or sending an email. Actions are built on underlying Salesforce capabilities and are made available to the agent through topics.",
+   "topic": "Actions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which kinds of targets can back an Agentforce action?",
+   "a": "Common action targets include Flow, Apex, prompt templates and MuleSoft or external API-based actions, plus standard actions provided by Salesforce. The exact list evolves, so check current Salesforce documentation.",
+   "topic": "Actions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you give an action inputs and outputs?",
+   "a": "You define input and output variables on the action, with descriptions that tell the LLM what each means. The agent fills inputs from the conversation and uses outputs in its reply or later steps.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Atlas Reasoning Engine?",
+   "a": "Atlas is the reasoning engine behind Agentforce that interprets requests, plans, selects topics and actions, and evaluates results. It works iteratively, retrieving data and reasoning before producing a response.",
+   "topic": "Atlas",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of the planner in agent reasoning?",
+   "a": "The reasoning step identifies the user's intent, selects a topic, decides which actions to call and in what order, and checks whether the result satisfies the request. It may loop until it has enough information to answer.",
+   "topic": "Atlas",
+   "level": "Mid"
+  },
+  {
+   "q": "Does Atlas use retrieval to improve answers?",
+   "a": "Salesforce describes Atlas as using retrieval-augmented generation to ground reasoning in company data. Details of its internal techniques may change, so check current Salesforce documentation.",
+   "topic": "Atlas",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Agentforce Builder?",
+   "a": "Agentforce Builder is the Salesforce UI used to create and configure agents, topics, instructions and actions. Its capabilities and naming have changed over releases, so check current Salesforce documentation.",
+   "topic": "Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Data Cloud's role in Agentforce?",
+   "a": "Data Cloud unifies data from many sources into a customer profile and provides a layer for grounding agents in trusted company data. Agents can use that data to give relevant, personalized answers.",
+   "topic": "Data Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does grounding mean?",
+   "a": "Grounding means supplying an LLM with relevant, trusted, authoritative data at request time so its responses are based on facts rather than only its training. It reduces hallucination and increases relevance.",
+   "topic": "Grounding",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does RAG relate to Agentforce grounding?",
+   "a": "Retrieval-augmented generation retrieves relevant chunks from indexed data, such as knowledge articles, and adds them to the prompt. Agentforce uses retrievers over Data Cloud to implement this pattern.",
+   "topic": "Grounding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Data Cloud retriever?",
+   "a": "A retriever searches an indexed data source, such as a search index over unstructured content, and returns relevant results for use in prompts or agent actions. Retrievers can be configured with filters and fields.",
+   "topic": "Grounding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a search index in Data Cloud?",
+   "a": "A search index chunks and vectorizes unstructured data so semantic and keyword search can find relevant passages. It is used to power retrieval for grounding.",
+   "topic": "Grounding",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is data quality important for Agentforce?",
+   "a": "Agents reason over the data they can retrieve, so duplicated, outdated or incomplete data produces poor or wrong answers. Cleaning and harmonizing data is a prerequisite for reliable agents.",
+   "topic": "Grounding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Einstein Trust Layer?",
+   "a": "The Einstein Trust Layer is a set of Salesforce security and privacy controls around generative AI calls. It includes features such as secure data retrieval, data masking, prompt defense, zero data retention with model providers, toxicity detection and audit trails.",
+   "topic": "Trust Layer",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data masking in the Trust Layer?",
+   "a": "Data masking detects sensitive values such as names or emails in a prompt and replaces them with placeholders before sending to an external LLM. The real values are restored in the response afterward.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "What does zero data retention mean for LLM calls?",
+   "a": "Salesforce arranges agreements with model providers so prompts and outputs are not stored or used to train their models. Applicability depends on the model and contract, so check current Salesforce documentation.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is toxicity detection in the Trust Layer?",
+   "a": "Responses are scanned for harmful or inappropriate content and scored so it can be flagged or blocked. Scores are also stored in audit data for review.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the audit trail in the Trust Layer?",
+   "a": "The audit trail records prompts, responses, masking and toxicity information for generative AI interactions, stored in Data Cloud. It supports compliance review and debugging.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt defense?",
+   "a": "Prompt defense uses system-level instructions to reduce the risk of prompt injection and make the model stay within intended behavior. It supplements, not replaces, good agent design and permissions.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Prompt Builder?",
+   "a": "Prompt Builder is a tool for creating, testing and managing reusable prompt templates that can merge in Salesforce data. Templates can be used in flows, Apex, agents and Lightning pages.",
+   "topic": "Prompt Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the common prompt template types?",
+   "a": "Common types include Sales Email, Field Generation, Record Summary and Flex templates, with others added over time. Check current Salesforce documentation for the current list.",
+   "topic": "Prompt Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are merge fields in a prompt template?",
+   "a": "Merge fields insert dynamic record data, such as an account name, into the prompt at runtime. They ground the prompt in the context of a specific record.",
+   "topic": "Prompt Builder",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Flex prompt template?",
+   "a": "A Flex template lets you define your own inputs, such as records or custom values, and write a freeform prompt around them. It is used when standard templates do not fit the use case.",
+   "topic": "Prompt Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a prompt template be used by an agent?",
+   "a": "A prompt template can be exposed as an agent action so the agent can generate text such as summaries or emails by invoking it. The template's inputs are mapped from the conversation or from other actions.",
+   "topic": "Prompt Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you choose the LLM used by a prompt template?",
+   "a": "Prompt Builder generally lets you pick among supported models, and Bring Your Own LLM options exist through Einstein Studio. Available models vary, so check current Salesforce documentation.",
+   "topic": "Prompt Builder",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Einstein Studio's Model Builder in this context?",
+   "a": "Model Builder lets you connect or bring your own models, including external LLMs, and use them within Salesforce. It is part of the Data Cloud and Einstein ecosystem and may be renamed over time.",
+   "topic": "Prompt Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are guardrails in Agentforce?",
+   "a": "Guardrails are controls that keep an agent safe and on-task, including topic scope, instructions, permissions, Trust Layer protections and human handoff. They combine system-level and configurable rules.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you limit what an agent can do?",
+   "a": "Limit its topics and actions, grant only needed permissions to the running user, and write explicit instructions about out-of-scope behavior. Use escalation for unsupported requests.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should an agent handle requests outside its scope?",
+   "a": "Define an off-topic or escalation behavior that politely declines or hands off to a human. Clear topic boundaries make this more reliable.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can agents escalate to a human?",
+   "a": "Yes, agents can be configured to hand off to a human, commonly via Omni-Channel routing in service scenarios. Setup details vary by channel, so check current Salesforce documentation.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the agent user and why does it matter?",
+   "a": "Some agent types run as a designated user whose permissions define what data and actions the agent can access. Following least privilege on that user is a core security practice.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do permission sets apply to agents?",
+   "a": "Permission sets assigned to the agent user or to end users control object, field and Apex access, and also access to the agent itself. Misconfigured permissions are a common cause of actions failing.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt injection and why is it a risk for agents?",
+   "a": "Prompt injection is malicious text in user input or retrieved data that tries to override the agent's instructions. Because agents can take actions, injected instructions could cause unintended operations unless defenses and permissions are in place.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should sensitive actions use confirmation or deterministic logic?",
+   "a": "LLM output is probabilistic, so high-impact actions such as refunds should include validation in Flow or Apex and possibly human approval. This enforces business rules independent of the model.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Agentforce Testing Center?",
+   "a": "Testing Center lets you run batches of test utterances against an agent and check expected topic, action and response outcomes. It helps regression test agents before and after changes.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must you test agents before deploying?",
+   "a": "LLM behavior varies, and small instruction changes can alter routing or outputs. Testing across representative and adversarial inputs finds problems before customers see them.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should an agent test case include?",
+   "a": "A test case typically contains an utterance and expected results such as the topic selected, actions invoked and response qualities. Cover typical, edge-case and out-of-scope inputs.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Agent Builder conversation preview?",
+   "a": "The preview panel lets you chat with the draft agent and inspect which topic and actions were chosen and why. It is useful for fast iteration before formal tests.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you debug why an agent chose the wrong topic?",
+   "a": "Inspect the reasoning or plan trace in the builder or testing tools, then refine topic descriptions and instructions to reduce overlap. Re-run tests to confirm the fix.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Can agent tests be automated through the Salesforce CLI or DX tooling?",
+   "a": "Salesforce provides tooling, including CLI commands and metadata for agent tests, so tests can run in CI pipelines. Command names change, so check current Salesforce documentation.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What metadata types represent agents in source control?",
+   "a": "Agents and related assets are represented in metadata such as bot, planner and GenAI function components, plus prompt templates. Exact metadata names evolve, so check current Salesforce documentation.",
+   "topic": "Deployment",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you move an agent from sandbox to production?",
+   "a": "Develop and test in a sandbox, then deploy the agent metadata and dependencies via change sets, DX or DevOps tooling and activate it in production. Verify that Data Cloud and permissions are set up there too.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What dependencies must exist in the target org for an agent to work?",
+   "a": "Required flows, Apex classes, prompt templates, permission sets, Data Cloud configuration and channel settings must be present. Missing dependencies are a common deployment failure.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What does activating an agent mean?",
+   "a": "Activating makes a configured agent version available to users or channels. Changing an active agent usually means creating or editing a version and reactivating, depending on the platform's versioning behavior.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which channels can Agentforce agents be deployed to?",
+   "a": "Agents can be deployed to channels such as Experience Cloud sites, messaging, Slack and others, with more added over time. Check current Salesforce documentation for supported channels.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a service agent and an employee agent?",
+   "a": "Service agents typically interact with customers, while employee-facing agents assist internal users within Salesforce or Slack. Agent types and names change, so check current Salesforce documentation.",
+   "topic": "Agent Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What prebuilt agent templates does Salesforce offer?",
+   "a": "Salesforce offers templates for areas like service, sales development and commerce that can be customized. Availability changes, so check current Salesforce documentation.",
+   "topic": "Agent Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Service Agent use case?",
+   "a": "A service agent can answer customer questions from knowledge, look up orders, update cases and escalate to humans. It reduces handling time for routine inquiries.",
+   "topic": "Agent Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a sales-oriented Agentforce use case?",
+   "a": "Sales agents can qualify leads, draft outreach, summarize accounts and schedule meetings. They use CRM and Data Cloud data for personalization.",
+   "topic": "Agent Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are Flows used with Agentforce?",
+   "a": "Flows provide deterministic business logic that an agent can invoke as an action, for example to create a case or update an order. They let admins reuse existing automation with declarative tools.",
+   "topic": "Actions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why prefer Flow or Apex for business rules instead of instructions?",
+   "a": "Instructions are advisory text interpreted by an LLM, whereas Flow and Apex code run deterministically. Critical validations should live in code or automation.",
+   "topic": "Actions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should you write action descriptions?",
+   "a": "Describe what the action does, when to use it and what its inputs mean, in plain language. The LLM relies on these descriptions to pick and parameterize actions.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is invocable Apex and why does it matter for agents?",
+   "a": "Invocable Apex methods annotated with @InvocableMethod can be exposed as actions for flows and agents. They let developers add custom logic that agents can call.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "Can agents call external systems?",
+   "a": "Yes, via Apex callouts, External Services, MuleSoft or API-based actions, subject to named credentials and security settings. Check current Salesforce documentation for supported patterns.",
+   "topic": "Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Model Context Protocol connection to Agentforce?",
+   "a": "Salesforce has announced support for MCP so agents can use external tools and servers, and for exposing Salesforce capabilities to other agents. Availability and details change, so check current Salesforce documentation.",
+   "topic": "Interoperability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Agent-to-Agent interoperability?",
+   "a": "It refers to agents from different systems communicating and delegating tasks using shared protocols. Salesforce has discussed support for emerging standards, so check current Salesforce documentation.",
+   "topic": "Interoperability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are agents priced at a high level?",
+   "a": "Salesforce has offered consumption-based pricing such as per-conversation and flex credits, and later per-user options. Pricing models change, so check current Salesforce documentation and your account team.",
+   "topic": "Licensing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Flex Credits?",
+   "a": "Flex Credits are a consumption-based unit that Salesforce introduced to pay for agent actions. The details, rates and eligibility may change, so check current Salesforce documentation.",
+   "topic": "Licensing",
+   "level": "Mid"
+  },
+  {
+   "q": "Do you need Data Cloud to use Agentforce?",
+   "a": "Some grounding and Trust Layer features rely on Data Cloud, though basic agents may start with standard CRM data. Licensing entitlements vary, so check current Salesforce documentation.",
+   "topic": "Licensing",
+   "level": "Mid"
+  },
+  {
+   "q": "What edition requirements exist for Agentforce?",
+   "a": "Agentforce availability depends on Salesforce edition and add-ons, and trial or Developer Edition options exist. Check current Salesforce documentation for current requirements.",
+   "topic": "Licensing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is there a free way to try Agentforce?",
+   "a": "Salesforce has offered developer edition orgs and Trailhead resources to experiment with Agentforce. Offers change, so check current Salesforce documentation.",
+   "topic": "Licensing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Agentforce for Developers?",
+   "a": "It is a set of AI-assisted developer tools for Apex, LWC and related coding in IDEs, distinct from building customer-facing agents. Naming and features change, so check current Salesforce documentation.",
+   "topic": "Developer Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Agent Script or scripted agent behavior?",
+   "a": "Salesforce has introduced more deterministic ways to define agent workflows alongside natural-language instructions to improve predictability. The feature names and syntax change, so check current Salesforce documentation.",
+   "topic": "Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is hybrid reasoning in agents?",
+   "a": "Hybrid reasoning combines LLM-driven flexibility with deterministic steps, so critical flows follow fixed logic while conversation stays natural. Check current Salesforce documentation for how Salesforce implements it.",
+   "topic": "Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are agent variables?",
+   "a": "Variables store context such as customer ID or collected values during a conversation, so actions and instructions can reuse them. Their types and scoping vary, so check current Salesforce documentation.",
+   "topic": "Builder",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce hallucinations in an agent?",
+   "a": "Ground responses with retrieved data, restrict topics, instruct the agent to say when it lacks information and validate outputs through deterministic actions. Test with cases that tempt the model to guess.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How should agent instructions be structured?",
+   "a": "Keep instructions short, unambiguous and ordered, using explicit conditions such as 'if X then call action Y'. Avoid conflicting rules and test after every change.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Command Center or Agentforce monitoring?",
+   "a": "Salesforce provides observability tools showing agent usage, performance, session traces and analytics. Names and features evolve, so check current Salesforce documentation.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What data is available for monitoring agent sessions?",
+   "a": "Session tracing records the conversation, reasoning steps, actions and outcomes, often stored in Data Cloud. Use it to debug failures and measure resolution quality.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which KPIs measure agent success?",
+   "a": "Common KPIs include resolution or deflection rate, escalation rate, customer satisfaction, accuracy of actions and cost per conversation. Define them before launch.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main steps to build a first agent?",
+   "a": "Define the use case, create the agent, add topics with instructions, add actions backed by flows or Apex, test in the builder, then activate and deploy to a channel. Iterate based on monitoring.",
+   "topic": "Getting Started",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Trailhead's role in learning Agentforce?",
+   "a": "Trailhead offers free modules and trails on Agentforce, Prompt Builder and Data Cloud, plus hands-on orgs. Content updates frequently, so check current Salesforce documentation.",
+   "topic": "Getting Started",
+   "level": "Beginner"
+  },
+  {
+   "q": "What certifications exist for Agentforce?",
+   "a": "Salesforce offers an AI-focused credentials such as the Agentforce Specialist certification. Exam names and objectives change, so check current Salesforce documentation.",
+   "topic": "Getting Started",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does Data Cloud ingestion matter for personalization?",
+   "a": "Data Cloud harmonizes data into unified profiles, enabling agents to see a complete customer view. Without ingestion and identity resolution, agents see only fragmented data.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What is identity resolution in Data Cloud?",
+   "a": "Identity resolution applies match and reconciliation rules to merge records from different sources into a unified individual profile. It improves the agent's view of each customer.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What are data model objects in Data Cloud?",
+   "a": "Data model objects, or DMOs, are the standardized canonical objects that ingested data is mapped to. They provide a consistent schema for segmentation, retrieval and AI.",
+   "topic": "Data Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What is zero-copy integration?",
+   "a": "Zero-copy lets Data Cloud access data in external platforms such as data warehouses without duplicating it. It reduces data movement, though supported platforms change, so check current Salesforce documentation.",
+   "topic": "Data Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between structured and unstructured grounding?",
+   "a": "Structured grounding uses records and fields from CRM or Data Cloud, while unstructured grounding uses documents such as knowledge articles or PDFs through vector search. Many agents need both.",
+   "topic": "Grounding",
+   "level": "Mid"
+  },
+  {
+   "q": "How can Salesforce Knowledge be used with agents?",
+   "a": "Knowledge articles can be indexed and retrieved so the agent answers from approved content with citations. Keeping articles current and well structured improves answers.",
+   "topic": "Grounding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Einstein Trust Layer's secure data retrieval?",
+   "a": "Secure data retrieval ensures that grounding data is fetched with the requesting user's permissions and sharing rules. Users only see content they are already entitled to.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "Does the Trust Layer eliminate the need for good governance?",
+   "a": "No, it provides technical safeguards but organizations still need access controls, data policies, testing and human oversight. Treat it as one layer in a defense-in-depth approach.",
+   "topic": "Trust Layer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Agentforce Command or Slack integration use case?",
+   "a": "Agents can operate in Slack so employees ask questions or trigger actions in conversation. Capabilities change, so check current Salesforce documentation.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a multi-agent pattern in Agentforce?",
+   "a": "A supervisor or orchestrating agent delegates subtasks to specialized agents, each with its own topics and actions. This can keep each agent focused, though support varies, so check current Salesforce documentation.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of many topics in one agent?",
+   "a": "More topics increase routing ambiguity and prompt size, which can reduce accuracy and raise latency. Splitting into focused agents or tightening descriptions can help.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does latency affect agent design?",
+   "a": "Each reasoning loop, retrieval and action call adds time, so long chains slow responses. Minimize unnecessary actions and pre-fetch needed data where possible.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle versioning of agents?",
+   "a": "Salesforce supports agent versions so you can edit a draft and activate it when ready, keeping a rollback option. Exact behavior may change, so check current Salesforce documentation.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What are governance considerations for enterprise agents?",
+   "a": "Define ownership, approval workflows, data access policy, audit logging, test gates and incident response before rollout. Align with legal and compliance on regulated data.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should you roll out an agent safely?",
+   "a": "Start with a narrow use case, run in a sandbox, pilot with internal users, monitor sessions and expand gradually with human fallback. Keep a quick way to disable the agent.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "Which data should never be placed in instructions?",
+   "a": "Avoid secrets, credentials and personal data in instructions or prompts, since they can be exposed in outputs or logs. Use named credentials and permissions instead.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of named credentials for agent actions?",
+   "a": "Named credentials store endpoint and authentication details securely so Apex or external services callouts do not embed secrets. They are central to safe external integrations.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can you test for prompt injection resilience?",
+   "a": "Create adversarial test utterances that attempt to override instructions or extract hidden data, then confirm the agent refuses and no unauthorized action runs. Repeat after instruction changes.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What causes an action to fail even though the agent chose it?",
+   "a": "Common causes include missing permissions, invalid inputs, flow errors, unmapped variables or unavailable external services. Check the session trace and flow or debug logs.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is conversation context management important?",
+   "a": "Agents need relevant earlier turns and variables to stay coherent, but excess context raises cost and risk of confusion. Design what to retain and what to reset.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the key differences between Einstein Copilot and Agentforce?",
+   "a": "Einstein Copilot was Salesforce's earlier conversational assistant, and Agentforce is the broader successor with autonomous agents and topics. Naming and transitions are documented by Salesforce, so check current Salesforce documentation.",
+   "topic": "Overview",
+   "level": "Mid"
+  }
+ ]
+}

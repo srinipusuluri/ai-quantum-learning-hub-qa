@@ -1,0 +1,115 @@
+{
+ "title": "Building Agents with Claude — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the basic loop of an LLM agent?",
+   "options": [
+    "Model decides, calls a tool, gets the result, repeats",
+    "Retrieve documents, rerank them, answer once and stop",
+    "Plan every step upfront, then run them with no feedback",
+    "Classify the input, route it, and return a fixed reply"
+   ],
+   "answer": 0,
+   "explain": "Agents iterate between reasoning and tool use, feeding observations back into the model."
+  },
+  {
+   "q": "Why prefer a few well-designed tools over wrapping every API endpoint?",
+   "options": [
+    "Every tool definition is billed as a separate request",
+    "Fewer, clearer tools cut selection errors and context use",
+    "Models can only handle a small fixed number of tools",
+    "Wrapping endpoints prevents the model from using APIs"
+   ],
+   "answer": 1,
+   "explain": "Tool sprawl confuses the model; well-scoped tools with good descriptions perform better."
+  },
+  {
+   "q": "What is prompt chaining?",
+   "options": [
+    "Running one prompt many times in parallel and voting",
+    "Concatenating all prompts into one large single message",
+    "Splitting a task into steps, each feeding the next",
+    "Letting one model call another model as a tool at will"
+   ],
+   "answer": 2,
+   "explain": "Chaining trades latency for accuracy by making each LLM call simpler."
+  },
+  {
+   "q": "What does the routing pattern do?",
+   "options": [
+    "Splits one task into parallel subtasks and merges them",
+    "Sends every request to the largest available model",
+    "Lets the model pick tools freely inside an open loop",
+    "Classifies input and sends it to a specialized handler"
+   ],
+   "answer": 3,
+   "explain": "Routing enables separation of concerns and cheaper models for simple cases."
+  },
+  {
+   "q": "What is the evaluator-optimizer pattern?",
+   "options": [
+    "One model drafts, another critiques, looping until criteria pass",
+    "Two models split the training data and then average their weights",
+    "Several models answer in parallel and the majority answer wins",
+    "A planner model writes steps and a cheaper model runs them all"
+   ],
+   "answer": 0,
+   "explain": "Iterative feedback against clear criteria improves quality when refinement is measurable."
+  },
+  {
+   "q": "What makes a tool safe to retry after a failure?",
+   "options": [
+    "Returning detailed error messages for each failure",
+    "Idempotency, so repeats cause no duplicate side effects",
+    "Generating a new random request ID on every call",
+    "Adding a fixed delay before each repeated attempt"
+   ],
+   "answer": 1,
+   "explain": "Idempotent operations let agents recover without charging a card twice or creating duplicates."
+  },
+  {
+   "q": "Why apply the principle of least privilege to agents?",
+   "options": [
+    "It makes the model reason more carefully about tools",
+    "It removes the need to log or audit agent actions",
+    "It limits damage from mistakes or prompt injection",
+    "It lets the agent use larger context windows safely"
+   ],
+   "answer": 2,
+   "explain": "Narrow permissions bound what a misdirected or compromised agent can do."
+  },
+  {
+   "q": "How should you evaluate an agent's task success?",
+   "options": [
+    "Check the tool call order matches a script exactly",
+    "Count the tokens used and prefer the shortest run",
+    "Ask the agent itself whether it thinks it succeeded",
+    "Grade the final outcome against clear criteria"
+   ],
+   "answer": 3,
+   "explain": "Agents can reach correct results by different routes, so outcome-based grading is more robust."
+  },
+  {
+   "q": "Why is tool-result clearing helpful in long agent runs?",
+   "options": [
+    "It deletes the agent's tools so they cannot be misused",
+    "It drops stale, bulky outputs from context to save tokens",
+    "It resets the conversation so the agent restarts the task",
+    "It hides tool errors so the agent does not get distracted"
+   ],
+   "answer": 1,
+   "explain": "Context engineering keeps only what is relevant for the next decision."
+  },
+  {
+   "q": "Why use enums and constraints in tool input schemas?",
+   "options": [
+    "They make the tool execute faster on the server side",
+    "They hide the tool from the model until it is needed",
+    "They reduce invalid or ambiguous arguments from the model",
+    "They remove the need to validate inputs on the server"
+   ],
+   "answer": 2,
+   "explain": "Constrained schemas guide generation, though you should still validate inputs server-side."
+  }
+ ]
+}

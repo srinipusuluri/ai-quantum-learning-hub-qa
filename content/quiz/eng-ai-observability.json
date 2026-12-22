@@ -1,0 +1,115 @@
+{
+ "title": "AI Observability — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a trace in AI observability?",
+   "options": [
+    "An aggregate metric such as average latency across all requests",
+    "A log line written whenever a model returns an error code",
+    "A snapshot of model weights taken at a deployment checkpoint",
+    "A record of the steps and calls a single request goes through"
+   ],
+   "answer": 3,
+   "explain": "Traces show spans such as retrieval, model calls and tool use for one request."
+  },
+  {
+   "q": "What is time to first token?",
+   "options": [
+    "The delay between a request and the first token of the response",
+    "The time taken to generate the full response for a request",
+    "The time the tokenizer needs to split the prompt into tokens",
+    "The interval between deployment and the first production request"
+   ],
+   "answer": 0,
+   "explain": "It captures perceived latency in streaming responses."
+  },
+  {
+   "q": "What is drift in AI systems?",
+   "options": [
+    "A gradual rise in hardware failures across the serving fleet",
+    "A sudden outage caused by a bad deployment of new model code",
+    "A shift over time in inputs or outputs that can reduce quality",
+    "Slow growth in prompt length that eventually fills the context"
+   ],
+   "answer": 2,
+   "explain": "Data or concept drift can degrade performance without code changes."
+  },
+  {
+   "q": "Why track cost per request?",
+   "options": [
+    "To raise token limits for users who send the longest prompts",
+    "To understand spend and catch expensive or runaway usage",
+    "To decide how much training data is needed for the next model",
+    "To improve model accuracy by penalising costly responses"
+   ],
+   "answer": 1,
+   "explain": "Token usage drives cost, so per-request tracking enables budgeting and alerts."
+  },
+  {
+   "q": "How can you reduce alert fatigue?",
+   "options": [
+    "Alert on actionable symptoms and tune the thresholds",
+    "Alert on every warning log line so no anomaly goes unnoticed",
+    "Send each alert to the whole team so someone always responds",
+    "Lower thresholds on all metrics so issues are caught earlier"
+   ],
+   "answer": 0,
+   "explain": "Fewer meaningful alerts keep responders attentive."
+  },
+  {
+   "q": "How do you estimate quality when labels arrive late?",
+   "options": [
+    "Pause monitoring until true labels arrive and then backfill",
+    "Rely on training loss as a stand-in for production quality",
+    "Treat model confidence scores as ground-truth accuracy",
+    "Use proxy signals and sampled reviews until labels arrive"
+   ],
+   "answer": 3,
+   "explain": "Proxies and reviews fill the gap until delayed ground truth arrives."
+  },
+  {
+   "q": "What is a golden trace set?",
+   "options": [
+    "The traces with the highest latency kept for performance tuning",
+    "A curated set of representative traces for regression checks",
+    "A random sample of production traces retained for compliance",
+    "Traces from paying customers stored with a longer retention"
+   ],
+   "answer": 1,
+   "explain": "Reusing vetted examples enables consistent comparison across versions."
+  },
+  {
+   "q": "What is a burn-rate alert?",
+   "options": [
+    "An alert when GPU temperature rises faster than a set rate",
+    "An alert when request volume grows faster than capacity",
+    "An alert on how fast the SLO error budget is being consumed",
+    "An alert on the rate at which logs are filling up storage"
+   ],
+   "answer": 2,
+   "explain": "Burn rate ties alerting to SLO consumption speed."
+  },
+  {
+   "q": "What is context propagation across async jobs?",
+   "options": [
+    "Passing trace IDs through queues to link work to the request",
+    "Copying the full prompt context into every downstream log line",
+    "Replicating trace data to a second region for disaster recovery",
+    "Sharing the LLM's conversation history across all async workers"
+   ],
+   "answer": 0,
+   "explain": "Propagating IDs keeps a trace continuous across service boundaries."
+  },
+  {
+   "q": "What should a logged LLM event schema include?",
+   "options": [
+    "Free-form text messages so each team can log what it needs",
+    "Full raw prompts and user credentials for complete replay",
+    "Consistent fields like request ID, model, latency and tokens",
+    "Timestamps only, with details kept in separate per-service logs"
+   ],
+   "answer": 2,
+   "explain": "Structured, consistent fields make querying and analysis possible."
+  }
+ ]
+}

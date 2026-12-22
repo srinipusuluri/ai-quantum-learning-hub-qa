@@ -1,0 +1,606 @@
+{
+ "title": "Databricks Basics — 100 Questions",
+ "category": "Cloud AI Platforms",
+ "questions": [
+  {
+   "q": "What is Databricks?",
+   "a": "A unified data and AI platform built around Apache Spark and the lakehouse, covering data engineering, analytics, machine learning and governance.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a lakehouse?",
+   "a": "An architecture combining a data lake's low-cost, open storage with a warehouse's reliability, governance and performance, usually via Delta Lake.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache Spark?",
+   "a": "A distributed engine for large-scale data processing with APIs in Python, SQL, Scala, Java and R.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Spark's key abstractions?",
+   "a": "RDDs, DataFrames and Datasets, with DataFrames and SQL being the standard high-level APIs.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are transformations and actions?",
+   "a": "Transformations such as filter and select are lazy; actions such as count and write trigger execution.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lazy evaluation?",
+   "a": "Spark builds a plan and executes it only when an action is called, allowing optimisation of the whole query.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a shuffle?",
+   "a": "Redistributing data across partitions, for joins and aggregations, which is expensive because it moves data over the network.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What are narrow and wide transformations?",
+   "a": "Narrow ones need data from one partition (map, filter); wide ones need data from many (groupBy, join) and cause shuffles.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Catalyst optimizer?",
+   "a": "Spark SQL's optimiser that rewrites logical plans, such as pushing down filters, before choosing a physical plan.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a broadcast join?",
+   "a": "Sending a small table to every executor to avoid shuffling a large one, ideal when one side is small.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data skew?",
+   "a": "Uneven distribution of keys causing some tasks to run far longer. Fix with salting, adaptive query execution or broadcast joins.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Adaptive Query Execution?",
+   "a": "Runtime re-optimisation using actual statistics, to coalesce partitions, change join strategies and handle skew.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Databricks workspace?",
+   "a": "The environment for notebooks, jobs, clusters, data and collaboration.",
+   "topic": "Platform",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are clusters?",
+   "a": "Groups of compute resources running Spark. All-purpose clusters suit interactive work; job clusters run automated workloads and terminate.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is serverless compute?",
+   "a": "Compute managed by Databricks that starts quickly and scales automatically without cluster configuration.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are SQL warehouses?",
+   "a": "Compute resources optimised for SQL and BI workloads, available as classic, pro or serverless.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you control cluster cost?",
+   "a": "Use auto-termination, autoscaling, job clusters, spot instances, right-sized nodes and cluster policies.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Photon?",
+   "a": "A vectorised query engine written in C++ that speeds up SQL and DataFrame workloads on Databricks.",
+   "topic": "Compute",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Delta Lake?",
+   "a": "An open storage layer adding ACID transactions, schema enforcement, time travel and scalable metadata to files in object storage.",
+   "topic": "Delta",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Delta transaction log?",
+   "a": "An ordered record of commits (_delta_log) that provides atomicity, versioning and consistent reads.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Delta time travel?",
+   "a": "Querying previous table versions by version number or timestamp, or restoring them.",
+   "topic": "Delta",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is schema enforcement and evolution?",
+   "a": "Enforcement rejects writes that mismatch the schema; evolution allows controlled changes such as adding columns.",
+   "topic": "Delta",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does MERGE do?",
+   "a": "Performs upserts, updating, inserting or deleting rows based on match conditions in one atomic operation.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What do OPTIMIZE and VACUUM do?",
+   "a": "OPTIMIZE compacts small files and can Z-order data; VACUUM removes old files no longer referenced after the retention period.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Z-ordering and liquid clustering?",
+   "a": "Both co-locate related data for faster filtering; liquid clustering is the newer, flexible replacement that can change keys without rewriting everything.",
+   "topic": "Delta",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the medallion architecture?",
+   "a": "Layering data as Bronze (raw), Silver (cleaned) and Gold (business-ready) tables for quality and reuse.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Auto Loader?",
+   "a": "An incremental file ingestion feature that detects new files in cloud storage efficiently and supports schema inference and evolution.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Structured Streaming?",
+   "a": "Spark's engine for stream processing using the DataFrame API with exactly-once guarantees via checkpoints.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a checkpoint in streaming?",
+   "a": "Stored progress and state that allows a stream to resume after failure without loss or duplication.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Lakeflow Declarative Pipelines (Delta Live Tables)?",
+   "a": "A declarative framework to define data pipelines with quality expectations, with the platform managing orchestration and infrastructure.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are expectations?",
+   "a": "Data quality rules in declarative pipelines that can warn, drop rows or fail the update.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Databricks Jobs and Workflows?",
+   "a": "Orchestration for scheduled or triggered tasks, such as notebooks, SQL and pipelines, with dependencies and alerts.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Unity Catalog?",
+   "a": "The unified governance layer for data and AI assets, offering centralised access control, lineage, auditing and discovery.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Unity Catalog's namespace?",
+   "a": "Three levels: catalog.schema.table, plus volumes, functions and models inside schemas.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are managed and external tables?",
+   "a": "Managed tables have storage and lifecycle handled by Unity Catalog; external tables point to data in a location you manage.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are volumes?",
+   "a": "Unity Catalog objects for governing access to non-tabular files in cloud storage.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data lineage?",
+   "a": "Tracking how data flows between tables, columns, notebooks and jobs, to understand impact and trace issues.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Delta Sharing?",
+   "a": "An open protocol for securely sharing live data with other platforms and organisations without copying.",
+   "topic": "Sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Databricks notebooks?",
+   "a": "Interactive documents mixing code in several languages, markdown and visualisations, supporting collaboration and scheduling.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Databricks Repos / Git folders?",
+   "a": "Git integration in the workspace for version control and CI/CD of code.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Databricks Asset Bundles?",
+   "a": "A way to define jobs, pipelines and resources as code in YAML for repeatable deployment across environments.",
+   "topic": "Development",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MLflow?",
+   "a": "An open-source platform for experiment tracking, model packaging, registry and deployment, integrated in Databricks.",
+   "topic": "ML",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Mosaic AI?",
+   "a": "Databricks' set of tools for building, serving and governing machine learning and generative AI applications.",
+   "topic": "AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Model Serving?",
+   "a": "A managed service that deploys models and foundation models as scalable REST endpoints.",
+   "topic": "AI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Vector Search?",
+   "a": "A managed service for similarity search over embeddings, used for RAG applications.",
+   "topic": "AI",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Databricks Genie?",
+   "a": "A natural-language interface that lets business users ask questions of their data using governed context.",
+   "topic": "AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Databricks secrets?",
+   "a": "A secure store for credentials accessed in notebooks and jobs by scope and key, with values redacted in output.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Databricks compare with Snowflake?",
+   "a": "Both are cloud data platforms; Databricks is Spark and lakehouse centred with strong data engineering and ML, Snowflake started as a SQL warehouse. Both now overlap widely.",
+   "topic": "Comparison",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Databricks widgets?",
+   "a": "Input controls in notebooks that parameterise code, such as dropdowns and text fields, often used with jobs.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Databricks Runtime?",
+   "a": "The set of components, including Spark, Delta Lake and libraries, that run on cluster nodes, available in standard and ML variants.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data lake versus a data warehouse?",
+   "a": "A data lake stores raw data of any format cheaply in object storage, while a warehouse stores curated structured data optimised for SQL analytics. The lakehouse tries to combine both.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a DataFrame in Spark?",
+   "a": "A distributed table of rows with named columns and a schema, processed in parallel across the cluster. It is optimised by Catalyst, unlike low-level RDDs.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an RDD and why is it less used now?",
+   "a": "An RDD is Spark's low-level resilient distributed dataset without a schema. DataFrames and SQL are preferred since the optimiser can improve them.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Spark driver and what are executors?",
+   "a": "The driver runs the application, builds the plan and schedules tasks, while executors run those tasks and hold data on worker nodes. Out-of-memory problems often come from collecting too much data to the driver.",
+   "topic": "Spark",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are partitions in Spark?",
+   "a": "Partitions are the chunks of data processed in parallel, one task per partition. Too few limits parallelism, and too many adds scheduling overhead.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between repartition and coalesce?",
+   "a": "repartition can increase or decrease partitions with a full shuffle, while coalesce only reduces them and avoids a full shuffle. Use coalesce when writing fewer files.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you cache or persist a DataFrame?",
+   "a": "When the same result is reused several times, such as in iterative algorithms. Caching uses memory and should be released when finished; Databricks also has disk caching for Delta files.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the small-files problem?",
+   "a": "Many tiny files make reads slow because of file listing and per-file overhead. Compact them with OPTIMIZE or auto compaction and avoid over-partitioning.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you avoid collect() problems?",
+   "a": "collect pulls all rows to the driver and can crash it, so use limit, take, aggregation or write results to storage. Keep large data distributed.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Python UDFs and why are they slow?",
+   "a": "User-defined functions run Python code row by row outside the JVM optimiser with serialisation overhead. Prefer built-in functions or pandas UDFs using Arrow for better performance.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Databricks cloud accounts, workspaces and metastores?",
+   "a": "An account is the top-level organisation, workspaces are the working environments, and a Unity Catalog metastore holds governance metadata shared across workspaces in a region. Check current documentation for exact limits.",
+   "topic": "Platform",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Databricks SQL?",
+   "a": "It is the SQL analytics experience with SQL warehouses, a query editor, dashboards and alerts. Analysts use it to query the lakehouse with standard SQL.",
+   "topic": "Platform",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DBFS?",
+   "a": "The Databricks File System is an abstraction over cloud object storage that lets notebooks use file-style paths. Databricks now recommends Unity Catalog volumes for governed file access, so check current documentation.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is autoscaling and auto-termination?",
+   "a": "Autoscaling adds or removes workers with load, and auto-termination shuts a cluster down after idle time. Both reduce cost.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are cluster policies?",
+   "a": "Policies restrict and pre-set cluster settings such as instance types, size and tags. Administrators use them to control cost and standardise setups.",
+   "topic": "Compute",
+   "level": "Mid"
+  },
+  {
+   "q": "What are instance pools?",
+   "a": "Pools keep ready idle instances so clusters start faster and can share capacity. They reduce start-up time but idle instances may incur cloud costs.",
+   "topic": "Compute",
+   "level": "Mid"
+  },
+  {
+   "q": "What are init scripts and cluster libraries?",
+   "a": "Init scripts run at cluster start to set up the environment, and libraries install packages on a cluster or notebook. Prefer notebook-scoped or environment-based installs where possible.",
+   "topic": "Compute",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are access modes for clusters?",
+   "a": "Standard and dedicated access modes control isolation and Unity Catalog support for users. Check current documentation for names and behaviour as they change.",
+   "topic": "Compute",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Delta Lake provide ACID transactions?",
+   "a": "Writes are committed as atomic entries in the transaction log with optimistic concurrency control. Readers see consistent snapshots even during concurrent writes.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Delta change data feed?",
+   "a": "It records row-level inserts, updates and deletes between table versions so downstream jobs can process only changes. It must be enabled on the table.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you restore a Delta table to an earlier version?",
+   "a": "Use RESTORE TABLE with a version number or timestamp, which rolls the table back using retained history. The history must not have been removed by VACUUM.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Delta constraints and generated columns?",
+   "a": "Constraints such as NOT NULL and CHECK reject bad data on write, and generated columns are computed automatically from other columns. Both improve data quality.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What is partitioning and when should you avoid it?",
+   "a": "Partitioning splits data into folders by column values to prune reads. Avoid it on high-cardinality columns or small tables; liquid clustering is often preferred for new tables.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What are deletion vectors?",
+   "a": "Deletion vectors mark rows as deleted without rewriting whole files, making updates and deletes cheaper. Files are rewritten later during compaction.",
+   "topic": "Delta",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a Delta table and a view?",
+   "a": "A table stores data, whereas a view stores a query that runs when read. Materialized views store computed results and refresh them.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CLONE in Delta Lake?",
+   "a": "A shallow clone copies only metadata and references the source files, while a deep clone copies data too. It is useful for testing, backups and migration.",
+   "topic": "Delta",
+   "level": "Mid"
+  },
+  {
+   "q": "What is trigger mode in Structured Streaming?",
+   "a": "The trigger controls how often micro-batches run, from continuous processing to once or available-now for batch-style runs. Choose based on latency needs and cost.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What are watermarks in streaming?",
+   "a": "A watermark sets how late data may arrive before state for old windows is dropped. It bounds state size for aggregations and joins.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Auto Loader schema evolution?",
+   "a": "Auto Loader can infer and evolve schemas as new columns appear and can rescue unexpected data into a rescued data column. Behaviour is configured via options; check current documentation.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between streaming tables and materialized views in declarative pipelines?",
+   "a": "Streaming tables process append-only sources incrementally, while materialized views compute results from a query and refresh them. Use streaming tables for ingestion and views for transformed aggregates.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are job task dependencies and retries?",
+   "a": "Tasks in a job form a DAG where each runs after its upstream tasks finish, and retries rerun failed tasks automatically. Set alerts for failures.",
+   "topic": "Orchestration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you schedule and monitor a Databricks job?",
+   "a": "Define a schedule or trigger and configure email or webhook notifications and run history. System tables and the Jobs UI help find failures and cost.",
+   "topic": "Orchestration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you grant permissions in Unity Catalog?",
+   "a": "Use GRANT statements on catalogs, schemas, tables and other securables to users or groups, with privileges such as SELECT and MODIFY. Inheritance means grants at a higher level flow down.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are row filters and column masks?",
+   "a": "Row filters limit which rows a user can see and column masks hide or transform sensitive values, both defined by functions on a table. They enable fine-grained access control.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are storage credentials and external locations?",
+   "a": "A storage credential wraps cloud access, and an external location links it to a cloud storage path, so Unity Catalog can govern external data. Access is then granted through catalog privileges.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are system tables?",
+   "a": "System tables are read-only tables exposing account operational data such as audit, billing usage and lineage. They support monitoring and cost analysis.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dbutils?",
+   "a": "dbutils is a utility library in notebooks for file system operations, widgets, secrets and notebook workflows. It is available inside Databricks only.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What languages can you use in Databricks notebooks?",
+   "a": "Python, SQL, Scala and R, with magic commands like %sql to switch languages per cell. Python and SQL are the most common.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Databricks Connect?",
+   "a": "It lets you run Spark code from a local IDE against a remote Databricks cluster. It helps with debugging and testing.",
+   "topic": "Development",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do CI/CD on Databricks?",
+   "a": "Keep code in Git, test with unit tests and run deployments through Asset Bundles or the Databricks CLI in a pipeline. Separate dev, staging and production workspaces or targets.",
+   "topic": "Development",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the MLflow Model Registry?",
+   "a": "The registry stores versioned models with stages or aliases and lineage to the runs that produced them. In Unity Catalog, models are governed like other assets.",
+   "topic": "ML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AutoML in Databricks?",
+   "a": "AutoML trains and compares baseline models automatically and produces notebooks you can inspect and edit. It is a quick baseline tool, not a replacement for judgement.",
+   "topic": "ML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Feature Store or feature engineering in Unity Catalog?",
+   "a": "It stores feature tables that can be reused for training and serving with consistent definitions and lineage. This reduces training-serving skew.",
+   "topic": "ML",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you build a RAG application on Databricks?",
+   "a": "Ingest documents into Delta, create a Vector Search index, and serve the retrieval chain and LLM through Model Serving. Check current documentation for supported components.",
+   "topic": "AI",
+   "level": "Mid"
+  },
+  {
+   "q": "What are foundation model APIs on Databricks?",
+   "a": "They provide access to hosted large language models through serving endpoints, either pay-per-token or provisioned. Available models change, so check current documentation.",
+   "topic": "AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Databricks handle authentication and SSO?",
+   "a": "It integrates with identity providers using SSO and SCIM provisioning, and supports tokens or OAuth for automation. Use service principals rather than personal tokens for jobs.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a service principal?",
+   "a": "A non-human identity used by automated jobs and applications to access Databricks. It avoids tying production pipelines to a person's account.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor and attribute Databricks cost?",
+   "a": "Tag clusters, jobs and warehouses and analyse usage in the billing system tables or dashboards. Budgets and alerts help catch overspend.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Databricks compare with Amazon EMR or Microsoft Fabric?",
+   "a": "EMR is a managed Hadoop and Spark service with more manual setup, and Fabric is Microsoft's integrated analytics suite, while Databricks emphasises a unified lakehouse with Unity Catalog. The right choice depends on cloud, skills and governance needs.",
+   "topic": "Comparison",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Spark UI and how do you use it to debug slow jobs?",
+   "a": "The Spark UI shows jobs, stages, tasks, shuffle sizes and skew per task. Look for stages with a few very slow tasks, large spills or excessive shuffle to find bottlenecks.",
+   "topic": "Spark",
+   "level": "Mid"
+  }
+ ]
+}

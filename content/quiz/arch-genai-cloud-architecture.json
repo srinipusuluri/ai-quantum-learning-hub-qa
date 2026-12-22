@@ -1,0 +1,115 @@
+{
+ "title": "Generative AI Architecture on AWS, Azure & GCP — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is an LLM gateway in a cloud architecture?",
+   "options": [
+    "A managed store that versions model weights and serves them to inference endpoints",
+    "A central layer between apps and model providers for routing, auth, quotas and logging",
+    "A network firewall that filters inbound traffic before it reaches model endpoints",
+    "A training service that fine-tunes foundation models on each application's private data"
+   ],
+   "answer": 1,
+   "explain": "The gateway centralizes cross-cutting concerns for model calls."
+  },
+  {
+   "q": "Why prefer managed identity or IAM roles over API keys for a cloud AI app?",
+   "options": [
+    "Credentials are short-lived and not stored in code or config",
+    "They raise the request quota that model providers allow per account",
+    "They remove the need to write any authorization policies for the app",
+    "They are required by every cloud provider for HTTPS traffic to models"
+   ],
+   "answer": 0,
+   "explain": "Role-based identity avoids long-lived secrets that can leak."
+  },
+  {
+   "q": "What does throttling mean for a managed model endpoint?",
+   "options": [
+    "The endpoint scales down to zero instances after a period of no traffic",
+    "The service lowers output quality to keep latency within the SLA",
+    "Requests are queued to a batch endpoint and billed at a discounted rate",
+    "The service rejects or delays requests beyond a rate or quota limit"
+   ],
+   "answer": 3,
+   "explain": "Throttling enforces rate limits; clients need retries with backoff."
+  },
+  {
+   "q": "What is a landing zone?",
+   "options": [
+    "A reserved pool of GPU capacity in a region for model training jobs",
+    "An edge location where a CDN caches responses closest to end users",
+    "A pre-configured, governed multi-account cloud environment baseline",
+    "A shared library of approved prompt templates for enterprise teams"
+   ],
+   "answer": 2,
+   "explain": "Landing zones provide standard accounts, networking, and guardrails to build on."
+  },
+  {
+   "q": "What does private link or private service connect achieve?",
+   "options": [
+    "Encrypts traffic end to end so TLS is no longer needed between services",
+    "Reaches a cloud service over private IPs without using the public internet",
+    "Adds dedicated network bandwidth between training clusters in two regions",
+    "Hides the service endpoint from IAM so only VPC traffic can call it"
+   ],
+   "answer": 1,
+   "explain": "Private endpoints keep traffic on the provider's private network."
+  },
+  {
+   "q": "Which components make up a typical managed RAG architecture?",
+   "options": [
+    "A fine-tuning job, a model registry, a feature store and a batch scheduler",
+    "A load balancer, a CDN, a relational database and a message queue",
+    "A prompt template, an LLM endpoint and a cache, with no external data store",
+    "Document ingestion, embeddings, a vector store, retrieval and an LLM"
+   ],
+   "answer": 3,
+   "explain": "RAG ingests and indexes documents, retrieves relevant chunks and passes them to the model."
+  },
+  {
+   "q": "How do batch APIs reduce generative AI cost?",
+   "options": [
+    "They process non-urgent requests asynchronously, often at a discount",
+    "They compress prompts so each request consumes far fewer input tokens",
+    "They route each request to a smaller model that costs less per token",
+    "They reserve dedicated capacity, which lowers latency for each request"
+   ],
+   "answer": 0,
+   "explain": "Trading latency for lower-priority capacity lowers unit cost for offline work."
+  },
+  {
+   "q": "What is the compliance risk of cross-region inference?",
+   "options": [
+    "Responses become non-deterministic because different model versions answer",
+    "Encryption at rest is disabled for requests routed to another region",
+    "Data may be processed outside the region or country required by policy",
+    "Prompts are cached in the other region and reused for other customers"
+   ],
+   "answer": 2,
+   "explain": "Requests routed to other regions can violate data residency commitments."
+  },
+  {
+   "q": "How do you design a RAG system that keeps all data in one country with no public internet path?",
+   "options": [
+    "Use public endpoints with strict IP allow lists, and encrypt every prompt with customer keys",
+    "Replicate the vector index to a second country for resilience, using private endpoints there",
+    "Send prompts to a global inference endpoint, which picks the fastest in-country capacity",
+    "Use in-region services with private endpoints, and restrict egress and cross-region features"
+   ],
+   "answer": 3,
+   "explain": "Residency and private connectivity require in-region resources and private networking with controlled egress."
+  },
+  {
+   "q": "How do you attribute LLM costs per team across a gateway?",
+   "options": [
+    "Tag each request with a team identifier and aggregate token usage and cost by it",
+    "Issue one shared API key and estimate each team's share from survey data",
+    "Split the monthly provider bill across teams in proportion to their engineering headcount",
+    "Estimate each team's cost from the model names it uses, ignoring token counts"
+   ],
+   "answer": 0,
+   "explain": "Per-request identity with token metering enables accurate chargeback."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "LLMOps — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "What is LLMOps?",
+   "a": "LLMOps is the set of practices and tools for developing, deploying, monitoring and governing applications built on large language models, adapting MLOps to prompts, retrieval, evaluation and generative output.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does LLMOps differ from MLOps?",
+   "a": "LLM apps often use pre-trained models via APIs, so the work shifts to prompts, retrieval, evaluation of open-ended text, safety, token cost and latency, rather than training models from scratch.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the LLM application lifecycle?",
+   "a": "Define the use case, choose a model, design prompts and retrieval, evaluate, add guardrails, deploy, monitor quality, cost and safety, and iterate with feedback.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should be versioned in an LLM app?",
+   "a": "Prompts, model versions and parameters, retrieval indexes and embeddings, tool definitions, evaluation datasets and configuration, since any of them can change behaviour.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt management?",
+   "a": "Storing prompts outside code in a registry with versions, owners, tests and deployment stages so they can be reviewed and rolled back like software.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a prompt registry?",
+   "a": "A central repository for prompt templates with version history, metadata and links to evaluation results, such as in LangSmith, Langfuse or PromptLayer.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate an LLM application?",
+   "a": "Use curated test sets with expected behaviours, automated metrics, LLM-as-judge with rubrics and human review, run on every change and tracked over time.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an evaluation dataset?",
+   "a": "A set of representative and edge-case inputs with expected outputs or grading criteria, built from real usage and failures, used to compare prompts and models.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is LLM-as-a-judge and its risks?",
+   "a": "A strong model grades outputs against a rubric at scale. Risks include position, length and self-preference bias, so calibrate against human labels.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are offline versus online evaluation?",
+   "a": "Offline evaluation runs fixed datasets before release; online evaluation measures real user behaviour and feedback in production, such as ratings and task success.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you catch regressions after a model or prompt change?",
+   "a": "Run the full evaluation suite in CI, compare with the baseline, review diffs of failing cases and block promotion if key metrics drop.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a golden dataset?",
+   "a": "A trusted, human-verified set of examples used as the reference for evaluating changes, kept stable and updated deliberately.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "Which metrics matter for RAG applications?",
+   "a": "Retrieval recall and precision, context relevance, answer faithfulness (groundedness), answer relevance, citation accuracy, latency and cost.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is faithfulness?",
+   "a": "Whether each claim in an answer is supported by the provided context. It is the main measure of hallucination in RAG.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tracing in LLM apps?",
+   "a": "Recording each request's full path, including prompts, retrieved documents, tool calls, model outputs, latency and tokens, so failures can be debugged step by step.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name LLM observability tools.",
+   "a": "LangSmith, Langfuse, Arize Phoenix, Helicone, Weights & Biases Weave and OpenTelemetry-based setups.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What metrics do you monitor in production?",
+   "a": "Latency, time to first token, error and timeout rates, token usage and cost, user feedback, quality scores, safety violations and retrieval performance.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you track cost?",
+   "a": "Log input and output tokens per request, attribute them to features, users or tenants, set budgets and alerts, and review the most expensive prompts regularly.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you reduce LLM cost?",
+   "a": "Shorten prompts, cache responses and prompt prefixes, route easy tasks to smaller models, limit output length, batch offline jobs and avoid unnecessary calls.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is semantic caching?",
+   "a": "Reusing a previous answer when a new query is similar enough in embedding space. It cuts cost and latency but needs thresholds and invalidation to avoid stale answers.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model routing?",
+   "a": "Sending each request to the most suitable model by complexity, cost or latency, such as a small model for simple questions and a large one for hard ones.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt caching?",
+   "a": "Provider-side reuse of a repeated prompt prefix at lower cost and latency. Put stable instructions first and variable data last.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce latency?",
+   "a": "Stream tokens, use faster models, shorten context, parallelise independent calls, cache, and keep retrieval fast with tuned indexes.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle rate limits and outages?",
+   "a": "Retry with exponential backoff and jitter, queue requests, set timeouts, add fallbacks to a second model or provider and degrade gracefully.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are guardrails?",
+   "a": "Controls around the model that validate inputs and outputs, enforce policy and schemas and limit tool actions, such as moderation, PII filters and JSON validation.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt injection and how do you defend against it?",
+   "a": "Untrusted text that tries to override instructions. Defend with data/instruction separation, least-privilege tools, output validation, approvals for risky actions and monitoring.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect sensitive data?",
+   "a": "Redact PII before sending, use enterprise terms with no training on your data, encrypt, control access, set retention limits and keep secrets out of prompts.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is content moderation in LLM apps?",
+   "a": "Screening user inputs and model outputs for harmful categories using moderation models or rules, blocking or escalating violations.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is red teaming for LLMs?",
+   "a": "Deliberately attacking the system with adversarial prompts, jailbreaks and misuse scenarios to find weaknesses before users do, then fixing and re-testing them.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you manage RAG indexes in operations?",
+   "a": "Automate ingestion, version indexes, track freshness, handle deletions and permissions, monitor retrieval quality and re-embed when the embedding model changes.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is embedding model versioning?",
+   "a": "Vectors are only comparable within one embedding model, so store the model version with the index and rebuild into a new index when switching.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy LLM applications?",
+   "a": "Package the app as a container or serverless function, keep secrets in a manager, put an API gateway with auth and rate limits in front, and roll out with canaries and feature flags.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are feature flags used for in LLM apps?",
+   "a": "Turning prompts, models or features on for a subset of users, enabling safe experiments, gradual rollout and instant rollback.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you A/B test prompts or models?",
+   "a": "Split traffic between variants, collect quality, feedback and cost metrics and compare statistically, keeping other settings fixed.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you self-host an LLM instead of using an API?",
+   "a": "When you need data control, offline use, customisation or predictable cost at high volume. Self-hosting adds GPU, scaling and maintenance burden.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common inference servers?",
+   "a": "vLLM, Text Generation Inference, NVIDIA Triton with TensorRT-LLM, Ollama for local use and llama.cpp for CPU or edge.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous batching?",
+   "a": "An inference technique that adds new requests into running batches at each step, keeping the GPU busy and raising throughput for LLM serving.",
+   "topic": "Hosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is quantisation for LLM serving?",
+   "a": "Reducing weight precision to 8 or 4 bits so models fit smaller GPUs and run faster, with small quality loss. Always re-evaluate quality after quantising.",
+   "topic": "Hosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should you fine-tune?",
+   "a": "When prompting and retrieval cannot reach the needed quality, style or latency, or to shrink a prompt and cost at scale. Fine-tuning needs good data, evaluation and re-training plans.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LoRA and why is it popular?",
+   "a": "Low-Rank Adaptation trains small adapter matrices while freezing the base model, which makes fine-tuning cheap and lets you swap adapters per task.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you collect feedback in production?",
+   "a": "Capture thumbs up or down, edits, corrections and outcomes, log them with traces and use them to build evaluation sets and improve prompts or training data.",
+   "topic": "Feedback",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data flywheel?",
+   "a": "A loop where production usage generates feedback and examples that improve prompts, retrieval and models, which improves the product and produces more usage.",
+   "topic": "Feedback",
+   "level": "Mid"
+  },
+  {
+   "q": "What are model deprecation risks?",
+   "a": "Providers retire model versions, which can change behaviour. Pin versions, track retirement notices, test replacements early and keep abstraction layers.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What documentation does governance require?",
+   "a": "Intended use, data sources, evaluation results, risks and mitigations, approvals, change history and incident records, aligned with frameworks such as the NIST AI RMF and the EU AI Act.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is agent observability?",
+   "a": "Tracing multi-step agent runs with each tool call and decision, plus step counts, failures and cost, to understand and debug autonomous behaviour.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test tool-using agents?",
+   "a": "Use scenario suites in sandboxes, mock tools for deterministic runs, evaluate full trajectories and final results and include adversarial cases.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are typical LLM incidents and how do you respond?",
+   "a": "Harmful output, data leakage, cost spikes, outages or quality regressions. Have alerts, kill switches, rollback paths, clear owners and post-incident reviews that update tests.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a minimal LLMOps stack look like?",
+   "a": "Prompts in version control, an evaluation set run in CI, tracing and cost tracking, input and output guardrails, a fallback model and a feedback channel. Grow it as usage grows.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Describe a release process for a prompt change.",
+   "a": "Edit the prompt in a branch, run the evaluation suite and compare to baseline, review failures, deploy to a small traffic share behind a flag, monitor quality and cost, then roll out fully or revert.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the first step when starting an LLMOps practice?",
+   "a": "Define evaluation criteria and logging for one real use case, version prompts and configs, then add monitoring and cost tracking before scaling to more features.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you roll back a bad prompt or model change quickly?",
+   "a": "Keep prompts and model IDs as versioned configuration behind a flag or alias so you can repoint to the previous version without a code deploy. Keep the last known-good version pinned and tested.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "Why pin model versions instead of using 'latest' aliases?",
+   "a": "Aliases can silently change behaviour when the provider updates the model, breaking evals and outputs. Pin explicit versions and upgrade deliberately after running regression tests.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version evaluation datasets?",
+   "a": "Store datasets in version control or a dataset registry with immutable snapshots, and record which version each eval run used. This keeps scores comparable over time.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a configuration-as-code approach for LLM apps?",
+   "a": "Prompts, model parameters, retrieval settings and tool definitions live in reviewed, versioned files rather than hardcoded or edited in a UI. This gives audit trails and reproducibility.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pairwise comparison evaluation?",
+   "a": "A judge, human or LLM, sees two outputs for the same input and picks the better one. It is often more reliable than absolute scoring, but should randomise order to avoid position bias.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calibrate an LLM judge against humans?",
+   "a": "Have humans label a sample, measure agreement with the judge, and iterate on the rubric until agreement is acceptable. Re-check periodically since models and data change.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CI gate for LLM quality?",
+   "a": "An automated pipeline step runs the eval suite on every prompt or code change and blocks merges if scores fall below thresholds. Thresholds should account for run-to-run variance.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle non-determinism in evaluation runs?",
+   "a": "Run multiple samples per case, use fixed seeds or temperature 0 where supported, and compare score distributions with confidence intervals rather than single runs. Note that some providers do not guarantee determinism.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a rubric in LLM evaluation?",
+   "a": "A rubric is a written set of criteria and scoring levels that defines what good output looks like. Clear rubrics make human and LLM-judge scoring consistent.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is context precision and context recall in RAG evaluation?",
+   "a": "Context precision measures how much of the retrieved context is relevant, while context recall measures whether all information needed for the answer was retrieved. They help isolate retrieval problems from generation problems.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What should a trace span capture for an LLM call?",
+   "a": "Prompt and response (with redaction as needed), model and version, parameters, token counts, latency, cost, and any error or retry. Linking spans into one trace shows the whole request path.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is OpenTelemetry's role in LLM observability?",
+   "a": "OpenTelemetry provides vendor-neutral tracing and metrics standards, and generative AI semantic conventions are being developed on top. Check current documentation for their stability.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect quality drift in production?",
+   "a": "Sample production traffic, score it with automated evaluators or human review, and track scores over time with alerts on drops. Also watch input distribution shifts and user feedback signals.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "Why log prompts and responses, and what are the risks?",
+   "a": "Logs enable debugging, evaluation and dataset building, but may contain personal or confidential data. Apply redaction, access control and retention limits.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set budgets and quotas for LLM usage?",
+   "a": "Attribute spend per team, feature or user via tags or API keys, set rate and budget limits at a gateway, and alert on anomalies. Hard caps prevent runaway agent loops.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a token budget and how is it enforced?",
+   "a": "A cap on input and output tokens per request or per session, enforced by truncating context, limiting max output and summarising history. It controls cost and latency.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is batch inference and when does it save money?",
+   "a": "Offline batch APIs process non-urgent requests asynchronously, often at a discount. They suit bulk tasks like classification or enrichment; check provider pricing and limits.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is streaming and why use it?",
+   "a": "Streaming sends tokens to the client as they are generated, cutting perceived latency. It requires handling partial output, errors mid-stream and moderation of incomplete text.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time to first token versus tokens per second?",
+   "a": "Time to first token measures initial responsiveness, driven by queueing and prompt processing, while tokens per second measures generation speed. Interactive apps care about both.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a fallback model strategy?",
+   "a": "When the primary model errors or times out, the gateway retries or routes to a secondary model or provider. Test fallbacks, since prompts can behave differently across models.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do retries with exponential backoff work?",
+   "a": "After a transient failure, wait an increasing and jittered delay before retrying, up to a limit. Only retry idempotent or safe operations and respect rate-limit headers.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a circuit breaker in an LLM gateway?",
+   "a": "It stops sending requests to a failing provider after repeated errors and probes periodically for recovery. This prevents cascading failures and wasted latency.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an LLM gateway?",
+   "a": "A proxy layer between apps and model providers that centralises auth, routing, rate limiting, caching, logging, cost tracking and guardrails. It decouples applications from specific vendors.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "What is output validation and why is it needed?",
+   "a": "Validate model output against schemas, allowed values or policy checks before using it downstream. It prevents malformed data or unsafe content from reaching systems and users.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure tool use in agentic systems at runtime?",
+   "a": "Apply least privilege to tool credentials, validate arguments, require human approval for risky actions, sandbox execution and log every call. Treat tool output as untrusted input.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is PII redaction in the LLM pipeline?",
+   "a": "Detect and mask personal data before it reaches prompts, logs or third-party models, using pattern and model-based detectors. Consider reversible tokenisation when the answer needs original values.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect stale content in a RAG index?",
+   "a": "Track document timestamps and source versions, re-ingest on change, and monitor answers citing outdated sources. Scheduled freshness checks catch silent drift.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is chunking strategy versioning?",
+   "a": "Chunk size, overlap and splitting method affect retrieval, so changes should be versioned and evaluated like code. Re-indexing with a new strategy may require a parallel index and cutover.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform a zero-downtime embedding model migration?",
+   "a": "Build a new index with the new embedding model alongside the old, run shadow queries and compare retrieval metrics, then switch traffic with a flag and keep rollback available. Vectors from different models are not compatible.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a blue-green or canary deployment for LLM apps?",
+   "a": "Blue-green swaps traffic between two full environments, while canary shifts a small percentage to the new version and watches quality and cost. Both allow fast rollback.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model serving autoscaling consideration for GPUs?",
+   "a": "GPU instances are costly and slow to start, so scale on queue depth or latency rather than CPU, keep warm capacity, and consider batching. Cold starts for large models can take minutes.",
+   "topic": "Deployment",
+   "level": "Mid"
+  },
+  {
+   "q": "Why containerise LLM services?",
+   "a": "Containers package code and dependencies for reproducible deployments, and work with Kubernetes autoscaling and CI/CD. GPU workloads need compatible drivers and runtimes.",
+   "topic": "Deployment",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model hosting trade-off between API and self-hosted open weights?",
+   "a": "APIs offer low operational burden and frontier quality, while self-hosting offers control, data locality and predictable cost at scale. Compare total cost including engineering and GPU utilisation.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is speculative decoding?",
+   "a": "A small draft model proposes several tokens that the large model verifies in one pass, reducing latency without changing the output distribution when implemented correctly. Gains depend on draft acceptance rates.",
+   "topic": "Hosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is PagedAttention?",
+   "a": "A technique used by servers such as vLLM that stores the KV cache in non-contiguous pages to reduce memory fragmentation. This allows higher batch sizes and throughput.",
+   "topic": "Hosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you size GPU capacity for an LLM?",
+   "a": "Estimate memory for weights (parameters times bytes per parameter), KV cache for context and concurrency, and activation overhead, then benchmark throughput under realistic load. Quantisation can reduce memory.",
+   "topic": "Hosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between prompt tuning, fine-tuning and RAG for customisation?",
+   "a": "Prompting and RAG change inputs without altering weights and are cheap to iterate, while fine-tuning changes the model for style, format or specialised behaviour. Start with prompting and RAG first.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is QLoRA?",
+   "a": "QLoRA fine-tunes LoRA adapters on top of a quantised (typically 4-bit) base model, greatly reducing memory needs. It makes fine-tuning large models feasible on modest hardware.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage fine-tuned model lifecycle?",
+   "a": "Version training data, hyperparameters and adapters, evaluate against a baseline, register approved models, and monitor after release. Retire models when the base is deprecated.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use thumbs up/down feedback responsibly?",
+   "a": "Collect it with context and trace IDs, review it for bias and noise, and use it to prioritise evaluation cases rather than training blindly. Respect consent and privacy.",
+   "topic": "Feedback",
+   "level": "Mid"
+  },
+  {
+   "q": "What is human-in-the-loop review in LLMOps?",
+   "a": "Humans review a sample or low-confidence outputs, label them and feed corrections back into eval sets or training data. It balances automation with quality control.",
+   "topic": "Feedback",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an AI incident response runbook?",
+   "a": "A documented procedure for detecting, triaging, mitigating, communicating and reviewing AI failures, including kill switches and rollbacks. Post-incident reviews should add new test cases.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle audit logging for LLM applications?",
+   "a": "Record who invoked what, with which model, prompt version, data sources and outcome, in tamper-resistant storage with retention policy. It supports compliance and investigations.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model card or system card in operations?",
+   "a": "A document describing a model's intended use, limitations, evaluations and risks. Teams maintain internal ones for deployed AI systems to support governance.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are SLOs for an LLM service?",
+   "a": "Targets such as availability, latency percentiles, error rate and quality score thresholds. Quality SLOs need automated evaluation to measure continuously.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage secrets and API keys for LLM providers?",
+   "a": "Store keys in a secrets manager, rotate them, scope them per environment and service, and never ship them in client code. Gateway-held keys reduce exposure.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control agent runaway loops and costs?",
+   "a": "Set maximum steps, token and time budgets, detect repeated tool calls, and add circuit breakers and alerts. Log traces so loops can be diagnosed.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between development, staging and production for LLM apps?",
+   "a": "Dev is for experimentation, staging mirrors production with eval suites and realistic data, and production serves users with monitoring. Separate keys and data access per environment.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you build an LLMOps platform for multiple teams?",
+   "a": "Provide a shared gateway, prompt registry, eval framework, tracing and cost attribution as paved-road services with self-service onboarding and policy guardrails. Standardise while allowing team-level customisation.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost impact of long context versus retrieval?",
+   "a": "Sending large contexts on every call multiplies input token cost and latency, while retrieval sends only relevant passages. Prompt caching can offset some cost for repeated prefixes; check current pricing.",
+   "topic": "Cost",
+   "level": "Mid"
+  }
+ ]
+}

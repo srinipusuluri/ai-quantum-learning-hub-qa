@@ -1,0 +1,606 @@
+{
+ "title": "Data Structures — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "How do you find the k largest elements of a stream using a heap and what is the complexity?",
+   "a": "Keep a min-heap of size k: push each new element and pop the smallest when the size exceeds k. After processing n items the heap holds the k largest. Time is O(n log k) and space O(k), better than sorting at O(n log n) when k is small. In Python, heapq.nlargest(k, it) does this.",
+   "topic": "Heaps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deque and how can it solve the sliding window maximum problem?",
+   "a": "A deque is a double-ended queue with O(1) insertion and removal at both ends. For sliding window max, keep indices in the deque in decreasing order of their values: pop from the back while the new value is bigger, pop from the front when it leaves the window, and the front is always the max. Each index enters and leaves once, so the total is O(n). It is a monotonic queue.",
+   "topic": "Deques",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Java's HashMap handle long collision chains in modern versions?",
+   "a": "Since Java 8, when a bucket's chain exceeds a threshold (8) and the table capacity is at least 64, the bucket converts from a linked list to a red-black tree, improving the worst-case bucket lookup from O(n) to O(log n). It converts back when the bucket shrinks. Table size is a power of two and hashes are spread with an XOR of high bits. Check current documentation for exact thresholds in your JDK version.",
+   "topic": "Language notes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide which data structure to use for a problem?",
+   "a": "List the operations you need and their frequencies: lookup by key, ordered iteration, range query, min/max, insert/delete at the ends or middle, membership, and memory limits. Then match: hash map for key lookup, heap for repeated min or max, balanced tree or sorted container for ordered queries, deque for both-end operations, trie for prefix queries, union-find for connectivity, and arrays for dense indexed data. Verify with the complexity of the dominant operation, then constants and memory.",
+   "topic": "Choosing structures",
+   "level": "Mid"
+  },
+  {
+   "q": "Give practical uses of Bloom filters.",
+   "a": "Databases and key-value stores (LSM-trees in Cassandra, HBase, RocksDB) check a Bloom filter to skip disk reads for keys not in an SSTable. Browsers and proxies use them to test URLs against block lists or avoid caching one-hit items, and distributed systems use them to avoid expensive remote lookups. They fit whenever false positives are cheap and false negatives are not acceptable.",
+   "topic": "Bloom filters",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are B-trees used for databases and file systems rather than binary trees?",
+   "a": "A B-tree node holds many keys (sized to a disk page or cache line) and has many children, so the tree is shallow: height is O(log_t n) with t in the hundreds, meaning a lookup needs only a few page reads. A binary tree would need about log2 n disk accesses. Node keys are kept sorted and split on overflow or merge on underflow so all leaves stay at the same depth. This minimises the I/O that dominates cost.",
+   "topic": "B-trees",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the call stack work and why can recursion cause a stack overflow?",
+   "a": "Each function call pushes a frame holding parameters, local variables and the return address, and returning pops it. The stack has a limited size, so recursion that is too deep (or never terminates) exhausts it and raises a stack overflow (Python raises RecursionError at its recursion limit, default about 1000). Recursion depth d costs O(d) stack space. Converting to an explicit stack-based loop or using tail-call-friendly structure avoids this where the language lacks tail call optimisation.",
+   "topic": "Stacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between array-of-structs and struct-of-arrays, and when does it matter?",
+   "a": "Array-of-structs (AoS) stores all fields of one record together, which suits accessing whole records. Struct-of-arrays (SoA) stores each field in its own contiguous array, so loops that touch only one field read dense data, use cache lines efficiently and vectorise (SIMD) well. Column stores, NumPy/pandas and game engines use SoA. The trade-off is poorer locality when you need all fields of one item and more complex insertion.",
+   "topic": "Memory and caches",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a B-tree and a B+ tree?",
+   "a": "A B-tree stores keys (and values) in both internal and leaf nodes. A B+ tree stores values only in leaves and keeps just separator keys in internal nodes, so internal nodes hold more keys and the tree is shallower. Leaves are linked in a list, making range scans and ordered traversal efficient. Most database indexes (MySQL InnoDB, PostgreSQL) use B+ tree variants.",
+   "topic": "B-trees",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost of inserting or deleting in the middle of an array, and why?",
+   "a": "Inserting or deleting at index i shifts every later element by one slot, which is O(n) in the worst case and O(n-i) in general. Insertion or deletion at the end is O(1) if capacity exists. The same shifting is why Python list.insert(0, x) and list.pop(0) are O(n). If you need frequent front operations, use a deque or a linked structure.",
+   "topic": "Arrays",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a monotonic stack and what problems does it solve?",
+   "a": "A monotonic stack keeps its elements in sorted order (increasing or decreasing) by popping any elements that violate the order before each push. It finds the next greater or smaller element for every position in O(n) total, because each element is pushed and popped at most once. Typical uses are next-greater-element, daily temperatures and the largest rectangle in a histogram. Code: for i,x in enumerate(a): while st and a[st[-1]]<x: res[st.pop()]=x; st.append(i).",
+   "topic": "Stacks",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is index access on an array O(1)?",
+   "a": "Elements sit in one contiguous block and have equal size, so the address of element i is base + i*size, computed with one multiplication and one addition. No traversal is needed, so cost does not depend on n. This also makes arrays cache-friendly. The price is that the size is fixed at allocation and inserting or deleting in the middle needs shifting.",
+   "topic": "Arrays",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lazy propagation in a segment tree?",
+   "a": "Lazy propagation lets range updates (e.g. add v to all elements in [l,r]) run in O(log n) by storing a pending update at a node covering a fully contained range instead of updating every leaf. The pending tag is pushed down to the children only when a later query or update must descend into that node. Both range update and range query stay O(log n). It must be designed so that tags compose correctly (e.g. add then assign).",
+   "topic": "Segment and Fenwick trees",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can Python's OrderedDict or functools implement an LRU cache?",
+   "a": "OrderedDict supports move_to_end(key) and popitem(last=False), both O(1), so: on get call d.move_to_end(k); on put set d[k]=v, move to end, and if len(d)>cap call d.popitem(last=False). For function memoisation, @functools.lru_cache(maxsize=128) applies it with a C implementation. Regular dicts preserve insertion order too, but lack move_to_end, so OrderedDict is the convenient choice.",
+   "topic": "Caches",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is a Python list a poor queue, and what should you use?",
+   "a": "list.pop(0) shifts all remaining elements, so each dequeue is O(n). collections.deque is a doubly linked list of blocks giving O(1) append, appendleft, pop and popleft. Use q = deque(); q.append(x); q.popleft(). Indexing into the middle of a deque is O(n), so it is not a drop-in list replacement.",
+   "topic": "Queues",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does deletion work in a binary search tree?",
+   "a": "There are three cases. A leaf is simply removed, and a node with one child is replaced by that child. A node with two children is replaced by its inorder successor (smallest in the right subtree) or predecessor, whose value is copied up and then that node deleted, which has at most one child. The cost is O(h).",
+   "topic": "Trees",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a bounded blocking queue and why is it used in producer-consumer designs?",
+   "a": "A bounded blocking queue has a maximum capacity; put blocks when full and get blocks when empty, so producers and consumers are throttled without busy waiting. It is implemented with a lock plus condition variables (or semaphores). Examples are Python's queue.Queue, Java's ArrayBlockingQueue and LinkedBlockingQueue. The bound provides back-pressure and prevents unbounded memory growth.",
+   "topic": "Queues",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the time complexity of set union, intersection and difference in a hash-based set?",
+   "a": "For sets of sizes m and n, intersection is O(min(m,n)) on average by iterating the smaller set and probing the larger. Union is O(m+n) and difference a - b is O(len(a)). These rely on O(1) average membership and degrade if hashes collide. Python: a & b, a | b, a - b, a ^ b. Tree-based sets take O(m log n) style costs unless merged linearly.",
+   "topic": "Sets and maps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Bloom filter and how does it work?",
+   "a": "A Bloom filter is a bit array of m bits with k independent hash functions. To add an item, set the k bits its hashes select; to query, check whether all k bits are set. It uses far less memory than storing items, answers 'definitely not present' with certainty, and 'possibly present' with a tunable false positive rate. There are no false negatives and no deletions in the standard form.",
+   "topic": "Bloom filters",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a skip list and how does searching work?",
+   "a": "A skip list is a sorted linked list with extra 'express lane' levels: each node is promoted to the next level with probability p (usually 1/2), producing layers of increasingly sparse lists. Search starts at the top level, moves right while the next key is less than the target, and drops down a level otherwise. Expected search, insert and delete are O(log n) and expected space is O(n) (about n/(1-p) pointers). Worst case is O(n), but it is extremely unlikely.",
+   "topic": "Skip lists",
+   "level": "Mid"
+  },
+  {
+   "q": "Define height, depth, full, complete and perfect binary tree.",
+   "a": "Depth of a node is its distance from the root, and height is the longest path down to a leaf (height of a tree is the root's height). A full binary tree has every node with 0 or 2 children, a complete tree fills every level except possibly the last which is filled left to right (heap shape), and a perfect tree has all leaves at the same depth with 2^(h+1)-1 nodes. A perfect tree of n nodes has height log2(n+1)-1. Definitions of height (nodes vs edges) vary, so state the convention.",
+   "topic": "Trees",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do dynamic arrays grow geometrically instead of by a fixed amount?",
+   "a": "If capacity grows by a constant c, n appends cause about n/c resizes each copying O(n) elements, giving O(n^2) total and O(n) amortised per append. Multiplying capacity by a factor (e.g. 1.5x or 2x) makes total copy work a geometric series bounded by O(n), so append is amortised O(1). The trade-off is wasted spare capacity (up to about 50% for 2x growth). Exact factors vary by implementation (Java ArrayList uses 1.5x; CPython uses a smaller, version-specific over-allocation), so check current documentation.",
+   "topic": "Dynamic arrays",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the minimum and maximum heights of a binary tree with n nodes?",
+   "a": "Minimum height is floor(log2 n) edges (a complete tree) and maximum is n-1 edges (a chain). So height determines performance of tree operations, ranging from O(log n) to O(n). A tree of height h holds at most 2^(h+1)-1 nodes. This is why balancing matters.",
+   "topic": "Trees",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is primary clustering in linear probing and how are deletions handled in open addressing?",
+   "a": "In linear probing, a run of occupied slots tends to grow because any key hashing into the run extends it, making probes longer (primary clustering). Quadratic probing and double hashing reduce this. Deleting by simply emptying a slot would break probe chains, so implementations mark a tombstone that lookups skip and inserts may reuse, with a rebuild when tombstones accumulate.",
+   "topic": "Hash tables",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a circular linked list and where is it used?",
+   "a": "In a circular linked list the last node points back to the first (singly or doubly), so there is no null terminator and traversal needs a stop condition such as returning to the start. With a tail pointer you reach both head (tail.next) and tail in O(1), which supports O(1) enqueue and dequeue. Typical uses are round-robin scheduling, rotating buffers and playlists that loop.",
+   "topic": "Linked lists",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the binary search tree property and what are the operation costs?",
+   "a": "For every node, all keys in its left subtree are smaller and all keys in its right subtree are larger (with a rule for duplicates). Search, insert and delete follow one root-to-leaf path, costing O(h) where h is the height. h is O(log n) when balanced but O(n) if keys are inserted in sorted order, producing a linked-list shape. Self-balancing trees guarantee O(log n).",
+   "topic": "Trees",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a suffix array and how does it compare with a suffix tree?",
+   "a": "A suffix array is the sorted list of starting indices of all suffixes of a string, usually built with an LCP array alongside. It allows substring search in O(m log n) by binary search, and can be built in O(n log n) or O(n) with specialised algorithms. A suffix tree supports search in O(m) and many string queries but takes much more memory (tens of bytes per character). Suffix arrays are the usual practical choice because they are compact and cache-friendly.",
+   "topic": "Strings",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you get a max-heap with Python's heapq?",
+   "a": "heapq implements only a min-heap, so push the negated keys (heapq.heappush(h, -x)) and negate on pop, or wrap items in a class with reversed ordering. For tuples such as (priority, item), negate the priority and add a tie-breaker counter so non-comparable items never get compared. Operations are O(log n) with heapify O(n). Recent versions may add max-heap helpers, so check current documentation.",
+   "topic": "Heaps",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you delete a node from a singly linked list when you are given only a pointer to that node?",
+   "a": "You can copy the next node's value and pointer into the given node and then unlink the next node: node.val = node.next.val; node.next = node.next.next. This takes O(1) and works for any node except the tail, which cannot be deleted this way. It also invalidates any outside references to the next node and fails if node identity matters. It is mostly an interview trick.",
+   "topic": "Linked lists",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does a Python list of integers use much more memory than an array or NumPy array of the same numbers?",
+   "a": "A Python list stores pointers (8 bytes each on 64-bit) to separate int objects, each with a header (about 28 bytes for small ints in CPython) and the objects are scattered in memory. array.array('i') or NumPy store raw fixed-width values contiguously, using 4 or 8 bytes per number and allowing vectorised operations. Small integers are cached and shared, so exact numbers vary, but the difference is typically 4-10x. Use arrays or NumPy for large numeric data.",
+   "topic": "Memory and caches",
+   "level": "Mid"
+  },
+  {
+   "q": "What data structures does Dijkstra's algorithm need and what is the resulting complexity?",
+   "a": "It needs an adjacency list, a distance array and a priority queue keyed by tentative distance. With a binary heap the complexity is O((V+E) log V); with a Fibonacci heap O(E + V log V), and with an array scan O(V^2), which is best for dense graphs. It requires non-negative edge weights, otherwise use Bellman-Ford (O(VE)). In Python, push (dist, node) pairs and skip stale entries when popped.",
+   "topic": "Graphs",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a disjoint set union (union-find) structure work?",
+   "a": "It keeps each set as a tree where every element points to a parent and the root represents the set. find(x) follows parents to the root and union(a, b) links one root under the other. Code: def find(x): while p[x]!=x: p[x]=p[p[x]]; x=p[x]; return x. With union by rank or size and path compression, operations are nearly constant time.",
+   "topic": "Disjoint set union",
+   "level": "Mid"
+  },
+  {
+   "q": "What is consistent hashing and why do distributed caches use it?",
+   "a": "Consistent hashing maps both keys and nodes onto a ring (hash space); a key belongs to the first node clockwise from its hash. Adding or removing a node moves only about 1/N of the keys, whereas hash(key) % N would remap almost everything. Virtual nodes (many ring positions per server) smooth the load distribution. It is used in distributed caches, Dynamo-style stores and load balancers.",
+   "topic": "Hash tables",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a segment tree and what operations does it support?",
+   "a": "A segment tree is a binary tree where each node stores an aggregate (sum, min, max, gcd) of an array range, with leaves being single elements. Building is O(n), and point update and range query are O(log n) each. It is stored in an array of about 4n slots (or 2n for the bottom-up version). Use it when the array changes between range queries, otherwise prefix sums are simpler.",
+   "topic": "Segment and Fenwick trees",
+   "level": "Mid"
+  },
+  {
+   "q": "Give a Big-O table for the core operations of array, linked list, hash table and balanced BST.",
+   "a": "Array: access O(1), search O(n), insert/delete in the middle O(n), at the end amortised O(1). Singly linked list: access O(n), search O(n), insert/delete O(1) at known position or head. Hash table: search, insert and delete average O(1), worst O(n). Balanced BST: search, insert and delete O(log n), plus ordered traversal O(n). Space is O(n) for all of them.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do C++ std::vector, std::deque and std::list differ?",
+   "a": "std::vector is contiguous with amortised O(1) push_back, O(1) indexing and the best cache behaviour; reallocation invalidates pointers and iterators. std::deque stores fixed-size chunks, giving O(1) push at both ends and random access, but is not contiguous. std::list is a doubly linked list with O(1) insert and erase at an iterator, stable iterators but poor locality and no random access. Default to vector unless you need the others' specific guarantees.",
+   "topic": "Language notes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a DAG and how do you obtain a topological order?",
+   "a": "A directed acyclic graph has no directed cycles, and a topological order lists every vertex before the vertices it points to. Kahn's algorithm repeatedly removes vertices of in-degree 0 using a queue; an alternative is DFS and reversing the finish order. Both are O(V+E). If fewer than V vertices are output, the graph has a cycle. Uses include build systems, course prerequisites and task scheduling.",
+   "topic": "Graphs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between O, Omega and Theta notation?",
+   "a": "O(f) is an upper bound, Omega(f) a lower bound, and Theta(f) a tight bound that is both. Saying 'insertion sort is O(n^2)' is true but 'Theta(n^2)' is accurate only for the worst case, while its best case is Theta(n). These describe growth rates of functions and are separate from best, average and worst case, which refer to input scenarios. In interviews O is commonly used informally for the tight worst case.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is a trie better than a hash set for string lookup?",
+   "a": "A hash set answers exact-match queries in O(L) average but cannot find all words with a prefix efficiently. A trie supports prefix search, autocomplete, longest-prefix match (IP routing) and lexicographic enumeration in time proportional to the prefix and result size. For plain membership, a hash set is simpler and usually smaller. Tries also avoid hash collisions entirely.",
+   "topic": "Tries",
+   "level": "Mid"
+  },
+  {
+   "q": "How is a binary heap stored in an array and what are the index formulas?",
+   "a": "A binary heap is a complete binary tree stored level by level in an array, so no pointers are needed. With 0-based indexing the parent of i is (i-1)//2 and the children are 2i+1 and 2i+2. For 1-based indexing they are i//2, 2i and 2i+1. The heap property says every parent is less than or equal to its children (min-heap).",
+   "topic": "Heaps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a stack that returns the minimum element in O(1)?",
+   "a": "Maintain a second stack (or store pairs) holding the minimum so far: on push, push min(x, current_min) onto the min stack; on pop, pop both. getMin reads the top of the min stack. All operations are O(1) time and O(n) extra space in the worst case. A space-saving variant pushes to the min stack only when x is less than or equal to the current minimum.",
+   "topic": "Stacks",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use a stack, queue, or heap for scheduling-like tasks?",
+   "a": "Use a stack for undo, backtracking and nested processing (LIFO), a queue for fairness in arrival order such as task or print queues (FIFO), and a heap (priority queue) when the next item depends on a priority or deadline, as in OS schedulers or event simulation. Each is chosen by removal order, not by how items are stored. Costs: O(1) for stack and queue operations and O(log n) for heap insert and remove.",
+   "topic": "Choosing structures",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do priority queues support decrease-key or removal of arbitrary elements when using a binary heap?",
+   "a": "A plain heap cannot find an element in O(1), so you either keep a position map (item to index) to sift up or down in O(log n), or use lazy deletion. Lazy deletion inserts a new entry with the updated priority and marks old entries stale, skipping stale ones when popped. Dijkstra's algorithm usually uses the lazy approach in Python because heapq has no decrease-key. The cost is extra heap entries, up to O(E), and O(log) per push.",
+   "topic": "Heaps",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a Fenwick tree (binary indexed tree) work?",
+   "a": "A Fenwick tree stores partial sums in an array where index i covers a range whose length is the lowest set bit of i. Update goes i += i & -i and prefix query goes i -= i & -i, each O(log n). Code: def add(i,v): while i<=n: t[i]+=v; i+=i&-i. Range sum is prefix(r)-prefix(l-1). It uses O(n) space with a very small constant but supports only operations that are invertible, such as sums.",
+   "topic": "Segment and Fenwick trees",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does building a heap from n elements with heapify take O(n) and not O(n log n)?",
+   "a": "Sift-down from the last internal node to the root costs proportional to each node's height, not the tree depth. About n/2 nodes have height 0, n/4 have height 1, n/8 height 2 and so on, so the total is sum over h of n/2^(h+1) * h, which converges to O(n). Inserting n elements one by one costs O(n log n) in the worst case. Python's heapq.heapify and C++ std::make_heap are linear.",
+   "topic": "Heaps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a sentinel (dummy) node and why use one?",
+   "a": "A sentinel is a placeholder node that is always present, such as a dummy head, so the list is never empty of nodes. It removes special cases for inserting or deleting at the head or in an empty list, because every real node has a predecessor. For example, with dummy = Node(0); dummy.next = head, you can delete matching nodes with one uniform loop and return dummy.next. It costs one extra node of memory.",
+   "topic": "Linked lists",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an edge list and when is it a good graph representation?",
+   "a": "An edge list is just a list of (u, v, weight) tuples with O(E) space. It is poor for neighbour lookup (O(E) scan) but ideal when you process edges globally, such as Kruskal's minimum spanning tree (sort edges, use union-find) and Bellman-Ford (relax all edges V-1 times). It is easy to read from files and to sort.",
+   "topic": "Graphs",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should a dynamic array shrink at 1/4 full rather than 1/2 full?",
+   "a": "If you double on full and halve at half-full, a sequence of alternating push and pop at the boundary triggers a resize on every operation, costing O(n) each. Shrinking only when the array is a quarter full (and halving to half capacity) leaves a gap of at least n/2 operations before the next resize in either direction. That restores amortised O(1) for both push and pop, provable by the potential method. Many libraries simply never shrink automatically to avoid the issue.",
+   "topic": "Dynamic arrays",
+   "level": "Advanced"
+  },
+  {
+   "q": "How is a trie implemented and what are its costs?",
+   "a": "Each node holds a map (or 26-array) of children and an end-of-word flag. Code: node = root; for ch in word: node = node.children.setdefault(ch, Node()); node.end = True. Insert, search and prefix check cost O(L) for word length L, independent of the number of words. Memory can be large: O(total characters) nodes, each with child storage.",
+   "topic": "Tries",
+   "level": "Mid"
+  },
+  {
+   "q": "What are persistent (immutable) data structures and how does structural sharing make them efficient?",
+   "a": "A persistent structure preserves previous versions after an update. Instead of copying everything, an update copies only the path from the root to the changed node (path copying) and shares unchanged subtrees, so a balanced tree update costs O(log n) time and space per version. Clojure's vectors and maps use wide shallow tries (HAMTs), Git stores objects the same way, and Okasaki's functional queues give amortised O(1). They allow safe sharing across threads and cheap undo.",
+   "topic": "Choosing structures",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a multiset (bag) and how do you implement it in Python?",
+   "a": "A multiset allows duplicate elements and tracks their counts. In Python use collections.Counter, a dict subclass mapping element to count with O(1) updates. c = Counter('banana') gives {'a':3,'n':2,'b':1}, and c.most_common(1) returns the top element. Java has no standard multiset (Guava provides one) and C++ has std::multiset.",
+   "topic": "Sets and maps",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare adjacency list and adjacency matrix representations.",
+   "a": "An adjacency list stores for each vertex a list of neighbours with O(V+E) space and O(deg) neighbour iteration, ideal for sparse graphs. An adjacency matrix is a V x V table using O(V^2) space but giving O(1) edge-existence checks, which suits dense graphs and algorithms like Floyd-Warshall. Adding an edge is O(1) in both, though removal from a list costs O(deg). Most real-world graphs are sparse, so lists are the default.",
+   "topic": "Graphs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a radix (compressed) trie and how does it reduce memory?",
+   "a": "A radix tree merges chains of single-child nodes into one edge labelled with a string, so the number of nodes is O(number of words) instead of O(total characters). Insertion may split an edge when a new key diverges in the middle of a label. Lookups still cost O(L). Examples include IP routing tables, Linux kernel structures and the Ethereum Patricia trie.",
+   "topic": "Tries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a circular (ring) buffer implement a fixed-size queue?",
+   "a": "An array of capacity N is used with head and tail indices that wrap around using modulo: tail = (tail+1) % N. Enqueue and dequeue are O(1) with no shifting and no allocation. To distinguish full from empty, keep a size counter or leave one slot unused. Ring buffers are common in I/O buffers, logging and producer-consumer pipelines.",
+   "topic": "Queues",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do cache lines and locality explain why arrays outperform linked lists?",
+   "a": "CPUs fetch memory in cache lines (commonly 64 bytes), so reading one array element loads its neighbours for free, and hardware prefetchers detect the sequential pattern. Linked nodes allocated separately are scattered, so each hop can cost a cache miss of roughly 100 ns versus about 1 ns for a hit. Hence a sequential scan of a vector is often 10x or more faster than a list traversal of the same size. This is why std::vector is the default container in C++ even for insert-heavy cases at moderate sizes.",
+   "topic": "Memory and caches",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the worst case of hash table lookup O(n), and what is a hash-flooding attack?",
+   "a": "If all keys collide into one bucket, lookup degrades to scanning a chain or probe sequence of n items. An attacker who knows the hash function can craft many colliding keys (for example in HTTP parameters) to force this and exhaust CPU. Defences are randomised or keyed hash seeds (Python hash randomisation, SipHash) and tree-ified buckets (Java 8 HashMap converts long chains to red-black trees, giving O(log n) worst case).",
+   "topic": "Hash tables",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are load factor and rehashing, and how do they keep a hash table fast?",
+   "a": "Load factor is the number of entries divided by the number of buckets. As it rises, collisions rise, so implementations resize (typically doubling) when a threshold is crossed (Java HashMap default 0.75; CPython dict resizes at about two-thirds full) and reinsert every key, which is O(n) for that one operation. Because resizes are geometric, insertion is amortised O(1). Thresholds are implementation details, so check current documentation.",
+   "topic": "Hash tables",
+   "level": "Mid"
+  },
+  {
+   "q": "Define degree, path, cycle, connected component and weighted graph.",
+   "a": "Degree is the number of edges at a vertex (in-degree and out-degree for directed graphs). A path is a sequence of edges joining vertices, and a cycle is a path that starts and ends at the same vertex. A connected component is a maximal set of vertices all reachable from one another, and a weighted graph attaches a number (cost, distance) to each edge. A tree is a connected undirected graph with no cycles, having V-1 edges.",
+   "topic": "Graphs",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where is union-find used?",
+   "a": "Typical uses are Kruskal's minimum spanning tree (skip an edge if both ends are already in the same set), detecting cycles in undirected graphs, counting connected components dynamically as edges arrive, and grouping equivalent items (account merging, image regions). It does not support splitting sets, and it cannot answer path queries. For deletions you need other structures such as link-cut trees or offline tricks.",
+   "topic": "Disjoint set union",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a database or concurrent library prefer a skip list to a balanced tree?",
+   "a": "Skip lists need no rotations, so insertion changes only a few local pointers, which makes lock-free and fine-grained concurrent implementations much simpler (Java ConcurrentSkipListMap, Redis sorted sets, LevelDB memtables). They also support ordered iteration and range scans naturally. Downsides are probabilistic rather than worst-case guarantees, higher memory from multiple pointers per node and poorer cache locality than B-trees.",
+   "topic": "Skip lists",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a hash map and an ordered (tree) map?",
+   "a": "A hash map gives average O(1) get, put and delete but no ordering of keys. An ordered map (Java TreeMap, C++ std::map, a balanced BST) keeps keys sorted, giving O(log n) operations plus range queries, min/max, floor and ceiling. Choose a hash map for pure lookup speed and a tree map when you need sorted iteration or nearest-key queries. Python has no built-in sorted map (sortedcontainers is a popular third-party option).",
+   "topic": "Sets and maps",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a balance factor and how do AVL rotations restore balance?",
+   "a": "In an AVL tree the balance factor of a node is height(left) - height(right) and must be -1, 0 or 1. After an insert or delete, if a node becomes +-2, rotate: a single right rotation fixes a left-left case, a single left rotation fixes right-right, and left-right or right-left cases need a double rotation. Each rotation is O(1) and insertion needs at most one rebalancing step (one single or double rotation). Height stays below about 1.44 log2 n, so operations are O(log n).",
+   "topic": "Trees",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose a d-ary heap or Fibonacci heap over a binary heap?",
+   "a": "A d-ary heap has shallower height (log_d n), so sift-up is cheaper while sift-down compares more children, which helps when decrease-key is frequent, as in dense-graph Dijkstra, and it is more cache-friendly. A Fibonacci heap offers amortised O(1) insert and decrease-key with O(log n) extract-min, giving Dijkstra in O(E + V log V). Large constants and complexity mean binary or 4-ary heaps usually win in practice.",
+   "topic": "Heaps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What properties should a good hash function have?",
+   "a": "It must be deterministic and consistent with equality (equal keys give equal hashes), fast to compute, and spread keys uniformly across buckets to minimise collisions. Small input changes should change the output widely (avalanche). For hash tables, cryptographic strength is unnecessary, but for untrusted input a keyed or randomised hash (e.g. SipHash) is used to resist attacks.",
+   "topic": "Hash tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "What extra concerns arise when making a production cache beyond the LRU data structure?",
+   "a": "Thread safety needs a lock or sharding (lock striping) since get mutates recency order; approximations like CLOCK or sampled LRU reduce contention. You may also need TTL expiry, size-based (not count-based) eviction, protection against cache stampedes, and scan resistance (LRU is polluted by one-time scans, so policies like 2Q, ARC or TinyLFU are used). Metrics such as hit ratio guide tuning. Production libraries (Caffeine, Redis) already implement these.",
+   "topic": "Caches",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a stack and how can it be implemented in Python?",
+   "a": "A stack is a LIFO structure with push, pop and peek (top), all O(1). In Python a list works: s.append(x) pushes and s.pop() pops from the end, both amortised O(1). Use collections.deque if you want guaranteed O(1) ends. Always check for empty before pop or peek to avoid IndexError.",
+   "topic": "Stacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the time complexities of common Python list, dict, set and deque operations?",
+   "a": "list: index O(1), append amortised O(1), insert or pop at front O(n), x in list O(n), sort O(n log n). dict and set: lookup, insert and delete average O(1), worst O(n). deque: append, appendleft, pop and popleft O(1), indexing the middle O(n). The Python wiki 'TimeComplexity' page lists these, but check current documentation for version-specific details.",
+   "topic": "Language notes",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare separate chaining and open addressing.",
+   "a": "Chaining stores colliding keys in a per-bucket list or tree, so the table can exceed load factor 1 and deletion is easy. Open addressing stores everything in the array itself and probes for another slot (linear, quadratic or double hashing), giving better cache behaviour and less memory per entry but needing load factor below 1 and careful deletion. Chaining degrades gracefully, while open addressing degrades sharply when the table is nearly full.",
+   "topic": "Hash tables",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are linked lists often slower than arrays in practice even when Big-O says they are comparable?",
+   "a": "Linked nodes are scattered across the heap, so each pointer dereference can be a cache miss, whereas array elements are contiguous and prefetchable. Each node also carries pointer overhead (8 to 16 bytes on 64-bit systems) and an allocation cost. Hence traversing a linked list can be many times slower than scanning an array of the same size. The O(1) insertion advantage only helps if you already hold a pointer to the position.",
+   "topic": "Linked lists",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between row-major and column-major layout for 2D arrays, and why does it matter?",
+   "a": "Row-major (C, C++, Python lists of rows, NumPy default) stores each row contiguously, while column-major (Fortran, MATLAB, optionally NumPy order='F') stores each column contiguously. Iterating along the contiguous dimension uses whole cache lines and is much faster than striding across it, even though both are O(n*m). Looping rows-outer, columns-inner is therefore the fast order in row-major languages. Address of a[i][j] is base + (i*cols + j)*size in row-major.",
+   "topic": "Arrays",
+   "level": "Mid"
+  },
+  {
+   "q": "What is amortised analysis and how does it differ from average-case analysis?",
+   "a": "Amortised analysis averages the cost over a worst-case sequence of operations, guaranteeing total cost for any sequence with no probability assumptions, such as dynamic array append being O(1) amortised although an occasional append costs O(n). Average-case analysis assumes a distribution of inputs (e.g. random keys for a hash table). Methods for proving amortised bounds are aggregate, accounting (credits) and potential methods.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is false sharing and why is it relevant to data structure design?",
+   "a": "False sharing happens when threads write to different variables that sit in the same cache line, forcing the line to bounce between cores' caches even though no data is shared logically. It can slow down per-thread counters or queue head/tail indices dramatically. The fix is padding or aligning hot fields to separate cache lines (64 bytes), as in the disruptor ring buffer and Java's @Contended annotation. This is a performance, not a correctness, problem.",
+   "topic": "Memory and caches",
+   "level": "Mid"
+  },
+  {
+   "q": "Which Java collection should you use as a stack or queue, and why not Stack or LinkedList?",
+   "a": "Use ArrayDeque for both: push/pop/peek for a stack and offer/poll for a queue, all amortised O(1), with better locality than LinkedList and no per-node allocation. The legacy Stack class extends Vector and synchronises every method, which adds overhead and exposes unwanted list operations. ArrayDeque does not allow null elements. For priority ordering use PriorityQueue, and for concurrency use the java.util.concurrent queues.",
+   "topic": "Language notes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What determines a Bloom filter's false positive rate and how do you size it?",
+   "a": "After inserting n items into m bits with k hashes, the false positive rate is approximately (1 - e^(-kn/m))^k. The optimal k is (m/n) ln 2, which gives about 9.6 bits per item for a 1% rate and about 14.4 bits for 0.1%. Increase m to lower the error. Counting Bloom filters replace bits with counters to support deletion, and cuckoo filters are an alternative.",
+   "topic": "Bloom filters",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a queue, a deque and a priority queue?",
+   "a": "A queue is FIFO: first in, first out. A deque allows insertion and removal at both ends. A priority queue removes the element with the highest priority (smallest or largest key) regardless of arrival order, usually via a binary heap with O(log n) insert and extract. Each has a different access pattern, so choose by the removal order you need.",
+   "topic": "Queues",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does a singly linked list with a tail pointer still have O(n) deletion of the last node?",
+   "a": "Removing the tail requires updating the previous node's next pointer, but a singly linked node cannot reach its predecessor. You must traverse from the head to find the second-to-last node, which is O(n). Appending at the tail is O(1) with the tail pointer. A doubly linked list fixes this because tail.prev gives O(1) removal.",
+   "topic": "Linked lists",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design an LRU cache with O(1) get and put?",
+   "a": "Combine a hash map from key to node with a doubly linked list ordered by recency. get moves the accessed node to the front, and put inserts or updates at the front, evicting the tail node (least recently used) when capacity is exceeded. The map gives O(1) lookup and the doubly linked list gives O(1) removal and move. Space is O(capacity).",
+   "topic": "Caches",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between time complexity and space complexity, and does recursion count toward space?",
+   "a": "Time complexity measures how the number of operations grows with input size, and space complexity measures extra memory used, usually excluding the input (auxiliary space). Recursion uses call-stack space proportional to its depth, so a recursive DFS on a path-shaped tree uses O(n) space even if it allocates nothing else. An in-place algorithm uses O(1) auxiliary space. Always state both.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Morris traversal achieve O(1) extra space for inorder traversal?",
+   "a": "It temporarily threads the tree: for each node with a left child, find its inorder predecessor (rightmost node of the left subtree) and set that predecessor's right pointer to the current node, then move left. When you later reach a node whose predecessor already points back to it, you remove the thread, visit the node and move right. Each edge is traversed at most a constant number of times, so time is O(n) and space O(1). The tree is modified during traversal, which is unsafe for concurrent readers.",
+   "topic": "Trees",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the amortised complexity of union-find with path compression and union by rank?",
+   "a": "Any sequence of m operations on n elements costs O(m * alpha(n)), where alpha is the inverse Ackermann function, which is at most 4 for any practical n. Either optimisation alone gives O(log n) amortised, and both together give the near-constant bound proved by Tarjan. Space is O(n).",
+   "topic": "Disjoint set union",
+   "level": "Advanced"
+  },
+  {
+   "q": "You need fast lookups by key plus the ability to list items in sorted order. What are your options?",
+   "a": "Use a balanced tree map (Java TreeMap, C++ std::map) for O(log n) lookup and sorted iteration. In Python, a dict plus sorting on demand costs O(n log n) per listing, which is fine if listings are rare; sortedcontainers' SortedDict is a common alternative. A skip list works too. Another option is a hash map for lookups plus a heap or sorted list maintained for ordering, accepting extra synchronisation complexity.",
+   "topic": "Choosing structures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do insert and extract-min work in a binary min-heap and what do they cost?",
+   "a": "Insert appends the element at the end and sifts it up while it is smaller than its parent. Extract-min takes the root, moves the last element to the root, and sifts it down, swapping with the smaller child. Both take O(log n) because the height is floor(log2 n). Peek at the minimum is O(1).",
+   "topic": "Heaps",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare naive substring search, KMP and Rabin-Karp in terms of complexity.",
+   "a": "Naive search tries every alignment and is O(n*m) worst case. KMP precomputes a failure (prefix) table in O(m) and searches in O(n+m) worst case without backing up in the text. Rabin-Karp compares rolling hashes, giving O(n+m) expected but O(n*m) worst case with many hash collisions, and it extends well to multi-pattern search. In practice built-ins (e.g. Python's str.find) use tuned hybrids.",
+   "topic": "Strings",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare AVL trees and red-black trees.",
+   "a": "AVL trees are more strictly balanced (height at most about 1.44 log2 n), giving slightly faster lookups, but may need more rotations on updates (O(log n) rotations on delete). Red-black trees allow height up to 2 log2(n+1) and need at most 2 rotations per insert and 3 per delete, so they suit write-heavy use and underlie Java TreeMap and C++ std::map in common implementations. Both guarantee O(log n) operations. Red-black rules: root black, red nodes have black children, and every root-to-null path has the same count of black nodes.",
+   "topic": "Trees",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a binary tree be represented in memory?",
+   "a": "Either with linked nodes (value, left, right) or in an array. In the array form for a complete tree the children of index i are 2i+1 and 2i+2 (0-based), which needs no pointers and is cache-friendly but wastes space for sparse trees. Linked nodes handle arbitrary shapes at the cost of pointer overhead. Heaps use the array form and general BSTs use nodes.",
+   "topic": "Trees",
+   "level": "Beginner"
+  },
+  {
+   "q": "How much does comparing two strings cost, and what does that imply for string keys in a hash table?",
+   "a": "Comparing two strings is O(min(n,m)) because it stops at the first mismatch, and equal strings need a full scan. Hashing a string is O(length) as well, though many languages cache the hash of immutable strings (Java does). So lookups with long keys are O(L) rather than strictly O(1). Keep keys short or use precomputed ids when keys are large.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a static array and a dynamic array?",
+   "a": "A static array has a size fixed at creation, while a dynamic array (Python list, Java ArrayList, C++ std::vector) tracks size and capacity and reallocates when full. Both give O(1) indexing. The dynamic array adds amortised O(1) append at the cost of occasional O(n) copies and spare memory. Resizing also invalidates references or iterators in some languages (e.g. C++ vector).",
+   "topic": "Arrays",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a single-producer single-consumer lock-free ring buffer work?",
+   "a": "Use a fixed array with a head index written only by the consumer and a tail index written only by the producer. Because each index has a single writer, no locks or compare-and-swap are needed, only correct memory ordering (release on publishing the index, acquire on reading it). The queue is empty when head equals tail and full when (tail+1) % N equals head. Capacity is often a power of two so masking replaces modulo, and indices are padded to separate cache lines to avoid false sharing.",
+   "topic": "Queues",
+   "level": "Advanced"
+  },
+  {
+   "q": "What data structures drive BFS and DFS and what is their complexity?",
+   "a": "BFS uses a queue and visits vertices in order of distance, finding shortest paths in unweighted graphs. DFS uses a stack (or recursion) and goes deep first, useful for cycle detection, topological ordering and connected components. Both take O(V+E) time with an adjacency list and O(V) space for the visited set. With an adjacency matrix they take O(V^2).",
+   "topic": "Graphs",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can indexing a string be O(1) in one language and O(n) in another?",
+   "a": "Indexing is O(1) only when every character has a fixed width. Python str stores code points with a fixed width per string, so s[i] is O(1). Languages that store UTF-8 bytes (Rust String, Go string) index by byte offset in O(1) but finding the i-th character or code point requires scanning, which is O(n). UTF-16 languages (Java, JavaScript) index code units in O(1), but characters outside the Basic Multilingual Plane occupy two units.",
+   "topic": "Strings",
+   "level": "Mid"
+  },
+  {
+   "q": "How can an LFU cache achieve O(1) operations?",
+   "a": "Keep a map key->node (storing value and frequency), a map frequency->doubly linked list of keys in recency order, and a minFreq variable. On access, move the key from list[f] to list[f+1] and, if list[minFreq] became empty, increase minFreq. On eviction remove the least recently used key from list[minFreq], which breaks frequency ties by recency. All operations are O(1) with O(capacity) space.",
+   "topic": "Caches",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare C++ std::map, std::unordered_map and std::set.",
+   "a": "std::map is an ordered associative container, usually a red-black tree, with O(log n) operations and sorted iteration. std::unordered_map is a hash table with average O(1) and worst case O(n), with no ordering. std::set is like map but stores only keys (also ordered, O(log n)); std::unordered_set is its hash version. Iterator invalidation and exact guarantees differ, so check current documentation.",
+   "topic": "Sets and maps",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare singly and doubly linked lists.",
+   "a": "A singly linked node holds a value and a next pointer, while a doubly linked node adds a prev pointer. Doubly linked lists allow O(1) removal of a node given only that node and backward traversal, at the cost of extra memory per node and more pointer updates. Singly linked lists are lighter and enough for stacks and simple queues. Both have O(n) search and no random access.",
+   "topic": "Linked lists",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do Bellman-Ford and Floyd-Warshall differ from Dijkstra in what they need and handle?",
+   "a": "Bellman-Ford relaxes all edges V-1 times (O(VE)), handles negative weights and detects negative cycles reachable from the source. Floyd-Warshall computes all-pairs shortest paths with a V x V distance matrix in O(V^3) time and O(V^2) space, handles negative edges (not negative cycles) and is simple. Dijkstra is faster for non-negative weights with a single source. Choose by weight signs and single-source versus all-pairs needs.",
+   "topic": "Graphs",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a rope and when is it a better string representation?",
+   "a": "A rope is a balanced binary tree whose leaves hold short string chunks and whose internal nodes store the length of the left subtree (a weight). Concatenation is O(1) or O(log n) by creating a new root, and split, insert and delete are O(log n), versus O(n) copying for flat strings. Indexing becomes O(log n). Text editors use ropes (or gap buffers or piece tables) for large documents with frequent edits.",
+   "topic": "Strings",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is building a string with repeated concatenation in a loop slow, and what is the fix?",
+   "a": "With immutable strings each concatenation creates a new string and copies both operands, so n concatenations cost O(n^2) character copies in the general case. Collect the pieces in a list and call ''.join(parts) in Python, or use StringBuilder in Java, which is O(n) overall. CPython sometimes optimises s += t in place, but that is an implementation detail you should not rely on.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do B-trees compare with LSM-trees for storage engines?",
+   "a": "B-trees update pages in place, giving predictable reads (O(log_t n) page reads) but random writes and write amplification from page splits. LSM-trees buffer writes in memory (memtable) and flush sorted runs that are merged by compaction, giving high sequential write throughput but more complex reads (checking several runs, helped by Bloom filters) and background compaction cost. B-trees suit read-heavy or transactional workloads, and LSM-trees suit write-heavy ones.",
+   "topic": "B-trees",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you perform an iterative inorder traversal using a stack?",
+   "a": "Push nodes while walking left, then pop, visit, and go right. Code: st=[]; cur=root; while cur or st: while cur: st.append(cur); cur=cur.left; cur=st.pop(); visit(cur); cur=cur.right. Time is O(n) and space is O(h). Inorder on a BST visits keys in sorted order, so this also yields an iterator over a BST.",
+   "topic": "Trees",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a queue using two stacks, and what is the amortised cost?",
+   "a": "Keep an input stack and an output stack: enqueue pushes onto input; dequeue pops from output, and if output is empty it first moves all elements from input to output, reversing their order. Each element is moved at most once, so any sequence of n operations costs O(n) total and dequeue is amortised O(1) (worst case O(n) for a single call). Code: if not out: while inp: out.append(inp.pop()); return out.pop().",
+   "topic": "Stacks",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Python's dict preserve insertion order and what is the memory benefit?",
+   "a": "Since CPython 3.6 (guaranteed by the language from 3.7) dict uses a compact design: a sparse index table of small integers points into a dense array of entries (hash, key, value) stored in insertion order. Iteration walks the dense array, and the index table can use 1, 2 or 4 byte entries, cutting memory versus the older layout. Deleted entries leave gaps that are reclaimed on resize. Lookup stays average O(1).",
+   "topic": "Hash tables",
+   "level": "Mid"
+  }
+ ]
+}

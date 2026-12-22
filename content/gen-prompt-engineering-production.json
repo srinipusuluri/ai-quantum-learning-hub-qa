@@ -1,0 +1,606 @@
+{
+ "title": "Prompt Engineering for Developers & Production — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "How do you evaluate the safety of an LLM feature continuously?",
+   "a": "Maintain red-team and policy test sets, run them on each release, and monitor production for flagged outputs and user reports. Review incidents and add cases. Use independent classifiers plus human sampling.",
+   "topic": "Guardrails",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you ensure a structured output contract between the prompt and downstream code?",
+   "a": "Define a typed schema shared by both, validate on every response, version the schema, and test compatibility on changes. Reject or repair invalid output rather than passing it along. Track validation failures as a metric.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use feature flags with prompts?",
+   "a": "Gate prompt versions by flag so you can enable per tenant, user group or percentage and disable instantly. Log flag state on every trace. Clean up flags after rollout.",
+   "topic": "Rollout",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can user feedback be used to improve prompts?",
+   "a": "Collect thumbs and free-text comments with the trace ID, review negatives by category, and convert confirmed failures into test cases. Be careful of selection bias since few users give feedback. Close the loop with a release note.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a fallback when the primary model is unavailable?",
+   "a": "Fail over to an alternate model or provider with a tested prompt variant, or to a cached or rule-based answer. Prompts may need per-model tuning, so test the fallback regularly. Track quality when on fallback.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep an audit trail for regulated use cases?",
+   "a": "Record prompt version, model version, inputs, outputs, approvals and who changed what, with tamper-evident storage and retention aligned to policy. Be able to reproduce a past decision. Protect the logs themselves.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a canary deployment for a prompt?",
+   "a": "Release the new prompt to a small share of traffic, watch metrics and guardrails, and expand if healthy or roll back. It limits blast radius. Define success and abort criteria before starting.",
+   "topic": "Rollout",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you balance flexibility and control in a prompt-management platform?",
+   "a": "Offer easy editing and experimentation in dev, strict review and eval gates for production, and roles per environment. Automate checks to avoid slowing people down. Measure change lead time and incident rate.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "An important prompt was edited directly in production and quality dropped. How do you prevent this?",
+   "a": "Remove direct edit rights, require review plus automated evaluation before promotion, and keep an audit trail. Make rollback easy. Hold a blameless review to fix the process.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What retry strategy is appropriate for LLM API calls?",
+   "a": "Retry transient errors such as rate limits and server errors with exponential backoff and jitter, and do not blindly retry client errors. Make operations idempotent and cap attempts. Consider a fallback model or degraded response.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you reduce the risk of an LLM judge being gamed by the prompt under test?",
+   "a": "Keep the judge prompt and rubric separate from the optimiser's view, use held-out data, add deterministic checks and spot-check with humans. Rotate judge variants. Watch for score gains that do not match human review.",
+   "topic": "Regression testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement PII redaction in an LLM pipeline?",
+   "a": "Detect entities with rules and an NER model, replace with stable placeholders such as <PERSON_1>, send the redacted text, then map placeholders back in the response. Test recall since misses are the risk. Apply the same redaction to logs and eval datasets.",
+   "topic": "PII",
+   "level": "Mid"
+  },
+  {
+   "q": "Which production failures are caused by max_tokens truncation and how do you avoid them?",
+   "a": "Truncated JSON, cut-off sentences and missing closing tags break parsers. Check the stop reason, set max_tokens with headroom, shorten the requested output and handle truncation with a retry or continuation. Alert on truncation rates.",
+   "topic": "Failure triage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce latency in a user-facing LLM feature?",
+   "a": "Stream the response, shorten input and output, use a smaller or faster model for simple steps, parallelise independent calls and cache repeated results. Avoid unnecessary reasoning. Track time to first token separately from total time.",
+   "topic": "Latency",
+   "level": "Mid"
+  },
+  {
+   "q": "When is semantic caching a good idea and what are its risks?",
+   "a": "It fits repeated, similar questions with stable answers such as FAQ. Risks are serving a wrong or stale answer for a subtly different question and leaking data across users. Use a high similarity threshold, scope caches per tenant, and set expiry.",
+   "topic": "Latency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What validation should apply to model output before it is used by downstream systems?",
+   "a": "Schema validation, enum and range checks, business rules, and sanitising before rendering or executing. Never pass raw model text to a shell, SQL or HTML. Treat output as untrusted input.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you trace a multi-step LLM workflow?",
+   "a": "Create a trace per request with spans for each model call, retrieval and tool call, linked by a parent ID, using a standard like OpenTelemetry where possible. Record inputs, outputs and timing per span. This lets you see which step caused a bad result or slowness.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a regression test for prompts?",
+   "a": "A fixed set of inputs with expected outputs or graders that runs on every prompt, model or parameter change to detect quality drops. Include past incidents as permanent cases. Treat failures like failing unit tests.",
+   "topic": "Regression testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage secrets and API keys in prompt tooling?",
+   "a": "Keep keys in a secret manager, never in prompts or git, and scope them by environment and service. Rotate regularly. Make sure logs and prompt registries cannot expose them.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build a regression suite from production?",
+   "a": "Sample real traffic, label failures and edge cases, redact personal data, and add each fixed incident as a test. Stratify by intent, language and difficulty. Keep a separate untouched holdout set.",
+   "topic": "Regression testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle long-running or multi-step agent workflows in production?",
+   "a": "Persist state between steps, set step and budget limits, add timeouts and idempotent tools, and trace each step. Provide human escalation. Resume safely after failure.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you triage LLM failures into categories?",
+   "a": "Common buckets: bad or missing retrieval context, ambiguous instructions, format or schema errors, model capability limits, tool failures, and safety or policy issues. Label a sample weekly and rank by frequency and impact. The category determines the fix, such as retrieval tuning versus prompt edit.",
+   "topic": "Failure triage",
+   "level": "Mid"
+  },
+  {
+   "q": "How should multilingual support be approached for a prompt?",
+   "a": "Decide the response language policy, test each target language separately since quality varies, and keep prompts maintainable by using English instructions with explicit output-language directives or localised variants where tests show gains. Include native-speaker review. Watch token cost for non-English text.",
+   "topic": "Multilingual",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle model deprecations and provider updates?",
+   "a": "Subscribe to provider change notices, pin versions, schedule migration tests with the regression suite, and canary the new model before switching. Keep fallbacks. Check current documentation for deprecation timelines.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What should an LLM-feature dashboard show?",
+   "a": "Request volume, success and fallback rates, latency percentiles, token and cost trends, format failures, feedback and eval canary scores, all by prompt and model version. Link to traces. Keep it actionable.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "A template variable is missing at runtime and the prompt ships with a literal '{{order_id}}'. How do you prevent this?",
+   "a": "Use a strict templating engine that raises on undefined variables, and validate the variable set in unit tests and at render time. Add a CI check that renders each template with fixtures. Fail the request rather than send a malformed prompt.",
+   "topic": "Templates",
+   "level": "Mid"
+  },
+  {
+   "q": "What should an LLM feature's risk review cover before launch?",
+   "a": "Intended use and misuse, data sources and privacy, harms from wrong answers, bias, security including injection, human oversight, monitoring and rollback plans. Document test evidence. Follow applicable regulation and check current guidance with legal teams.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What would you do in your first week owning an under-tested LLM feature in production?",
+   "a": "Add tracing and logging, collect a sample of real traffic, build a first test set with the team, baseline quality and cost, and pin versions. Then triage top failures and set a release process with rollback. Document ownership.",
+   "topic": "Failure triage",
+   "level": "Advanced"
+  },
+  {
+   "q": "A format-parse error rate jumps from 0.5 percent to 6 percent overnight. What do you check?",
+   "a": "Check recent changes first: prompt version, model alias or provider update, input distribution shift and max_tokens truncation. Compare failing traces against earlier ones and look for new input types. Mitigate with a retry, repair step or rollback while diagnosing.",
+   "topic": "Failure triage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a good post-incident review for an LLM failure produce?",
+   "a": "A root cause classification, timeline from traces, mitigations, and new regression and guardrail tests. Assign owners and dates. Share learnings across teams.",
+   "topic": "Failure triage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you A/B test a prompt in production?",
+   "a": "Randomly split traffic by user or session, ensure identical models and settings, and compare pre-defined metrics such as task success, thumbs-up rate, cost and latency. Run to a sample size planned in advance and check guardrail metrics. Keep assignment sticky for consistency.",
+   "topic": "A/B testing",
+   "level": "Mid"
+  },
+  {
+   "q": "A support team wants to change the bot's tone quickly. How would your process handle it?",
+   "a": "The expert edits a draft in the registry, automated evals check tone rubric and regression, a reviewer approves and a canary rollout follows. Changes are logged and reversible. Quick does not mean unreviewed.",
+   "topic": "Collaboration",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you handle a guardrail block in the user experience?",
+   "a": "Return a clear, helpful message with an alternative or escalation path rather than a silent failure. Log the event with the rule that triggered. Review blocks regularly to tune false positives.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a CI/CD pipeline for prompts typically include?",
+   "a": "Lint and render tests, schema validation, regression evaluation on a fixed set, safety and injection tests, cost and latency checks, review approval, then staged rollout. Results are attached to the pull request. Production promotion should be a separate, gated step.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "What goes into a model upgrade checklist?",
+   "a": "Run the full regression suite and safety tests, compare cost and latency, review prompt behaviour differences, canary a traffic slice and monitor, then migrate with a rollback plan. Update docs and pinned versions. Re-tune prompts only with evidence.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "Domain experts disagree on what a good answer looks like. How do you move forward?",
+   "a": "Write down explicit rubric criteria, label a shared sample and measure inter-rater agreement. Resolve differences with examples and decide a policy owner. Use that rubric to train and validate any LLM judge.",
+   "topic": "Collaboration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you let non-engineers edit prompts safely?",
+   "a": "Use a registry with role-based access, draft and review states, automated evals on save and staged promotion. Lock variable placeholders and structural sections. Keep an audit log.",
+   "topic": "Collaboration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a runbook for LLM incidents?",
+   "a": "Include detection signals, severity levels, immediate mitigations such as rollback, flags and fallback, contacts, and how to collect traces. Add steps for customer communication and post-incident test creation. Practice with drills.",
+   "topic": "Failure triage",
+   "level": "Mid"
+  },
+  {
+   "q": "A new market launches with Arabic and right-to-left text. What prompt-related concerns arise?",
+   "a": "Verify model quality in Arabic, handle RTL in output rendering and templates, mind token costs, and localise tone, date and number formats. Use native reviewers and a dedicated test set. Check that structured fields stay consistent.",
+   "topic": "Multilingual",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle rate limits at scale?",
+   "a": "Use a queue with concurrency control, token-aware throttling, backoff on 429, and priority lanes for interactive traffic. Monitor headers for remaining quota. Batch non-urgent work.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect against data exfiltration through model outputs?",
+   "a": "Strip or block untrusted URLs and markdown images from output, use allowlists for links, and limit tools that can send data out. Separate untrusted content from sensitive context. Monitor for unusual outputs.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you version a prompt?",
+   "a": "Give each change an immutable version ID, record the diff, author, reason and evaluation results, and bind the version to the model and parameters it was tested with. Treat prompt plus model plus settings as one release unit. Keep old versions available for rollback.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle personal data in prompts?",
+   "a": "Minimise what you send, redact or tokenise identifiers before the call and restore after if needed. Check provider data retention and training terms, and apply logging redaction. Follow your legal and privacy teams' guidance.",
+   "topic": "PII",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why involve legal and security teams early on prompt-heavy products?",
+   "a": "They identify data, IP, regulatory and security constraints that shape architecture, logging and vendor choices. Early involvement avoids rework. Provide them with clear data-flow diagrams.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the benefit of structured tracing IDs across prompts, retrieval and tools?",
+   "a": "They link all events for one user request, enabling debugging, cost attribution and replay. Propagate IDs through services and logs. Use consistent formats.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an LLM gateway and why use one?",
+   "a": "A proxy layer between apps and providers that centralises authentication, rate limits, logging, routing, caching, redaction and cost controls. It makes provider switching and policy enforcement easier. It adds a component to operate and a potential point of failure.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design input and output guardrails without crushing latency?",
+   "a": "Run cheap deterministic checks first, such as length, regex and schema, then lightweight classifiers, and use heavy LLM-based checks only on risky paths. Run checks in parallel with generation where safe. Measure added latency and false positives.",
+   "topic": "Guardrails",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you control the cost of running evals in CI?",
+   "a": "Run a small smoke set on every PR and the full suite nightly or on release branches. Cache deterministic results, use cheaper judge models where validated, and run in parallel. Track eval spend as its own budget line.",
+   "topic": "CI/CD",
+   "level": "Mid"
+  },
+  {
+   "q": "Why track token usage per prompt version?",
+   "a": "Prompt edits can quietly raise input size or output verbosity and increase cost. Per-version metrics show the effect and support budget decisions. Include them in the release review.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can a prompt win offline evals but lose the A/B test?",
+   "a": "The offline set may not match real traffic, judges may not reflect user preference, or the change may hurt latency or edge cases. Online behaviour adds feedback loops and novelty effects. Treat offline as a filter and online as the final decision.",
+   "topic": "A/B testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is prompt governance?",
+   "a": "Policies and processes for who can change prompts, how they are reviewed, tested, approved and audited, and how risk is managed. It covers ownership, change logs, data handling and incident response. Scale it to the risk of the feature.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of temperature and other parameters in production reproducibility?",
+   "a": "Record them per version since they change behaviour. Use low temperature for extraction and consistent outputs, and still design for non-determinism. Some models restrict parameters, so check current documentation.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent a customer-facing bot from making commitments it should not, such as refunds or legal promises?",
+   "a": "Do not let the model decide alone: restrict tools, cap amounts, require policy checks in code, and add human approval for higher-risk actions. Prompt it to defer to humans on such topics. Test with adversarial scenarios.",
+   "topic": "Guardrails",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does prompt caching change your prompt layout?",
+   "a": "Put stable content such as instructions, tools and examples at the start and variable content at the end so the cached prefix is reused. Avoid timestamps or random IDs early in the prompt. Check current documentation for caching rules and pricing.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics would you track for an LLM feature in production?",
+   "a": "Task success or acceptance rate, user feedback, format validity, refusal and fallback rates, latency percentiles, token usage and cost per request, and safety incidents. Break down by prompt version, model and segment. Alert on changes.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between development, staging and production prompt environments?",
+   "a": "Dev is for experiments, staging is for full evaluations with realistic data and the production-like model setup, and production serves users. Promote the same version through each. Keep data access appropriate for each environment.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test an application for prompt injection before release?",
+   "a": "Maintain a suite of injection and jailbreak cases, including indirect ones inside documents and tool outputs, and run it in CI. Include red-team exercises. Verify that tool-permission limits hold even when the model is fooled.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you ensure prompt experiments are reproducible?",
+   "a": "Record prompt version, model version, parameters, dataset version and seeds where supported, and store outputs. Re-run to check variance. Use experiment tracking tools.",
+   "topic": "Regression testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do developers and domain experts collaborate on prompts effectively?",
+   "a": "Give experts an editing interface or review workflow with side-by-side outputs on the test set, while engineers own templates, tests and deployment. Experts supply criteria, examples and labels. Gate all changes with evaluation.",
+   "topic": "Collaboration",
+   "level": "Mid"
+  },
+  {
+   "q": "Why store prompts as templates with variables rather than building strings inline?",
+   "a": "Templates separate stable instructions from runtime data, so you can review, version and test the prompt without touching application logic. Variables such as {{customer_name}} make injection points explicit and easier to sanitise. It also lets non-engineers edit wording safely.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are guardrails in an LLM application?",
+   "a": "Controls around the model that enforce safety and quality: input filters, output validation, policy classifiers, scope checks and action limits. They run in code outside the prompt. A prompt instruction alone is not a guardrail.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the value of a prompt linter?",
+   "a": "It checks for undefined variables, missing sections, length limits, banned phrases and secrets before merge. It catches mechanical issues cheaply. It does not replace evaluation.",
+   "topic": "CI/CD",
+   "level": "Beginner"
+  },
+  {
+   "q": "The assistant answers in English when the user writes in Portuguese. How do you fix it?",
+   "a": "State 'respond in the language of the user's last message' or pass a detected locale variable, and add examples. Add a language-match check to tests. Handle code-switching cases explicitly.",
+   "topic": "Multilingual",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can model routing lower both cost and latency?",
+   "a": "Send simple or high-volume requests to a small model and escalate hard ones to a stronger model based on a classifier or confidence signal. Evaluate the router's misroutes since errors on hard cases hurt quality. Track blended cost and quality.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you attribute LLM spend to features and customers?",
+   "a": "Tag each call with feature, tenant and prompt version, then aggregate token usage and price in analytics. Set budgets and alerts per tenant. This reveals which prompts or customers drive cost.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a golden dataset and how is it maintained?",
+   "a": "A curated, labelled set representing key scenarios used for evaluation. Review it regularly, add new failure modes and retire stale cases. Version it like code.",
+   "topic": "Regression testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate multilingual quality?",
+   "a": "Build per-language test sets with native-speaker labels, and use judges validated on that language. Compare metrics per language, not just the average. Be careful of translated test sets that miss local phrasing.",
+   "topic": "Multilingual",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you ensure the production prompt matches what was tested?",
+   "a": "Deploy by immutable version ID and render the template in the same way across environments. Log the version on each trace and run a post-deploy smoke test. Block out-of-band edits.",
+   "topic": "CI/CD",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you structure prompts in a codebase?",
+   "a": "Keep each prompt in its own file or registry entry with an ID, version, owner, variables schema, model settings and tests. Load by ID at runtime rather than embedding in code. Group by feature and keep shared fragments, such as safety policy, in reusable partials.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is the batch API appropriate?",
+   "a": "For non-interactive jobs such as nightly classification or backfills, where results can arrive later at lower cost. Not for real-time user flows. Check current documentation for turnaround and discounts.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common causes of cost surprises in LLM apps?",
+   "a": "Unbounded conversation history, large retrieved context, agent loops, retries, verbose outputs and reasoning models used everywhere. Instrument per-call usage and set limits. Review the biggest spenders regularly.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a prompt registry?",
+   "a": "It is a central store of versioned prompts with metadata, environments and access control, loaded by the application at runtime or build time. It enables rollback, audit and non-code edits. Build it on a database or git, or use a managed tool; check current documentation for vendors.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must a prompt version be tied to a model version?",
+   "a": "A prompt tuned for one model can behave differently on another or after a provider update. Pin explicit model versions in production and test any change as a new release. Floating aliases can change behaviour silently.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you roll back a bad prompt release quickly?",
+   "a": "Keep the previous version deployable by pointer, such as an environment alias in the registry or a feature flag, so rollback is a config change not a redeploy. Define alerts and rollback criteria beforehand. Rehearse it.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you estimate token usage and budget before launch?",
+   "a": "Measure average and p95 input and output tokens on representative data, multiply by expected volume and price, and add margin for retries and growth. Use the provider's token counter. Check current documentation for pricing.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What goes wrong with naive string concatenation of user input into a prompt?",
+   "a": "User text can contain instruction-like content, braces or delimiters that break the template or hijack behaviour. Use a templating library that escapes or wraps variables in tagged blocks, and validate length and type. Never trust a variable just because it came from your own database.",
+   "topic": "Templates",
+   "level": "Mid"
+  },
+  {
+   "q": "A user complains about a bad answer from last week. How do you investigate?",
+   "a": "Look up the trace by session or request ID, and get the exact prompt version, retrieved context and tool results. Replay the case against the same and current versions. Classify the cause as retrieval, prompt, model or data, and add it to the regression set.",
+   "topic": "Failure triage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design prompts so they are maintainable by a team?",
+   "a": "Use clear sections, comments, consistent naming, reusable fragments and documented variables. Record why rules exist. Review prompts like code.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is shadow testing for prompts?",
+   "a": "Run the new prompt in parallel on live traffic without showing its output to users, then compare to the current version offline. It reveals real-world differences without user risk. It doubles cost for the shadowed share.",
+   "topic": "Rollout",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can prompts be unit tested?",
+   "a": "Test rendering with fixtures, variable validation, token size limits and fixed-input outputs with graders. Mock model calls for logic tests and use real calls for eval tests. Run them in CI.",
+   "topic": "Regression testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Should prompts live in git or in a prompt-management database?",
+   "a": "Git gives review, diffs, CI and atomic releases with code, but ties prompt changes to deploys. A registry allows faster edits by domain experts and hot-swapping, at the cost of weaker coupling to tests and code. Many teams use git as source of truth and sync to a registry, or require evaluation gates on registry edits.",
+   "topic": "Versioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "What alerting would you set for an LLM service?",
+   "a": "Alert on error and timeout rates, latency percentiles, format failures, cost spikes, refusal changes and safety events, plus eval canary failures. Use thresholds with sensible windows to avoid noise. Document runbooks.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "LLM outputs are non-deterministic, so how can tests be stable in CI?",
+   "a": "Use graders that tolerate variation: schema checks, regex, key-fact assertions and rubric judges, with thresholds on pass rate rather than exact match. Lower temperature, run multiple samples and fail on statistically significant drops. Cache or mock model calls for pure logic tests.",
+   "topic": "Regression testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you log for each LLM call?",
+   "a": "Prompt version ID, rendered input (with redaction), model and parameters, output, token counts, latency, tool calls, errors, and trace and user session IDs. Store with retention limits and access control. Avoid logging secrets or unmasked personal data.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the risks of putting production data in eval sets and prompts used by developers?",
+   "a": "Personal or confidential data can leak through logs, shared tools or vendor retention. Anonymise or synthesise data, restrict access and set retention. Document the approved data flow.",
+   "topic": "PII",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an eval-driven development workflow?",
+   "a": "Write or collect evals first, make a prompt change, run evals, and keep changes that improve metrics, much like test-driven development. It prevents guesswork. Continually expand evals from production failures.",
+   "topic": "Regression testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set a pass threshold for a CI prompt gate?",
+   "a": "Establish a baseline score from the current production version with its variance, then require the candidate to be no worse than baseline minus a tolerance on each critical slice. Hard-fail on safety and format cases. Review the tolerance periodically.",
+   "topic": "Regression testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide when a prompt problem should be solved with retrieval, tools or fine-tuning instead?",
+   "a": "If the model lacks knowledge, use retrieval; if it needs actions or exact computation, use tools; if it needs consistent style or format at scale with ample data, consider fine-tuning. Try prompting and evals first. Choose the least complex option that meets the bar.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you communicate prompt changes to stakeholders?",
+   "a": "Publish a changelog with what changed, why and the evaluation evidence, and flag expected behaviour differences to support teams. Provide before-after examples. Keep release notes versioned.",
+   "topic": "Collaboration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What common mistakes do teams make when moving from prototype to production prompts?",
+   "a": "They lack a test set, hard-code prompts, skip logging, ignore edge cases and injection, and pin no model version. They also underestimate cost and latency. Fix by adding evals, observability and guardrails early.",
+   "topic": "Failure triage",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you evaluate a retrieval-augmented feature in production?",
+   "a": "Measure retrieval hit rate and context relevance separately from answer faithfulness and helpfulness. Log retrieved chunks in the trace. A wrong answer with bad retrieval needs a retrieval fix, not a prompt edit.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How should errors from the model be shown to end users?",
+   "a": "Use friendly, specific messages with a retry or alternative path, and avoid exposing internals such as raw errors or prompts. Log technical details for engineers. Offer human support when relevant.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you reduce token cost without hurting quality?",
+   "a": "Trim redundant instructions, cache the stable prefix, retrieve fewer but better chunks, cap output length, and route easy tasks to smaller models. Measure quality against your test set after each change. Check current documentation for pricing and caching rules.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cost per successful task and why use it?",
+   "a": "It is total spend including retries and failures divided by successful outcomes. A cheaper prompt that fails more often can cost more overall. Use it to compare designs fairly.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide if a task needs human-in-the-loop review?",
+   "a": "Weigh impact of an error, reversibility, confidence signals and regulation. Require review for high-stakes or low-confidence cases and sample-audit the rest. Measure reviewer agreement and workload.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up multi-tenant isolation in an LLM app?",
+   "a": "Scope retrieval, memory, caches and logs by tenant and enforce authorisation in code before data enters the prompt. Never rely on the prompt to separate tenants. Test with cross-tenant probes.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should you stop optimising a prompt?",
+   "a": "When gains on the validation set are within noise, the quality bar is met, or cost of further iterations exceeds the benefit. Move to monitoring and targeted fixes. Re-open on model change or new failure patterns.",
+   "topic": "Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect prompt or output drift?",
+   "a": "Track distributions of input types, output length, refusal rate, format failures and judge scores over time and alert on shifts. Run canary tests with fixed inputs. Investigate model updates and data changes.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a good approach to handle unsafe or off-policy user input in production?",
+   "a": "Classify and block or redirect at the input guardrail, respond with a safe message, and log for review. Escalate repeated abuse and rate-limit offenders. Keep policy examples in tests.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep an LLM judge calibrated over time?",
+   "a": "Periodically sample judged outputs for human review, compute agreement, and re-tune the rubric when it drifts. Pin the judge model version. Re-baseline when the judge changes.",
+   "topic": "Regression testing",
+   "level": "Advanced"
+  }
+ ]
+}

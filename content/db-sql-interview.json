@@ -1,0 +1,606 @@
+{
+ "title": "SQL Interview Questions — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "What do COMMIT, ROLLBACK and SAVEPOINT do?",
+   "a": "COMMIT makes the transaction's changes permanent, and ROLLBACK undoes them. SAVEPOINT marks a point inside a transaction so you can `ROLLBACK TO` it without discarding earlier work. Autocommit mode wraps each statement in its own transaction.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Swap the values of a gender column M and F using one UPDATE.",
+   "a": "`UPDATE person SET sex = CASE sex WHEN 'M' THEN 'F' WHEN 'F' THEN 'M' ELSE sex END`. A single statement is atomic and reads old values for every row, so no temporary value is needed. Some engines also accept IF or IIF in place of CASE.",
+   "topic": "Puzzle queries",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain how to write a query returning the median per group portably.",
+   "a": "Where PERCENTILE_CONT exists, use `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY v)` with GROUP BY. Otherwise rank rows with ROW_NUMBER ascending and descending, then average the rows where the two ranks differ by at most 1. Show awareness that function availability differs by engine.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you detect overlapping bookings for the same room?",
+   "a": "Self-join on the room and test interval overlap: `FROM bookings a JOIN bookings b ON a.room = b.room AND a.id < b.id AND a.start_ts < b.end_ts AND b.start_ts < a.end_ts`. The `a.id < b.id` condition avoids pairing a row with itself or reporting pairs twice. PostgreSQL range types with an exclusion constraint can prevent overlaps at write time.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you insert rows from another table and avoid duplicates?",
+   "a": "Use `INSERT INTO t SELECT ... FROM s WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.k = s.k)`, or engine upsert syntax such as ON CONFLICT DO NOTHING (PostgreSQL), INSERT IGNORE (MySQL) or MERGE. A unique constraint should back this up to protect against concurrent inserts.",
+   "topic": "DML",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an execution plan and why do you look at it?",
+   "a": "An execution plan shows how the database will run a query: access methods, join order, join algorithms and estimated costs. Use EXPLAIN (or EXPLAIN ANALYZE for actuals) to locate full scans, bad estimates and expensive sorts. It is the first tool for tuning.",
+   "topic": "Performance basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get the first and last day of the current month?",
+   "a": "Dialect-specific: PostgreSQL `DATE_TRUNC('month', CURRENT_DATE)` for the first day and add one month minus one day for the last; MySQL has `LAST_DAY(CURDATE())`; SQL Server has `EOMONTH(GETDATE())`. Truncating to month is also the basis for monthly grouping.",
+   "topic": "Date functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find employees and the total number of people reporting to them, directly or indirectly?",
+   "a": "Use a recursive CTE producing (manager, descendant) pairs, then `COUNT(*) GROUP BY manager`. Anchor with direct reports and recurse by joining the next level. Make sure the data has no cycles, or add a depth limit.",
+   "topic": "Recursive CTEs",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a function applied to a column and a sargable predicate?",
+   "a": "`WHERE YEAR(order_date) = 2024` wraps the column in a function so an index on order_date cannot be seeked. The sargable form is `WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'`. Keeping the column bare lets the optimiser use the index.",
+   "topic": "Performance basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a primary key and a unique key?",
+   "a": "A primary key uniquely identifies each row, cannot be NULL, and a table has only one. A unique constraint also prevents duplicates but a table can have several, and most engines allow NULLs in them (how many NULLs differs by engine, so check current documentation). Both are normally backed by an index.",
+   "topic": "Constraints and keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you group sales by month and year?",
+   "a": "Extract or truncate the date: `SELECT DATE_TRUNC('month', order_date) m, SUM(amt) FROM orders GROUP BY 1 ORDER BY 1` (PostgreSQL), or `YEAR()` and `MONTH()` in MySQL. Truncating keeps year and month together so January of different years do not merge. Avoid wrapping the column in functions inside WHERE since that hurts index use.",
+   "topic": "Date functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write a query to find the Nth highest salary without using TOP or LIMIT.",
+   "a": "Use DENSE_RANK so ties are handled: `SELECT salary FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) r FROM emp) t WHERE r = N`. Add DISTINCT or LIMIT 1 if several people share that salary. A correlated alternative is `WHERE (SELECT COUNT(DISTINCT salary) FROM emp e2 WHERE e2.salary > e1.salary) = N-1`, which works on any engine but is slower.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between INNER JOIN and INTERSECT?",
+   "a": "INNER JOIN combines columns from matching rows on specified keys. INTERSECT returns distinct rows present in both result sets, comparing all selected columns and treating NULLs as equal. Joins can duplicate rows; INTERSECT removes duplicates.",
+   "topic": "Set operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an index scan versus an index seek?",
+   "a": "A seek navigates the B-tree directly to matching keys, which is efficient for selective predicates. A scan reads all or a large range of index entries, which is acceptable for broad queries. Seeing a scan on a selective filter usually signals a missing or unusable index.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you update rows with different values depending on a condition in one statement?",
+   "a": "Use CASE in the SET clause: `UPDATE emp SET salary = CASE WHEN rating = 'A' THEN salary*1.10 WHEN rating = 'B' THEN salary*1.05 ELSE salary END`. Including ELSE salary matters, or unmatched rows become NULL. This does one pass instead of several UPDATEs.",
+   "topic": "CASE",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the median salary?",
+   "a": "Some engines have `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)`. Otherwise number rows with ROW_NUMBER and COUNT(*) OVER and average the middle one or two rows: `WHERE rn IN (FLOOR((cnt+1)/2.0), CEIL((cnt+1)/2.0))`. Check which percentile functions your engine offers.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between ISNULL, IFNULL, NVL and COALESCE?",
+   "a": "They all replace NULL with a default. COALESCE is ANSI standard, accepts many arguments and returns the first non-NULL. ISNULL (SQL Server), IFNULL (MySQL) and NVL (Oracle) take two arguments and are vendor-specific.",
+   "topic": "NULL handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find customers who ordered in every month of a year?",
+   "a": "Count distinct months per customer and compare: `SELECT cust_id FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01' GROUP BY cust_id HAVING COUNT(DISTINCT EXTRACT(MONTH FROM order_date)) = 12`. This is a relational division type problem. Use half-open date ranges to stay index friendly.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle division by zero in a query?",
+   "a": "Wrap the divisor with NULLIF: `numerator / NULLIF(denominator, 0)`, which returns NULL instead of an error. Optionally wrap in COALESCE to show 0. Some engines have a safe-divide function, so check current documentation.",
+   "topic": "NULL handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does WITH TIES or FETCH FIRST do?",
+   "a": "`FETCH FIRST n ROWS WITH TIES` returns the first n rows plus any further rows tying on the ORDER BY value with the last one. It is standard SQL, supported in some engines such as PostgreSQL 13+ and Oracle, and SQL Server TOP n WITH TIES. Check current documentation for support.",
+   "topic": "Pagination",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you get the second most recent order per customer?",
+   "a": "Rank by date within each customer: `SELECT * FROM (SELECT o.*, ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY order_date DESC) rn FROM orders o) t WHERE rn = 2`. Customers with only one order are excluded naturally. Use a tiebreaker column in ORDER BY for deterministic results.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a foreign key and what does ON DELETE CASCADE do?",
+   "a": "A foreign key is a column that must match a value in the parent table's key, enforcing referential integrity. With ON DELETE CASCADE, deleting a parent row automatically deletes the child rows that reference it. Alternatives are RESTRICT/NO ACTION, SET NULL and SET DEFAULT.",
+   "topic": "Constraints and keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an auto-increment or identity column?",
+   "a": "It is a column whose values are generated automatically by the database, typically for surrogate keys. Syntax differs: AUTO_INCREMENT in MySQL, IDENTITY in SQL Server, GENERATED AS IDENTITY in standard SQL and PostgreSQL. Gaps can occur after rollbacks, so do not assume contiguity.",
+   "topic": "DDL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the CHECK constraint do?",
+   "a": "It enforces a Boolean rule on column values, such as `CHECK (salary > 0)`, rejecting rows that fail. It runs on INSERT and UPDATE. Note that older MySQL versions parsed but ignored CHECK, so verify against the current documentation.",
+   "topic": "Constraints and keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find employees who earn more than the average salary of their department?",
+   "a": "Use a window average or a correlated subquery: `SELECT * FROM (SELECT e.*, AVG(salary) OVER (PARTITION BY dept_id) avg_sal FROM emp e) t WHERE salary > avg_sal`. The window version scans the table once. The correlated version `WHERE salary > (SELECT AVG(salary) FROM emp WHERE dept_id = e.dept_id)` is simpler but may run repeatedly.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the LIMIT with OFFSET clause do and what is its SQL Server equivalent?",
+   "a": "LIMIT n OFFSET m skips m rows and returns the next n. SQL Server uses `OFFSET m ROWS FETCH NEXT n ROWS ONLY` (requires ORDER BY) or TOP for the first n. Without ORDER BY the row order is undefined.",
+   "topic": "Pagination",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get the department with the highest average salary?",
+   "a": "Aggregate then order: `SELECT dept_id, AVG(salary) a FROM emp GROUP BY dept_id ORDER BY a DESC LIMIT 1`. To retain ties, compare with `HAVING AVG(salary) = (SELECT MAX(a) FROM (SELECT AVG(salary) a FROM emp GROUP BY dept_id) x)`. Or use RANK() over the aggregated result.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the isolation levels and which anomaly does each prevent?",
+   "a": "READ UNCOMMITTED allows dirty reads, READ COMMITTED prevents dirty reads, REPEATABLE READ prevents non-repeatable reads, and SERIALIZABLE also prevents phantom reads. Actual guarantees differ by engine, for example PostgreSQL REPEATABLE READ uses snapshots. Always check the engine's documentation.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the LIKE operator do and what are % and _ wildcards?",
+   "a": "LIKE does pattern matching on strings. `%` matches any sequence of characters including none, and `_` matches exactly one character. A pattern starting with `%`, such as `LIKE '%son'`, cannot use a normal B-tree index efficiently.",
+   "topic": "String functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find the first and last event per user in one pass?",
+   "a": "Use `FIRST_VALUE(event) OVER (PARTITION BY u ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)` and the matching LAST_VALUE. The explicit frame is crucial because the default frame ends at the current row, making LAST_VALUE return the current row. Then deduplicate with DISTINCT.",
+   "topic": "Window functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between WHERE and QUALIFY?",
+   "a": "QUALIFY filters on window function results directly, without a wrapping subquery, as in `SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY d DESC) = 1`. It is available in some engines such as Snowflake, BigQuery and Teradata but not all. Elsewhere use a subquery or CTE.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find employees with the same salary as someone else in their department?",
+   "a": "Use a window count: `SELECT * FROM (SELECT e.*, COUNT(*) OVER (PARTITION BY dept_id, salary) c FROM emp e) t WHERE c > 1`. Alternatively self-join on dept and salary with `a.id <> b.id`. The window version avoids duplicating rows.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find missing numbers in a sequence of IDs?",
+   "a": "Compare each ID with the next one using LEAD: `SELECT id+1 AS gap_start, next_id-1 AS gap_end FROM (SELECT id, LEAD(id) OVER (ORDER BY id) next_id FROM t) x WHERE next_id - id > 1`. Alternatively, left join a generated number series to the table and keep unmatched numbers. Both reveal gaps.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find the cumulative percentage of total sales per product?",
+   "a": "Combine a running sum with the grand total: `SUM(amt) OVER (ORDER BY amt DESC ROWS UNBOUNDED PRECEDING) * 100.0 / SUM(amt) OVER ()`. This underlies Pareto or ABC analysis. Use a deterministic ordering to avoid ties changing the result.",
+   "topic": "Window functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you explode a bill of materials with a recursive CTE and guard against cycles?",
+   "a": "Anchor on the top assembly, then join children repeatedly, multiplying quantities down the tree. To prevent infinite loops, track a visited path (array or string) and stop when a node already appears, or cap depth with a level column. Some engines offer a CYCLE clause, so check current documentation.",
+   "topic": "Recursive CTEs",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you safely implement a 'get or create' under concurrency?",
+   "a": "Use an atomic statement backed by a unique constraint, such as `INSERT ... ON CONFLICT DO NOTHING RETURNING` or MERGE with appropriate locking hints. A check-then-insert in two statements is racy and produces duplicates or errors. Always retry on unique violations and keep the transaction short.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a composite primary key and when is it used?",
+   "a": "A primary key made of two or more columns that together are unique, such as (order_id, line_no) in an order lines table. It is common in junction tables. Alternatively add a surrogate key, which simplifies foreign key references.",
+   "topic": "Constraints and keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect changed rows between two snapshots with NULLs present?",
+   "a": "Compare with null-safe operators: `a.col IS DISTINCT FROM b.col` (standard, supported in PostgreSQL and others), or `NOT (a.col <=> b.col)` in MySQL. A plain `<>` returns UNKNOWN when either side is NULL and misses changes. For many columns, compare row hashes instead.",
+   "topic": "NULL handling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you compare two tables to find rows that differ?",
+   "a": "Use EXCEPT (or MINUS in Oracle) in both directions: `(SELECT * FROM a EXCEPT SELECT * FROM b) UNION ALL (SELECT * FROM b EXCEPT SELECT * FROM a)`. Alternatively use a FULL OUTER JOIN on the key and compare columns with null-safe checks. EXCEPT treats NULLs as equal, which is handy.",
+   "topic": "Set operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a view and what are its benefits?",
+   "a": "A view is a stored query that behaves like a virtual table. It simplifies complex joins, restricts access to columns or rows for security, and provides a stable interface when underlying tables change. A standard view stores no data; it runs the query each time.",
+   "topic": "Views",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you concatenate strings and what happens with NULL?",
+   "a": "Standard SQL uses `||`, MySQL uses CONCAT, and SQL Server uses `+` or CONCAT. In many engines `||` or `+` with a NULL yields NULL, whereas CONCAT often treats NULL as empty (behaviour varies). Use COALESCE to supply a default and CONCAT_WS for separators.",
+   "topic": "String functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute a running count of distinct users over time?",
+   "a": "COUNT(DISTINCT) is not allowed as a window function in many engines. Instead, flag each user's first appearance with `ROW_NUMBER() OVER (PARTITION BY user ORDER BY d)=1`, then take a running SUM of that flag. This gives cumulative unique users.",
+   "topic": "Window functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a clustered index and a heap table?",
+   "a": "A clustered index defines the physical row order, with the table data stored in the index leaf pages. A heap has no ordering and rows are located via row identifiers. Clustered tables are good for range scans on the key but add cost for inserts that arrive out of order.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a surrogate key versus a natural key?",
+   "a": "A natural key is a business attribute that uniquely identifies a row, like an email or national ID. A surrogate key is a system-generated meaningless identifier, such as an identity integer or UUID. Surrogates stay stable when business values change, while natural keys avoid extra columns and can enforce real uniqueness.",
+   "topic": "Constraints and keys",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a trigger and when would you avoid one?",
+   "a": "A trigger runs automatically on INSERT, UPDATE or DELETE, often for auditing or enforcing rules. They hide logic, make debugging hard and can slow bulk operations or cause cascading effects. Prefer constraints or application logic where possible.",
+   "topic": "Programmability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the top 3 salaries in each department?",
+   "a": "Rank within each department and filter: `SELECT * FROM (SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) r FROM emp e) t WHERE r <= 3`. Choose DENSE_RANK to include ties without gaps, or ROW_NUMBER for exactly three rows. This is among the most common SQL interview questions.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the ACID properties and how does a database ensure durability?",
+   "a": "Atomicity, Consistency, Isolation and Durability. Durability is typically ensured by write-ahead logging, where changes are flushed to a log before commit is acknowledged, so recovery can replay them after a crash. Replication adds protection against disk or node loss.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find duplicate email addresses in a users table?",
+   "a": "Group by the column and filter with HAVING: `SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1`. To see the full duplicate rows, join this result back to the table or use `COUNT(*) OVER (PARTITION BY email)` and filter on it.",
+   "topic": "Puzzle queries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a materialised view and how does it differ from a view?",
+   "a": "A materialised view stores the query result physically, so reads are fast but data can be stale until refreshed. A normal view stores no data. Refresh options, such as on-demand, scheduled or incremental, differ by engine, so check current documentation.",
+   "topic": "Views",
+   "level": "Mid"
+  },
+  {
+   "q": "Find customers who bought all products in a category (relational division).",
+   "a": "Compare counts: `SELECT cust_id FROM purchases p JOIN products pr ON pr.id = p.product_id WHERE pr.category = 'X' GROUP BY cust_id HAVING COUNT(DISTINCT p.product_id) = (SELECT COUNT(*) FROM products WHERE category = 'X')`. Alternatively use a double NOT EXISTS. Count-based version is shorter and usually faster.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find the department-wise count including departments with zero employees?",
+   "a": "Start from departments and LEFT JOIN employees, counting a column from the employee side: `SELECT d.name, COUNT(e.id) FROM dept d LEFT JOIN emp e ON e.dept_id = d.id GROUP BY d.name`. COUNT(e.id) ignores the NULL-extended row so empty departments show 0. COUNT(*) would wrongly show 1.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you calculate year-over-year growth for each month?",
+   "a": "Use LAG with an offset of 12 on monthly totals: `sales / LAG(sales, 12) OVER (ORDER BY month) - 1`. This only works if every month is present, so left join to a calendar table first. Otherwise self-join on `month = prev.month + INTERVAL '1 year'`.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between TRUNCATE and DELETE regarding rollback and identity?",
+   "a": "DELETE is logged per row, can use WHERE, fires row triggers and can be rolled back. TRUNCATE removes all rows quickly, usually resets identity counters and has restrictions with foreign keys. Whether TRUNCATE can roll back depends on the engine, for example it can in PostgreSQL and SQL Server within a transaction.",
+   "topic": "DDL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a CASE expression and what are its two forms?",
+   "a": "The searched form is `CASE WHEN cond THEN x WHEN cond2 THEN y ELSE z END`, and the simple form is `CASE col WHEN 1 THEN 'a' ... END`. Branches are evaluated in order and the first match wins, with ELSE NULL if omitted. CASE can appear in SELECT, ORDER BY, GROUP BY and inside aggregates.",
+   "topic": "CASE",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is keyset pagination faster than OFFSET and how do you write it?",
+   "a": "OFFSET makes the database read and discard all skipped rows, so cost grows with page depth. Keyset pagination remembers the last seen key: `WHERE (created_at, id) > (:last_ts, :last_id) ORDER BY created_at, id LIMIT 50`, which can seek directly in an index. The trade-off is no random page jumps and a need for a unique, stable ordering.",
+   "topic": "Pagination",
+   "level": "Advanced"
+  },
+  {
+   "q": "Write a query to find the difference between a row and the previous row.",
+   "a": "Use LAG: `SELECT d, val, val - LAG(val) OVER (ORDER BY d) AS diff FROM t`. The first row has no previous value so it returns NULL, and you can pass a default as the third argument. LEAD does the same for the next row.",
+   "topic": "Window functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between normalisation 3NF and BCNF?",
+   "a": "3NF says non-key attributes depend only on the key. BCNF is stricter: every determinant must be a candidate key, which removes anomalies where a non-key attribute determines part of a key. Most practical designs stop at 3NF, and BCNF matters in rare overlapping-key cases.",
+   "topic": "Normalisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you return only the top row per group with a tie-breaker?",
+   "a": "Use ROW_NUMBER with a complete ORDER BY including a tiebreaker, such as `ORDER BY score DESC, id ASC`. This guarantees one row per group deterministically. RANK would return multiple rows for ties.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between OLTP and OLAP workloads?",
+   "a": "OLTP handles many short transactions that read and write few rows, such as orders, and is normalised with strong consistency. OLAP runs complex scans and aggregations across large data, uses denormalised or columnar storage and prioritises read throughput. They often live in different systems.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find the longest streak of consecutive wins per team?",
+   "a": "Mark streak groups with the difference of two ROW_NUMBERs: `ROW_NUMBER() OVER (PARTITION BY team ORDER BY d) - ROW_NUMBER() OVER (PARTITION BY team, result ORDER BY d)`. Filter to wins, group by team and that value, count each group and take the max. It is a classic gaps and islands variation.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between RANK and DENSE_RANK on tied values 100, 100, 90?",
+   "a": "RANK gives 1, 1, 3, leaving a gap after ties, while DENSE_RANK gives 1, 1, 2 with no gap. ROW_NUMBER gives 1, 2, 3 and breaks ties arbitrarily unless the ORDER BY is deterministic. Choose based on whether ties should consume rank positions.",
+   "topic": "Window functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a SQL injection and how do you prevent it?",
+   "a": "SQL injection occurs when user input is concatenated into a query, letting attackers change its logic. Prevent it with parameterised queries or prepared statements, least-privilege accounts, and input validation. Never build SQL by string concatenation with raw input.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does an index help a query with LIKE '%abc'?",
+   "a": "A leading wildcard stops a B-tree index being used for seeking, so the engine scans. A prefix pattern such as `LIKE 'abc%'` can use the index. For substring search, consider full-text or trigram indexes where available.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "Write a query to calculate a running total of sales by date.",
+   "a": "`SELECT order_date, amt, SUM(amt) OVER (ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running FROM sales`. Specify ROWS explicitly because the default RANGE frame treats ties on the same date as peers. Add PARTITION BY to restart per customer.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "Find customers whose total order amount exceeds the average customer total.",
+   "a": "Compute totals in a CTE and compare: `WITH t AS (SELECT cust_id, SUM(amt) s FROM orders GROUP BY cust_id) SELECT * FROM t WHERE s > (SELECT AVG(s) FROM t)`. A CTE avoids repeating the aggregation. It is a typical nested-aggregate question.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reverse a string or check whether it is a palindrome in SQL?",
+   "a": "Most engines provide a REVERSE function, so `WHERE LOWER(word) = REVERSE(LOWER(word))` checks a palindrome. Where REVERSE is missing, you may need a recursive CTE or a user-defined function. Function availability varies by engine, so check current documentation.",
+   "topic": "String functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement a running balance that resets whenever a condition occurs?",
+   "a": "Create a group id with a running SUM of reset flags, `SUM(CASE WHEN reset THEN 1 ELSE 0 END) OVER (ORDER BY d)`, then compute the running total partitioned by that group id. The same group-by-cumulative-flag trick underlies sessionisation and streaks. It avoids procedural loops.",
+   "topic": "Window functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a candidate key, a super key and a composite key?",
+   "a": "A super key is any set of columns that uniquely identifies a row. A candidate key is a minimal super key, with no removable column. A composite key uses more than one column, and one candidate is chosen as the primary key.",
+   "topic": "Constraints and keys",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find rows where a string column contains only digits?",
+   "a": "Syntax is engine-specific. In PostgreSQL use `col ~ '^[0-9]+$'`, in MySQL `col REGEXP '^[0-9]+$'`, and in SQL Server `col NOT LIKE '%[^0-9]%'`. Mention that you would check current documentation for the engine in use.",
+   "topic": "String functions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a CROSS JOIN and an INNER JOIN?",
+   "a": "A CROSS JOIN returns the Cartesian product, every row of A paired with every row of B, with no join condition. An INNER JOIN returns only pairs satisfying the ON condition. CROSS JOIN is useful for generating combinations, such as every product with every date.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you unpivot columns into rows?",
+   "a": "Use UNPIVOT where supported, or a portable `CROSS JOIN LATERAL (VALUES ('q1', q1), ('q2', q2)) v(name, val)` or UNION ALL of per-column selects. The result is a tall key-value format convenient for aggregation and charts. UNION ALL scans the table once per column, so VALUES-based versions are cheaper.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you find customers whose order amounts strictly increased across their last three orders?",
+   "a": "Use LAG twice over the order sequence: `a > LAG(a,1) OVER w AND LAG(a,1) OVER w > LAG(a,2) OVER w` with `WINDOW w AS (PARTITION BY cust ORDER BY d)`. Filter on the latest row per customer using ROW_NUMBER or a lead-based filter. Handle NULLs from short histories explicitly.",
+   "topic": "Window functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a lateral join (CROSS APPLY) let you do that a normal join does not?",
+   "a": "It lets the right-hand subquery reference columns of the left-hand row, so you can get top-N per row, call table functions per row or unnest per-row arrays. Example: `FROM users u CROSS JOIN LATERAL (SELECT * FROM orders o WHERE o.uid = u.id ORDER BY ts DESC LIMIT 3) x`. Support is PostgreSQL, Oracle and others, with CROSS/OUTER APPLY in SQL Server.",
+   "topic": "Lateral joins",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a left anti join and NOT IN performance and correctness?",
+   "a": "Both find unmatched rows, but NOT IN returns no rows if the subquery yields any NULL, while NOT EXISTS and LEFT JOIN IS NULL do not suffer from this. Optimisers typically plan NOT EXISTS and LEFT JOIN anti-joins efficiently. Prefer NOT EXISTS for correctness.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "How do aggregates like SUM, AVG and COUNT treat NULLs?",
+   "a": "They ignore NULL values, except COUNT(*) which counts rows. AVG therefore divides by the number of non-NULL values, which may differ from your expectation. SUM over only NULLs returns NULL, so wrap with COALESCE when you need zero.",
+   "topic": "NULL handling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the employees and their managers using a self join?",
+   "a": "Alias the table twice: `SELECT e.name, m.name AS manager FROM emp e LEFT JOIN emp m ON e.manager_id = m.id`. LEFT JOIN keeps top-level employees whose manager_id is NULL. For multi-level hierarchies you would need a recursive CTE.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find the percentage of each category's sales relative to the total?",
+   "a": "Use a window sum over the whole set: `amt * 100.0 / SUM(amt) OVER ()`, or per group by adding PARTITION BY. Multiply by 100.0 to avoid integer division. Alternatively cross join a scalar subquery with the total.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do an as-of join, matching each trade with the latest price at or before its time?",
+   "a": "Use a lateral join or correlated subquery that picks the top 1 price with `ts <= trade.ts ORDER BY ts DESC`. Some engines offer ASOF JOIN natively, for example DuckDB or Snowflake, so check current documentation. Alternatively union the events, then forward-fill with `LAST_VALUE(price IGNORE NULLS)` where supported.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a correlated and an uncorrelated subquery in performance terms?",
+   "a": "An uncorrelated subquery can be evaluated once, while a correlated one references the outer row and may conceptually run per row. Modern optimisers often rewrite correlated subqueries into joins, but not always. Check the execution plan and consider a join or window function.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you convert a comma-separated column into rows?",
+   "a": "Use an engine-specific split function: `STRING_SPLIT` in SQL Server, `UNNEST(STRING_TO_ARRAY(col, ','))` in PostgreSQL, or a recursive CTE or JSON trick in MySQL. It is a sign of denormalised design, so normalising into a child table is the better long-term fix. Check current documentation for the syntax.",
+   "topic": "String functions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you merge overlapping date ranges into continuous periods?",
+   "a": "Sort by start and compute the running maximum end of previous rows with `MAX(end_d) OVER (ORDER BY start_d ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)`. Flag a new group when start exceeds that value, take a running sum of flags as a group id, then `MIN(start), MAX(end)` per group. It is an advanced gaps and islands pattern.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  },
+  {
+   "q": "Can you update data through a view?",
+   "a": "Simple views over one table with no aggregation or DISTINCT are usually updatable. Views with joins, GROUP BY, aggregates or DISTINCT generally are not, unless you add INSTEAD OF triggers where supported. WITH CHECK OPTION stops changes that would make a row disappear from the view.",
+   "topic": "Views",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a subquery in FROM, WHERE and SELECT?",
+   "a": "A FROM subquery (derived table) acts as a temporary table you can join or aggregate. A WHERE subquery filters rows with IN, EXISTS or comparison operators. A SELECT subquery must return one value per outer row (scalar) and can be slow if correlated.",
+   "topic": "Subqueries",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a self-referencing foreign key and how do you query the hierarchy?",
+   "a": "A column such as manager_id references the same table's id. To traverse levels, use a recursive CTE that starts with the root rows and repeatedly joins children. Oracle also offers CONNECT BY as a proprietary alternative.",
+   "topic": "Hierarchies",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the employees who joined in the last 30 days?",
+   "a": "Compare to the current date: `WHERE hire_date >= CURRENT_DATE - INTERVAL '30 days'` (PostgreSQL), `DATE_SUB(CURDATE(), INTERVAL 30 DAY)` (MySQL) or `DATEADD(day,-30,GETDATE())` (SQL Server). Keep the column bare on the left side so an index can be used.",
+   "topic": "Date functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can you use a column alias in the WHERE clause?",
+   "a": "Generally no, because WHERE is evaluated before SELECT, so the alias does not exist yet. Repeat the expression, or wrap the query in a subquery or CTE and filter outside. Some engines allow aliases in GROUP BY or HAVING as an extension, so check current documentation.",
+   "topic": "Query order",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you delete duplicate rows while keeping one copy?",
+   "a": "Number the rows within each duplicate group and delete those beyond the first: `DELETE FROM t WHERE id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) rn FROM t) x WHERE rn > 1)`. In MySQL older versions you need the derived table to avoid the same-table restriction. Always run the SELECT version first and take a backup.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "Does NULL = NULL return true?",
+   "a": "No, it returns UNKNOWN, which WHERE treats as not true, so the row is excluded. Use IS NULL or the null-safe comparison `IS NOT DISTINCT FROM` where supported. This is also why NULLs are ignored by most aggregates.",
+   "topic": "NULL handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a deadlock in simple terms and how can you reduce them?",
+   "a": "A deadlock occurs when two transactions each hold a lock the other needs, so neither can proceed, and the database aborts one as a victim. Reduce them by accessing tables in a consistent order, keeping transactions short, and indexing to limit locked rows. Applications should retry on deadlock errors.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you get customers who have never placed an order?",
+   "a": "Use an anti-join: `SELECT c.* FROM customers c LEFT JOIN orders o ON o.cust_id = c.id WHERE o.id IS NULL`, or `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.cust_id = c.id)`. Prefer these over NOT IN, which returns nothing if the subquery contains a NULL.",
+   "topic": "Joins",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the HAVING clause do without GROUP BY?",
+   "a": "The whole result is treated as one group, so HAVING can filter the single aggregate row, for example `SELECT COUNT(*) FROM t HAVING COUNT(*) > 10`. It is rare but valid in standard SQL. Mostly HAVING is used after GROUP BY.",
+   "topic": "Aggregation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you pivot rows into columns without a PIVOT keyword?",
+   "a": "Use conditional aggregation: `SELECT year, SUM(CASE WHEN q=1 THEN amt END) q1, SUM(CASE WHEN q=2 THEN amt END) q2 FROM s GROUP BY year`. It is portable across engines. The column list must be known in advance unless you build dynamic SQL.",
+   "topic": "Puzzle queries",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you use aggregate functions in WHERE?",
+   "a": "No, WHERE filters individual rows before grouping, so aggregates are not available yet. Use HAVING for conditions on aggregates, or compute the aggregate in a subquery and compare. For example `HAVING SUM(amount) > 1000` rather than `WHERE SUM(amount) > 1000`.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you explain the order of operations in a SELECT with GROUP BY, HAVING and window functions?",
+   "a": "Logically: FROM and JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT list and DISTINCT, ORDER BY, then LIMIT. That explains why window functions can see aggregates but not vice versa, and why WHERE cannot use window results. Interview answers should mention this to explain alias and filter rules.",
+   "topic": "Query order",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the ANY and ALL operator do in a comparison?",
+   "a": "`> ANY (subquery)` is true if the value exceeds at least one returned value, so it behaves like `> MIN`. `> ALL (subquery)` requires exceeding every value, like `> MAX`. `= ANY` is equivalent to IN, while `<> ALL` is equivalent to NOT IN, including its NULL pitfall.",
+   "topic": "Subqueries",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain LEFT JOIN with a filter on the right table in WHERE versus ON.",
+   "a": "Putting `right.col = 'x'` in WHERE removes the NULL-extended rows, silently turning the LEFT JOIN into an INNER JOIN. Putting it in ON filters the right table before joining, so unmatched left rows are still returned with NULLs. This is a very common interview trap.",
+   "topic": "Joins",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the average of the top 5 values per group?",
+   "a": "Rank within group in a subquery, keep rank <= 5, then aggregate: `SELECT g, AVG(v) FROM (SELECT g, v, ROW_NUMBER() OVER (PARTITION BY g ORDER BY v DESC) rn FROM t) x WHERE rn <= 5 GROUP BY g`. Window functions cannot be nested in aggregates directly, hence the subquery.",
+   "topic": "Window functions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you copy a table's structure or contents to a new table?",
+   "a": "`CREATE TABLE new AS SELECT * FROM old` copies data (constraints and indexes usually not), and adding `WHERE 1=0` copies only the column definitions. Some engines use `SELECT ... INTO` or `CREATE TABLE ... LIKE` to include more structure. Syntax differs by engine.",
+   "topic": "DDL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you extract the domain from an email address?",
+   "a": "Take the substring after the @ sign. In PostgreSQL, `SPLIT_PART(email, '@', 2)`; in MySQL, `SUBSTRING_INDEX(email, '@', -1)`; in SQL Server, `SUBSTRING(email, CHARINDEX('@', email)+1, 100)`. Then GROUP BY the result to count users per domain.",
+   "topic": "String functions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find users who logged in on 3 or more consecutive days?",
+   "a": "Use gaps and islands: subtract a ROW_NUMBER from the date, `date - ROW_NUMBER() OVER (PARTITION BY user ORDER BY date)` yields a constant for each consecutive streak. Group by user and that value, then keep groups with `COUNT(*) >= 3`. Deduplicate dates per user first.",
+   "topic": "Puzzle queries",
+   "level": "Advanced"
+  }
+ ]
+}

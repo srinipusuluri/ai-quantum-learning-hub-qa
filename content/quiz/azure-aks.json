@@ -1,0 +1,115 @@
+{
+ "title": "Azure Kubernetes Service (AKS) — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "In AKS, which part does Azure manage for you?",
+   "options": [
+    "The Kubernetes control plane",
+    "The application container images",
+    "Your pod resource requests",
+    "Your Kubernetes manifests"
+   ],
+   "answer": 0,
+   "explain": "The control plane (API server, etcd, scheduler) is managed; node pools and workloads are yours."
+  },
+  {
+   "q": "What is a Kubernetes Ingress used for?",
+   "options": [
+    "Storing persistent volumes for stateful pods",
+    "Routing external HTTP(S) traffic to services",
+    "Scheduling pods onto Spot nodes during spikes",
+    "Encrypting etcd data with customer-managed keys"
+   ],
+   "answer": 1,
+   "explain": "Ingress defines host and path rules for external HTTP(S) routing to services."
+  },
+  {
+   "q": "What is a Spot node pool appropriate for?",
+   "options": [
+    "Critical single-replica databases needing uptime",
+    "The system node pool that hosts CoreDNS pods",
+    "Interruptible, fault-tolerant jobs such as batch runs",
+    "Control plane components managed by Azure itself"
+   ],
+   "answer": 2,
+   "explain": "Spot VMs are cheap but can be evicted, so use them for tolerant workloads."
+  },
+  {
+   "q": "What is the Vertical Pod Autoscaler recommending or adjusting?",
+   "options": [
+    "The number of nodes in a pool",
+    "The Kubernetes version",
+    "The DNS TTL for services",
+    "CPU and memory requests of pods"
+   ],
+   "answer": 3,
+   "explain": "VPA tunes per-pod resource requests, unlike HPA which changes replica count."
+  },
+  {
+   "q": "How can a pod read a Key Vault secret without storing secrets in the cluster?",
+   "options": [
+    "Hardcode the secret value inside a ConfigMap",
+    "Workload identity plus the Key Vault CSI driver",
+    "Bake the secret into the container image layers",
+    "Pass the secret through a public environment file"
+   ],
+   "answer": 1,
+   "explain": "Workload identity federates a service account to Entra ID, so no stored credentials are needed."
+  },
+  {
+   "q": "What do node taints and tolerations control?",
+   "options": [
+    "Which users may sign in to the cluster API",
+    "How container images are pulled from a registry",
+    "Which pods may be scheduled onto certain nodes",
+    "How service names are resolved inside the cluster"
+   ],
+   "answer": 2,
+   "explain": "Taints repel pods from nodes unless the pod has a matching toleration."
+  },
+  {
+   "q": "What does volumeBindingMode WaitForFirstConsumer do?",
+   "options": [
+    "Deletes the volume as soon as the pod terminates",
+    "Binds the volume to every node in the cluster",
+    "Mounts the volume read-only for every consuming pod",
+    "Delays volume creation until a pod is scheduled"
+   ],
+   "answer": 3,
+   "explain": "It provisions storage in the same zone as the pod that uses it."
+  },
+  {
+   "q": "What is the difference between a Kubernetes version upgrade and a node image upgrade?",
+   "options": [
+    "Version changes Kubernetes; image refreshes node OS",
+    "Image upgrades change only the Kubernetes API group",
+    "Version upgrades apply only to Windows node pools",
+    "They are one operation that has two different names"
+   ],
+   "answer": 0,
+   "explain": "A node image upgrade refreshes the VM OS image without changing the Kubernetes version."
+  },
+  {
+   "q": "How does KEDA scale a Deployment?",
+   "options": [
+    "By resizing the VM SKU of every node in the pool",
+    "By rewriting the container image at deploy time",
+    "Using event sources like queue length to scale pods",
+    "By editing the Ingress rules for each hostname"
+   ],
+   "answer": 2,
+   "explain": "KEDA drives HPA from external event metrics, including scaling to zero."
+  },
+  {
+   "q": "A node shows NotReady. What is a sensible first investigation step?",
+   "options": [
+    "Delete the whole cluster and recreate it from scratch",
+    "Describe the node and check conditions and kubelet",
+    "Raise replica counts of every Deployment at once",
+    "Rotate the Ingress TLS certificate on the cluster"
+   ],
+   "answer": 1,
+   "explain": "Node conditions and events reveal pressure, kubelet or network problems."
+  }
+ ]
+}

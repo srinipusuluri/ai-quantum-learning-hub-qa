@@ -1,0 +1,606 @@
+{
+ "title": "Qiskit Programming — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "What is Qiskit?",
+   "a": "Qiskit is an open-source Python SDK from IBM for creating, transforming and running quantum circuits on simulators and real quantum hardware. It also includes tools for algorithms, runtime access and visualization.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install Qiskit?",
+   "a": "Install it with pip install qiskit, and add pip install qiskit-aer for the local simulator and qiskit-ibm-runtime for IBM hardware access. Use a virtual environment to avoid version conflicts.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a quantum circuit with two qubits?",
+   "a": "Use from qiskit import QuantumCircuit and then qc = QuantumCircuit(2). Optionally pass a second argument for classical bits, such as QuantumCircuit(2, 2).",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you apply a Hadamard gate to qubit 0?",
+   "a": "Call qc.h(0). It puts the qubit into an equal superposition of |0> and |1> when starting from |0>.",
+   "topic": "Gates",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Hadamard gate do?",
+   "a": "It maps |0> to (|0>+|1>)/sqrt(2) and |1> to (|0>-|1>)/sqrt(2), creating superposition. It is its own inverse.",
+   "topic": "Gates",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Pauli-X gate do?",
+   "a": "X flips |0> to |1> and |1> to |0>, acting as a quantum NOT. In Qiskit it is qc.x(q).",
+   "topic": "Gates",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do the Pauli-Z and Y gates do?",
+   "a": "Z leaves |0> unchanged and flips the sign of |1>, a phase flip. Y combines a bit flip and phase flip with an imaginary factor.",
+   "topic": "Gates",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the CNOT gate do?",
+   "a": "CNOT flips the target qubit when the control qubit is |1>. In Qiskit use qc.cx(control, target); it is the standard entangling gate.",
+   "topic": "Gates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a Bell state in Qiskit?",
+   "a": "Apply h(0) then cx(0, 1) on a two-qubit circuit initialized to |00>. This gives (|00>+|11>)/sqrt(2), a maximally entangled state.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is entanglement?",
+   "a": "Entanglement is a correlation between qubits such that the joint state cannot be written as a product of individual states. Measuring one qubit of a Bell pair determines the other's outcome correlation.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a qubit?",
+   "a": "A qubit is a two-level quantum system whose state is a complex superposition a|0>+b|1> with |a|^2+|b|^2=1. Measurement yields 0 or 1 with probabilities |a|^2 and |b|^2.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are rotation gates in Qiskit?",
+   "a": "rx, ry and rz rotate the qubit state by a given angle about the X, Y or Z axis of the Bloch sphere. For example qc.ry(theta, 0).",
+   "topic": "Gates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you measure qubits in a circuit?",
+   "a": "Use qc.measure(qubits, clbits) or qc.measure_all(), which adds a classical register and measures every qubit. Measurement collapses the state to classical bits.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is qubit ordering in Qiskit?",
+   "a": "Qiskit uses little-endian ordering, where qubit 0 is the least significant bit and the rightmost character in bitstrings. This is a common source of confusion when comparing with textbooks.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Qiskit Aer simulator?",
+   "a": "Aer is a high-performance simulator package providing statevector, density matrix, stabilizer, MPS and noisy simulation backends. Install it as qiskit-aer and use AerSimulator.",
+   "topic": "Simulators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run a circuit on AerSimulator?",
+   "a": "Create sim = AerSimulator(), transpile the circuit for it, then run sim.run(tc, shots=1024).result().get_counts(). Alternatively use primitives with Aer's primitives or the reference primitives.",
+   "topic": "Simulators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the shots parameter mean?",
+   "a": "Shots is the number of times the circuit is executed and measured to build a statistical distribution of outcomes. More shots reduce sampling error roughly as 1/sqrt(shots).",
+   "topic": "Execution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between statevector simulation and shot-based simulation?",
+   "a": "Statevector simulation computes exact amplitudes without sampling noise, while shot-based simulation samples measurement outcomes like hardware. Statevector simulation is limited by memory exponential in qubit count.",
+   "topic": "Simulators",
+   "level": "Mid"
+  },
+  {
+   "q": "How many qubits can a statevector simulator handle?",
+   "a": "Memory grows as 2^n complex amplitudes, so typical laptops reach roughly 25 to 30 qubits for general circuits. Specialized simulators such as stabilizer or MPS can handle more for restricted circuits.",
+   "topic": "Simulators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the stabilizer simulator?",
+   "a": "It efficiently simulates Clifford circuits (H, S, CNOT and Paulis) with polynomial resources via the Gottesman-Knill theorem. It cannot simulate arbitrary non-Clifford gates efficiently.",
+   "topic": "Simulators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the matrix product state simulator?",
+   "a": "MPS simulation represents the state as a chain of tensors and is efficient for circuits with low entanglement. Its cost grows with the entanglement across cuts.",
+   "topic": "Simulators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is transpilation?",
+   "a": "Transpilation rewrites a circuit to match a target backend's basis gates and qubit connectivity while optimizing it. It is required before running on real hardware.",
+   "topic": "Transpilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you transpile a circuit?",
+   "a": "Use from qiskit import transpile and call transpile(qc, backend=backend, optimization_level=2), or build a pass manager with generate_preset_pass_manager. The preset pass manager approach is preferred in recent versions; check the current Qiskit docs.",
+   "topic": "Transpilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are optimization levels in transpile?",
+   "a": "Levels 0 to 3 trade compile time for circuit quality, from minimal changes at 0 to heaviest optimization at 3. Level 1 is a common default, though defaults can change.",
+   "topic": "Transpilation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a basis gate set?",
+   "a": "It is the set of native gates a backend can execute directly, such as rz, sx, x and cx or ecr and cz depending on hardware. Transpilation decomposes every other gate into this set.",
+   "topic": "Transpilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a coupling map?",
+   "a": "A coupling map lists which pairs of physical qubits can interact directly with two-qubit gates. Circuits requiring interactions between non-adjacent qubits need SWAP insertion.",
+   "topic": "Transpilation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main stages of the preset transpiler pipeline?",
+   "a": "The stages are init, layout, routing, translation, optimization and scheduling, each implemented as a set of passes. This staged design lets you replace individual stages.",
+   "topic": "Transpilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is layout in transpilation?",
+   "a": "Layout maps virtual circuit qubits to physical device qubits. A good layout reduces SWAPs and favors low-error qubits.",
+   "topic": "Transpilation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is routing?",
+   "a": "Routing inserts SWAP gates so two-qubit operations act on qubits that are connected on the coupling map. SabreSwap is a commonly used heuristic router.",
+   "topic": "Transpilation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the SABRE algorithm?",
+   "a": "SABRE is a heuristic algorithm for layout and routing that minimizes added SWAPs with lookahead. Qiskit's preset pass managers use it at higher optimization levels.",
+   "topic": "Transpilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can transpiled circuit depth differ greatly between runs?",
+   "a": "Layout and routing heuristics use randomness, so different seeds can produce different depths and gate counts. Setting seed_transpiler makes results reproducible.",
+   "topic": "Transpilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is circuit depth?",
+   "a": "Depth is the length of the longest path of gates through the circuit, roughly the number of sequential layers. Lower depth generally means less decoherence error.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you count gates in a circuit?",
+   "a": "Use qc.count_ops() for a dictionary of gate counts and qc.depth() for depth. qc.size() gives total instruction count.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Qiskit primitives?",
+   "a": "Primitives are high-level interfaces, Sampler and Estimator, that abstract running circuits to obtain distributions or expectation values. They are the recommended way to execute workloads.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Sampler primitive return?",
+   "a": "Sampler runs circuits with measurements and returns samples or quasi-probability-like measurement results, as bitstring counts or probabilities. Result formats changed with V2 primitives, so check the current Qiskit docs.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Estimator primitive compute?",
+   "a": "Estimator computes expectation values of observables, such as Pauli operators, for a given circuit state. It is used heavily in variational algorithms.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are V2 primitives?",
+   "a": "V2 primitives (SamplerV2 and EstimatorV2) take primitive unified blockks (PUBs) of circuit, parameters and observables, and return results per PUB. They replaced V1 interfaces, and V1 has been deprecated or removed, so check the current Qiskit docs.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a PUB?",
+   "a": "A primitive unified block is a tuple such as (circuit, parameter values, observables) passed to a V2 primitive. A job can contain multiple PUBs.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must circuits be ISA circuits for V2 primitives on hardware?",
+   "a": "Hardware primitives require circuits written using the backend's instruction set architecture, meaning native gates and connectivity. Transpile first with a preset pass manager targeting the backend.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you run a Sampler on a simple circuit?",
+   "a": "Create a circuit with measurements, instantiate a Sampler (such as StatevectorSampler locally), call sampler.run([qc]) and read result[0].data.meas.get_counts(). Names depend on the classical register, and APIs may change, so check the current Qiskit docs.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "What is StatevectorSampler?",
+   "a": "It is a reference Sampler in qiskit.primitives that computes results using exact statevector simulation, useful for local testing. It is not for large circuits.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compute an expectation value with Estimator?",
+   "a": "Define an observable such as SparsePauliOp('ZZ'), then run estimator.run([(qc, observable)]) and read result[0].data.evs. The circuit must have no measurements.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SparsePauliOp?",
+   "a": "It is a class representing an operator as a weighted sum of Pauli strings, e.g., SparsePauliOp.from_list([('ZZ',1.0),('XI',0.5)]). It is the standard way to express Hamiltonians.",
+   "topic": "Operators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a parameterized circuit?",
+   "a": "A circuit with symbolic Parameter objects instead of fixed angles, which are bound to values at run time. It is essential for variational algorithms.",
+   "topic": "Circuits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you bind parameters?",
+   "a": "Use qc.assign_parameters({theta: 0.5}) to produce a bound circuit, or pass parameter values directly to a V2 primitive PUB. The primitive approach avoids creating many circuit copies.",
+   "topic": "Circuits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is IBM Quantum Runtime?",
+   "a": "Qiskit Runtime is IBM's service for executing primitives on IBM Quantum hardware, offering sessions, batches and error mitigation options. It is accessed through the qiskit-ibm-runtime package.",
+   "topic": "Runtime",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you authenticate to IBM Quantum?",
+   "a": "Create an IBM Quantum Platform account and an API key, then save credentials with QiskitRuntimeService.save_account or supply them directly. Authentication mechanisms have changed, so check the current Qiskit docs.",
+   "topic": "Runtime",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you select a backend with QiskitRuntimeService?",
+   "a": "Instantiate service = QiskitRuntimeService() and call service.least_busy(operational=True, simulator=False) or service.backend('name'). Available backends depend on your plan.",
+   "topic": "Runtime",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Runtime execution modes?",
+   "a": "Job mode runs a single job, batch mode groups independent jobs, and session mode reserves the QPU for an iterative workload. Access to modes depends on your plan, so check the current Qiskit docs.",
+   "topic": "Runtime",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you use a session?",
+   "a": "Use a session for iterative workflows such as VQE where each step depends on the previous result and you want low queue delay between jobs. Use batch for independent jobs submitted together.",
+   "topic": "Runtime",
+   "level": "Mid"
+  },
+  {
+   "q": "What is noise in quantum computing?",
+   "a": "Noise is unwanted interaction with the environment and imperfect operations that corrupt quantum states, causing gate, readout and decoherence errors. It limits circuit depth on current hardware.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are T1 and T2?",
+   "a": "T1 is the energy relaxation time, in which a qubit decays from |1> to |0>, and T2 is the dephasing time over which phase coherence is lost. Longer values allow deeper circuits.",
+   "topic": "Noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What is readout error?",
+   "a": "Readout error is when a measured outcome is reported incorrectly, for example reading 0 when the qubit was 1. It can be characterized and partly corrected.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build a noisy simulation from a real backend?",
+   "a": "Use NoiseModel.from_backend(backend) and AerSimulator(noise_model=...), or AerSimulator.from_backend(backend). This reproduces approximate device errors locally.",
+   "topic": "Noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What error channels can a NoiseModel include?",
+   "a": "It can include depolarizing, thermal relaxation, amplitude and phase damping, Pauli and readout errors attached to specific gates and qubits. Build them from qiskit_aer.noise.",
+   "topic": "Noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a depolarizing error?",
+   "a": "A depolarizing channel replaces the state with the maximally mixed state with some probability, equivalent to random Pauli errors. It is a simple standard noise model.",
+   "topic": "Noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What is error mitigation?",
+   "a": "Error mitigation reduces the impact of noise on results through classical post-processing or circuit sampling, without the qubit overhead of full error correction. It generally increases sampling cost.",
+   "topic": "Error Mitigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does error mitigation differ from error correction?",
+   "a": "Mitigation estimates noise-free results by postprocessing noisy runs, whereas error correction encodes logical qubits in many physical qubits to detect and fix errors in real time. Mitigation works on today's devices but does not scale indefinitely.",
+   "topic": "Error Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is zero-noise extrapolation?",
+   "a": "ZNE runs circuits at amplified noise levels, such as by gate folding, and extrapolates the observable back to zero noise. It reduces bias at the cost of variance.",
+   "topic": "Error Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is probabilistic error cancellation?",
+   "a": "PEC represents ideal operations as quasi-probabilistic combinations of noisy operations learned from a noise model, then samples them to cancel bias. It is unbiased but has exponential sampling overhead.",
+   "topic": "Error Mitigation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dynamical decoupling?",
+   "a": "It inserts sequences of pulses, such as X-X, into idle periods to refocus qubits and suppress decoherence and crosstalk. It is an error suppression technique available in Runtime options.",
+   "topic": "Error Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is twirling?",
+   "a": "Pauli twirling randomizes noise on two-qubit gates by wrapping them in random Pauli gates, converting coherent errors into stochastic Pauli noise. It makes mitigation techniques like ZNE and PEC more effective.",
+   "topic": "Error Mitigation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enable resilience options on the Runtime Estimator?",
+   "a": "Set options such as estimator.options.resilience_level or specific flags like zne_mitigation and dynamical_decoupling.enable. Option names change across versions, so check the current Qiskit docs.",
+   "topic": "Error Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is measurement error mitigation?",
+   "a": "It calibrates the readout confusion matrix and corrects measured distributions with its inverse or a constrained solver. Techniques such as TREX in Runtime apply a related approach for expectation values.",
+   "topic": "Error Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Grover's algorithm?",
+   "a": "Grover's algorithm finds a marked item in an unstructured search space of N items using about sqrt(N) queries, a quadratic speedup over classical search. It alternates an oracle with a diffusion operator.",
+   "topic": "Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the optimal number of Grover iterations?",
+   "a": "About (pi/4)*sqrt(N/M) iterations for N items and M marked solutions. Too many iterations rotate past the solution and reduce success probability.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Grover oracle work?",
+   "a": "The oracle flips the phase of the marked basis states, typically implemented with multi-controlled Z gates surrounded by X gates. The diffusion operator then amplifies their amplitude.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the quantum Fourier transform?",
+   "a": "The QFT is the quantum analogue of the discrete Fourier transform, mapping computational basis amplitudes to Fourier basis amplitudes with O(n^2) gates. It underlies phase estimation and Shor's algorithm.",
+   "topic": "Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build a QFT circuit in Qiskit?",
+   "a": "Use QFT(num_qubits) from qiskit.circuit.library, or construct it with Hadamards, controlled-phase rotations and final swaps. Class vs function interfaces have changed across versions, so check the current Qiskit docs.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum phase estimation?",
+   "a": "QPE estimates the eigenphase of a unitary for a given eigenvector using controlled powers of the unitary and an inverse QFT. Precision grows with the number of counting qubits.",
+   "topic": "Algorithms",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Shor's algorithm at a high level?",
+   "a": "Shor's algorithm factors integers by using quantum period finding with the QFT, then classical number theory to extract factors. It runs in polynomial time and threatens RSA with large fault-tolerant machines.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Deutsch-Jozsa algorithm?",
+   "a": "It determines whether a function is constant or balanced with one query, versus exponentially many deterministic classical queries in the worst case. It is a pedagogical example of quantum advantage.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is VQE?",
+   "a": "The Variational Quantum Eigensolver estimates the ground state energy of a Hamiltonian by optimizing parameters of an ansatz with a classical optimizer using Estimator measurements. It is suited to near-term hardware.",
+   "topic": "Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main components of a VQE implementation?",
+   "a": "You need a Hamiltonian as SparsePauliOp, a parameterized ansatz, an Estimator and a classical optimizer such as COBYLA or SPSA. A cost function evaluates energy at given parameters.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an ansatz?",
+   "a": "An ansatz is a parameterized circuit family used to prepare trial states in variational algorithms. Examples include EfficientSU2, RealAmplitudes and chemistry-inspired UCC circuits.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the barren plateau problem?",
+   "a": "In some variational circuits the gradient vanishes exponentially with qubit count, making optimization extremely hard. Shallower ansatz, local cost functions and good initialization help.",
+   "topic": "Algorithms",
+   "level": "Advanced"
+  },
+  {
+   "q": "What classical optimizers are used with VQE?",
+   "a": "Gradient-free optimizers such as COBYLA and Nelder-Mead and noise-robust ones such as SPSA are common, with gradient-based options like L-BFGS-B in noiseless settings. SciPy's minimize provides many.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What is QAOA?",
+   "a": "The Quantum Approximate Optimization Algorithm alternates cost and mixer unitaries with tunable angles to approximate solutions to combinatorial optimization problems. Depth p controls the quality.",
+   "topic": "Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What happened to qiskit.execute and the Aer provider?",
+   "a": "qiskit.execute and the BasicAer provider were deprecated and removed in Qiskit 1.0 and later, in favor of transpile plus backend.run or primitives. Old tutorials using them may fail, so check the current Qiskit docs.",
+   "topic": "API Changes",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does old Qiskit code often break?",
+   "a": "Qiskit has had major reorganizations, such as the Terra and Aer split, the 1.0 release removing deprecated features and primitives V1 to V2 changes. Always match tutorials to your installed version.",
+   "topic": "API Changes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Qiskit transpiler plugin system?",
+   "a": "Plugins let you register custom stages for layout, routing, translation or optimization that can be selected by name in a preset pass manager. They enable research and custom compilers.",
+   "topic": "Transpilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a PassManager?",
+   "a": "A PassManager runs an ordered list of transformation and analysis passes over a circuit. You can build custom ones or use generate_preset_pass_manager.",
+   "topic": "Transpilation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a DAG circuit in Qiskit?",
+   "a": "DAGCircuit is the directed acyclic graph representation of a circuit used internally by transpiler passes, where nodes are operations and edges are qubit or clbit wires. Passes manipulate it for efficient analysis.",
+   "topic": "Transpilation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are dynamic circuits?",
+   "a": "Dynamic circuits include mid-circuit measurement and classical feed-forward, such as if_test blocks, so operations depend on measurement outcomes. Hardware support varies, so check the current Qiskit docs.",
+   "topic": "Circuits",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you create a conditional operation in Qiskit?",
+   "a": "Use control flow constructs such as with qc.if_test((clbit, 1)): qc.x(0). The old c_if method was deprecated, so check the current Qiskit docs.",
+   "topic": "Circuits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Bloch sphere?",
+   "a": "The Bloch sphere is a geometric representation of a single-qubit pure state as a point on a unit sphere. Rotations gates correspond to rotations of that point; use plot_bloch_multivector to visualize.",
+   "topic": "Visualization",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you compare two quantum states in Qiskit?",
+   "a": "Use state_fidelity from qiskit.quantum_info on Statevector or DensityMatrix objects. Fidelity of 1 means identical states.",
+   "topic": "Operators",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a density matrix?",
+   "a": "A density matrix describes pure or mixed states and is needed for noise modeling, being a positive semidefinite operator with unit trace. Qiskit's DensityMatrix class supports it.",
+   "topic": "Operators",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you verify that two circuits are equivalent?",
+   "a": "Convert both to Operator and compare with Operator.equiv (which ignores global phase) or compare statevectors for fixed inputs. This only scales to small circuits.",
+   "topic": "Operators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of the seed in simulations?",
+   "a": "Setting seed_simulator makes shot sampling reproducible, and seed_transpiler fixes transpiler randomness. Reproducibility aids debugging and testing.",
+   "topic": "Execution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are typical causes of results differing between simulator and hardware?",
+   "a": "Hardware noise, limited connectivity forcing extra gates, readout error and finite shots all alter distributions. Transpiled depth is a key factor.",
+   "topic": "Execution",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the OpenQASM format?",
+   "a": "OpenQASM is a text language for describing quantum circuits, with OpenQASM 2 and 3 versions. Qiskit can export with qasm2.dumps and qasm3.dumps and import from them.",
+   "topic": "Interoperability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce two-qubit gate count in practice?",
+   "a": "Choose good layouts, use higher optimization levels, apply approximation degree where acceptable and design algorithms that match hardware connectivity. Two-qubit gates dominate error.",
+   "topic": "Optimization",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Qiskit Pulse status?",
+   "a": "Pulse-level control has been deprecated and moved or removed in recent Qiskit and IBM Runtime releases. Check the current Qiskit docs before relying on it.",
+   "topic": "API Changes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum volume?",
+   "a": "Quantum volume is a single-number benchmark of a device's ability to run random square circuits of equal width and depth, reflecting qubit count, connectivity and error rates. IBM has also used other metrics such as CLOPS and EPLG.",
+   "topic": "Hardware",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between logical and physical qubits?",
+   "a": "Physical qubits are the noisy hardware qubits, while logical qubits are error-corrected encodings spread across many physical qubits. Today's devices run mostly on physical qubits.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you run Qiskit circuits on non-IBM hardware?",
+   "a": "Yes, via provider packages or interoperability layers for some other vendors, though support differs. Check the current Qiskit docs and vendor documentation.",
+   "topic": "Interoperability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good learning path for Qiskit programming?",
+   "a": "Learn qubits and gates, build Bell and Grover circuits on Aer, understand transpilation and primitives, then try Runtime on hardware and variational algorithms. IBM Quantum Learning offers current tutorials.",
+   "topic": "Getting Started",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you unit test quantum code?",
+   "a": "Use seeded simulators or Statevector comparisons with tolerances, and test properties such as expected probabilities rather than exact counts. Keep tests small to avoid exponential cost.",
+   "topic": "Practices",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a global phase mean for circuits?",
+   "a": "A global phase multiplies the whole state by a unit complex number and has no observable effect, but matters when the circuit is controlled. Qiskit tracks global_phase on circuits.",
+   "topic": "Concepts",
+   "level": "Advanced"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "HCLTech Interview Prep — 100 Questions",
+ "category": "Indian IT Companies",
+ "questions": [
+  {
+   "q": "Explain the JVM memory areas and the causes of OutOfMemoryError.",
+   "a": "The JVM has a heap (young and old generations), per-thread stacks, the method area/metaspace for class metadata and native memory. OutOfMemoryError can arise from heap exhaustion due to leaks or oversized data, metaspace growth from class loading leaks, or too many threads. Diagnose with heap dumps and a profiler, then fix the leak instead of only increasing memory.",
+   "topic": "Java - JVM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you keep your technical skills updated?",
+   "a": "Mention concrete habits such as online courses, documentation, small side projects, coding practice and following official technology blogs. Name something you learned recently and how you applied it. This shows initiative and a learning mindset.",
+   "topic": "HR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is exploratory testing and when is it useful?",
+   "a": "Exploratory testing is simultaneous learning, test design and execution without a fully scripted plan. The tester uses experience and curiosity to probe the application, often within a time-boxed session guided by a charter. It is useful when requirements are thin, when a new feature needs quick feedback, or to find defects that scripted cases miss. Findings and notes should be recorded so the work is traceable, and good exploratory sessions complement rather than replace scripted regression tests.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are RPO and RTO in backup and disaster recovery?",
+   "a": "RPO (Recovery Point Objective) is the maximum acceptable data loss measured in time, which drives backup frequency. RTO (Recovery Time Objective) is the maximum acceptable downtime before service must be restored. Lower targets usually cost more.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an incident, a problem and a change in ITIL?",
+   "a": "An incident is an unplanned interruption to a service, and the goal is to restore service quickly. A problem is the underlying cause of one or more incidents, investigated through root cause analysis. A change is a controlled modification to the environment, approved and tracked to reduce risk.",
+   "topic": "Support - ITIL",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you count the number of ERROR lines in a log file from the Linux command line?",
+   "a": "Use grep -c \"ERROR\" app.log to count matching lines. To see the most frequent error messages, combine grep ERROR app.log | sort | uniq -c | sort -nr | head. These commands are routinely used by support and infrastructure engineers.",
+   "topic": "Coding - Linux",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between severity and priority of a defect?",
+   "a": "Severity measures the technical impact of a defect on the system, for example a crash is high severity. Priority is the urgency with which it should be fixed, decided by business needs. A typo in a company logo can be low severity but high priority.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the time complexity of the naive recursive Fibonacci and how dynamic programming improves it.",
+   "a": "The naive version makes two recursive calls per step, giving roughly O(2^n) time due to recomputation of the same subproblems. Dynamic programming stores results by memoization (top-down) or tabulation (bottom-up), reducing time to O(n). Space can be reduced to O(1) by keeping only the last two values.",
+   "topic": "Coding - Recursion",
+   "level": "Advanced"
+  },
+  {
+   "q": "Are you comfortable with a service agreement, bond or notice period?",
+   "a": "Ask for the exact terms, read the offer letter carefully and be honest about your constraints. Do not sign anything you do not understand, and rely on the company's written offer for the actual terms. Express commitment to a long-term career if that is true.",
+   "topic": "HR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the locators in Selenium and which would you prefer?",
+   "a": "Selenium locators include id, name, class name, tag name, link text, CSS selector and XPath. Prefer stable ids or well-designed CSS selectors because they are fast and readable. Use XPath when relationships between elements are needed, and avoid brittle absolute paths.",
+   "topic": "Test Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you decide what to automate in a regression suite?",
+   "a": "Automate stable, repetitive, high-value and data-driven scenarios such as critical user flows and smoke tests. Avoid automating unstable UI, one-off or exploratory tests. Measure value by maintenance cost, execution time saved and defects caught, and keep tests independent and reliable.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a subnet mask and how many usable hosts does a /24 network have?",
+   "a": "A subnet mask separates the network portion of an IP address from the host portion. A /24 uses 24 bits for the network and leaves 8 host bits, giving 2^8 = 256 addresses. Two are reserved (network and broadcast), so 254 are usable hosts.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the bug life cycle.",
+   "a": "A defect is logged as New, assigned to a developer (Assigned/Open), fixed, then retested by the tester. If it passes it is Closed; if it fails it is Reopened. Other states include Rejected, Duplicate and Deferred.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are transaction isolation levels and which anomalies do they prevent?",
+   "a": "The standard levels are Read Uncommitted, Read Committed, Repeatable Read and Serializable. Higher levels prevent dirty reads, then non-repeatable reads, then phantom reads, at the cost of more locking or versioning and lower concurrency. Actual behaviour differs by database engine, for example in how MVCC is used, so check the product documentation.",
+   "topic": "DBMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a process and a thread?",
+   "a": "A process is an independent program in execution with its own address space and resources. A thread is a lightweight unit within a process that shares the process's memory and resources but has its own stack and registers. Thread creation and context switching are cheaper, but shared memory needs synchronization.",
+   "topic": "Operating Systems",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which well-known port numbers do HTTP, HTTPS, SSH, FTP and DNS use?",
+   "a": "HTTP uses port 80 and HTTPS uses port 443. SSH uses port 22, FTP uses port 21 for control (with data on 20 in active mode), and DNS uses port 53 (UDP for normal queries, TCP for large responses and zone transfers). Ports 0-1023 are the well-known range assigned by IANA. A port identifies the service on a host, so IP address plus port tells the network which application should receive the traffic.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are wrapper classes, autoboxing and unboxing in Java?",
+   "a": "Wrapper classes such as Integer, Double and Boolean wrap the primitive types so they can be used as objects, for example inside collections like List<Integer>. Autoboxing is the automatic conversion of a primitive to its wrapper (int to Integer), and unboxing is the reverse. Unboxing a null wrapper throws a NullPointerException, and comparing wrapper objects with == compares references, so use equals(). Boxing inside tight loops also creates extra objects and can hurt performance.",
+   "topic": "Java - Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Find the next number: 7, 8, 10, 13, 17, ?",
+   "a": "Look at the differences between consecutive terms: 1, 2, 3, 4. The differences increase by 1 each time, so the next difference is 5. The next term is 17 + 5 = 22. Whenever a series does not look arithmetic or geometric, checking first and second differences is the quickest method.",
+   "topic": "Logical Reasoning - Series",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are your strengths and weaknesses?",
+   "a": "Choose strengths relevant to the job, such as problem solving or quick learning, and back them with a short example. For a weakness, pick a genuine but manageable one and explain what you are doing to improve it. Avoid clichés or answers that disqualify you.",
+   "topic": "HR",
+   "level": "Beginner"
+  },
+  {
+   "q": "Pointing to a photograph, Ravi says, 'She is the daughter of my father's only son.' How is the girl related to Ravi?",
+   "a": "Ravi's father's only son is Ravi himself, since he is the only son. So the girl is the daughter of Ravi. She is Ravi's daughter.",
+   "topic": "Logical Reasoning - Blood Relations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the typical stages of the HCLTech hiring process?",
+   "a": "Fresher hiring generally involves an online assessment, technical and/or HR interviews, and sometimes a communication test, but the exact stages vary by role, campus and year. Experienced hiring typically has technical rounds, a managerial round and HR discussion. Always check the company's current hiring notice or careers page for the actual process.",
+   "topic": "Recruitment Process",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a HashMap work internally in Java?",
+   "a": "HashMap stores entries in an array of buckets; the key's hashCode is used to compute the bucket index. Collisions are stored in a linked list, and since Java 8 a bucket converts to a balanced tree when it grows long, improving worst-case lookups. The map resizes when the load factor (default 0.75) is exceeded, and keys need consistent equals() and hashCode().",
+   "topic": "Java - Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "Write a program to reverse a string without using a library reverse function.",
+   "a": "Use two pointers, one at each end, and swap characters moving inward, or build a new string iterating from the last index. In Python: s[::-1] is the idiom, but the manual way is: chars=list(s); i,j=0,len(s)-1; while i<j: swap and move. Time O(n), extra space O(n) for the char list.",
+   "topic": "Coding - Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Software Testing Life Cycle (STLC)?",
+   "a": "STLC is the sequence of testing activities: requirement analysis, test planning, test case design, test environment setup, test execution and test closure. Each phase has entry and exit criteria. It runs alongside the development life cycle.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between preemptive and non-preemptive scheduling and what is a context switch?",
+   "a": "Preemptive scheduling lets the OS interrupt a running process, for example when its time slice ends, while in non-preemptive scheduling a process keeps the CPU until it finishes or blocks. A context switch saves one process's state and loads another's, which costs time and cache efficiency. Too many switches reduce throughput.",
+   "topic": "Operating Systems",
+   "level": "Advanced"
+  },
+  {
+   "q": "A and B together can do a job in 12 days, B and C in 15 days, and A and C in 20 days. How long will all three take together?",
+   "a": "Work as fractions of the job per day: A+B = 1/12, B+C = 1/15, A+C = 1/20. Adding all three gives 2(A+B+C) = 5/60 + 4/60 + 3/60 = 12/60 = 1/5, so A+B+C = 1/10 per day. All three together take 10 days. As a check, A alone is 1/10 - 1/15 = 1/30 per day, meaning 30 days for A.",
+   "topic": "Aptitude - Time and Work",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you find the intersection of two sorted arrays?",
+   "a": "Use two pointers i and j, one at the start of each array. If a[i] equals b[j], add the value to the result and advance both pointers (skip repeats if the result must be unique). If a[i] is smaller, advance i, otherwise advance j. This runs in O(m + n) time with O(1) extra space apart from the output, which beats the O(m*n) nested loop and the hash-set approach when both inputs are already sorted.",
+   "topic": "Coding - Arrays",
+   "level": "Mid"
+  },
+  {
+   "q": "The ages of two friends are in the ratio 4:5. After 6 years the ratio becomes 5:6. Find their present ages.",
+   "a": "Let the ages be 4x and 5x. Then (4x + 6)/(5x + 6) = 5/6, so 24x + 36 = 25x + 30, giving x = 6. Present ages are 24 and 30 years.",
+   "topic": "Aptitude - Ages",
+   "level": "Mid"
+  },
+  {
+   "q": "How does garbage collection work in Java, and can you force it?",
+   "a": "The JVM automatically reclaims heap objects that are no longer reachable from any live reference. Generational collectors split the heap into young and old regions, since most objects die young. System.gc() is only a hint, so you cannot force collection, and you should avoid relying on it.",
+   "topic": "Java - Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect a cycle in a linked list?",
+   "a": "Use Floyd's tortoise and hare algorithm: move one pointer by one node and another by two. If they ever meet, there is a cycle; if the fast pointer reaches null, there is none. Time is O(n) and space O(1), unlike the hash-set method which uses O(n) space.",
+   "topic": "Coding - Linked List",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the angle between the hour and minute hands at 3:40?",
+   "a": "Hour hand angle = 3 x 30 + 40 x 0.5 = 110 degrees from 12. Minute hand angle = 40 x 6 = 240 degrees. The difference is 240 - 110 = 130 degrees.",
+   "topic": "Aptitude - Clocks",
+   "level": "Mid"
+  },
+  {
+   "q": "How does ConcurrentHashMap achieve thread safety compared with Hashtable?",
+   "a": "Hashtable synchronizes every method on the whole object, creating contention. ConcurrentHashMap in modern Java uses fine-grained techniques, with CAS operations and locking on individual bins, so many threads can read and write concurrently. It does not permit null keys or values, and its iterators are weakly consistent.",
+   "topic": "Java - Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Banker's algorithm and how does it avoid deadlock?",
+   "a": "The Banker's algorithm is a deadlock-avoidance method. Each process declares its maximum resource need in advance, and the system tracks Available, Allocation and Need matrices. Before granting a request, it checks whether the resulting state is safe, meaning there is some order in which every process can still finish with the resources that will be free. If the state would be unsafe, the request is delayed. It needs advance knowledge of maximum demands and a fixed number of resources, so general-purpose operating systems rarely use it.",
+   "topic": "Operating Systems",
+   "level": "Advanced"
+  },
+  {
+   "q": "Choose the closest meaning of 'meticulous': (a) careless (b) very careful about details (c) quick (d) rude.",
+   "a": "'Meticulous' means showing great attention to detail and being very careful and precise. The correct option is (b). Learn such words with example sentences, which helps in synonym and antonym questions.",
+   "topic": "Verbal - Vocabulary",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should I prepare for the online assessment?",
+   "a": "Practise aptitude topics (quantitative, logical, verbal) and timed mock tests, and revise programming and CS fundamentals. Read the instructions in the invitation for the pattern, which can change. Improve speed and accuracy by reviewing mistakes regularly.",
+   "topic": "Preparation Tips",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain binary search and write its logic.",
+   "a": "Binary search works on a sorted array: compare the target with the middle element and discard half each step. Use low, high and mid = low + (high-low)//2, moving low or high accordingly until found or low exceeds high. Time is O(log n), space O(1) iteratively.",
+   "topic": "Coding - Searching",
+   "level": "Mid"
+  },
+  {
+   "q": "Find all the leader elements in an array (an element greater than everything to its right).",
+   "a": "Scan the array from right to left while tracking the maximum seen so far. The last element is always a leader. Whenever the current element is greater than the running maximum, it is a leader, and the maximum is updated. This takes O(n) time and O(1) extra space, and the leaders come out in reverse order, so reverse the list if the original order is required. The naive approach compares each element with all elements on its right and costs O(n^2).",
+   "topic": "Coding - Arrays",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you approach salary negotiation?",
+   "a": "Research market ranges for the role and your experience, and know your minimum. Express enthusiasm for the role first, then ask about the compensation structure or state a reasonable range backed by your skills. Stay polite and flexible, and consider the overall learning and growth opportunity.",
+   "topic": "HR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between ArrayList and LinkedList?",
+   "a": "ArrayList uses a dynamic array and gives fast random access O(1) but slow inserts or deletions in the middle. LinkedList uses doubly linked nodes, with fast insertion and removal at known positions but O(n) access by index. In practice ArrayList is the default choice.",
+   "topic": "Java - Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an SLA and how do you handle a ticket nearing its breach time?",
+   "a": "A Service Level Agreement defines agreed response and resolution times for tickets based on priority. When a ticket nears breach, prioritize it, update the stakeholder, escalate if you are blocked and document actions taken. Communication matters as much as the fix.",
+   "topic": "Support",
+   "level": "Mid"
+  },
+  {
+   "q": "Are you willing to relocate and work in shifts?",
+   "a": "If you are, say so clearly and positively, mentioning that you see it as a learning opportunity. If you have constraints, state them honestly and early rather than agreeing and backing out later. Roles in support and infrastructure often involve shifts, so be prepared for this question.",
+   "topic": "HR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the compound interest on Rs 2,000 for 2 years at 10% per annum compounded yearly?",
+   "a": "Amount = P(1 + r/100)^n = 2000 x (1.1)^2 = 2000 x 1.21 = Rs 2,420. Compound interest = 2420 - 2000 = Rs 420. Simple interest for the same period would be only Rs 400.",
+   "topic": "Aptitude - Compound Interest",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DHCP and how does it work?",
+   "a": "DHCP automatically assigns IP configuration (address, subnet mask, gateway and DNS) to devices. The client broadcasts a Discover, the server Offers a lease, the client Requests it, and the server Acknowledges. This sequence is often remembered as DORA.",
+   "topic": "Networking",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you perform root cause analysis for a recurring incident?",
+   "a": "Collect evidence from logs, monitoring and recent changes, build a timeline, and ask repeated 'why' questions (5 Whys) or use a fishbone diagram to separate causes from symptoms. Confirm the cause with reproduction or data before declaring it. Record the fix and preventive actions in a problem record and follow up.",
+   "topic": "Support",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the producer-consumer problem get solved with semaphores?",
+   "a": "Use two counting semaphores, empty (initialized to the buffer size) and full (initialized to 0), plus a mutex protecting the buffer. The producer waits on empty, locks the mutex, inserts, unlocks and signals full; the consumer does the reverse. Getting the wait order wrong, such as locking the mutex first, can cause deadlock.",
+   "topic": "Operating Systems",
+   "level": "Advanced"
+  },
+  {
+   "q": "Tell me about yourself.",
+   "a": "Give a 60-90 second structured answer: education, key skills or projects, any internship or work experience, and what you are looking for. Keep it relevant to the role and avoid repeating the full resume. End by connecting your background to the job you are applying for.",
+   "topic": "HR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a mutex and a semaphore?",
+   "a": "A mutex is a locking mechanism for mutual exclusion, owned by the thread that locks it. A semaphore is a signalling counter that allows up to N concurrent accesses (counting) or acts as a binary flag. Semaphores can be released by a different thread, whereas a mutex is released by its owner.",
+   "topic": "Operating Systems",
+   "level": "Mid"
+  },
+  {
+   "q": "Correct the sentence: 'Neither of the two candidates have submitted their form.'",
+   "a": "'Neither' is treated as singular, so the verb should be 'has'. The corrected sentence is 'Neither of the two candidates has submitted his or her form' (or 'their form' in modern informal usage). Spotting subject-verb agreement with 'either', 'neither' and 'each' is a common error-spotting test.",
+   "topic": "Verbal - Grammar",
+   "level": "Mid"
+  },
+  {
+   "q": "How can I improve my spoken English for the interview?",
+   "a": "Practise speaking daily, record yourself, read aloud and use mock interviews with friends. Focus on clarity and structured answers rather than complicated words. Listen to English podcasts or talks to improve vocabulary and pronunciation.",
+   "topic": "Preparation Tips",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do the List, Set and Map interfaces in the Java Collections Framework differ?",
+   "a": "A List is an ordered collection that allows duplicates and index access, as in ArrayList and LinkedList. A Set holds unique elements; HashSet gives no ordering, LinkedHashSet keeps insertion order and TreeSet keeps sorted order. A Map stores key-value pairs with unique keys (HashMap, LinkedHashMap, TreeMap); it does not extend Collection. Choose the interface by the need: ordering and duplicates, uniqueness, or lookup by key.",
+   "topic": "Java - Collections",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write a program to check whether a number is a perfect number.",
+   "a": "A perfect number equals the sum of its proper divisors, for example 6 = 1 + 2 + 3 and 28 = 1 + 2 + 4 + 7 + 14. Loop i from 1 up to n/2 and add i to a running sum when n % i == 0, then compare the sum with n. A faster version loops only up to sqrt(n) and adds both i and n/i for each divisor pair, taking care not to count the square root twice. The simple loop is O(n) and the improved one is O(sqrt n).",
+   "topic": "Coding - Numbers",
+   "level": "Mid"
+  },
+  {
+   "q": "How should an experienced candidate prepare for the interview?",
+   "a": "Revise the tech stack on your resume, prepare examples of problems you solved, production incidents handled and your exact contributions. Know basics of system design, SQL and debugging for your role. Prepare reasons for changing jobs and clear notice-period details.",
+   "topic": "Preparation Tips",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a hub, a switch and a router?",
+   "a": "A hub is a layer 1 device that repeats every incoming signal to all ports, so all connected devices share one collision domain. A switch works at layer 2, learns MAC addresses and forwards frames only to the port where the destination lives, which cuts collisions and traffic. A router works at layer 3, uses IP addresses and routing tables to move packets between different networks, and typically connects a LAN to the internet. Switches connect devices within a network, routers connect networks.",
+   "topic": "Networking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are ACID properties of a transaction?",
+   "a": "Atomicity means all operations commit or none do. Consistency means a transaction moves the database from one valid state to another. Isolation means concurrent transactions do not interfere, and Durability means committed data survives crashes. A bank transfer is the classic example.",
+   "topic": "DBMS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between == and equals() in Java?",
+   "a": "The == operator compares primitive values or, for objects, whether two references point to the same object. The equals() method compares logical content when a class overrides it, as String does. For example, two separate new String(\"a\") objects are == false but equals() true.",
+   "topic": "Java",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle pressure and tight deadlines?",
+   "a": "Describe how you prioritize tasks, break work into smaller steps, communicate early if there is a risk and stay calm. Give a real example such as a project submission or an incident ticket. Show that pressure leads you to structure, not panic.",
+   "topic": "HR",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do you want to join HCLTech?",
+   "a": "Research the company's services, business areas and recent initiatives from its official website and careers page. Link them to your interests, such as infrastructure, engineering services or digital work, and your wish to learn. Avoid generic praise or stating facts you have not verified.",
+   "topic": "HR",
+   "level": "Beginner"
+  },
+  {
+   "q": "A customer reports that an application is slow. How do you troubleshoot?",
+   "a": "Clarify the scope: who is affected, since when and what changed. Check monitoring for CPU, memory, disk, database and network, and review application logs. Isolate the layer (client, network, application or database), apply or recommend a fix, and document the cause.",
+   "topic": "Support",
+   "level": "Mid"
+  },
+  {
+   "q": "Write an SQL query to find duplicate email values in a Users table.",
+   "a": "SELECT email, COUNT(*) FROM Users GROUP BY email HAVING COUNT(*) > 1; This groups rows by email and keeps groups appearing more than once. To delete duplicates while keeping one, use ROW_NUMBER() over the email partition and remove rows with row number above 1.",
+   "topic": "Coding - SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "A price is increased by 20% and then the new price is decreased by 20%. What is the net change?",
+   "a": "Take the original price as 100. After a 20% rise it is 120, and a 20% fall on 120 gives 120 - 24 = 96. The net change is a 4% decrease. The decrease is not zero because the second percentage applies to a larger base.",
+   "topic": "Aptitude - Percentage",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name common CPU scheduling algorithms and one drawback of each.",
+   "a": "First-Come First-Served is simple but causes the convoy effect. Shortest Job First minimizes average waiting time but can starve long jobs and needs burst prediction. Round Robin gives fairness with a time quantum, but a poor quantum choice hurts performance, and Priority scheduling can starve low-priority jobs unless aging is used.",
+   "topic": "Operating Systems",
+   "level": "Mid"
+  },
+  {
+   "q": "How do indexes improve query performance, and when can they hurt?",
+   "a": "An index (commonly a B-tree) lets the database find rows without scanning the whole table. It speeds up lookups, joins and sorts on indexed columns. Indexes add storage and slow inserts, updates and deletes, and are ineffective when functions wrap the column or for low-selectivity columns, so verify with the execution plan.",
+   "topic": "SQL - Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Write a program to check whether a number is a power of two.",
+   "a": "A positive integer n is a power of two exactly when it has a single 1 bit in binary. The expression n > 0 && (n & (n - 1)) == 0 tests this, because subtracting 1 flips the lowest set bit and all bits below it, so the AND becomes zero only when there was one set bit. For example 8 is 1000 and 7 is 0111, giving 0. The check runs in O(1), while the alternative of repeatedly dividing by 2 takes O(log n).",
+   "topic": "Coding - Numbers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a monolithic kernel and a microkernel?",
+   "a": "In a monolithic kernel, services such as the file system, device drivers and memory management run in kernel space as one large program, so calls between them are fast, but a bug in a driver can crash the whole system. A microkernel keeps only the essentials, such as scheduling, basic memory handling and inter-process communication, in kernel space and runs other services as user-space servers. This improves isolation and reliability but adds message-passing overhead. Linux is generally described as monolithic (with loadable modules), while systems like QNX follow the microkernel design.",
+   "topic": "Operating Systems",
+   "level": "Mid"
+  },
+  {
+   "q": "What are database replication and sharding, and how do they differ?",
+   "a": "Replication keeps copies of the same data on several servers, usually one primary that accepts writes and replicas that serve reads and act as failover. It improves availability and read throughput but does not by itself increase write capacity. Sharding splits the data horizontally across servers by a shard key, so each server holds only a subset of rows, which spreads both storage and write load. Sharding adds complexity for cross-shard queries and rebalancing, and large systems often combine both.",
+   "topic": "DBMS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between CapEx and OpEx, and how does cloud change the cost model?",
+   "a": "CapEx is up-front spending on assets such as servers and data centre equipment, which is then depreciated. OpEx is ongoing spending on services that are consumed, such as monthly rent or utilities. Public cloud shifts IT cost from CapEx to OpEx through pay-as-you-go pricing, so teams avoid large purchases and can scale spend with usage. The trade-off is that costs can grow unpredictably unless usage is monitored, tagged and budgeted.",
+   "topic": "Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write an SQL query to compute a running total of daily sales.",
+   "a": "Use a window function: SELECT sale_date, amount, SUM(amount) OVER (ORDER BY sale_date) AS running_total FROM daily_sales; This adds each day's amount to the sum of all earlier days in the ordered result. Add PARTITION BY region inside OVER() to restart the total for each region. For ties on the date, an explicit frame such as ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW gives a strictly row-by-row total.",
+   "topic": "Coding - SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Infrastructure as Code and why is it useful?",
+   "a": "Infrastructure as Code describes servers, networks and cloud resources in version-controlled files, using tools such as Terraform or Ansible, instead of manual setup. It makes environments repeatable, reviewable and quick to rebuild, and reduces configuration drift. State handling and access control for the code itself need careful design.",
+   "topic": "Infrastructure",
+   "level": "Advanced"
+  },
+  {
+   "q": "The average of 5 numbers is 40. When one number is removed the average of the remaining four becomes 38. Which number was removed?",
+   "a": "Total of five numbers = 5 x 40 = 200. Total of the remaining four = 4 x 38 = 152. The removed number = 200 - 152 = 48.",
+   "topic": "Aptitude - Average",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a race condition and how do you prevent it?",
+   "a": "A race condition occurs when the result of a program depends on the unpredictable order in which threads or processes access shared data. For example, two threads doing counter++ can both read the same value and write back the same result, losing an update. The code that touches shared data is the critical section, and it must be protected so only one thread runs it at a time. Common remedies are mutexes or synchronized blocks, atomic operations, and avoiding shared mutable state altogether.",
+   "topic": "Operating Systems",
+   "level": "Mid"
+  },
+  {
+   "q": "Find the smallest substring of S that contains all characters of T (minimum window substring).",
+   "a": "Use a sliding window with two pointers and a count map of the characters needed from T. Expand the right pointer, decrementing the need count for each character, and track how many required characters are satisfied. When all are satisfied, shrink from the left as far as possible while the window remains valid, recording the shortest window found. Each pointer moves across the string at most once, so the time is O(|S| + |T|) with space proportional to the alphabet size.",
+   "topic": "Coding - Strings",
+   "level": "Advanced"
+  },
+  {
+   "q": "An article bought for Rs 800 is sold for Rs 920. What is the profit percentage?",
+   "a": "Profit = 920 - 800 = Rs 120. Profit % = (profit / cost price) x 100 = 120/800 x 100 = 15%. Always compute profit percentage on the cost price unless stated otherwise.",
+   "topic": "Aptitude - Profit and Loss",
+   "level": "Beginner"
+  },
+  {
+   "q": "In how many ways can 4 boys and 3 girls be arranged in a row so that no two girls sit together?",
+   "a": "First arrange the 4 boys in 4! = 24 ways. This creates 5 gaps (one at each end and three between boys). Choose 3 of these 5 gaps for the girls in C(5,3) = 10 ways, and arrange the 3 girls in them in 3! = 6 ways. Total = 24 x 10 x 6 = 1440.",
+   "topic": "Aptitude - Permutations",
+   "level": "Mid"
+  },
+  {
+   "q": "A number is chosen at random from 1 to 30. What is the probability that it is a multiple of 4 or of 6?",
+   "a": "Multiples of 4 up to 30 are 4, 8, ..., 28, which is 7 numbers. Multiples of 6 are 6, 12, ..., 30, which is 5 numbers. Numbers that are multiples of both are multiples of 12, namely 12 and 24, which is 2 numbers. By inclusion-exclusion, favourable = 7 + 5 - 2 = 10, so the probability is 10/30 = 1/3.",
+   "topic": "Aptitude - Probability",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain your final-year or recent project.",
+   "a": "State the problem, your role, the technologies used, the architecture or flow and the outcome. Be ready for follow-ups on every technology and design decision you mention. Only describe parts you genuinely understand.",
+   "topic": "HR - Project",
+   "level": "Beginner"
+  },
+  {
+   "q": "A 150 m long train crosses a signal pole in 10 seconds. What is its speed in km/h?",
+   "a": "Distance covered is the train's own length, 150 m, in 10 s, so speed = 15 m/s. Convert m/s to km/h by multiplying by 18/5: 15 x 18/5 = 54 km/h. The speed is 54 km/h.",
+   "topic": "Aptitude - Speed",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between final, finally and finalize?",
+   "a": "final is a keyword making a variable constant, a method non-overridable or a class non-inheritable. finally is a block following try/catch that runs for cleanup whether or not an exception occurs. finalize() was a method called by the garbage collector before reclaiming an object, and it is deprecated, so use try-with-resources instead.",
+   "topic": "Java",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how HTTPS secures communication using TLS.",
+   "a": "During the TLS handshake the server presents a certificate signed by a trusted certificate authority, and the client verifies it. Both sides agree on cipher suites and derive shared session keys, typically using an asymmetric key exchange. Data is then encrypted with symmetric keys, giving confidentiality and integrity.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between regression testing and retesting?",
+   "a": "Retesting verifies that a specific fixed defect is actually resolved, using the same failed test case. Regression testing checks that recent changes have not broken existing working functionality. Regression suites are good candidates for automation.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do I prepare for the technical interview as a fresher?",
+   "a": "Strengthen core subjects: one programming language, DBMS/SQL, OS, networks and basic data structures. Practise explaining concepts aloud with examples and write small programs by hand. Be ready to discuss your project in depth.",
+   "topic": "Preparation Tips",
+   "level": "Beginner"
+  },
+  {
+   "q": "A shopkeeper mixes 15 kg of sugar costing Rs 40 per kg with 25 kg costing Rs 48 per kg. At what price per kg should the mixture be sold to earn 10% profit?",
+   "a": "Cost of the first lot is 15 x 40 = Rs 600 and of the second lot is 25 x 48 = Rs 1,200, so the total cost is Rs 1,800 for 40 kg. The cost price per kg is 1,800 / 40 = Rs 45. For a 10% profit the selling price is 45 x 1.10 = Rs 49.50 per kg.",
+   "topic": "Aptitude - Mixture",
+   "level": "Mid"
+  },
+  {
+   "q": "What was the biggest challenge in your project and how did you solve it?",
+   "a": "Pick a real technical or teamwork challenge, explain your analysis, the options you considered and the fix. Use the STAR format: situation, task, action, result. Finish with what you learned.",
+   "topic": "HR - Project",
+   "level": "Mid"
+  },
+  {
+   "q": "If MANGO is coded as NBOHP, how is APPLE coded in the same language?",
+   "a": "Compare the letters position by position: M to N, A to B, N to O, G to H, O to P. Each letter is shifted forward by one place in the alphabet. Applying the same rule to APPLE gives A to B, P to Q, P to Q, L to M, E to F, so APPLE is coded as BQQMF.",
+   "topic": "Logical Reasoning - Coding Decoding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between throw and throws in Java?",
+   "a": "The throw keyword is used inside a method body to actually raise an exception object, for example throw new IllegalArgumentException(\"bad input\"). The throws keyword appears in a method signature to declare which checked exceptions the method may pass to its caller. A method that throws a checked exception must either handle it or declare it with throws. Note also the similar-looking but unrelated word finally, which defines a block that runs after try and catch.",
+   "topic": "Java - Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does TCP establish and close a connection, and what is congestion control?",
+   "a": "A connection starts with a three-way handshake: SYN, SYN-ACK, ACK. It closes with FIN and ACK exchanges in each direction. Congestion control, with mechanisms such as slow start and congestion avoidance, adjusts the sending rate based on observed loss or delay so the network is not overloaded.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a correlated subquery and how does it differ from a join? Give an example.",
+   "a": "A correlated subquery references columns of the outer query and is logically evaluated per outer row, for example SELECT name FROM Emp e WHERE salary > (SELECT AVG(salary) FROM Emp WHERE dept_id = e.dept_id). The same result can often be written with a join to a grouped derived table or a window function, which optimizers may execute more efficiently. Check the execution plan when tuning.",
+   "topic": "SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "Statements: All engineers are graduates. Some graduates are athletes. Can we conclude that some engineers are athletes?",
+   "a": "No, the conclusion does not definitely follow. The athletes among graduates may or may not be the engineers, because the two groups can be separate parts of the graduate circle. Draw a Venn diagram with engineers inside graduates and athletes overlapping graduates elsewhere to see this.",
+   "topic": "Logical Reasoning - Syllogism",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the remainder when 2^10 is divided by 7?",
+   "a": "Powers of 2 modulo 7 repeat every 3: 2, 4, 1. Since 10 = 3 x 3 + 1, 2^10 has the same remainder as 2^1. The remainder is 2.",
+   "topic": "Aptitude - Number System",
+   "level": "Mid"
+  },
+  {
+   "q": "What documents should I keep ready for the hiring process?",
+   "a": "Typically identity proof, educational certificates and mark sheets, an updated resume and, for experienced candidates, experience letters and payslips. The exact list is given by the recruiter. Keep both originals and copies ready.",
+   "topic": "Preparation Tips",
+   "level": "Beginner"
+  },
+  {
+   "q": "What questions should I ask the interviewer at the end?",
+   "a": "Ask about the team and technologies, learning and training opportunities, expectations in the first six months and the next steps in the process. Avoid asking about salary or leave first. Good questions show genuine interest in the role.",
+   "topic": "Preparation Tips",
+   "level": "Mid"
+  },
+  {
+   "q": "How do high availability and scalability differ, and how are they achieved in the cloud?",
+   "a": "High availability keeps a service running despite component failures, using redundancy across zones and health-checked failover. Scalability is the ability to handle more load, via vertical scaling (bigger machine) or horizontal scaling (more instances behind a load balancer). Auto scaling and stateless application design support both.",
+   "topic": "Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Layer 4 and Layer 7 load balancing?",
+   "a": "A Layer 4 load balancer routes traffic using transport information such as IP addresses and ports, without inspecting the content, so it is fast and simple. A Layer 7 balancer understands application protocols like HTTP and can route by URL, headers or cookies and terminate TLS. The choice depends on the routing flexibility needed versus overhead.",
+   "topic": "Networking",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the states in the life cycle of a Java thread?",
+   "a": "A Java thread moves through NEW (created but not started), RUNNABLE (ready or running), BLOCKED (waiting to enter a synchronized block), WAITING (waiting indefinitely, for example after wait() or join()), TIMED_WAITING (waiting with a timeout, such as sleep(ms)) and TERMINATED (finished). Calling start() moves a thread from NEW to RUNNABLE, and calling start() twice throws IllegalThreadStateException. These states can be read with Thread.getState() and are helpful when reading thread dumps to diagnose hangs and deadlocks.",
+   "topic": "Java - Multithreading",
+   "level": "Mid"
+  },
+  {
+   "q": "What are SQL constraints and what does each common type do?",
+   "a": "Constraints are rules enforced by the database to keep data valid. NOT NULL forbids empty values, UNIQUE forbids duplicates in a column, and PRIMARY KEY combines the two to identify each row. FOREIGN KEY ensures a value exists in the referenced table, CHECK enforces a condition such as salary > 0, and DEFAULT supplies a value when none is given. Enforcing rules in the database protects data integrity even when several applications write to it.",
+   "topic": "SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should I prepare my resume for an IT services interview?",
+   "a": "Keep it to one or two pages, list skills you can actually discuss, and describe projects with the technology and your contribution. Include certifications and internships accurately. Anything on the resume is fair game for questions.",
+   "topic": "Preparation Tips",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where do you see yourself in five years?",
+   "a": "Show ambition tied to growth: becoming a skilled engineer, taking on responsibility and possibly moving towards a lead or specialist role. Mention learning and contributing to the organization. Avoid saying you plan to leave or switch fields.",
+   "topic": "HR",
+   "level": "Beginner"
+  },
+  {
+   "q": "A can do a job in 10 days and B in 15 days. They start together, but A leaves 3 days before the job is finished. In how many days is the whole job completed?",
+   "a": "Let the total time be x days. B works all x days and A works x - 3 days, so x/15 + (x-3)/10 = 1. Multiplying by 30: 2x + 3(x - 3) = 30, so 5x = 39 and x = 7.8 days. Check: B does 7.8/15 = 0.52 and A does 4.8/10 = 0.48, which sum to 1.",
+   "topic": "Aptitude - Time and Work",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design monitoring and alerting for a production application?",
+   "a": "Collect metrics (CPU, memory, latency, error rate), logs and traces, and visualize them on dashboards. Define alerts on symptoms users feel, such as error rate and response time, with sensible thresholds to avoid alert fatigue. Pair alerts with runbooks and on-call escalation, and review incidents afterwards.",
+   "topic": "Infrastructure",
+   "level": "Advanced"
+  },
+  {
+   "q": "Tell me about a time you worked in a team and faced a conflict.",
+   "a": "Use the STAR format: describe the situation, your task, how you listened to the other view, proposed a solution and the result. Show empathy and focus on the goal rather than blaming. Pick an example that ends in a positive outcome.",
+   "topic": "HR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between virtualization and containers?",
+   "a": "Virtual machines run a full guest operating system on a hypervisor, giving strong isolation but higher overhead. Containers share the host OS kernel and package only the application and its dependencies, so they start fast and are lightweight. Containers isolate less strongly than VMs.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Vector Databases & Embeddings — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What is an embedding?",
+   "a": "An embedding is a list of numbers (a vector) that represents the meaning of a piece of data such as text, an image or audio. Items with similar meaning end up close together in the vector space.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a vector database?",
+   "a": "A vector database stores embeddings with metadata and is built to find the nearest vectors to a query quickly, usually with approximate search indexes. It powers semantic search, recommendations and retrieval for RAG.",
+   "topic": "Vector DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is semantic search different from keyword search?",
+   "a": "Keyword search matches exact terms, so 'car' will not find 'automobile'. Semantic search compares embeddings and finds results with similar meaning even with no shared words. Many systems combine both.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cosine similarity?",
+   "a": "Cosine similarity measures the angle between two vectors, from -1 to 1, ignoring their length. It is the most common way to compare text embeddings because direction carries meaning.",
+   "topic": "Similarity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between cosine, dot product and Euclidean distance?",
+   "a": "Cosine compares direction only; dot product also depends on vector length; Euclidean (L2) is straight-line distance. For normalised vectors cosine and dot product give the same ranking. Use the metric the embedding model was trained for.",
+   "topic": "Similarity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why normalise embeddings?",
+   "a": "Scaling vectors to unit length makes dot product equal to cosine similarity, which is faster to compute and keeps scores comparable. Many models return normalised vectors already.",
+   "topic": "Similarity",
+   "level": "Mid"
+  },
+  {
+   "q": "What are dimensions in an embedding?",
+   "a": "Dimensions are the number of values in each vector, for example 384, 768 or 1536. More dimensions can capture more nuance but cost more storage, memory and search time.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose an embedding model?",
+   "a": "Consider language and domain coverage, retrieval quality on benchmarks such as MTEB and on your own data, dimension size, latency, cost, max input length and licensing. Always test candidates on a sample of your real queries.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "Can you mix embeddings from different models?",
+   "a": "No. Vectors from different models live in different spaces and are not comparable. The query and the stored documents must use the same model and version, and changing the model means re-embedding everything.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is nearest neighbour search?",
+   "a": "It finds the stored vectors closest to a query vector. Exact (brute-force) search checks every vector, which is accurate but slow at scale, so large systems use approximate nearest neighbour (ANN) search.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ANN and why is it used?",
+   "a": "Approximate nearest neighbour algorithms trade a little recall for big speed gains by searching a structured index rather than every vector. They make searching millions or billions of vectors fast enough for real time.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the HNSW index.",
+   "a": "HNSW builds a layered graph where upper layers have few long links for coarse navigation and lower layers have many short links for precision. Search descends from the top layer to the nearest neighbours. It is fast and accurate but memory-hungry.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the key HNSW parameters?",
+   "a": "M controls links per node, efConstruction controls build-time search width and efSearch controls query-time width. Higher values improve recall at the cost of memory, build time or latency.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an IVF index?",
+   "a": "Inverted File indexing clusters vectors into partitions with k-means and, at query time, searches only the nearest few partitions (nprobe). It uses less memory than HNSW but needs training and tuning of nlist and nprobe.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is product quantization?",
+   "a": "Product quantization splits each vector into sub-vectors and replaces each with a short code from a learned codebook, compressing vectors by a large factor. It saves memory at some cost in accuracy and is often combined with IVF.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is recall in vector search?",
+   "a": "Recall is the share of the true nearest neighbours that the approximate index actually returns. Teams tune index parameters to hit a target recall, such as 95 percent, at acceptable latency.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the trade-off between recall, latency and memory?",
+   "a": "Better recall needs searching more candidates, which raises latency; graph indexes keep more links and use more memory. You pick index type and parameters to fit your recall target, latency budget and hardware.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is metadata filtering?",
+   "a": "It restricts a vector search to items matching conditions such as tenant, date or category. It can be done before the search (pre-filter), after (post-filter) or inside the index; badly done filtering can hurt recall or speed.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "Pre-filtering vs post-filtering: what is the difference?",
+   "a": "Post-filtering retrieves the top-k first and then removes non-matching items, which may leave too few results. Pre-filtering applies the filter first so results are always eligible, but needs index support to stay fast.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is hybrid search?",
+   "a": "Hybrid search combines vector similarity with keyword scoring such as BM25 and merges the results, for example with reciprocal rank fusion. It handles exact terms, names and codes that embeddings can miss.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reciprocal rank fusion?",
+   "a": "RRF merges ranked lists by summing 1/(k + rank) for each item across lists. It needs no score normalisation, which makes it a simple, robust way to combine keyword and vector results.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is reranking?",
+   "a": "Reranking takes the top candidates from fast retrieval and rescores them with a more accurate but slower model, usually a cross-encoder. It improves precision at the top of the list for a small extra cost.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "Bi-encoder vs cross-encoder?",
+   "a": "A bi-encoder embeds query and document separately, so documents can be pre-computed and searched fast. A cross-encoder reads query and document together and scores relevance more accurately but must run per pair, so it is used for reranking.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is chunking and why does it matter?",
+   "a": "Chunking splits documents into pieces before embedding. Chunks must be small enough to focus on one idea yet large enough to keep context. Poor chunking is a leading cause of poor retrieval.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "What chunking strategies exist?",
+   "a": "Fixed-size with overlap, recursive splitting by paragraphs and sentences, structure-aware splitting by headings, semantic chunking by topic shifts and parent-child chunking where small chunks retrieve larger context.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "Why store metadata with vectors?",
+   "a": "Metadata such as source, title, page, date, tenant and permissions enables filtering, citations, access control and debugging. Always keep a link from each vector back to its original text.",
+   "topic": "Vector DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name some vector databases and libraries.",
+   "a": "Dedicated stores include Pinecone, Weaviate, Qdrant, Milvus and Chroma; libraries include FAISS and hnswlib; and pgvector adds vector search to PostgreSQL. Elasticsearch, OpenSearch, Redis and MongoDB also offer vector features.",
+   "topic": "Vector DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "pgvector or a dedicated vector database?",
+   "a": "pgvector is convenient when your data already lives in Postgres and your scale is moderate, as you get transactions and joins. Dedicated databases offer more index options, scaling and managed operations for very large or high-throughput workloads.",
+   "topic": "Vector DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FAISS?",
+   "a": "FAISS is a library from Meta for efficient similarity search and clustering of dense vectors, with flat, IVF, PQ and HNSW indexes and GPU support. It is a search library, not a full database, so persistence and filtering are up to you.",
+   "topic": "Vector DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a namespace or collection?",
+   "a": "A collection (or index, or namespace) is a logical group of vectors with the same dimension and metric. Namespaces are often used to separate tenants or environments inside one index.",
+   "topic": "Vector DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle multi-tenancy?",
+   "a": "Use per-tenant namespaces or collections, or a tenant_id metadata filter, and enforce it on the server side. Separate indexes give stronger isolation; filters are cheaper but must never be left to the client.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you update or delete documents?",
+   "a": "Upsert vectors by a stable ID, delete by ID or filter and re-embed changed chunks. Keep a mapping from source documents to chunk IDs so updates do not leave stale vectors behind.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you change the embedding model?",
+   "a": "All stored vectors must be re-computed with the new model, usually into a new index, then traffic is switched over. Plan versioned indexes so you can roll back and run both while migrating.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate retrieval quality?",
+   "a": "Build a set of questions with known relevant documents and measure recall@k, precision@k, MRR and nDCG. Also check end-to-end answer quality, since good retrieval does not guarantee a good answer.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MRR?",
+   "a": "Mean Reciprocal Rank averages 1/rank of the first relevant result across queries. It rewards putting a correct result near the top of the list.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is nDCG?",
+   "a": "Normalised Discounted Cumulative Gain scores a ranked list using graded relevance, discounting lower positions, and normalises by the ideal ordering. It suits cases where results have different degrees of relevance.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the curse of dimensionality?",
+   "a": "In very high dimensions, distances between points become less distinct and indexes get less effective. It is one reason ANN structures and dimensionality reduction are used.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dimensionality reduction for embeddings?",
+   "a": "Techniques such as PCA, or models that support Matryoshka embeddings, shrink vectors to fewer dimensions to save space and speed. Test the loss in retrieval quality before adopting it.",
+   "topic": "Embeddings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a Matryoshka embedding?",
+   "a": "A Matryoshka embedding is trained so that the first N dimensions are useful on their own. You can truncate to a shorter vector for cheap search and keep the full vector for reranking.",
+   "topic": "Embeddings",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a sparse vector vs a dense vector?",
+   "a": "Dense vectors have mostly non-zero values and capture meaning; sparse vectors, like TF-IDF or SPLADE, have mostly zeros and capture exact terms. Combining them gives hybrid retrieval.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you embed images or multiple modalities?",
+   "a": "Multimodal models such as CLIP map text and images into the same space, so a text query can retrieve images and vice versa. Store the vectors with metadata pointing to the original file.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of bad retrieval?",
+   "a": "Poor chunking, weak or mismatched embedding model, missing metadata filters, queries that do not resemble documents, stale indexes and no reranking. Inspect the retrieved chunks for failing queries to find which cause applies.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is query rewriting or HyDE?",
+   "a": "Query rewriting reformulates the user question into a better search query. HyDE has the model write a hypothetical answer and embeds that, since an answer often sits closer to real documents than a question does.",
+   "topic": "RAG",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale a vector database?",
+   "a": "Shard vectors across nodes, replicate for availability, quantise to shrink memory, use disk-based indexes for huge sets and cache hot queries. Measure recall and p95 latency after each change.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you estimate memory for a vector index?",
+   "a": "Multiply the number of vectors by dimensions by bytes per value (4 for float32), then add index overhead; HNSW links can add a substantial amount. For 1 million 768-dimension float32 vectors that is about 3 GB before overhead.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "What security concerns apply to vector databases?",
+   "a": "Embeddings can leak information about the source text, so apply access control and encryption, filter by permissions at query time, keep sensitive data out of third-party embedding APIs without agreements and watch for poisoned documents in the corpus.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can a vector store alone not guarantee correct answers?",
+   "a": "Similarity search returns what is closest, not what is true or complete. Wrong, outdated or conflicting documents can still be retrieved, so you need good data hygiene, citations and answer checks.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "Design semantic search for 5 million support articles.",
+   "a": "Chunk by section, embed with a tested model, store vectors and metadata in an HNSW index, add BM25 for hybrid retrieval, rerank the top 50 with a cross-encoder, filter by product and language, and evaluate with recall@10 and MRR on real queries. Monitor latency and re-index on content changes.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a flat index and when would you use it?",
+   "a": "A flat index stores vectors as they are and compares the query against all of them, giving exact results. It is ideal for small collections or as a baseline to measure the recall of approximate indexes.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is vector quantization in databases such as Qdrant or Milvus?",
+   "a": "Scalar or binary quantization stores each vector value in fewer bits, cutting memory by 4x to 32x with a small accuracy loss. Systems often search quantized vectors first and rescore top candidates with the originals.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What kinds of data can be embedded?",
+   "a": "Text, images, audio, code, graphs, and tabular records can all be mapped to vectors by a suitable model. The key is that items the model considers similar land close together in vector space.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a typical vector database record contain?",
+   "a": "An ID, the vector itself, and optional metadata or a payload such as the source text, URL and tags. Queries return the nearest IDs with scores, which you map back to content.",
+   "topic": "Vector DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a similarity score of 1.0 mean in cosine similarity?",
+   "a": "The two vectors point in exactly the same direction, regardless of their length. It does not mean the texts are identical, only that their embeddings are directionally the same.",
+   "topic": "Similarity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is top-k retrieval?",
+   "a": "Top-k retrieval returns the k vectors closest to the query by the chosen metric. k is tuned to balance recall against the amount of context passed downstream.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must queries and documents use the same embedding model?",
+   "a": "Each model defines its own vector space, so distances are only meaningful between vectors from the same model and version. Mixing them gives essentially random results.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of a vector database in RAG?",
+   "a": "It stores document chunk embeddings and quickly finds those most relevant to a user question. The retrieved chunks are then added to the LLM prompt as grounding context.",
+   "topic": "RAG",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why not scan all vectors for every query?",
+   "a": "A brute-force scan costs O(N x d) per query, which becomes too slow for millions of vectors at low latency. Indexes trade a little accuracy for large speedups.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an embedding API call typically charged on?",
+   "a": "Usually on the number of input tokens processed, and pricing varies by provider and model. Check current documentation for exact rates.",
+   "topic": "Embeddings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is chunk overlap?",
+   "a": "Overlap repeats a small portion of text between adjacent chunks so ideas split at a boundary are still captured. Typical overlap is 10-20% of chunk size, though it increases index size.",
+   "topic": "Chunking",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a vector library and a vector database?",
+   "a": "A library like FAISS gives in-process indexing and search, while a database adds persistence, CRUD, filtering, replication and APIs. Choose a library for simple or embedded use and a database for managed, multi-user workloads.",
+   "topic": "Vector DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between symmetric and asymmetric semantic search?",
+   "a": "Symmetric search compares texts of similar form, such as duplicate question detection. Asymmetric search matches a short query to a longer passage, and often needs models trained for that task or query/document prefixes.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do some embedding models require instruction prefixes?",
+   "a": "Models such as E5 or BGE are trained with prefixes like 'query:' and 'passage:' to distinguish roles. Omitting them can noticeably degrade retrieval quality, so follow the model card.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the token limit of an embedding model affect chunking?",
+   "a": "Input beyond the maximum token length is truncated or rejected, so chunks must fit within it. Even within the limit, very long chunks dilute meaning into a single vector.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between HNSW and IVF in practice?",
+   "a": "HNSW usually gives higher recall and lower latency but uses more memory and builds slower. IVF is lighter and easier to combine with quantization, but needs training and a good nprobe setting.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What does nprobe control in IVF?",
+   "a": "It sets how many clusters are searched at query time. Higher nprobe raises recall but increases latency.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an index build versus a query-time parameter?",
+   "a": "Build parameters like HNSW M and efConstruction are fixed when the index is created and affect quality and memory. Query parameters like efSearch can be changed per request to trade recall for speed.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DiskANN and when is it useful?",
+   "a": "DiskANN is a graph-based ANN approach designed to keep most of the index on SSD with a compact in-memory part. It suits very large datasets where RAM cost is prohibitive.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a score threshold in retrieval and why use one?",
+   "a": "A threshold drops results below a minimum similarity so irrelevant chunks do not reach the LLM. It needs calibration per model since score distributions differ.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is maximal marginal relevance (MMR)?",
+   "a": "MMR reranks results to balance relevance to the query against diversity among selected results. It reduces near-duplicate chunks in the final context.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deduplicate near-identical chunks in results?",
+   "a": "Use hashing or similarity thresholds at ingestion, plus MMR or clustering at query time. This saves context tokens and improves answer diversity.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-vector or late-interaction retrieval such as ColBERT?",
+   "a": "Each document is stored as many token-level vectors and scored by summing the best match per query token. It improves accuracy over single-vector search at the cost of more storage and compute.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "What is BM25 and why combine it with vectors?",
+   "a": "BM25 is a lexical scoring function based on term frequency and rarity. It excels at exact terms, IDs and rare words that dense embeddings can miss, so combining the two improves recall.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle index freshness for rapidly changing data?",
+   "a": "Use incremental upserts with a streaming or queue-based ingestion pipeline and monitor lag. Some engines have a delay before new vectors are searchable, so check the specific database behaviour.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the cost of deletes in graph-based indexes like HNSW?",
+   "a": "Deleted nodes are often only tombstoned, which can degrade graph quality and waste memory until compaction or rebuild. Plan periodic reindexing for high-churn collections.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you version embeddings and indexes?",
+   "a": "Store the model name and version in metadata, build new indexes under a new collection or alias, and switch traffic atomically. This enables rollback and A/B comparison.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an alias in a vector database?",
+   "a": "An alias is a stable name pointing to a collection, so applications query the alias while you swap the underlying collection. It makes re-embedding migrations zero-downtime.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good way to monitor a vector search system?",
+   "a": "Track latency percentiles, recall on a golden query set, empty-result rate, index size and ingestion lag. Also log user feedback signals such as click-through or thumbs down.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "What is recall@k and how do you compute it?",
+   "a": "It is the fraction of relevant items found in the top k results. You need labelled relevant documents per query, or ground truth from an exact search when measuring ANN accuracy.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure ANN recall against exact search?",
+   "a": "Run brute-force search on a sample of queries to get the true nearest neighbours, then compute the overlap with ANN results. This isolates index approximation error from embedding quality.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build a retrieval evaluation set?",
+   "a": "Collect real or synthetic queries and label the passages that answer them, ideally with human review. Include hard negatives and ambiguous queries, and keep it versioned.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parent-document or small-to-big retrieval?",
+   "a": "Small chunks are embedded for precise matching, but the larger parent section is returned to the LLM for context. It improves precision of retrieval and completeness of context.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "How do metadata and titles in the chunk text affect retrieval?",
+   "a": "Prepending the document title or section header to each chunk gives embeddings extra context and often improves recall. This is sometimes called contextual chunking.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is fine-tuning an embedding model and when is it worth it?",
+   "a": "You train on query-passage pairs with a contrastive loss so the model fits your domain vocabulary. It is worth it when general models underperform and you have enough labelled or synthetic pairs.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a contrastive loss in embedding training?",
+   "a": "It pulls matching pairs closer and pushes non-matching pairs apart in vector space. In-batch negatives and hard negatives are common for efficiency.",
+   "topic": "Embeddings",
+   "level": "Mid"
+  },
+  {
+   "q": "How does efSearch affect HNSW behaviour?",
+   "a": "It sets the size of the dynamic candidate list during search, so larger values explore more of the graph and raise recall at higher latency. It must be at least k.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain IVF-PQ and its memory benefits.",
+   "a": "IVF-PQ clusters vectors and stores each as a compressed product-quantized code relative to its centroid. It can reduce memory by an order of magnitude or more with some recall loss, often offset by reranking with full vectors.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is scalar quantization versus product quantization?",
+   "a": "Scalar quantization reduces each dimension independently, for example float32 to int8, giving about 4x savings with small loss. PQ splits the vector into subvectors coded with codebooks, giving much higher compression but more error.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is binary quantization and its trade-offs?",
+   "a": "Each dimension is reduced to one bit, enabling very fast Hamming distance and about 32x compression. It works best with high-dimensional models and usually needs rescoring with original vectors.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can filtered HNSW search lose recall?",
+   "a": "Restrictive filters remove many graph nodes, breaking traversal paths and returning few or poor results. Engines address this with filter-aware traversal, extra graph links, or switching to brute-force for very selective filters.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose between brute-force and ANN for filtered queries?",
+   "a": "If the filter leaves a small candidate set, exact scan over it is both faster and perfectly accurate. Query planners in some databases decide this automatically based on filter selectivity.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is SPLADE and how does it differ from BM25?",
+   "a": "SPLADE is a learned sparse model that expands text into weighted vocabulary terms using a transformer. Unlike BM25 it can match related terms not literally present while still using an inverted index.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you shard a vector index across nodes?",
+   "a": "Partition by hash or tenant and query all shards in parallel, then merge top-k results. Replicas add availability and read throughput, and scatter-gather latency is bounded by the slowest shard.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce tail latency in vector search?",
+   "a": "Use replicas with hedged requests, keep indexes in memory, tune efSearch, cap k and limit filter complexity. Monitor p99 rather than averages.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the trade-off of in-memory versus on-disk indexes?",
+   "a": "In-memory indexes give the lowest latency but cost more RAM at scale. On-disk or memory-mapped indexes cut cost but raise latency and depend on SSD performance.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can embeddings leak sensitive information?",
+   "a": "Embedding inversion attacks can partially reconstruct source text from vectors, so embeddings of private data should be treated as sensitive. Apply access control, encryption and retention policies.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce document-level access control in retrieval?",
+   "a": "Store ACL or group identifiers in metadata and apply them as filters on every query, derived from the authenticated user. Never rely on the LLM to hide unauthorised content.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do distances concentrate in high dimensions?",
+   "a": "In very high dimensions pairwise distances become similar, so nearest and farthest neighbours are less distinguishable. Embedding models mitigate this because real data lies on lower-dimensional manifolds.",
+   "topic": "Theory",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a recommendation system for similar products using embeddings.",
+   "a": "Embed product text, images and behavioural signals, index with ANN, and apply business filters like stock and region. Retrieve candidates then rerank with a ranker model using personalisation features, and refresh embeddings regularly.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build semantic deduplication for millions of documents?",
+   "a": "Embed each document, find near neighbours with ANN or locality-sensitive hashing, then cluster pairs above a similarity threshold. Validate the threshold on labelled duplicates and keep one canonical document per cluster.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of efConstruction in HNSW?",
+   "a": "It sets the candidate list size while building the graph, so higher values give a better-connected graph and higher recall at the cost of slower indexing. It cannot be changed without rebuilding.",
+   "topic": "Indexes",
+   "level": "Advanced"
+  }
+ ]
+}

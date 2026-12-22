@@ -1,0 +1,115 @@
+{
+ "title": "Applied AI Engineer Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why build a simple baseline before a complex model?",
+   "options": [
+    "It guarantees the final complex model will be more accurate",
+    "It removes the need for a held-out evaluation set later on",
+    "It lets you skip feature engineering for the complex model",
+    "It sets a reference to judge if extra complexity pays off"
+   ],
+   "answer": 3,
+   "explain": "Baselines make improvements measurable and often reveal that simple methods are enough."
+  },
+  {
+   "q": "What is hybrid search in retrieval systems?",
+   "options": [
+    "Searching two databases in parallel for the same user query",
+    "Combining keyword and vector retrieval with rank fusion",
+    "Running retrieval on CPUs and reranking on GPUs for speed",
+    "Using an LLM to rewrite queries before vector search runs"
+   ],
+   "answer": 1,
+   "explain": "Lexical search catches exact terms and semantic search catches meaning; blending improves recall."
+  },
+  {
+   "q": "What is a robust way to get structured output from an LLM?",
+   "options": [
+    "Use schema-constrained output or function calls, then validate",
+    "Ask for JSON in the prompt and parse it with a regex unchecked",
+    "Raise the temperature so the model explores more valid formats",
+    "Give one example output and trust the model to copy its format"
+   ],
+   "answer": 0,
+   "explain": "Schema constraints plus validation catch malformed output instead of crashing downstream code."
+  },
+  {
+   "q": "How do you best handle severe class imbalance?",
+   "options": [
+    "Report overall accuracy, since it reflects all of the classes",
+    "Remove minority samples that look like noise to clean the data",
+    "Use metrics like PR-AUC plus class weights or resampling",
+    "Grow the test set until the class counts become balanced"
+   ],
+   "answer": 2,
+   "explain": "Accuracy hides minority-class failure; weighting or resampling helps the model learn rare cases."
+  },
+  {
+   "q": "What is concept drift?",
+   "options": [
+    "The input feature distribution shifts while labels stay stable",
+    "The model's weights gradually change while it serves traffic",
+    "The input-target relationship changes over time",
+    "The training set shrinks as old records are deleted for privacy"
+   ],
+   "answer": 2,
+   "explain": "Concept drift means the input-to-target relationship changes; a shift in input distribution alone is data (covariate) drift."
+  },
+  {
+   "q": "What is semantic caching for LLM applications?",
+   "options": [
+    "Reusing earlier responses for new queries with similar meaning",
+    "Reusing responses only when the query string matches exactly",
+    "Caching the model's weights on local disk to speed up loading",
+    "Storing attention keys and values for tokens already processed"
+   ],
+   "answer": 0,
+   "explain": "Embedding-based similarity lets near-duplicate questions hit the cache, cutting cost and latency."
+  },
+  {
+   "q": "What is the point of a human-in-the-loop design?",
+   "options": [
+    "Having humans retrain the model after every single prediction",
+    "Routing uncertain or high-risk cases to people, automating the rest",
+    "Replacing automation with manual processing for all requests",
+    "Letting users rate outputs while the model ignores the ratings"
+   ],
+   "answer": 1,
+   "explain": "Combining automation with review balances efficiency and safety, and the reviews generate new training data."
+  },
+  {
+   "q": "A model shows near-zero training error but high validation error. What is the likely diagnosis?",
+   "options": [
+    "Underfitting, so a larger model and longer training are needed",
+    "A learning rate that is too low, so it should be increased",
+    "Label noise in validation, so the validation set should be dropped",
+    "Overfitting, so try regularisation, more data or a simpler model"
+   ],
+   "answer": 3,
+   "explain": "A large gap between train and validation performance signals the model memorised training data."
+  },
+  {
+   "q": "How should a hosted API model versus a self-hosted model be compared?",
+   "options": [
+    "Pick self-hosting, since owning the model is cheaper at any scale",
+    "Pick an API, since hosted models need no evaluation of their own",
+    "Weigh quality, cost at volume, latency, privacy and ops burden",
+    "Pick whichever option tops the latest public model leaderboard"
+   ],
+   "answer": 2,
+   "explain": "Hosted APIs reduce ops effort; self-hosting offers control and may be cheaper at scale, so it depends on requirements."
+  },
+  {
+   "q": "What should a model rollback plan include?",
+   "options": [
+    "A versioned prior model, switch-back criteria and monitoring",
+    "Deleting older model versions so no one deploys them by mistake",
+    "Waiting for user reports before deciding whether to roll back",
+    "Retraining the model from scratch whenever a release fails"
+   ],
+   "answer": 0,
+   "explain": "Keeping the last good artefact and clear triggers allows fast, low-risk recovery."
+  }
+ ]
+}

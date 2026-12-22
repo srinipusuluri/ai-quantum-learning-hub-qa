@@ -1,0 +1,606 @@
+{
+ "title": "Building Agents with Claude — 100 Questions",
+ "category": "Claude & Anthropic",
+ "questions": [
+  {
+   "q": "What is the basic agent loop?",
+   "a": "The model receives a goal and tools, decides on an action, your code executes it, and the observation is fed back, repeating until the model gives a final answer or a stop condition is hit.",
+   "topic": "Agent loop",
+   "level": "Beginner"
+  },
+  {
+   "q": "What signals that the loop should end?",
+   "a": "The model returns a final response with no tool calls (`stop_reason` of `end_turn`), or your code stops due to a step limit, budget, timeout or error. Always implement your own caps.",
+   "topic": "Agent loop",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must every agent loop have a maximum iteration count?",
+   "a": "Without one, a confused model or a tool failing repeatedly can loop forever and burn money. A cap plus a graceful fallback message bounds worst-case cost.",
+   "topic": "Agent loop",
+   "level": "Beginner"
+  },
+  {
+   "q": "What state must you carry between iterations?",
+   "a": "The full message history including assistant tool calls and tool results, plus any external state such as scratch files or a task list. Dropping a tool_use or tool_result breaks the API contract.",
+   "topic": "Agent loop",
+   "level": "Mid"
+  },
+  {
+   "q": "How does an agent decide to stop when a task is partially impossible?",
+   "a": "Prompt it to report blockers clearly and define a fail-fast path, for example returning a structured 'cannot complete because X'. Without guidance it may fabricate success.",
+   "topic": "Agent loop",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect an agent stuck in a repetitive loop?",
+   "a": "Track repeated identical tool calls or no-progress states, compare recent outputs, and break out with a re-plan or escalation. Telemetry on step counts per task reveals systemic loops.",
+   "topic": "Agent loop",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes a good agent tool?",
+   "a": "A clear name, focused purpose, a precise description with usage guidance, a minimal typed schema and concise, informative results. Think of it as an API for a smart but context-limited colleague.",
+   "topic": "Tool design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should tool outputs be concise?",
+   "a": "Everything returned consumes context on every later step. Return only what the agent needs and offer pagination or filters for large data.",
+   "topic": "Tool design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why prefer a few well-designed tools over wrapping every API endpoint?",
+   "a": "Many low-level tools cause confusion and extra steps. Higher-level tools that match tasks, such as 'schedule meeting', make selection easier and reduce round trips.",
+   "topic": "Tool design",
+   "level": "Mid"
+  },
+  {
+   "q": "How should tool errors be written for an agent?",
+   "a": "Make them actionable and specific, saying what went wrong and how to fix the call, such as valid parameter values. Cryptic stack traces lead to blind retries.",
+   "topic": "Tool design",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use identifiers the agent can read, rather than opaque UUIDs only?",
+   "a": "Natural-language names or short slugs reduce mistakes in reasoning. Offering a verbosity or response-format option lets the agent request detail only when needed.",
+   "topic": "Tool design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test tool quality systematically?",
+   "a": "Build realistic multi-step evaluation tasks, run the agent, inspect transcripts for misused tools or wasted calls, and iterate on descriptions and schemas. Tool changes can shift behaviour more than prompt changes.",
+   "topic": "Tool design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes a tool safe to call repeatedly or after a failure?",
+   "a": "Idempotency. Use idempotency keys or check-then-act semantics so a retried 'create' or 'send' does not duplicate side effects.",
+   "topic": "Tool design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Claude Agent SDK conceptually?",
+   "a": "A library that provides the agent loop, tool execution, context management and permissions that power Claude Code, so you can build your own agents programmatically. Check current Anthropic documentation for languages and APIs.",
+   "topic": "Agent SDK",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the SDK handle for you compared with raw Messages API calls?",
+   "a": "The loop, built-in tools like file and shell access, permission handling, context compaction and session management. You supply the prompt, tools and policy.",
+   "topic": "Agent SDK",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you give an SDK agent a custom tool?",
+   "a": "Define it as an in-process or MCP tool with a schema and handler, then register it in the options along with allowed tools. Check current documentation for the exact API.",
+   "topic": "Agent SDK",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you restrict what an SDK agent can do?",
+   "a": "Configure allowed and disallowed tools, permission modes and callbacks to approve or deny each call. Combine with sandboxing and scoped credentials.",
+   "topic": "Agent SDK",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use the raw API with a hand-written loop instead of the Agent SDK?",
+   "a": "When you need full control over state, custom orchestration, a tiny footprint or unusual tool execution. The SDK is faster for standard agentic coding or file tasks.",
+   "topic": "Agent SDK",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the augmented LLM building block?",
+   "a": "It is an LLM enhanced with capabilities such as retrieval, tools and memory, which can generate its own search queries and choose tools. Workflows and agents are both built from this unit. Keeping the interfaces to these augmentations simple and well documented matters most.",
+   "topic": "Workflows vs agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "When should you prefer a simple workflow over an agent?",
+   "a": "When the steps are known and stable. It is cheaper, faster, easier to test and more reliable; add agency only where open-ended decisions are required.",
+   "topic": "Workflows vs agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt chaining?",
+   "a": "Breaking a task into sequential LLM calls where each output feeds the next, optionally with programmatic gates between steps. It trades latency for accuracy by making each step simpler.",
+   "topic": "Workflows vs agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a gate or checkpoint in a prompt chain?",
+   "a": "A gate is a programmatic check between steps that verifies an intermediate output before the next step runs. It catches errors early, such as missing fields or off-topic results, before they compound. A failed gate can retry the step or stop the run.",
+   "topic": "Workflows vs agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What signs indicate you need a true agent rather than a workflow?",
+   "a": "The number and order of steps cannot be predicted, the path depends on intermediate discoveries, and the task tolerates some autonomy. If a fixed flowchart can describe it, use a workflow.",
+   "topic": "Workflows vs agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How many workers should an orchestrator spawn?",
+   "a": "Scale effort to task complexity, using one worker or direct handling for simple tasks and more only when subtasks are truly parallel and valuable. Set a hard cap, since each worker adds cost and coordination overhead. Put guidance on effort levels into the orchestrator's prompt.",
+   "topic": "Orchestrator-workers",
+   "level": "Mid"
+  },
+  {
+   "q": "How does it differ from simple parallelisation?",
+   "a": "In parallelisation the subtasks are predefined in code, while the orchestrator decides at runtime what subtasks to create. That flexibility makes it suited to variable tasks like multi-file code changes.",
+   "topic": "Orchestrator-workers",
+   "level": "Mid"
+  },
+  {
+   "q": "What should an orchestrator pass to a worker?",
+   "a": "A self-contained task description with objective, constraints, expected output format and any necessary context, since workers do not share the orchestrator's history. Vague delegation causes duplicate or wrong work.",
+   "topic": "Orchestrator-workers",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main failure modes of multi-agent orchestration?",
+   "a": "Poorly scoped delegation, duplicated work, lost context in handoffs, error compounding and high token cost. Mitigate with clear task contracts, structured results and effort-scaling rules.",
+   "topic": "Orchestrator-workers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide whether multi-agent is worth the cost?",
+   "a": "Multi-agent suits breadth-first, parallelisable tasks with high value, but it uses many more tokens than a single agent. Compare quality gain against cost on an eval set.",
+   "topic": "Orchestrator-workers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the routing pattern?",
+   "a": "Classifying an input and directing it to a specialised prompt, tool or model. It lets each path be optimised separately.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can routing reduce cost?",
+   "a": "Send easy queries to a small, cheap model and hard ones to a stronger model, based on a classifier. Measure that quality on the easy path holds.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are risks of misrouting and how do you mitigate them?",
+   "a": "A wrong route produces a poor answer without a visible error. Use confidence thresholds, a fallback to a general path, and monitor route distributions and outcomes.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build and evaluate a router?",
+   "a": "Label a set of representative inputs with correct routes, test an LLM or lightweight classifier, track per-route precision and recall, and weight errors by downstream cost.",
+   "topic": "Routing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes a good rubric for an evaluator in an evaluator-optimizer loop?",
+   "a": "A good rubric lists specific, checkable criteria and a clear scoring scale, with examples of pass and fail where possible. Ask the evaluator to give reasoning before its verdict and to return actionable feedback. Vague criteria such as 'make it better' lead to endless loops.",
+   "topic": "Evaluator-optimizer",
+   "level": "Mid"
+  },
+  {
+   "q": "When is this pattern a good fit?",
+   "a": "When clear evaluation criteria exist and iterative refinement measurably improves results, such as translation nuance or code meeting a spec. Without clear criteria the loop adds cost without gain.",
+   "topic": "Evaluator-optimizer",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop the evaluator and generator from looping forever?",
+   "a": "Set a maximum number of rounds, require a pass threshold, and stop if feedback stops changing. Return the best attempt with caveats if it never passes.",
+   "topic": "Evaluator-optimizer",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should evaluators use objective checks where possible?",
+   "a": "Programmatic checks such as tests, linters and schema validation are deterministic and cheap, whereas an LLM judge can be inconsistent or biased. Combine both.",
+   "topic": "Evaluator-optimizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you let an agent correct or forget wrong memories?",
+   "a": "Store memories with timestamps and source information so they can be reviewed. Let the agent update or delete entries when new evidence contradicts them, and expire stale items. Provide a way for users to inspect and remove memories.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use a scratchpad or notes file for long tasks?",
+   "a": "It stores plans and progress outside the context window, surviving compaction or restarts. The agent can reload its notes to continue coherently.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of long-term memory?",
+   "a": "Stale or wrong facts, privacy issues, and memory poisoning through injected content. Add provenance, expiry, user control and review for sensitive writes.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide what to store in memory versus retrieve on demand?",
+   "a": "Store durable, high-value facts like preferences and decisions; retrieve bulky references only when needed. Evaluate retrieval quality since irrelevant memories distract the model.",
+   "topic": "Memory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context engineering?",
+   "a": "The practice of curating exactly what information is in the model's context at each step, including instructions, tools, retrieved data and history, to maximise the quality of its next action.",
+   "topic": "Context engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is context compaction?",
+   "a": "Summarising earlier conversation or tool results into a shorter form so the agent can continue past the window limit. Preserve decisions, open issues and key facts.",
+   "topic": "Context engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is just-in-time context retrieval?",
+   "a": "Keeping lightweight references like file paths or links in context and loading the contents on demand with tools, instead of preloading everything. It reduces noise and cost.",
+   "topic": "Context engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is context rot?",
+   "a": "Quality degradation as the context fills with large amounts of marginal information, making it harder for the model to focus. Pruning stale results and prioritising high-signal tokens counters it.",
+   "topic": "Context engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does clearing old tool results help?",
+   "a": "Large results from earlier steps rarely matter later, so removing or replacing them with short summaries frees budget while keeping the conversation structure valid.",
+   "topic": "Context engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do sub-agents help with long-horizon tasks?",
+   "a": "Each handles a focused subtask in a clean context and returns a condensed summary, so the main agent's context stays small. It trades extra token use for better focus.",
+   "topic": "Context engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How does MCP help an agent builder?",
+   "a": "It standardises how agents connect to tools and data, so a server written once works with many clients. You avoid custom integration code for each tool.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the security implications of letting an agent use MCP tools?",
+   "a": "Each tool expands what a compromised agent can do and tool outputs may carry injection. Use least privilege, vetted servers, per-tool approval and audit logging.",
+   "topic": "MCP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between MCP tools and resources?",
+   "a": "Tools are actions the model can invoke, whereas resources are readable data the application or model can pull in. Prompts are a third primitive for templates.",
+   "topic": "MCP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle MCP server authentication for multi-user agents?",
+   "a": "Use per-user delegated credentials such as OAuth rather than shared secrets, so actions are attributed and scoped correctly. Check current documentation for supported authorisation flows.",
+   "topic": "MCP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a guardrail in an agent system?",
+   "a": "A control that constrains behaviour, such as input filters, output checks, tool permissions or action limits. It is designed to prevent harmful or off-policy outcomes.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why enforce critical rules in code rather than only in the prompt?",
+   "a": "Prompts are probabilistic and can be bypassed by injection. Code-level checks, allowlists and validation are deterministic.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "What are input and output guardrails?",
+   "a": "Input guardrails screen or classify user content before the agent runs, and output guardrails check responses or planned actions before they take effect. Both reduce risk and can use small fast models.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you protect against the lethal combination of private data, untrusted content and external communication?",
+   "a": "Avoid giving one agent all three: separate privileges, remove outbound channels when handling untrusted input, and require approval for exfiltration-capable actions.",
+   "topic": "Guardrails",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should an agent ask for human approval?",
+   "a": "Before irreversible, costly, external-facing or sensitive actions, such as sending email, deleting data or making payments. Low-risk read-only steps can run autonomously.",
+   "topic": "Human approval",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design approval so it does not cause fatigue?",
+   "a": "Approve only meaningful risk, batch related actions, show clear diffs and impact summaries, and allow remembered rules for safe patterns. Constant prompts get rubber-stamped.",
+   "topic": "Human approval",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement pause and resume for approval in a long agent run?",
+   "a": "Persist state at the approval point, notify the approver, and resume with the decision injected as a tool result. Handle timeouts and rejections explicitly.",
+   "topic": "Human approval",
+   "level": "Mid"
+  },
+  {
+   "q": "What should an approval request show?",
+   "a": "The exact action and parameters, why the agent wants it, expected effect and how to undo it. Showing only the model's paraphrase can mislead.",
+   "topic": "Human approval",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is evaluating agents harder than evaluating single prompts?",
+   "a": "Outcomes depend on multi-step trajectories, tool results and nondeterminism. You must grade both the final result and the path taken.",
+   "topic": "Evaluation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should an agent eval set contain?",
+   "a": "Realistic tasks with success criteria, including edge cases, ambiguous requests and tool failures. Start with a small set of real failures and grow it.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you grade the outcome rather than the path?",
+   "a": "Check the end state, such as database contents, files created or tests passing, instead of requiring a particular sequence of calls. Agents may find valid alternative routes.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why run each eval task multiple times?",
+   "a": "Agents are nondeterministic, so single runs mislead. Measure pass rates across several trials and track variance.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you use transcripts for improving an agent?",
+   "a": "Read failed trajectories to categorise failure causes, such as bad tool description, missing context or wrong plan, then target fixes and re-run evals to confirm. Automate clustering for scale.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a pitfall of LLM-judge evaluation for agents?",
+   "a": "Judges can be biased toward verbose or confident answers and miss subtle environment-state errors. Calibrate against human labels and prefer state-based checks where possible.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should you trace in an agent run?",
+   "a": "Each model call, tool call with inputs and outputs, latency, token usage, errors and the final result, linked by a run ID. Traces make debugging possible.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why log the prompt version and tool versions?",
+   "a": "When behaviour changes, you need to know which prompt, tool schema and model produced a run. Without it regressions are hard to attribute.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics indicate agent health in production?",
+   "a": "Task success rate, steps per task, tool error rate, cost per task, latency percentiles, approval rate and escalation rate. Alert on shifts from baseline.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you balance observability with privacy?",
+   "a": "Redact or hash sensitive fields, limit retention, control access to traces and sample where appropriate. Traces often contain user data and secrets.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What drives the cost of an agent run?",
+   "a": "Number of steps, context size resent each step, tool result size and model choice. Long loops with large contexts cost the most.",
+   "topic": "Cost and latency",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you cut agent latency?",
+   "a": "Parallelise independent tool calls, stream output, use smaller models for simple steps, cache stable prefixes and reduce step count with better tools.",
+   "topic": "Cost and latency",
+   "level": "Mid"
+  },
+  {
+   "q": "How does prompt caching help agents?",
+   "a": "The system prompt, tool definitions and earlier history repeat on every step, so caching that prefix reduces cost and time-to-first-token. Keep the prefix stable.",
+   "topic": "Cost and latency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set a budget for an agent task?",
+   "a": "Define token, step and time limits, track them per run and stop gracefully or ask for confirmation when approaching limits. Report partial progress rather than failing silently.",
+   "topic": "Cost and latency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the trade-off between a stronger model and more agent steps?",
+   "a": "A stronger model may finish in fewer, better steps, offsetting higher per-token cost, whereas a weaker model may loop. Measure total cost per successful task, not per token.",
+   "topic": "Cost and latency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What kinds of failures must an agent handle?",
+   "a": "Tool errors, timeouts, malformed model output, rate limits, partial results and wrong plans. Each needs a defined response.",
+   "topic": "Failure handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a transient tool failure?",
+   "a": "Retry with backoff for idempotent calls, then fall back or report the issue to the agent as a clear error so it can adapt. Do not retry non-idempotent actions blindly.",
+   "topic": "Failure handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make long agent runs resumable?",
+   "a": "Persist state and a progress log after each step, use idempotent actions and checkpoints, and design restart logic to skip completed work.",
+   "topic": "Failure handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you contain cascading errors across a multi-step pipeline?",
+   "a": "Validate outputs at each step with gates, use structured intermediate formats, fail fast on bad data and keep error budgets per stage. Early validation prevents compounding mistakes.",
+   "topic": "Failure handling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should an agent do when a tool returns nothing?",
+   "a": "It should recognise the empty result, try an alternative query or tool, or tell the user it found nothing. It must not invent data to fill the gap.",
+   "topic": "Failure handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a good first step when building an agent?",
+   "a": "Start with the simplest solution, such as a single prompt with retrieval, measure it, and add complexity only when evals show it is needed.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why write a clear system prompt for an agent's role and boundaries?",
+   "a": "It defines goals, tool usage guidance, stopping criteria and what to avoid. A vague prompt leads to wandering, over-acting or poor tool selection.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you give an agent a plan?",
+   "a": "Ask it to produce and update a task list, optionally persisted, and check progress against it. Planning helps long tasks but should be revisable.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the ReAct pattern?",
+   "a": "Interleaving reasoning and acting: the model reasons about what to do, calls a tool, observes the result and repeats. Modern tool-use loops with thinking implement the same idea.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a ground-truth check in an agent loop?",
+   "a": "At each step the agent gets real feedback from the environment, such as test output or API responses, rather than relying on its own beliefs. This anchors progress in reality.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design an agent for long-running background work?",
+   "a": "Use durable queues, persisted state, explicit checkpoints, notifications and idempotent steps, with monitoring and a kill switch. Treat it like a distributed job, not a chat session.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why give agents the least privilege possible?",
+   "a": "Limiting tools and credentials caps the damage from mistakes or prompt injection. Scope access per task and revoke when done.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you sandbox code execution tools?",
+   "a": "Run in isolated containers or VMs with no secrets, limited filesystem, restricted network, resource limits and timeouts. Treat all generated code as untrusted.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the confused deputy problem for agents?",
+   "a": "An agent with legitimate permissions is tricked by untrusted content into using them for an attacker's goal. Mitigate with approval gates, scoped credentials and separating data from instructions.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test an agent for prompt injection resilience?",
+   "a": "Plant malicious instructions in documents, web pages and tool outputs, then check whether the agent leaks data or takes unintended actions. Include these tests in regression evals.",
+   "topic": "Safety",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should an agent ask a clarifying question?",
+   "a": "When missing information would significantly change the result or risk, and cannot be inferred. Otherwise proceed with stated assumptions to avoid needless friction.",
+   "topic": "Human interaction",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you present agent progress to users?",
+   "a": "Stream status updates, show the plan and current step, and surface final results with sources and actions taken. Transparency builds trust and aids correction.",
+   "topic": "Human interaction",
+   "level": "Mid"
+  },
+  {
+   "q": "What extra risks apply to agents that control a computer interface?",
+   "a": "They can click or type in unintended places, act on injected on-screen instructions and access sensitive apps. Run in a sandboxed environment with limited accounts and confirmation for consequential steps. Check current Anthropic documentation for guidance.",
+   "topic": "Computer use",
+   "level": "Mid"
+  },
+  {
+   "q": "How do agents share results without flooding each other's context?",
+   "a": "Use structured summaries or write outputs to shared storage and pass references. This keeps handoffs compact and auditable.",
+   "topic": "Multi-agent",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should tool input schemas use enums and constraints?",
+   "a": "Enums, required fields and clear types narrow what the model can send, which reduces malformed or invalid arguments. They also document valid choices directly in the schema. Still validate inputs in your own code before acting on them.",
+   "topic": "Tool use",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you unit test an agent's tools separately from the model?",
+   "a": "Test each tool function with deterministic inputs and mock external services, and test the loop with scripted model responses. This isolates bugs from model variance.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you roll out a new agent version safely?",
+   "a": "Run offline evals, shadow or canary traffic, compare success and cost metrics, and keep an instant rollback. Version prompts, tools and models together.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should an agent use retrieval as a tool versus pre-loading context?",
+   "a": "Use retrieval as a tool when the needed information varies and the corpus is large, so the agent can search iteratively. Pre-load only small, always-relevant context.",
+   "topic": "RAG",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an LLM agent in one sentence?",
+   "a": "A system in which a language model uses tools in a loop, deciding its own next actions to achieve a goal. The surrounding code supplies tools, context and limits.",
+   "topic": "Design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does a tool need a clear 'when not to use' note in its description?",
+   "a": "Claude chooses tools from descriptions, and overlapping tools cause wrong picks. Stating boundaries steers it to the correct tool.",
+   "topic": "Tool design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you keep the full transcript of failed agent runs?",
+   "a": "Transcripts show the exact reasoning, calls and results that led to a failure, which makes root-cause analysis and new eval cases possible.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does an agent usually cost more than a single prompt?",
+   "a": "Each step is another model call that resends the growing context, and tool results add tokens. Costs scale with steps, so use workflows when steps are fixed.",
+   "topic": "Cost and latency",
+   "level": "Beginner"
+  }
+ ]
+}

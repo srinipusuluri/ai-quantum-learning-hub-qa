@@ -1,0 +1,115 @@
+{
+ "title": "Elasticsearch Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Elasticsearch at its core?",
+   "options": [
+    "A distributed relational database that is queried mainly with SQL joins",
+    "A distributed message broker that stores events in partitioned logs",
+    "A log shipper that collects files from hosts and forwards them to Kibana",
+    "A distributed search and analytics engine built on Apache Lucene"
+   ],
+   "answer": 3,
+   "explain": "Elasticsearch stores JSON documents and provides fast full-text search and aggregations across a cluster."
+  },
+  {
+   "q": "What is a replica shard for?",
+   "options": [
+    "A shard that stores only the index mapping and settings for the cluster",
+    "A copy of a primary shard that adds fault tolerance and read capacity",
+    "A point-in-time snapshot that replaces the need for external backups",
+    "A shard that receives writes first and forwards them to the primary later"
+   ],
+   "answer": 1,
+   "explain": "Replicas protect against node loss and can serve search requests."
+  },
+  {
+   "q": "What does the standard analyzer do to text?",
+   "options": [
+    "Keeps the whole value as a single exact-match token",
+    "Tokenizes on word boundaries and lowercases the tokens",
+    "Splits on whitespace only and keeps the original case",
+    "Tokenizes words, removes English stop words and stems them"
+   ],
+   "answer": 1,
+   "explain": "The standard analyzer splits text into terms and applies lowercase filtering by default."
+  },
+  {
+   "q": "What is the difference between a match query and a term query?",
+   "options": [
+    "term analyzes the query text, while match looks for the exact value without analysis",
+    "match works only on keyword fields, while term works only on text fields",
+    "match scores documents for relevance, while term returns them in index order",
+    "match analyzes the query text, while term looks for the exact term without analysis"
+   ],
+   "answer": 3,
+   "explain": "Using term on an analyzed text field often fails because stored tokens are lowercase."
+  },
+  {
+   "q": "What does match_phrase require?",
+   "options": [
+    "The terms to appear in the given order and adjacent positions",
+    "Any one of the terms to appear anywhere in the field",
+    "All the terms to appear somewhere in the field, in any order",
+    "The field value to equal the phrase exactly, character for character"
+   ],
+   "answer": 0,
+   "explain": "match_phrase uses term positions to find an exact word sequence."
+  },
+  {
+   "q": "Why are queries with leading wildcards slow?",
+   "options": [
+    "They force a refresh on every shard before the query can run",
+    "They are sent to every replica as well as every primary shard",
+    "They cannot use the sorted term dictionary prefix and must scan many terms",
+    "They disable the query cache and reread raw documents from disk for each match"
+   ],
+   "answer": 2,
+   "explain": "Without a known prefix Elasticsearch must check a huge number of terms."
+  },
+  {
+   "q": "What does a date_histogram aggregation do?",
+   "options": [
+    "Sorts documents by their date field and returns the newest first",
+    "Rounds date fields to a chosen interval when documents are indexed",
+    "Computes min, max and average values for a date field in one pass",
+    "Buckets documents into time intervals such as per day or per hour"
+   ],
+   "answer": 3,
+   "explain": "It is the standard way to build time-series charts, for example counts per hour."
+  },
+  {
+   "q": "Why are multi-fields useful?",
+   "options": [
+    "They index one field in several ways, such as text for search and keyword for sorting",
+    "They let one field hold an array of values, with each value indexed as a separate document",
+    "They copy a field's value into several indices so it can be searched across them",
+    "They combine several source fields into one field for simple full-text search"
+   ],
+   "answer": 0,
+   "explain": "A text field with a .keyword subfield supports both full-text search and exact aggregations."
+  },
+  {
+   "q": "What commonly causes a 429 Too Many Requests response during bulk indexing?",
+   "options": [
+    "The index name contains uppercase letters, which the bulk API rejects",
+    "The bulk request exceeds http.max_content_length for a single request",
+    "Write thread pool queues are full because the cluster is overloaded",
+    "The client's API key has hit its daily request quota on the cluster"
+   ],
+   "answer": 2,
+   "explain": "Elasticsearch rejects requests when its queues fill; clients should back off and retry with smaller or slower bulk batches."
+  },
+  {
+   "q": "Which settings changes help speed up a large initial bulk load?",
+   "options": [
+    "Raise refresh_interval (or disable refresh) and set replicas to 0, then restore",
+    "Set refresh_interval to 1ms so new documents become searchable immediately",
+    "Send one document per request so each write is acknowledged on its own",
+    "Add extra replicas before loading so the indexing work is spread over more nodes"
+   ],
+   "answer": 0,
+   "explain": "Less frequent refresh and no replica copying reduce indexing overhead during the load."
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Git Basics — 100 Questions",
+ "category": "Developer Tools",
+ "questions": [
+  {
+   "q": "What does git init do?",
+   "a": "It creates a new empty repository by adding a hidden .git directory in the current folder, which stores all history and configuration.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git clone do?",
+   "a": "It copies an existing remote repository, with its full history, into a new local directory and sets up the remote named origin. Example: git clone https://host/repo.git.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you set your name and email for commits?",
+   "a": "Run git config --global user.name \"Your Name\" and git config --global user.email \"you@example.com\". Omit --global to set them for one repository only.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the three levels of git configuration?",
+   "a": "System (all users), global (your user, ~/.gitconfig) and local (one repo, .git/config). Local overrides global, which overrides system.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a commit in Git?",
+   "a": "A commit is a snapshot of the tracked files plus metadata (author, date, message, parent pointer) identified by a SHA hash. Commits form a linked history.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the staging area (index)?",
+   "a": "It is an intermediate area where you assemble the exact changes for your next commit. You add to it with git add.",
+   "topic": "Staging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between git add and git commit?",
+   "a": "git add stages changes into the index, while git commit records the staged snapshot permanently in the repository history.",
+   "topic": "Staging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git status show?",
+   "a": "It shows the current branch, which files are staged, modified but unstaged, or untracked, and how the branch relates to its upstream.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you view commit history?",
+   "a": "Use git log; git log --oneline --graph --decorate gives a compact branch view. Add -p to see diffs or -n 5 to limit entries.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git diff show versus git diff --staged?",
+   "a": "git diff shows unstaged changes versus the index, while git diff --staged (or --cached) shows staged changes versus the last commit.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you stage only part of a file?",
+   "a": "Use git add -p (patch mode) to review each hunk and choose to stage, skip or split it.",
+   "topic": "Staging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you fix the last commit message?",
+   "a": "Run git commit --amend -m \"new message\" before pushing. This rewrites the last commit, so avoid it on commits already shared.",
+   "topic": "Commits",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you add a forgotten file to the last commit?",
+   "a": "Stage the file with git add, then run git commit --amend --no-edit. This replaces the last commit with a new one.",
+   "topic": "Commits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a good commit message?",
+   "a": "A short imperative summary line (about 50 characters), a blank line, then a body explaining why the change was made. Keep each commit focused on one logical change.",
+   "topic": "Commits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a branch in Git?",
+   "a": "A branch is a lightweight movable pointer to a commit. Creating one is cheap because it only stores a reference, not a copy of files.",
+   "topic": "Branches",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create and switch to a new branch?",
+   "a": "Run git switch -c feature (or the older git checkout -b feature). git switch existing-branch moves to an existing one.",
+   "topic": "Branches",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is HEAD?",
+   "a": "HEAD is a pointer to the currently checked-out commit, normally via the current branch reference. It determines what the next commit's parent will be.",
+   "topic": "Branches",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a detached HEAD state?",
+   "a": "It occurs when HEAD points directly to a commit instead of a branch, for example after checking out a tag or SHA. New commits can be lost unless you create a branch with git switch -c name.",
+   "topic": "Branches",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you delete a local branch?",
+   "a": "Use git branch -d name for a merged branch, or -D to force deletion of an unmerged one.",
+   "topic": "Branches",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you rename the current branch?",
+   "a": "Run git branch -m new-name. If it is already pushed, also push the new name and delete the old one on the remote.",
+   "topic": "Branches",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git merge do?",
+   "a": "It integrates another branch's history into the current branch, creating a merge commit if histories have diverged.",
+   "topic": "Merge",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a fast-forward merge?",
+   "a": "When the current branch has no new commits, Git simply moves the branch pointer forward to the target commit without creating a merge commit. Use --no-ff to force a merge commit.",
+   "topic": "Merge",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a merge conflict?",
+   "a": "It occurs when both branches changed the same lines or one deleted what the other edited, so Git cannot combine them automatically and asks you to resolve it.",
+   "topic": "Conflicts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you resolve a merge conflict?",
+   "a": "Edit the files to remove the <<<<<<<, ======= and >>>>>>> markers keeping the correct content, then git add the files and run git commit (or git merge --continue).",
+   "topic": "Conflicts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you abort a merge in progress?",
+   "a": "Run git merge --abort to return to the state before the merge started.",
+   "topic": "Conflicts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a remote in Git?",
+   "a": "A remote is a named reference to another copy of the repository, usually hosted on a server. The default one created by clone is called origin.",
+   "topic": "Remotes",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you list and add remotes?",
+   "a": "git remote -v lists them with URLs, and git remote add name url adds a new one.",
+   "topic": "Remotes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git push do?",
+   "a": "It uploads your local commits on a branch to a remote repository. The first push of a new branch is often git push -u origin branch to set tracking.",
+   "topic": "Remotes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the -u flag in git push -u do?",
+   "a": "It sets the upstream tracking branch so later git push and git pull work without specifying remote and branch.",
+   "topic": "Remotes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between git fetch and git pull?",
+   "a": "git fetch downloads new commits and updates remote-tracking branches without changing your working branch. git pull is fetch followed by a merge (or rebase) into the current branch.",
+   "topic": "Remotes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a .gitignore file for?",
+   "a": "It lists file patterns Git should not track, such as build output, dependencies and secrets. Patterns like node_modules/ or *.log are typical.",
+   "topic": "Ignore",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does .gitignore not stop a file that is already tracked?",
+   "a": ".gitignore only affects untracked files. Remove the file from the index with git rm --cached file, then commit.",
+   "topic": "Ignore",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you discard unstaged changes in a file?",
+   "a": "Use git restore file (or the older git checkout -- file). This permanently discards those local changes.",
+   "topic": "Undo",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you unstage a file?",
+   "a": "Run git restore --staged file (or git reset HEAD file). The changes remain in your working directory.",
+   "topic": "Undo",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git stash do?",
+   "a": "It saves your uncommitted changes onto a stack and reverts the working directory to clean so you can switch tasks. Restore them with git stash pop.",
+   "topic": "Stash",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Git tag?",
+   "a": "A tag is a named reference to a specific commit, commonly used to mark releases like v1.0.0.",
+   "topic": "Tags",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you push tags to a remote?",
+   "a": "Tags are not pushed by default. Use git push origin v1.0.0 for one tag or git push --tags for all.",
+   "topic": "Tags",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git rm do?",
+   "a": "It deletes a file from the working directory and stages the removal. With --cached it removes the file from tracking but keeps it on disk.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you move or rename a file in Git?",
+   "a": "Use git mv old new, which renames the file and stages the change. Git detects renames by content similarity.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between merge and rebase?",
+   "a": "Merge combines branches with a merge commit preserving true history, while rebase replays your commits on top of another base to produce linear history with new commit hashes.",
+   "topic": "Merge",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you not rebase?",
+   "a": "Avoid rebasing commits that others have already pulled, because it rewrites history and forces collaborators to reconcile diverged histories.",
+   "topic": "Rebase",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you rebase a feature branch onto main?",
+   "a": "Checkout the feature branch and run git rebase main. Resolve conflicts per commit, then git rebase --continue, or --abort to cancel.",
+   "topic": "Rebase",
+   "level": "Mid"
+  },
+  {
+   "q": "What is interactive rebase and what can it do?",
+   "a": "git rebase -i HEAD~n lets you reorder, squash, fixup, edit, reword or drop the last n commits. It is used to clean history before sharing.",
+   "topic": "Rebase",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between squash and fixup in interactive rebase?",
+   "a": "Both combine a commit into the previous one; squash lets you edit the combined message while fixup discards the squashed commit's message.",
+   "topic": "Rebase",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git merge --squash do?",
+   "a": "It applies all changes from the branch as staged changes without creating a merge commit, so you commit them as one single commit.",
+   "topic": "Merge",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git pull --rebase do?",
+   "a": "It fetches and then rebases your local commits on top of the updated upstream branch instead of creating a merge commit, keeping history linear.",
+   "topic": "Remotes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a remote-tracking branch?",
+   "a": "A local read-only reference like origin/main that records the last known state of a branch on the remote, updated by fetch.",
+   "topic": "Remotes",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is git push --force-with-lease safer than --force?",
+   "a": "It refuses to overwrite the remote if someone else has pushed commits you have not seen, protecting teammates' work.",
+   "topic": "Remotes",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is a push rejected as non-fast-forward and how do you fix it?",
+   "a": "The remote has commits you lack. Fetch and integrate them with git pull (merge or --rebase), then push again.",
+   "topic": "Remotes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between git reset --soft, --mixed and --hard?",
+   "a": "--soft moves HEAD only, --mixed (default) also resets the index, and --hard also overwrites the working directory, discarding changes.",
+   "topic": "Reset",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between git reset and git revert?",
+   "a": "reset moves the branch pointer and rewrites history, while revert creates a new commit that undoes a previous one, which is safe for shared branches.",
+   "topic": "Undo",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you revert a merge commit?",
+   "a": "Use git revert -m 1 <merge-sha>, where -m selects which parent is the mainline to keep (usually 1).",
+   "topic": "Undo",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does git restore do versus git checkout?",
+   "a": "git restore, added in Git 2.23, only restores file contents (working tree or index), while git checkout also switched branches. git switch now handles branch switching.",
+   "topic": "Undo",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the reflog and why is it useful?",
+   "a": "The reflog records where HEAD and branch tips have pointed locally. It lets you recover commits after a bad reset or deleted branch, e.g. git reset --hard HEAD@{2}.",
+   "topic": "Reflog",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you recover a deleted branch?",
+   "a": "Find its last commit SHA with git reflog and run git branch name <sha>. Reflog entries expire eventually, so act soon.",
+   "topic": "Reflog",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stash untracked files and manage multiple stashes?",
+   "a": "Use git stash -u to include untracked files, git stash list to see entries, and git stash apply stash@{n} or drop to manage them.",
+   "topic": "Stash",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between git stash pop and git stash apply?",
+   "a": "apply restores the changes and keeps the stash entry, while pop restores and removes it from the stack.",
+   "topic": "Stash",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git cherry-pick do?",
+   "a": "It applies the changes from a specific commit onto the current branch as a new commit, useful for backporting a fix. Example: git cherry-pick abc123.",
+   "topic": "Cherry-pick",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between lightweight and annotated tags?",
+   "a": "A lightweight tag is just a pointer, while an annotated tag (git tag -a v1 -m \"msg\") stores tagger, date and message as a full object and can be signed.",
+   "topic": "Tags",
+   "level": "Mid"
+  },
+  {
+   "q": "What do the two-dot and three-dot range syntaxes mean in git diff and log?",
+   "a": "In git log a..b lists commits in b not in a. In git diff a...b compares b with the common ancestor of a and b, which is what a pull request shows.",
+   "topic": "Diff",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you delete a remote branch?",
+   "a": "Run git push origin --delete branch-name. Teammates can clean stale references with git fetch --prune.",
+   "topic": "Branches",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ignore files only on your machine without changing .gitignore?",
+   "a": "Add patterns to .git/info/exclude or to a global ignore file configured through core.excludesFile.",
+   "topic": "Ignore",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git rerere do?",
+   "a": "It records how you resolved conflicts and reuses those resolutions automatically when the same conflict reappears, helpful in repeated rebases. Enable with rerere.enabled true.",
+   "topic": "Conflicts",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you take one side wholesale during a conflict?",
+   "a": "Use git checkout --ours file or --theirs file, then add it. During a rebase the meaning of ours and theirs is swapped.",
+   "topic": "Conflicts",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git blame do?",
+   "a": "It shows who last changed each line of a file and in which commit, e.g. git blame -L 10,20 file.",
+   "topic": "Debug",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does git bisect do?",
+   "a": "It performs a binary search through commit history to find the commit that introduced a bug. You mark commits good or bad with git bisect good/bad until it pinpoints the culprit.",
+   "topic": "Debug",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you automate git bisect?",
+   "a": "Run git bisect run ./test.sh, where the script exits 0 for good and non-zero (1-127 except 125) for bad. Exit code 125 means skip the commit.",
+   "topic": "Debug",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Git hooks?",
+   "a": "They are scripts in .git/hooks that run at events such as pre-commit, commit-msg or pre-push. They can lint code, run tests or enforce message formats.",
+   "topic": "Hooks",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are client-side hooks not a reliable enforcement mechanism?",
+   "a": "Hooks live in .git/hooks, are not versioned or cloned, and can be bypassed with --no-verify. Enforce rules in CI or server-side checks as well.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is trunk-based development?",
+   "a": "Developers integrate small changes into a single main branch frequently, often daily, using short-lived branches and feature flags to hide unfinished work.",
+   "topic": "Workflow",
+   "level": "Mid"
+  },
+  {
+   "q": "What is GitFlow?",
+   "a": "A branching model with long-lived main and develop branches plus feature, release and hotfix branches. It suits scheduled releases but is heavier than trunk-based flows.",
+   "topic": "Workflow",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the feature branch workflow?",
+   "a": "Each feature or fix is developed on its own branch off main and merged back, typically via a pull request after review.",
+   "topic": "Workflow",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Git submodule?",
+   "a": "A submodule embeds another repository at a pinned commit inside your repo. Clone with --recurse-submodules or run git submodule update --init.",
+   "topic": "Submodules",
+   "level": "Mid"
+  },
+  {
+   "q": "What does git worktree do?",
+   "a": "It lets you check out multiple branches of one repository into separate directories simultaneously, avoiding stashes or extra clones. Example: git worktree add ../hotfix main.",
+   "topic": "Worktree",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you search history for a change to a specific string?",
+   "a": "Use git log -S \"text\" (pickaxe) to find commits that added or removed that string, or -G for a regex.",
+   "topic": "Log",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you undo the last commit but keep the changes staged?",
+   "a": "Run git reset --soft HEAD~1. Use --mixed to keep them unstaged instead.",
+   "topic": "Undo",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Git's four main object types?",
+   "a": "Blobs (file contents), trees (directories), commits and annotated tags. All are stored by content hash in the object database.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you remove untracked files?",
+   "a": "Preview with git clean -n, then run git clean -f (add -d for directories). It is irreversible, so check the dry run first.",
+   "topic": "Clean",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Git LFS and why use it?",
+   "a": "Git Large File Storage replaces big binaries in the repo with small pointers and stores the content on a separate server, keeping the repository light. Track patterns with git lfs track.",
+   "topic": "Attributes",
+   "level": "Mid"
+  },
+  {
+   "q": "A teammate committed to the wrong branch. How do you fix it?",
+   "a": "Cherry-pick or note the commit SHA, switch to the right branch and cherry-pick it, then remove it from the wrong branch with git reset --hard HEAD~1 if it is not pushed.",
+   "topic": "Interview",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you remove a committed secret from the whole history?",
+   "a": "Rewrite history with git filter-repo (or BFG), force-push, and ask collaborators to re-clone. Always rotate the secret too because it may already be exposed.",
+   "topic": "History",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is git filter-repo preferred over filter-branch?",
+   "a": "filter-branch is slow and error-prone and Git docs discourage it. filter-repo is faster, safer and handles most history rewriting tasks.",
+   "topic": "History",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does git rebase --onto do?",
+   "a": "It transplants a range of commits onto a new base, e.g. git rebase --onto main featureA featureB moves the commits of featureB after featureA onto main.",
+   "topic": "Rebase",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does git rebase --rebase-merges do?",
+   "a": "It preserves the merge structure of the branch while rebasing instead of flattening merges into a linear sequence.",
+   "topic": "Rebase",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do fixup commits and --autosquash work together?",
+   "a": "Create commits with git commit --fixup <sha>, then run git rebase -i --autosquash to automatically reorder and mark them for squashing.",
+   "topic": "Rebase",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of rewriting shared history?",
+   "a": "Collaborators' clones diverge, producing duplicate commits or lost work, and open pull requests can break. Rewrite only unpublished commits or coordinate and use --force-with-lease.",
+   "topic": "History",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does git gc do?",
+   "a": "It garbage collects and packs loose objects, removes unreachable ones past the expiry window and compresses the repository. Git runs it automatically from time to time.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a packfile?",
+   "a": "A compressed archive of many objects using delta compression, used for efficient storage and network transfer.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between HEAD~1 and HEAD^2?",
+   "a": "HEAD~1 is the first parent's ancestry (one commit back), while HEAD^2 is the second parent of a merge commit. ~n walks back n generations, ^n selects the nth parent.",
+   "topic": "Internals",
+   "level": "Mid"
+  },
+  {
+   "q": "Which server-side hooks exist and what are they used for?",
+   "a": "pre-receive, update and post-receive run on the server to reject or react to pushes, for example enforcing policies or triggering deployments. Hosting platforms often replace these with protected branches and webhooks.",
+   "topic": "Hooks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you sign commits and why?",
+   "a": "Configure GPG or SSH signing (commit.gpgsign true, user.signingkey) and use git commit -S. Signed commits prove authorship and can be shown as verified by hosts.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the common pitfalls of submodules?",
+   "a": "Collaborators must init and update them, detached HEADs cause lost commits, and the parent only records a commit pointer. Subtrees or package managers are common alternatives.",
+   "topic": "Submodules",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs between GitFlow and trunk-based development?",
+   "a": "GitFlow supports multiple supported versions and release stabilisation but adds merge overhead and long-lived branches. Trunk-based development favours continuous integration and fast delivery but needs strong tests and feature flags.",
+   "topic": "Workflow",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do sparse checkout and partial clone help in huge repositories?",
+   "a": "Partial clone (--filter=blob:none) defers downloading file contents, and sparse checkout limits the working tree to chosen directories. Together they speed up work in monorepos.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What merge strategies and options does Git offer?",
+   "a": "ort is the default strategy, with others like recursive, octopus and ours. Options like -X ours/theirs resolve conflicting hunks in one side's favor while still merging non-conflicting changes.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "You pushed a bad commit to main that others pulled. What do you do?",
+   "a": "Use git revert to add a new commit undoing it and push normally, since it avoids rewriting shared history. Force-pushing would disrupt everyone who pulled.",
+   "topic": "Interview",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you split one large commit into several?",
+   "a": "Run git rebase -i, mark the commit edit, then git reset HEAD~ and stage and commit the pieces separately with git add -p before git rebase --continue.",
+   "topic": "Interview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is git reflog expire and when are unreachable commits really lost?",
+   "a": "Unreachable commits stay recoverable via reflog for a default period (about 30 to 90 days) until expiry and gc prune them. After that they are permanently deleted.",
+   "topic": "Debug",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a merge base and how do you find it?",
+   "a": "The merge base is the best common ancestor of two commits, found with git merge-base a b. Merges and three-dot diffs use it.",
+   "topic": "Internals",
+   "level": "Advanced"
+  },
+  {
+   "q": "Two long-lived branches keep conflicting. What strategies reduce the pain?",
+   "a": "Merge or rebase from the main branch frequently, split work into smaller changes, use feature flags and enable rerere. Shorter-lived branches are the best long-term fix.",
+   "topic": "Interview",
+   "level": "Advanced"
+  }
+ ]
+}

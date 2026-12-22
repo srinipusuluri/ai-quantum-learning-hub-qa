@@ -1,0 +1,115 @@
+{
+ "title": "LLM Engineering — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the KV cache in LLM inference?",
+   "options": [
+    "Stored attention keys and values for earlier tokens",
+    "A cache mapping prompts to previously generated answers",
+    "A key-value store of session state for each user",
+    "A compressed copy of model weights kept in GPU memory"
+   ],
+   "answer": 0,
+   "explain": "Caching K and V tensors makes each new token cheaper to generate."
+  },
+  {
+   "q": "Why can different models produce different token counts for the same text?",
+   "options": [
+    "They process the text at different internal speeds",
+    "They use different tokenizers and vocabularies",
+    "Token counts depend on which server handles the call",
+    "Some models silently drop stop words before counting"
+   ],
+   "answer": 1,
+   "explain": "Each model family has its own tokenization scheme."
+  },
+  {
+   "q": "What does a reranker do in a RAG pipeline?",
+   "options": [
+    "Generates the final answer from the retrieved passages",
+    "Splits source documents into overlapping chunks",
+    "Rescores retrieved candidates with a more accurate model",
+    "Rewrites the user query into several search variants"
+   ],
+   "answer": 2,
+   "explain": "Rerankers refine top-k results from a fast retriever before they go to the LLM."
+  },
+  {
+   "q": "How should you evaluate a RAG system's retrieval separately from generation?",
+   "options": [
+    "Read a sample of final answers and judge them by hand",
+    "Measure answer faithfulness with an LLM-as-judge",
+    "Track end-to-end latency for each query in production",
+    "Check if relevant chunks appear in the top k (recall@k)"
+   ],
+   "answer": 3,
+   "explain": "Separating retrieval metrics from answer quality isolates the failing component."
+  },
+  {
+   "q": "What is the difference between JSON mode and schema-enforced output?",
+   "options": [
+    "JSON mode ensures valid JSON; schemas also fix the structure",
+    "JSON mode enforces field types; schema mode only checks syntax",
+    "They are identical features under two different API names",
+    "Schema enforcement validates output after generation only"
+   ],
+   "answer": 0,
+   "explain": "Schema-constrained decoding guarantees conformance to fields and types."
+  },
+  {
+   "q": "How does DPO differ from supervised fine-tuning?",
+   "options": [
+    "It trains only on raw unlabeled text from the web",
+    "It learns from pairs of chosen and rejected responses",
+    "It needs a separately trained reward model and PPO",
+    "It updates only the embeddings and freezes the rest"
+   ],
+   "answer": 1,
+   "explain": "DPO optimizes the model directly using comparative preference data."
+  },
+  {
+   "q": "What is time to first token?",
+   "options": [
+    "The total time taken to generate the complete answer",
+    "The time between two consecutive streamed tokens",
+    "The delay from sending a request to the first output token",
+    "The time a request spends waiting in the server's request queue"
+   ],
+   "answer": 2,
+   "explain": "TTFT mostly reflects prompt processing, while inter-token latency reflects decoding speed."
+  },
+  {
+   "q": "Why can long output lengths raise both latency and cost?",
+   "options": [
+    "Output tokens are cheaper but use more GPU memory",
+    "Longer outputs force the prompt to be re-encoded",
+    "Output tokens are generated in sequence and billed",
+    "Long outputs disable caching for the whole request"
+   ],
+   "answer": 3,
+   "explain": "Decoding is sequential, so each extra token adds time and charges."
+  },
+  {
+   "q": "What is prefix caching in serving engines?",
+   "options": [
+    "Caching full responses keyed by the exact prompt text",
+    "Reusing KV state for repeated prompt beginnings",
+    "Loading the first model layers into faster memory",
+    "Precomputing embeddings for every system prompt"
+   ],
+   "answer": 1,
+   "explain": "Shared system prompts or documents avoid being reprocessed each time."
+  },
+  {
+   "q": "What is a sensible fallback chain for an LLM feature?",
+   "options": [
+    "Retry the same failing call with no limit until it works",
+    "Return an empty response and log the error for later",
+    "Try the primary model, then an alternate or simple path",
+    "Disable the feature for all users on the first error"
+   ],
+   "answer": 2,
+   "explain": "Layered fallbacks keep the feature available during outages or rate limits."
+  }
+ ]
+}

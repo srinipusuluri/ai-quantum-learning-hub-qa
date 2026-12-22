@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Algorithms — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "What is the issue with variational algorithms being classically simulable?",
+   "a": "Barren plateau-free circuits often have restricted structure that may admit classical simulation, raising doubts about advantage. Research has argued that trainability and classical simulability may be linked in many cases. The exact boundary is an active debate.",
+   "topic": "Variational",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is uncomputation and why is it needed?",
+   "a": "Intermediate ancilla qubits left entangled with the data would spoil interference. Uncomputation reverses the computation of garbage so ancillas return to |0>. It is essential in oracle constructions and in HHL.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quantum walk?",
+   "a": "A quantum analogue of a random walk where a particle evolves in superposition over graph vertices, with interference rather than randomisation. Continuous-time and discrete-time (coined) versions exist. Spread can be quadratic faster than classical walks on a line.",
+   "topic": "Walks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is quantum simulation a leading candidate for early quantum advantage?",
+   "a": "Simulating quantum systems is classically exponentially costly in general, yet natural for quantum computers. Applications include chemistry, materials and nuclear physics. Cost estimates still need fault tolerance for classically hard cases, so check current resource estimates.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Hamiltonian simulation work with Trotterization?",
+   "a": "Approximate exp(-i(A+B)t) by alternating short evolutions of A and B, with error shrinking with more steps. Higher-order product formulas reduce error. Cost scales polynomially in time and number of terms.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is known about QAOA performance versus classical algorithms?",
+   "a": "At low depth, QAOA has provable guarantees for some problems, but classical algorithms such as Goemans-Williamson often match or beat it. Results show that low-depth QAOA is limited on some instances, while advantage at higher depth is unproven. Treat advantage claims cautiously and check current literature.",
+   "topic": "QAOA",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are classical optimisers critical in variational algorithms?",
+   "a": "Cost landscapes are non-convex and noisy due to finite shots. Gradient-free (COBYLA, SPSA) and gradient-based (Adam) methods differ in robustness and evaluation cost. SPSA is popular because it needs two evaluations per step regardless of parameter count.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does Shor's algorithm effectively use phase estimation?",
+   "a": "Order finding is phase estimation of the modular multiplication operator U|y> = |a y mod N>, whose eigenphases are multiples of 1/r. Measuring gives a random multiple s/r and continued fractions recover r. This viewpoint shows the algorithm's generality.",
+   "topic": "Phase estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do fault-tolerant runtimes of quantum algorithms matter for advantage?",
+   "a": "Logical gate times for error-corrected machines are expected to be microseconds to milliseconds, much slower than classical clock cycles. A speedup must overcome this constant factor. So polynomial speedups with small exponents may never pay off.",
+   "topic": "Resource estimates",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the element distinctness algorithm use walks?",
+   "a": "Ambainis' algorithm runs a quantum walk on a graph of subsets of size r and achieves O(N^(2/3)) queries. This is optimal in the query model. It is an example of walk-based search beyond Grover.",
+   "topic": "Walks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the polynomial method for quantum lower bounds?",
+   "a": "It shows that probabilities of a T-query quantum algorithm are polynomials of degree at most 2T in input bits, so lower bounds on polynomial degree give query lower bounds. Used to prove Omega(sqrt N) for search and bounds for collision. It complements the adversary method.",
+   "topic": "Oracles",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the condition number have to do with HHL's runtime?",
+   "a": "The ancilla rotation amplitude scales as 1/kappa, so success probability and the precision required in phase estimation depend on kappa. Runtime scales at least linearly with kappa. Ill-conditioned problems lose the speedup.",
+   "topic": "HHL",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems have exponential speedups via quantum walks?",
+   "a": "The glued-trees problem of Childs et al. gives an exponential speedup in the oracle model. Quantum walks also yield quadratic speedups for element distinctness and spatial search. Practical problems showing exponential gains are rare.",
+   "topic": "Walks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Shor's algorithm reduce factoring to period finding?",
+   "a": "Choose random a coprime to N and find the period r of f(x) = a^x mod N. If r is even and a^(r/2) is not -1 mod N, then gcd(a^(r/2) +- 1, N) gives nontrivial factors with good probability. Only period finding is quantum.",
+   "topic": "Shor",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the quantum part of Shor's algorithm.",
+   "a": "Prepare a superposition over x, compute a^x mod N into a second register, and apply the QFT to the first register and measure. The result is near a multiple of 2^n / r. Classical continued fractions recover r from the measurement.",
+   "topic": "Shor",
+   "level": "Mid"
+  },
+  {
+   "q": "What problem does the HHL algorithm address?",
+   "a": "Given a sparse, well-conditioned matrix A and vector b, it prepares a quantum state proportional to the solution x of Ax = b. Runtime is polylogarithmic in the dimension N and polynomial in condition number kappa and 1/epsilon. It does not output x itself.",
+   "topic": "HHL",
+   "level": "Mid"
+  },
+  {
+   "q": "Is Grover's quadratic speedup optimal?",
+   "a": "Yes, the BBBV result proves any quantum algorithm for unstructured search needs Omega(sqrt N) queries. So Grover is optimal in query complexity. It also means NP-complete problems cannot be solved by brute force search in polynomial time this way.",
+   "topic": "Grover",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the gate cost of the QFT on n qubits?",
+   "a": "The standard circuit uses about n^2/2 controlled-phase and Hadamard gates, which is O(n^2). Approximate QFT dropping tiny rotations reduces this to O(n log n) with small error. This compares with classical FFT time O(n 2^n) for 2^n points.",
+   "topic": "QFT",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might phase estimation be preferred over VQE for chemistry in the fault-tolerant era?",
+   "a": "QPE gives energies with Heisenberg-limited precision and no optimisation loop, while VQE has measurement and optimisation overhead. QPE needs deep coherent circuits, which require error correction. Success also depends on preparing a trial state with good ground-state overlap.",
+   "topic": "Chemistry",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does the QFT's exponential speedup not directly give a fast Fourier transform of classical data?",
+   "a": "The QFT acts on amplitudes of a quantum state and you cannot read out all amplitudes without exponentially many measurements. Loading classical data into amplitudes also costs time. The QFT is useful when the output is sampled to find structure, like a period.",
+   "topic": "QFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a bit oracle and a phase oracle?",
+   "a": "A bit oracle maps |x>|y> to |x>|y XOR f(x)>, while a phase oracle maps |x> to (-1)^f(x)|x>. They convert into each other with a target ancilla in |-> by phase kickback. Phase oracles are more convenient in Grover and Deutsch-Jozsa.",
+   "topic": "Oracles",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is Grover hard to parallelise efficiently?",
+   "a": "Running k independent Grover instances gives only sqrt(k) speedup, not k, because each instance still needs sqrt(N/k) iterations of its own. The sequential depth matters for coherence. Thus the practicality against huge key spaces is limited.",
+   "topic": "Grover",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main challenges of VQE?",
+   "a": "Barren plateaus, noisy and costly measurements, local minima, and the choice of ansatz. The number of Hamiltonian terms in chemistry grows polynomially but can be large, so many measurements are needed. No general proof of advantage exists; check current research.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "What does QAOA reduce to as depth p goes to infinity?",
+   "a": "In the limit of infinite depth with optimal parameters, it can approximate adiabatic evolution and thus reach the optimal solution. In practice depth is limited by noise. The limiting equivalence is proven via Trotterised adiabatic computation.",
+   "topic": "QAOA",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Trotter error scaling and the gain from second-order formulas?",
+   "a": "First-order product formulas have error O(t^2/r) with r steps, whereas second-order have O(t^3/r^2). Higher orders reduce steps for the same error but need more gates per step. Choice depends on norm and commutator structure.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is phase kickback?",
+   "a": "When a controlled-U acts on an eigenstate of U, the eigenvalue phase appears on the control instead of the target. With the target in (|0>-|1>)/sqrt2, the oracle maps |x> to (-1)^f(x)|x>. This converts function values into phases that interference can exploit.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is MaxCut encoded in QAOA?",
+   "a": "Each vertex is a qubit and the cost Hamiltonian sums (1 - Z_i Z_j)/2 over edges. The cost layer applies ZZ-phase rotations on edges, while the mixer applies X rotations on all qubits. Measuring gives bit strings representing cuts.",
+   "topic": "QAOA",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the adversary method establish?",
+   "a": "It gives lower bounds on query complexity by bounding how quickly a quantum algorithm can distinguish inputs, via a weighted relation matrix. The general (negative-weight) adversary bound is tight for all Boolean function evaluations. It helped establish many optimal algorithms.",
+   "topic": "Oracles",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is amplitude amplification?",
+   "a": "It generalises Grover to any algorithm A that prepares a state with success amplitude a. Repeating reflection about the good subspace and about A's initial state boosts success probability in O(1/a) rounds rather than O(1/a^2) classical repetitions. It gives quadratic speedups to many heuristics.",
+   "topic": "Amplitude amplification",
+   "level": "Mid"
+  },
+  {
+   "q": "What does quantum speedup for a database search really assume?",
+   "a": "Grover assumes an oracle for checking items, not a classical database stored in memory. Loading a classical database into quantum-accessible form takes at least O(N) time. So the speedup applies to searching a function's domain, not usual database queries.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are iterative and Kitaev-style phase estimation useful for?",
+   "a": "They use a single ancilla qubit repeatedly with classical feed-forward to estimate phase bit by bit, reducing qubit count. They require mid-circuit measurement and reset. This tradeoff suits devices with few qubits.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is warm starting and why is it used in QAOA and VQE?",
+   "a": "Initialising parameters or states from a classical solution or a smaller-instance optimum places the optimiser in a good region. It helps with barren plateaus and local minima. Some methods use relaxed classical solutions to bias the initial state.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main practical demonstrations of Shor's algorithm so far?",
+   "a": "Small demonstrations such as factoring 15 or 21 have been done, often using compiled circuits that exploit knowledge of the answer. They show components working but not scalable factoring. Genuinely scalable demonstrations need error-corrected qubits.",
+   "topic": "Shor",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does precision scale in phase estimation?",
+   "a": "To get n bits of accuracy you need controlled-U^(2^k) for k up to n-1, so total cost is about 2^n applications of U. The error epsilon requires O(1/epsilon) applications, the Heisenberg limit. Success probability needs a few extra counting qubits to reach high confidence.",
+   "topic": "Phase estimation",
+   "level": "Mid"
+  },
+  {
+   "q": "Can Grover's algorithm find multiple marked items?",
+   "a": "Yes, with M marked items the optimal iteration count is about (pi/4) sqrt(N/M), and measuring yields one of the marked items at random. If M is unknown, quantum counting or exponential guessing handles it. When M is close to N/2, Grover offers little benefit.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ADAPT-VQE?",
+   "a": "It builds the ansatz iteratively, adding the operator from a pool with the largest energy gradient at each step. This yields compact, problem-tailored circuits. It requires many gradient measurements.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between hardware-efficient and chemically inspired ansatz?",
+   "a": "Hardware-efficient ansatz uses native gates and layers tailored to device connectivity but lacks physical structure and may hit barren plateaus. Chemically inspired ones like UCCSD preserve symmetries and are accurate, but need deeper circuits. Choice trades expressivity against noise.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does Shor need far more qubits than today's devices have?",
+   "a": "Factoring cryptographic sizes needs thousands of logical qubits, each built from many physical qubits to suppress errors over billions of operations. Today's devices have limited qubits with insufficient error rates for deep circuits. Check current hardware status for up-to-date capabilities.",
+   "topic": "Resource estimates",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are quantum algorithms often described as probabilistic?",
+   "a": "The output is a measurement sample, so correct answers occur with some probability less than one. Verification and repetition raise confidence. For Shor, the answer can be checked classically by multiplying factors.",
+   "topic": "Counting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are qubitization and quantum signal processing?",
+   "a": "Qubitization embeds a Hamiltonian in a walk operator whose eigenphases relate to eigenvalues, and QSP applies polynomial transformations by interleaved rotations. They achieve optimal scaling in simulation time and precision. They unify many algorithms in a framework called QSVT.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the status of a proven exponential speedup for factoring?",
+   "a": "None: no one has proved factoring is outside BPP, only that no efficient classical algorithm is known. The speedup is relative to the best known algorithm, the number field sieve. A classical breakthrough would reduce the advantage.",
+   "topic": "Complexity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why was Simon's algorithm important historically?",
+   "a": "It gave the first exponential query-complexity separation between quantum and bounded-error classical computing, and inspired Shor's algorithm. It uses Hadamard transforms over the group Z_2^n, a special case of the Fourier transform. It established the hidden subgroup framework.",
+   "topic": "Oracles",
+   "level": "Mid"
+  },
+  {
+   "q": "How does HHL use phase estimation?",
+   "a": "It performs phase estimation of exp(iAt) to write eigenvalues of A into a register, rotates an ancilla by an angle inversely proportional to the eigenvalue, then uncomputes phase estimation. Postselecting the ancilla yields the solution state. Amplitude amplification boosts the success probability.",
+   "topic": "HHL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the promise mean in the Deutsch-Jozsa problem?",
+   "a": "The function is guaranteed to be either constant or balanced, with no other possibilities allowed. The algorithm's behaviour is not defined for functions outside this promise. Promise problems are where many quantum query separations arise.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can quantum computers solve the travelling salesman problem faster?",
+   "a": "Grover-style speedup gives at most quadratic improvements for brute-force search, with the problem remaining exponential. Other approaches such as QAOA lack proven advantage. So no efficient quantum solution is known.",
+   "topic": "Search",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the significance of chemical accuracy in quantum chemistry algorithms?",
+   "a": "Chemical accuracy is about 1.6 mHartree (1 kcal/mol), needed to predict reaction rates. Algorithms need to reach it for relevant molecules. Reaching this precision with VQE-type methods is challenging due to noise and shot counts.",
+   "topic": "Chemistry",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Regev's and Ekera-Hastad variations differ from the original Shor algorithm?",
+   "a": "Ekera-Hastad compute short discrete logarithms with fewer operations, relevant for Diffie-Hellman with short exponents. Regev proposed a multidimensional variant that trades fewer gates for more qubits and classical post-processing. Both modify cost profiles, not feasibility.",
+   "topic": "Shor",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens if the input to phase estimation is not an eigenstate?",
+   "a": "The state decomposes into eigenstates, and the measured phase is one of the eigenphases with probability equal to the squared overlap. This is how phase estimation is used to sample eigenvalues. Chemistry applications depend on a trial state having a large overlap with the ground state.",
+   "topic": "Phase estimation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the quantum support vector machine idea?",
+   "a": "Use a quantum feature map to embed data in a high-dimensional Hilbert space and compute kernel entries with quantum circuits. Classification then uses a classical SVM on the kernel matrix. Advantage depends on whether the kernel is hard to compute classically and still useful.",
+   "topic": "Learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problem does Grover's algorithm solve?",
+   "a": "Unstructured search: find a marked item among N using an oracle. It needs about (pi/4) sqrt(N) oracle calls versus about N/2 on average classically. The speedup is quadratic.",
+   "topic": "Grover",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is QAOA?",
+   "a": "The Quantum Approximate Optimization Algorithm alternates between a cost Hamiltonian evolution and a mixer evolution, with angles chosen by a classical optimiser, to find good approximate solutions of combinatorial optimisation problems. Depth p controls approximation quality. It is a candidate NISQ algorithm.",
+   "topic": "QAOA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the quantum approach to the learning parity with noise problem?",
+   "a": "With quantum examples (superposition access), the Bernstein-Vazirani algorithm learns parity efficiently even with some noise, giving a speedup over classical learning under that access model. This is a theory result with quantum data access assumptions. It illustrates that access model matters.",
+   "topic": "Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are the HHL's caveats important?",
+   "a": "It needs efficient state preparation of b, sparse access to A, a bounded condition number, and the user must only want a global property of x such as an expectation value. Reading out all of x costs O(N). Dequantization results show some related tasks have classical algorithms.",
+   "topic": "HHL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does Shor's algorithm do?",
+   "a": "It factors integers in polynomial time on a quantum computer, and a related algorithm solves discrete logarithms. Best known classical algorithms are sub-exponential. It threatens RSA and elliptic curve cryptography once large fault-tolerant machines exist.",
+   "topic": "Shor",
+   "level": "Beginner"
+  },
+  {
+   "q": "Describe one Grover iteration.",
+   "a": "First the oracle flips the sign of the marked state amplitude. Then the diffusion operator reflects all amplitudes about their mean, 2|s><s| - I. Together they rotate the state toward the marked item by angle 2 theta where sin theta = sqrt(M/N).",
+   "topic": "Grover",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum parallelism and its limit?",
+   "a": "A circuit can evaluate a function on all inputs in superposition with one run. But extracting more than limited information requires clever interference, since measurement collapses the state. Holevo's bound limits how much classical information can be extracted.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does it mean that Grover gives a quadratic speedup and Shor a superpolynomial one?",
+   "a": "Grover reduces N steps to sqrt N, which is polynomial improvement, while Shor reduces sub-exponential classical time to polynomial. Speedup type determines when advantage appears for realistic problem sizes. Shor's comparison is against the best known classical algorithm, not a proven lower bound.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is query complexity and why is it used in quantum algorithm analysis?",
+   "a": "It counts the number of calls to a black-box function and permits proofs of lower bounds. Many quantum algorithms, like Grover and Simon, are analysed this way. It abstracts away the implementation cost of the oracle.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the barren plateau phenomenon?",
+   "a": "For sufficiently expressive random parameterised circuits, gradients vanish exponentially with qubit number, making optimisation infeasible with polynomial samples. Also arises from global cost functions and noise. Mitigations include local costs, structured ansatzes and good initialisation.",
+   "topic": "Variational",
+   "level": "Advanced"
+  },
+  {
+   "q": "What problem does the Deutsch-Jozsa algorithm solve and what is its speedup?",
+   "a": "Given a Boolean function promised to be constant or balanced, decide which with one oracle query. Deterministic classical algorithms need 2^(n-1)+1 queries in the worst case. A randomised classical algorithm solves it with few queries and small error, so the advantage over probabilistic methods is not exponential.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does Shor's algorithm not break all cryptography?",
+   "a": "It targets factoring, discrete logs and elliptic-curve problems, which have hidden abelian group structure. Symmetric ciphers and hash functions only face Grover-type quadratic speedups. Lattice, code and hash-based schemes have no known efficient quantum attack.",
+   "topic": "Shor",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are variational algorithms called hybrid?",
+   "a": "A quantum computer evaluates the cost function and a classical computer updates the parameters in a loop. This division suits noisy shallow devices. Latency and shot cost of the loop limit practicality.",
+   "topic": "Variational",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the variational principle?",
+   "a": "For any normalised state, the expected energy is at least the ground-state energy. So minimising over trial states approaches the ground-state energy from above. VQE relies on this property.",
+   "topic": "Variational",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does modular exponentiation dominate Shor's cost?",
+   "a": "Computing a^x mod N reversibly requires many modular multiplications, each with O(n^2) or better gates, giving roughly O(n^3) overall for n-bit N. QFT is comparatively cheap. Optimised arithmetic circuits have reduced counts significantly.",
+   "topic": "Shor",
+   "level": "Advanced"
+  },
+  {
+   "q": "What caveats limit the practical advantage of quantum Monte Carlo?",
+   "a": "The quadratic speedup is offset by fault-tolerant overhead, deep circuits and the cost of loading distributions and implementing payoff functions. Resource estimates for finance applications suggested very large circuits. Check current resource analyses for specific applications.",
+   "topic": "Amplitude amplification",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the quantum singular value transformation?",
+   "a": "QSVT applies a polynomial to the singular values of a block-encoded matrix using phase sequences. It generalises search, phase estimation, Hamiltonian simulation and linear systems. It gives a unifying view and often the best known asymptotic costs.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the parameter-shift rule?",
+   "a": "For gates generated by operators with two eigenvalues, the gradient of an expectation value can be computed exactly from two circuit evaluations at shifted parameters, df/dtheta = [f(theta+pi/2) - f(theta-pi/2)]/2 for standard Pauli rotations. It works on hardware without finite-difference noise issues. It costs two evaluations per parameter.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "What does simulating the Fermi-Hubbard model on a quantum computer involve?",
+   "a": "Map fermions to qubits, then simulate time evolution via Trotter steps or measure ground state energy with VQE or phase estimation. It is a benchmark for materials physics. Whether classical methods can already handle the relevant regimes is debated.",
+   "topic": "Simulation",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Bernstein-Vazirani algorithm find?",
+   "a": "A hidden bit string s given an oracle computing f(x) = s.x mod 2. Classically n queries are needed, one per bit, while the quantum algorithm uses one query. The circuit is the same as Deutsch-Jozsa and the measurement directly outputs s.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are resource estimates for breaking RSA-2048, and how should they be quoted?",
+   "a": "Published estimates for RSA-2048 with surface-code assumptions have suggested on the order of millions of noisy physical qubits and hours to days of runtime, with the numbers falling in newer papers. Estimates depend heavily on error rate and architecture assumptions. Always check the latest literature rather than relying on a single figure.",
+   "topic": "Shor",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of continued fractions in Shor's algorithm?",
+   "a": "The measured value y/2^n approximates s/r, and continued fraction expansion finds the fraction with small denominator r. It is a classical step with polynomial cost. It succeeds when the approximation is close enough, guaranteed with enough qubits.",
+   "topic": "Shor",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Bernstein-Vazirani's advantage considered stronger than Deutsch-Jozsa's against randomised algorithms?",
+   "a": "Any randomised classical algorithm still needs on the order of n queries to find s, whereas the quantum algorithm needs one. Deutsch-Jozsa has an efficient randomised classical solution with bounded error. Thus BV is a polynomial separation versus randomised classical algorithms.",
+   "topic": "Oracles",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the hidden subgroup problem?",
+   "a": "Given a function constant on cosets of a hidden subgroup H of a group G and distinct across cosets, find H. Simon's problem, period finding and discrete logarithm are instances. Efficient quantum algorithms are known for abelian groups, while non-abelian cases such as dihedral and symmetric groups remain open or hard.",
+   "topic": "Oracles",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the quantum Fourier transform do?",
+   "a": "It maps a state sum_x a_x |x> to sum_y b_y |y> where b is the discrete Fourier transform of a, up to normalisation. It converts periodic structure in amplitudes into peaks in the measurement distribution. It is a key subroutine in phase estimation and Shor's algorithm.",
+   "topic": "QFT",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is logical depth and why do T gates dominate fault-tolerant cost?",
+   "a": "In surface-code architectures Clifford gates are cheap while T gates require magic state distillation consuming many physical qubits and time. Algorithm cost is therefore measured by T-count and T-depth. Reducing T count is a major compilation target.",
+   "topic": "Resource estimates",
+   "level": "Mid"
+  },
+  {
+   "q": "Walk through the Deutsch-Jozsa circuit.",
+   "a": "Prepare n qubits in |0> and an ancilla in |1>, apply Hadamard to all, apply the phase-kickback oracle U_f, apply Hadamard to the n input qubits and measure. If f is constant the input register is all zeros with certainty, otherwise some other string appears. Interference cancels the |0...0> amplitude for balanced f.",
+   "topic": "Oracles",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Grover's algorithm affect symmetric cryptography?",
+   "a": "It roughly halves the effective key length in bits for exhaustive key search, so AES-128 gives about 64-bit equivalent search. Hence 256-bit keys are commonly recommended for long-term security. Practical overheads of serial Grover are large, so exact threat is debated; check current guidance.",
+   "topic": "Grover",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do randomised methods like qDRIFT exist?",
+   "a": "qDRIFT samples Hamiltonian terms randomly with probabilities proportional to their weights, giving error independent of the number of terms. It is useful for Hamiltonians with many terms like chemistry. Its scaling in precision is worse than higher-order formulas.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does quantum annealing differ from gate-based QAOA?",
+   "a": "Annealing is an analog process that slowly evolves a Hamiltonian from a transverse-field ground state to a problem Hamiltonian, aiming to end in the ground state. QAOA uses discrete gate-based layers. Annealers are not universal in the usual sense and claims of advantage are debated.",
+   "topic": "Annealing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the quantum speedup for collision finding?",
+   "a": "The BHT algorithm finds collisions in a 2-to-1 function with O(N^(1/3)) queries versus O(N^(1/2)) classically. It needs quantum memory of about N^(1/3) in the basic version. Cost-based analyses question its advantage for hash function attacks.",
+   "topic": "Search",
+   "level": "Advanced"
+  },
+  {
+   "q": "What problem does Simon's algorithm solve?",
+   "a": "Given f with f(x) = f(y) iff x XOR y is in {0, s}, find the hidden period s. Quantum algorithm takes O(n) queries while any classical algorithm needs exponentially many. Each run yields a bit string y with y.s = 0 mod 2, and solving the resulting linear system recovers s.",
+   "topic": "Oracles",
+   "level": "Mid"
+  },
+  {
+   "q": "How are quantum resource estimates computed?",
+   "a": "From algorithm-level counts of logical qubits, Toffoli or T gates and depth, then mapped to physical qubits using error-correcting code distance, physical error rate, magic-state factory sizes and routing. Tools such as Azure Quantum Resource Estimator exist. Results depend sensitively on assumptions, so check documentation.",
+   "topic": "Resource estimates",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the QFT circuit look like for 3 qubits?",
+   "a": "Hadamard on qubit 1, controlled phase rotations of pi/2 and pi/4 from qubits 2 and 3, then Hadamard on qubit 2 with controlled pi/2 from qubit 3, Hadamard on qubit 3, and finally a swap of qubits 1 and 3 to reverse bit order. Bit-reversal is sometimes omitted by relabelling. This is the standard textbook structure.",
+   "topic": "QFT",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens if you run too many Grover iterations?",
+   "a": "The state rotates past the marked state and the success probability falls again, since the process is a rotation, not monotonic. The optimal number is about (pi/4) sqrt(N/M). If M is unknown, one uses randomised iteration counts or quantum counting.",
+   "topic": "Grover",
+   "level": "Mid"
+  },
+  {
+   "q": "What is VQE and what does it estimate?",
+   "a": "The Variational Quantum Eigensolver prepares a parameterised state on a quantum computer, estimates the energy <H>, and a classical optimiser updates the parameters. By the variational principle, the energy upper-bounds the ground-state energy. It is designed for shallow circuits on noisy devices.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "What are typical NISQ-era algorithm limitations?",
+   "a": "Noise limits circuit depth, shot noise slows optimisation, and the number of qubits is limited. Algorithms such as VQE and QAOA have no proven advantage. Error mitigation helps modestly but with exponential sampling overhead.",
+   "topic": "Variational",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does quantum phase estimation compute?",
+   "a": "Given a unitary U and eigenstate |u> with U|u> = e^{2 pi i phi}|u>, it estimates phi to n bits of precision. It uses n counting qubits, controlled powers of U and an inverse QFT. It is the basis of Shor, HHL and many chemistry algorithms.",
+   "topic": "Phase estimation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the quantum algorithm for finding minimum work?",
+   "a": "Durr and Hoyer use repeated Grover search with the threshold updated to the current best value. It finds the minimum of N items in O(sqrt N) queries. It is an application of amplitude amplification.",
+   "topic": "Counting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the known provable quantum advantages for machine learning?",
+   "a": "Results such as learning from quantum data, and classification tasks based on discrete log hardness (Liu, Arunachalam, Temme) exist. Many speedups for classical data rely on assumptions like QRAM. Check current literature as this area evolves quickly.",
+   "topic": "Learning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you measure the energy of a Pauli-sum Hamiltonian?",
+   "a": "Decompose H into Pauli strings, measure each (or groups of commuting strings) after basis rotation, and sum weighted expectation values. Grouping commuting terms reduces circuit count. Total shots scale with accuracy squared.",
+   "topic": "Variational",
+   "level": "Mid"
+  },
+  {
+   "q": "How is a molecular Hamiltonian mapped to qubits?",
+   "a": "The second-quantised electronic Hamiltonian uses fermionic operators, which are mapped to qubit Pauli strings via Jordan-Wigner, Bravyi-Kitaev or parity transformations. The number of terms grows as roughly N^4 for N orbitals. Mapping choice affects locality and gate count.",
+   "topic": "Chemistry",
+   "level": "Mid"
+  },
+  {
+   "q": "What are magic state factories?",
+   "a": "Dedicated regions of a fault-tolerant machine produce high-fidelity T or CCZ states through distillation or cultivation, consumed by non-Clifford gates. They occupy a large share of physical qubits. Reducing factory size is a key optimisation.",
+   "topic": "Resource estimates",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum counting?",
+   "a": "It combines Grover iteration with phase estimation to estimate the number of marked items M without finding them. The cost is about O(sqrt(N/M)) queries for estimation to relative precision. It is useful when M is unknown for Grover.",
+   "topic": "Amplitude amplification",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum amplitude estimation?",
+   "a": "It estimates the success probability of a quantum procedure with error epsilon using O(1/epsilon) calls, compared with O(1/epsilon^2) classical Monte Carlo samples. It uses phase estimation on the Grover operator or newer variants without QPE. It underlies proposed speedups in finance and Monte Carlo.",
+   "topic": "Amplitude amplification",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Bernstein-Vazirani versus Grover difference in oracle usage?",
+   "a": "BV exploits a function with a specific linear structure, finding s in one query, while Grover is for unstructured search with no structure assumption. Structure enables bigger speedups. Grover is generic but only quadratic.",
+   "topic": "Search",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can quantum algorithms not just try all solutions in parallel?",
+   "a": "Though a superposition holds all inputs, measurement returns only one random outcome. Useful algorithms must arrange interference so the desired answer has high probability. Most problems have no known structure to enable this beyond quadratic speedups.",
+   "topic": "Complexity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an exact and a bounded-error quantum algorithm?",
+   "a": "An exact algorithm gives the correct answer with probability 1, as Deutsch-Jozsa does in one query, while a bounded-error one is correct with probability at least 2/3. Bounded-error answers can be amplified by repetition. Complexity classes such as EQP and BQP reflect this distinction.",
+   "topic": "Oracles",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the Linear Combination of Unitaries technique do?",
+   "a": "It implements a sum of unitaries using ancilla in a superposition state, applying controlled unitaries and then a reverse ancilla rotation, with postselection or amplitude amplification. Used for Taylor-series simulation and block encoding. Cost scales with the sum of coefficient magnitudes.",
+   "topic": "Simulation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement a Grover oracle for a SAT instance?",
+   "a": "Compute each clause into an ancilla qubit using reversible gates, compute the AND of clause outputs into a flag qubit, apply Z or phase kickback on the flag, then uncompute the ancillas. The oracle's gate count is polynomial in the formula size. The overall speedup applies to the number of oracle calls.",
+   "topic": "Oracles",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a block encoding?",
+   "a": "It embeds a non-unitary matrix A as a block of a larger unitary, so that A can be applied probabilistically or coherently. It requires subnormalisation constants alpha. Efficient block encodings exist for sparse matrices and linear combinations of unitaries.",
+   "topic": "Simulation",
+   "level": "Mid"
+  }
+ ]
+}

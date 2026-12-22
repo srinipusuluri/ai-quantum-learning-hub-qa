@@ -1,0 +1,115 @@
+{
+ "title": "MLOps — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the main goal of MLOps?",
+   "options": [
+    "Automate model design so data scientists are no longer needed",
+    "Maximise training speed through better GPU cluster scheduling",
+    "Publish research models faster through shared notebook servers",
+    "Reliably build, deploy and operate ML systems in production"
+   ],
+   "answer": 3,
+   "explain": "MLOps applies DevOps-style practices to the full ML lifecycle."
+  },
+  {
+   "q": "What is data drift?",
+   "options": [
+    "The model's weights slowly change while it is serving requests",
+    "Training data files are edited without a new version being saved",
+    "The production input distribution shifts away from the training data",
+    "Prediction latency gradually rises as request volume grows"
+   ],
+   "answer": 2,
+   "explain": "Drift can degrade a model even when the code is unchanged, so inputs are monitored."
+  },
+  {
+   "q": "Why is Docker used in ML deployments?",
+   "options": [
+    "To speed up model training by giving containers priority access to GPUs",
+    "To package code and dependencies into a consistent, portable environment",
+    "To version datasets so that every experiment can be reproduced exactly",
+    "To replace orchestration tools such as Kubernetes in production clusters"
+   ],
+   "answer": 1,
+   "explain": "Containers make runtime environments reproducible across dev, test and production."
+  },
+  {
+   "q": "What does a model registry provide?",
+   "options": [
+    "Versioned storage of trained models with metadata and lifecycle stages",
+    "A shared catalogue of feature definitions used in training and serving",
+    "A log of every training run's metrics, plots and hyperparameters",
+    "A container registry that stores the serving images for each service"
+   ],
+   "answer": 0,
+   "explain": "It tracks versions and promotion from staging to production; feature catalogues are feature stores and run logs are experiment tracking."
+  },
+  {
+   "q": "What is a shadow deployment?",
+   "options": [
+    "A small share of users receives the new model's outputs before others",
+    "Users are split evenly between two models to compare business metrics",
+    "The new model gets live traffic, but its outputs are not shown to users",
+    "The new model is tested offline on a replay of last month's data"
+   ],
+   "answer": 2,
+   "explain": "Shadow mode compares a candidate against production safely; the others are canary, A/B testing and offline replay."
+  },
+  {
+   "q": "What is a canary release?",
+   "options": [
+    "Running the new version on copied traffic without serving it",
+    "Routing a small share of traffic to the new version first",
+    "Switching all traffic at once to a second identical environment",
+    "Testing the new version only on synthetic requests before launch"
+   ],
+   "answer": 1,
+   "explain": "Gradual exposure limits the blast radius if the new model misbehaves."
+  },
+  {
+   "q": "What does training-serving skew mean?",
+   "options": [
+    "Features are computed differently at training time and at serving time",
+    "The production data distribution has drifted since the model was trained",
+    "The serving hardware differs from the hardware used during training",
+    "The model is retrained more often than new versions are deployed"
+   ],
+   "answer": 0,
+   "explain": "Inconsistent feature logic makes production behaviour differ from validation results."
+  },
+  {
+   "q": "What is the purpose of a feature store?",
+   "options": [
+    "Storing trained model binaries alongside their evaluation reports",
+    "Caching model predictions so repeated requests are answered instantly",
+    "Holding raw event data before it is cleaned and loaded into a warehouse",
+    "Sharing consistent, reusable features for training and online serving"
+   ],
+   "answer": 3,
+   "explain": "It centralises feature definitions to avoid duplication and training-serving skew."
+  },
+  {
+   "q": "Why track data and code versions together with each experiment?",
+   "options": [
+    "So storage costs drop through deduplication",
+    "So any model result can be reproduced exactly",
+    "So inference latency is lower in production",
+    "So pipelines no longer need any unit tests"
+   ],
+   "answer": 1,
+   "explain": "Reproducibility needs the exact data, code, configuration and environment of each run."
+  },
+  {
+   "q": "When labels arrive weeks late, what is a practical way to monitor model health meanwhile?",
+   "options": [
+    "Retrain the model every hour so that it stays fully up to date",
+    "Pause the model until labels arrive and serve a rule-based fallback",
+    "Monitor input drift and prediction distributions as proxy signals",
+    "Use the model's own predictions as labels to compute live accuracy"
+   ],
+   "answer": 2,
+   "explain": "Proxy metrics give early warning before ground-truth performance can be computed."
+  }
+ ]
+}

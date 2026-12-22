@@ -1,0 +1,115 @@
+{
+ "title": "LangChain, LangGraph & LangSmith — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is LCEL in LangChain?",
+   "options": [
+    "A configuration file format for registering models, providers and their API keys",
+    "LangChain's hosted service for tracing and evaluating LLM applications in production",
+    "A declarative way to compose runnables into chains, for example with the | operator",
+    "A query language for filtering documents stored in a vector store by metadata"
+   ],
+   "answer": 2,
+   "explain": "The LangChain Expression Language pipes runnables together and gives invoke, stream and batch for free."
+  },
+  {
+   "q": "What does an output parser do in LangChain?",
+   "options": [
+    "Converts the model's raw text into a structure such as JSON or a list",
+    "Splits long documents into smaller chunks before they are embedded",
+    "Checks the prompt for unsafe or disallowed content before it is sent to the model",
+    "Counts the tokens a model response used so costs can be tracked"
+   ],
+   "answer": 0,
+   "explain": "Parsers turn text into usable data; chunking is done by text splitters."
+  },
+  {
+   "q": "In LangGraph, what do nodes and edges represent?",
+   "options": [
+    "Nodes are documents in a vector index; edges are similarity links between them",
+    "Nodes are model providers; edges are the fallbacks used when a provider fails",
+    "Nodes store conversation messages; edges connect each reply to its question",
+    "Nodes are steps such as functions or agents; edges decide which step runs next"
+   ],
+   "answer": 3,
+   "explain": "A LangGraph graph is a state machine: nodes update shared state and edges route control flow."
+  },
+  {
+   "q": "What is LangSmith mainly used for?",
+   "options": [
+    "Hosting open-weight models on managed GPU servers for inference",
+    "Tracing, debugging, evaluating and monitoring LLM applications",
+    "Building graph-based agent workflows with state and checkpoints",
+    "Storing and searching embeddings for retrieval-augmented generation"
+   ],
+   "answer": 1,
+   "explain": "LangSmith is the observability and evaluation platform; LangGraph is the workflow framework."
+  },
+  {
+   "q": "What is a checkpointer in LangGraph?",
+   "options": [
+    "A component that saves graph state per thread so runs can pause, resume or replay",
+    "A validator that checks each node's output against a JSON schema before routing onward",
+    "A scheduler that retries failed nodes on a fixed exponential backoff timer",
+    "A test helper that asserts the graph visits its nodes in an expected order"
+   ],
+   "answer": 0,
+   "explain": "Checkpointers persist state keyed by thread_id, enabling memory, human-in-the-loop and time travel."
+  },
+  {
+   "q": "What is a conditional edge in LangGraph?",
+   "options": [
+    "An edge that only exists when the graph is compiled in debug mode",
+    "An edge that runs two nodes in parallel and merges both outputs",
+    "An edge that is skipped automatically whenever the previous node raises an error",
+    "An edge whose function inspects state to choose the next node at runtime"
+   ],
+   "answer": 3,
+   "explain": "A routing function returns the name of the next node, enabling branches and loops."
+  },
+  {
+   "q": "What does a reducer such as add_messages do in LangGraph state?",
+   "options": [
+    "Shrinks the message history by summarising older turns to save tokens",
+    "Defines how a node's update is merged into a state key, e.g. by appending",
+    "Removes duplicate messages so the model does not see the same text twice in context",
+    "Replaces the whole state with whatever the most recent node returned"
+   ],
+   "answer": 1,
+   "explain": "Without a reducer an update overwrites the key; add_messages merges new chat messages into the list."
+  },
+  {
+   "q": "What does recursion_limit protect against in LangGraph?",
+   "options": [
+    "Python stack overflows caused by deeply nested subgraph calls",
+    "Excessive cost from one model call that generates many tokens",
+    "A graph looping indefinitely, by capping the steps in one run",
+    "Agents calling the same tool twice with identical arguments"
+   ],
+   "answer": 2,
+   "explain": "It caps supersteps and raises an error when exceeded; explicit exit conditions are still needed."
+  },
+  {
+   "q": "How does human-in-the-loop typically work in LangGraph?",
+   "options": [
+    "The model is prompted to ask the user before acting, with no change to the graph itself",
+    "A separate human-only graph runs in parallel and overrides the agent's outputs as needed",
+    "Each tool call is sent to LangSmith, where reviewers approve it before it is executed",
+    "The graph pauses with an interrupt, state is checkpointed, and it resumes on a person's reply"
+   ],
+   "answer": 3,
+   "explain": "interrupt stops before a sensitive step; the checkpointer keeps state until the run resumes with approval or edits."
+  },
+  {
+   "q": "What is pairwise evaluation in LangSmith?",
+   "options": [
+    "Comparing two outputs for the same input and judging which is better",
+    "Scoring each output against a reference answer with exact string match",
+    "Running every example twice to check that the outputs stay the same",
+    "Pairing each trace with user feedback to compute a satisfaction rate"
+   ],
+   "answer": 0,
+   "explain": "Pairwise comparisons are often more reliable than absolute scores when choosing between prompts or models."
+  }
+ ]
+}

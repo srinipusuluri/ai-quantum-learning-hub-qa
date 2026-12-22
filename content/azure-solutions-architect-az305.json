@@ -1,0 +1,606 @@
+{
+ "title": "Azure Solutions Architect (AZ-305) — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "Which Entra ID feature lets you grant temporary elevated Azure roles in a design?",
+   "a": "Privileged Identity Management provides just-in-time, approval-based activation of eligible role assignments. It also gives access reviews and audit history.",
+   "topic": "Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose a system-assigned versus user-assigned managed identity in a design?",
+   "a": "System-assigned suits a single resource with its own lifecycle, while user-assigned suits identity reuse across many resources or pre-provisioned access. User-assigned simplifies scale-out scenarios.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why design for workload identity federation in CI/CD rather than client secrets?",
+   "a": "Federation lets pipelines exchange an OIDC token for Azure access without storing long-lived secrets. It removes rotation burden and leak risk.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "Which Entra feature suits customer-facing apps requiring social logins?",
+   "a": "Entra External ID (formerly Azure AD B2C) for external identities with social providers and custom journeys. Check current documentation as the product naming has evolved.",
+   "topic": "Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the recommended approach for emergency access accounts?",
+   "a": "Create two cloud-only break-glass accounts excluded from Conditional Access, with strong credentials stored securely and sign-in alerts. They protect against lockout.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do management groups support a landing zone design?",
+   "a": "They create a hierarchy such as platform and landing zones for applying Policy and RBAC at scale. Subscriptions inherit controls from their parent groups.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of Azure Policy in guardrails versus RBAC?",
+   "a": "Policy restricts what configurations are allowed regardless of who acts, whereas RBAC defines who can act. A design uses both.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How should you design a tagging strategy?",
+   "a": "Define mandatory tags such as owner, cost centre and environment, enforce them with Policy, and inherit from resource groups. Tags support chargeback and automation.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use separate subscriptions per environment or workload?",
+   "a": "Subscriptions are boundaries for quotas, billing, RBAC and blast radius. Separation limits the impact of mistakes and simplifies cost reporting.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Cosmos DB over Azure SQL Database?",
+   "a": "Choose Cosmos DB for globally distributed, schema-flexible, low-latency workloads with elastic throughput. Choose SQL for relational integrity and complex joins and transactions.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Which storage option suits unstructured data such as images and logs at massive scale?",
+   "a": "Blob storage, with Data Lake Storage Gen2 if hierarchical namespace and analytics are needed. Use tiering to control cost.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which Azure SQL deployment option offers near-full SQL Server compatibility for lift and shift?",
+   "a": "SQL Managed Instance supports features such as SQL Agent and cross-database queries. Single database or elastic pools suit new cloud-native apps.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does an elastic pool provide?",
+   "a": "Shared resources across many databases with varying usage for cost efficiency. It suits SaaS multi-tenant patterns.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which service would you design for a data warehouse with large analytical queries?",
+   "a": "Azure Synapse Analytics or Microsoft Fabric, depending on current guidance. Both separate storage and compute for scale.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure Cache for Redis used for in architectures?",
+   "a": "Caching to cut database load and latency, session state and leaderboards. Choose a tier based on persistence, clustering and SLA needs.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which storage redundancy would you choose to survive a zone failure but stay in one region?",
+   "a": "Zone-redundant storage (ZRS), which replicates synchronously across three zones. It does not protect against a region outage.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between RPO and RTO?",
+   "a": "RPO is the maximum tolerable data loss measured in time, and RTO is the maximum tolerable downtime. They drive the choice of replication and failover design.",
+   "topic": "BC & DR",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why test failover and backup restore regularly?",
+   "a": "Untested plans commonly fail due to missed dependencies. Regular drills validate RTO and RPO and train staff.",
+   "topic": "BC & DR",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an active-passive versus active-active design?",
+   "a": "Active-passive has a standby region taking over on failure, while active-active serves traffic from multiple regions. Active-active improves RTO but costs more and complicates data consistency.",
+   "topic": "BC & DR",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which service gives global HTTP load balancing and failover for web apps?",
+   "a": "Azure Front Door, with health probes and routing across regional origins. Traffic Manager is DNS-based alternative.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you pick VMs over App Service or containers?",
+   "a": "Choose VMs for OS-level control, legacy software and special drivers. PaaS options reduce operational overhead for standard web workloads.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a good use case for Azure Functions?",
+   "a": "Event-driven, short-lived and bursty workloads such as queue processors. The Consumption or Flex plans scale to zero.",
+   "topic": "Infra",
+   "level": "Beginner"
+  },
+  {
+   "q": "When is AKS preferable to Container Apps?",
+   "a": "AKS suits teams needing full Kubernetes control, custom operators and networking. Container Apps abstracts Kubernetes for microservices and event-driven scale.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a hub-and-spoke network topology achieve?",
+   "a": "Shared services like firewall and gateways sit in a hub while workloads live in peered spokes. It centralises control and reduces duplication.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plan IP address space for multiple VNets and on-premises?",
+   "a": "Use non-overlapping CIDR blocks from a documented plan with growth room. Overlap blocks peering and VPN routing.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "Which service secures inbound web apps with OWASP rules?",
+   "a": "Web Application Firewall on Application Gateway or Front Door. Use prevention mode after tuning in detection mode.",
+   "topic": "Infra",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use private endpoints in designs for PaaS services?",
+   "a": "They place the service on a private IP in your VNet and allow public access to be disabled. This reduces data exfiltration paths.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the five Rs of migration?",
+   "a": "Rehost, refactor, rearchitect, rebuild and replace. The choice balances speed, cost and modernisation.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which tool assesses on-premises servers for migration to Azure?",
+   "a": "Azure Migrate, which discovers, assesses sizing and costs, and performs migration. It supports VMware, Hyper-V and physical servers.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use Azure Data Box?",
+   "a": "When transferring very large data sets where network bandwidth or time makes online transfer impractical. The device is shipped to you and back.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which service helps migrate databases with minimal downtime?",
+   "a": "Azure Database Migration Service, with online mode for continuous sync and cutover. Assess compatibility beforehand.",
+   "topic": "Migration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do a pilot or wave planning in migrations?",
+   "a": "Grouping applications by dependency into waves reduces risk and lets teams learn. Dependency mapping prevents broken integrations.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Azure Well-Architected Review used for?",
+   "a": "It is an assessment tool giving prioritised recommendations against the pillars for a workload. It helps find design gaps.",
+   "topic": "Well-Architected",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which purchase option lowers cost for steady 24x7 workloads?",
+   "a": "Reservations or savings plans with one- or three-year commitments. Spot VMs suit interruptible work instead.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does ExpressRoute differ from Site-to-site VPN in design?",
+   "a": "ExpressRoute is a private, dedicated connection with predictable latency and higher bandwidth, while VPN runs over the internet with encryption. VPN is often a backup path.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design access for a partner company to one of your applications?",
+   "a": "Use Entra B2B guest accounts with Conditional Access and access packages from entitlement management. Review access periodically.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design least-privilege for hundreds of subscriptions?",
+   "a": "Assign roles to groups at management group or resource group scope using PIM for elevation. Avoid direct user assignments and subscription-wide Owner roles.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "What should a design use for secrets and certificates used by applications?",
+   "a": "Azure Key Vault with managed identity access and RBAC. Enable soft delete, purge protection and rotation policies.",
+   "topic": "Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do Conditional Access policies fit zero trust?",
+   "a": "They evaluate signals such as user, device compliance, location and risk before granting access. This implements verify explicitly and least privilege.",
+   "topic": "Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a landing zone for multiple application teams?",
+   "a": "Provide pre-configured subscriptions with networking, policy, identity and monitoring in place, and let teams self-serve within guardrails. Platform teams own shared services.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design centralised logging for many subscriptions?",
+   "a": "Send diagnostic and activity logs to a central Log Analytics workspace or per-region workspaces enforced by Policy. Consider RBAC and data residency when choosing workspace layout.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use Azure Blueprints versus template specs and deployment stacks?",
+   "a": "Blueprints are being retired in favour of template specs, Bicep and deployment stacks, so check current documentation. Stacks manage resource lifecycle as one unit.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you enforce data residency requirements?",
+   "a": "Use Policy allowed-locations at management group scope and design with regional services. Note some global services store metadata elsewhere.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do cost management and chargeback integrate into design?",
+   "a": "Use subscriptions, tags and management groups to allocate costs, with budgets and exports. Showback reports build accountability.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design for a SaaS multi-tenant database?",
+   "a": "Options include database per tenant with elastic pools, shared schema with tenant ID, or sharding. Balance isolation, cost and management effort.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Cosmos DB partition keys affect design?",
+   "a": "A good key distributes storage and requests evenly and is used in most queries. Hot partitions cause throttling and cross-partition queries cost more.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Which option provides geo-replication for Azure SQL Database?",
+   "a": "Active geo-replication or auto-failover groups, with failover groups giving a stable listener endpoint. They replicate asynchronously.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between provisioned and serverless compute for SQL Database?",
+   "a": "Serverless auto-scales and pauses for intermittent workloads, while provisioned suits steady load. Cold resume latency is a trade-off.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "Which service would you design for event ingestion at high throughput?",
+   "a": "Event Hubs, with consumer groups and partitions for parallel processing. Capture can archive events to storage.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide among Service Bus, Event Grid and Event Hubs?",
+   "a": "Service Bus for reliable enterprise messaging with queues and topics, Event Grid for reactive discrete events, Event Hubs for streaming telemetry. Often combined.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you secure data at rest and in transit across a design?",
+   "a": "Use platform encryption with customer-managed keys where required, TLS 1.2 or higher, private endpoints and Defender. Classify data with Purview.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design analytics for mixed batch and streaming?",
+   "a": "Use Event Hubs and Stream Analytics or Spark for streaming, with a lake in ADLS Gen2 and Synapse or Fabric for serving. Orchestrate with Data Factory.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the composite SLA of two dependent services each at 99.9 percent?",
+   "a": "Multiply them for serial dependencies: 0.999 x 0.999 is about 99.8 percent. Redundant paths can raise availability.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "How do availability zones affect SLAs for VMs?",
+   "a": "Deploying two or more VMs across zones typically qualifies for a higher SLA than a single VM or availability set. Check current SLA documents for figures.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you back up an Azure SQL database long-term?",
+   "a": "Use long-term retention policies for weekly, monthly or yearly copies on top of automated backups. Choose redundancy for the backup storage.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "What design makes a web tier resilient in a region?",
+   "a": "Multiple instances across zones behind a load balancer or Application Gateway with health probes and autoscale. Keep state out of the instances.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a circuit breaker pattern and why use it?",
+   "a": "It stops calling a failing dependency for a time to avoid cascading failures. It is combined with retries and fallbacks.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a recovery plan in Site Recovery?",
+   "a": "It orders failover groups, scripts and manual steps for multi-tier apps. It ensures databases come up before web tiers.",
+   "topic": "BC & DR",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between Application Gateway, Front Door and Traffic Manager?",
+   "a": "Application Gateway is regional L7, Front Door is global L7 with CDN and WAF, and Traffic Manager is global DNS routing. Choose by scope and layer.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design secure administrative access to VMs?",
+   "a": "Use Bastion or just-in-time access with no public RDP or SSH, plus PIM and MFA. Log sessions to a central workspace.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Azure Virtual WAN simplify?",
+   "a": "Large-scale branch, VPN and ExpressRoute connectivity with managed hubs and routing. It suits many sites and regions.",
+   "topic": "Infra",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design egress filtering in a hub-and-spoke network?",
+   "a": "Route spoke traffic via user-defined routes to Azure Firewall in the hub with FQDN and threat intelligence rules. Combine with NSGs.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you choose Azure Kubernetes Service networking with Azure CNI over kubenet?",
+   "a": "Azure CNI gives pods VNet IPs for direct connectivity but uses more addresses, while kubenet conserves them. Overlay modes reduce IP pressure; check current guidance.",
+   "topic": "Infra",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for burst workloads on batch processing?",
+   "a": "Use Azure Batch or scale sets with Spot VMs and queue-based scaling. Make jobs idempotent to tolerate eviction.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between Windows VMs and Azure Virtual Desktop?",
+   "a": "AVD provides managed virtual desktops with multi-session options and scaling. Plain VMs suit servers or one-off workloads.",
+   "topic": "Infra",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose to rehost versus re-platform a SQL Server workload?",
+   "a": "Rehost to a SQL VM for full control and speed, or re-platform to Managed Instance or SQL Database to cut operations. Compatibility assessments decide.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Azure Arc support hybrid designs?",
+   "a": "It projects on-premises and multi-cloud servers, Kubernetes and data services into Azure for unified management, policy and monitoring. It extends the control plane.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you migrate web apps with the App Service Migration Assistant?",
+   "a": "It assesses IIS apps for compatibility and moves them to App Service. Unsupported features may require refactoring.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you minimise downtime when migrating VMs?",
+   "a": "Use continuous replication with Azure Migrate, test migrations, then a short cutover window. Reduce DNS TTL in advance.",
+   "topic": "Migration",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the reliability pillar influence design decisions?",
+   "a": "It drives redundancy, health modelling, failure mode analysis and recovery targets. Choose redundancy to match business criticality.",
+   "topic": "Well-Architected",
+   "level": "Mid"
+  },
+  {
+   "q": "What does performance efficiency emphasise?",
+   "a": "Scaling appropriately, choosing right services and load testing. Use caching, CDN and async patterns.",
+   "topic": "Well-Architected",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a design trade-off between cost optimisation and reliability?",
+   "a": "Extra redundancy raises cost, so tier workloads by criticality and match SLA targets. Not every app needs multi-region.",
+   "topic": "Well-Architected",
+   "level": "Mid"
+  },
+  {
+   "q": "How does operational excellence shape design?",
+   "a": "Automation, IaC, monitoring and safe deployment practices. Design for observability from the start.",
+   "topic": "Well-Architected",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you reduce cost for dev and test environments?",
+   "a": "Use dev/test pricing, auto-shutdown, smaller SKUs and scheduled scaling. Tear down environments with IaC.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why include FinOps in architecture?",
+   "a": "Cost is a design constraint, so governance, tagging, budgets and rightsizing keep spend accountable. Review Advisor recommendations regularly.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you provide name resolution between on-premises and Azure?",
+   "a": "Use Azure DNS Private Resolver with conditional forwarding rules for each side. It avoids custom DNS VMs.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you extend Active Directory to Azure?",
+   "a": "Deploy domain controllers in Azure VMs or use Entra Domain Services, with Entra Connect for sync. Choose based on legacy auth needs.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the benefit of ExpressRoute Global Reach?",
+   "a": "It connects on-premises sites through their ExpressRoute circuits over Microsoft's backbone. It is useful for site-to-site traffic between locations.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for ExpressRoute resilience?",
+   "a": "Use two circuits in different peering locations or add a VPN backup, with zone-redundant gateways. A single circuit has dual links but one location.",
+   "topic": "Hybrid",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use Azure Stack HCI or edge solutions?",
+   "a": "For on-premises workloads needing local processing, low latency or data residency while managed from Azure. Check current product naming in documentation.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "A retailer expects 10x traffic spikes on sales days with a stateless web tier. What do you design?",
+   "a": "Use Front Door, App Service or containers with autoscale across zones, cache with Redis and CDN, and scale databases ahead of events. Load test beforehand.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "A bank needs data in one country and zero public exposure for PaaS. Design?",
+   "a": "Use region-restricted Policy, private endpoints with public access disabled, customer-managed keys and a hub firewall. Validate global service metadata residency.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "An app requires RPO near zero across regions for SQL. What are the options and trade-offs?",
+   "a": "Failover groups give asynchronous replication with small but non-zero RPO, while zero RPO needs synchronous designs within a region or application-level patterns. Cross-region synchronous adds latency.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "A startup wants fastest time to market for an API with unpredictable load. What do you pick?",
+   "a": "Azure Functions or Container Apps with Cosmos DB or serverless SQL, which scale to zero and reduce ops. Watch cold starts and costs at scale.",
+   "topic": "Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "A company has 400 VMware VMs and a 6-month deadline. What approach do you suggest?",
+   "a": "Use Azure Migrate with wave planning, or Azure VMware Solution for fastest rehost with minimal change. Modernise afterwards.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "Multiple teams share one VNet and keep creating open NSG rules. How do you govern?",
+   "a": "Apply Policy denying risky rules, use central network ownership with delegated subnets, and use Network Security Perimeter or firewall controls. Review with Defender recommendations.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a multi-region active-active web app with data?",
+   "a": "Use Front Door, regional app stacks, and Cosmos DB multi-region writes with conflict resolution or partitioned ownership. Test region isolation.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "A regulated workload needs auditability of all admin actions. What is the design?",
+   "a": "Use Activity logs and Entra audit logs to a locked immutable store and Sentinel, PIM for admin elevation, and Policy for diagnostic settings. Define retention per regulation.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "Legacy app cannot run in containers and needs a fixed IP outbound. How do you design?",
+   "a": "Run on VMs or App Service with NAT Gateway or firewall providing static public egress IPs. NAT Gateway offers SNAT scale.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide whether to put all workloads in one big Kubernetes cluster?",
+   "a": "Weigh isolation, blast radius, team autonomy and cost; multiple smaller clusters or namespaces with quotas and policies are common. Operational overhead rises with cluster count.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design Azure OpenAI use in an enterprise?",
+   "a": "Use private endpoints, managed identity, content filters, quota planning across regions and logging with data governance. Verify current regional capacity and data handling terms in documentation.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you plan capacity and quota limits for a large deployment?",
+   "a": "Check subscription and regional quotas early, request increases and spread across regions or zones. Capacity is not guaranteed without reservations for some SKUs.",
+   "topic": "Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you compare event-driven with request-driven architecture on Azure?",
+   "a": "Event-driven decouples producers and consumers using Event Grid or Service Bus for resilience and scale, at the cost of eventual consistency and complexity. Request-driven is simpler to reason about.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you modernise a monolith gradually in Azure?",
+   "a": "Use the strangler fig pattern with Front Door or API Management routing, extracting services incrementally. Keep data ownership clear.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "A global SaaS must isolate tenants strongly. What isolation options exist?",
+   "a": "Subscription or deployment per tenant gives the strongest isolation, then database per tenant, then shared schema. Cost and operational burden grow with isolation.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are risks of using a single Log Analytics workspace for all teams?",
+   "a": "Access control, cost allocation and data residency become harder, though resource-context RBAC and table-level RBAC help. Choose by governance needs.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure a data lake accessed by many analytics teams?",
+   "a": "Use Entra groups with RBAC and ACLs, private endpoints, Purview classification and column-level controls in engines. Separate zones for raw and curated data.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is Azure API Management a design choice?",
+   "a": "When you need a gateway for authentication, throttling, versioning and developer portal over backend APIs. Self-hosted gateways support hybrid cases.",
+   "topic": "Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design cost-optimised long-term archival with compliance?",
+   "a": "Use Archive tier with immutable policies and lifecycle management, with rehydration planning. Check minimum retention periods and retrieval costs.",
+   "topic": "Scenario",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you phase a zero trust program across Azure?",
+   "a": "Start with identity (MFA, Conditional Access), then devices, network segmentation, data classification and monitoring. Measure maturity and iterate.",
+   "topic": "Scenario",
+   "level": "Advanced"
+  }
+ ]
+}

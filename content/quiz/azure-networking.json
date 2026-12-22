@@ -1,0 +1,115 @@
+{
+ "title": "Azure Networking — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Which address ranges should you generally use for a virtual network?",
+   "options": [
+    "Private RFC 1918 ranges that do not overlap",
+    "Any public IP range that you happen to like",
+    "Only the loopback range 127.0.0.0/8 for hosts",
+    "Ranges that overlap on-premises on purpose"
+   ],
+   "answer": 0,
+   "explain": "Non-overlapping private ranges let VNets peer and connect to on-premises."
+  },
+  {
+   "q": "What is the Azure-provided DNS address inside a VNet?",
+   "options": [
+    "8.8.8.8",
+    "168.63.129.16",
+    "10.0.0.1",
+    "255.255.255.255"
+   ],
+   "answer": 1,
+   "explain": "168.63.129.16 is the virtual IP of Azure's platform DNS and services."
+  },
+  {
+   "q": "What is the difference between Azure Firewall and an NSG?",
+   "options": [
+    "NSGs inspect TLS and URLs; Firewall only filters ports and IPs",
+    "They are two names for exactly the same product",
+    "Firewall is a managed stateful service; NSG filters L3/L4",
+    "Firewall applies only inside a single VM guest OS"
+   ],
+   "answer": 2,
+   "explain": "NSGs are basic allow/deny rules; Azure Firewall adds centralized features like FQDN filtering."
+  },
+  {
+   "q": "What is Azure ExpressRoute?",
+   "options": [
+    "A site-to-site IPsec VPN tunnel over the public internet",
+    "A DNS record type used for failover routing",
+    "A content delivery cache located at edge sites",
+    "A private dedicated link from on-premises to Azure"
+   ],
+   "answer": 3,
+   "explain": "ExpressRoute uses a connectivity provider and does not traverse the public internet."
+  },
+  {
+   "q": "What are health probes in Azure Load Balancer used for?",
+   "options": [
+    "Encrypting frontend connections with a certificate",
+    "Detecting which backend instances can take traffic",
+    "Assigning private IP addresses to each NIC",
+    "Logging every firewall event to a storage account"
+   ],
+   "answer": 1,
+   "explain": "Unhealthy instances are removed from rotation until probes succeed."
+  },
+  {
+   "q": "What does gateway transit in VNet peering allow?",
+   "options": [
+    "Two virtual networks sharing one single subnet",
+    "Skipping NSG evaluation for peered traffic",
+    "A peered VNet using another VNet's VPN gateway",
+    "Automatic DNS forwarding between all peered VNets"
+   ],
+   "answer": 2,
+   "explain": "Spokes can reach on-premises through the hub gateway without their own."
+  },
+  {
+   "q": "How does Azure Front Door differ from Application Gateway?",
+   "options": [
+    "Front Door works only inside one virtual network",
+    "App Gateway is a global edge service; Front Door is regional",
+    "They are identical in scope and in feature set",
+    "Front Door is a global edge service; App Gateway is regional"
+   ],
+   "answer": 3,
+   "explain": "Front Door provides global L7 routing and acceleration, App Gateway a regional L7 load balancer."
+  },
+  {
+   "q": "What does the HA ports rule on Standard Load Balancer do?",
+   "options": [
+    "Load balances all ports and protocols on a frontend",
+    "Opens port 80 to the internet for all backends",
+    "Blocks all inbound traffic until every health probe succeeds",
+    "Maps one single port to many VMs using DNS"
+   ],
+   "answer": 0,
+   "explain": "HA ports are commonly used to balance traffic across network virtual appliances."
+  },
+  {
+   "q": "How do spokes communicate with each other in a basic hub-and-spoke design?",
+   "options": [
+    "Directly, because VNet peering is transitive by default",
+    "Over the public internet through the gateway",
+    "Through a hub firewall or NVA with custom routes",
+    "They cannot communicate with each other by design"
+   ],
+   "answer": 2,
+   "explain": "VNet peering is not transitive, so UDRs send spoke traffic via the hub appliance."
+  },
+  {
+   "q": "A VM cannot reach a PaaS service through a private endpoint. What should you check first?",
+   "options": [
+    "The VM's NSG rule allowing outbound internet traffic",
+    "DNS resolution of the name to the private IP",
+    "The SKU size of the client virtual machine",
+    "The storage account's public network access toggle"
+   ],
+   "answer": 1,
+   "explain": "Private endpoints rely on private DNS zones to resolve to the endpoint's private IP."
+  }
+ ]
+}

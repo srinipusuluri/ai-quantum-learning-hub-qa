@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Error Correction & Fault Tolerance — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "What is the Gottesman-Kitaev-Preskill encoding?",
+   "a": "It encodes a qubit into a grid of position and momentum in an oscillator's phase space, with errors being small shifts correctable by measurements modulo lattice spacing. It requires non-Gaussian resource states. Demonstrations exist in trapped ions and superconducting cavities; check recent papers.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is T1 relaxation time?",
+   "a": "T1 is the characteristic time for an excited qubit state |1> to decay to |0> by energy loss. It limits how long populations survive. Longer T1 means fewer relaxation errors per gate.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Pauli frame and why is it useful?",
+   "a": "Instead of applying correction gates physically, software tracks the Pauli corrections and updates later measurement interpretation. Pauli gates commute with Clifford operations up to known transformations. It avoids extra errors and saves time.",
+   "topic": "Stabilizer",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the surface code?",
+   "a": "A topological stabilizer code on a 2D lattice of qubits, with X-type and Z-type stabilizers measuring four neighbouring qubits. It needs only nearest-neighbour interactions and has a high threshold around 1%. Its drawback is large qubit overhead.",
+   "topic": "Surface code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is magic state cultivation?",
+   "a": "A newer method that grows a high-fidelity magic state directly within small code patches using checks and postselection, with much lower overhead than traditional distillation. It was proposed by Gidney, Shutty and Jones in 2024. Check literature for current performance claims.",
+   "topic": "Magic states",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is decoder latency a critical issue?",
+   "a": "If decoding is slower than syndrome generation, a backlog grows exponentially and slows the machine, particularly before non-Clifford gates, which depend on corrections. Decoders must run in real time with microsecond-scale rounds on superconducting systems. Hardware decoders on FPGAs or ASICs and parallel window decoding address this.",
+   "topic": "Decoders",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why are repeated rounds of syndrome measurement needed?",
+   "a": "Measurements themselves are faulty, so a single round can give wrong syndrome. Comparing consecutive rounds yields detection events that identify measurement and data errors. Roughly d rounds are needed for distance d.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum error mitigation?",
+   "a": "A set of techniques that reduce the impact of noise on estimated expectation values using extra circuit runs and classical post-processing, without encoding into logical qubits. Examples are zero-noise extrapolation and probabilistic error cancellation. It generally has exponential sampling overhead as circuits grow.",
+   "topic": "Mitigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a typical fault-tolerant clock speed?",
+   "a": "It is limited by syndrome extraction rounds and decoding, roughly microsecond-scale cycles on superconducting devices and slower for atoms and ions, with logical operations taking many cycles. Check current documentation for specific devices. The logical rate is orders of magnitude slower than classical clocks.",
+   "topic": "Overhead",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CSS code?",
+   "a": "Calderbank-Shor-Steane codes are built from two classical codes, using X-type stabilizers to detect Z errors and Z-type stabilizers to detect X errors separately. Steane and surface codes are CSS. This separation simplifies decoding and fault-tolerant design.",
+   "topic": "Stabilizer",
+   "level": "Mid"
+  },
+  {
+   "q": "How many physical qubits per logical qubit are needed?",
+   "a": "It depends on physical error rate, target logical error rate and code. Surface code estimates often range from hundreds to thousands per logical qubit for algorithms like Shor's, with qLDPC codes promising lower. Check current resource estimates rather than quoting a fixed number.",
+   "topic": "Logical qubits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a fault-tolerant gate?",
+   "a": "A logical gate designed so that a single physical fault cannot spread into an uncorrectable logical error. Transversal gates act qubit-by-qubit across code blocks, preventing error propagation within a block. Fault tolerance requires careful circuit design.",
+   "topic": "Fault tolerance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Stim?",
+   "a": "An open-source fast stabilizer circuit simulator and detector-error-model generator used for QEC research. It can sample millions of shots of Clifford circuits with Pauli noise. Check its current documentation for API details.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are hook errors?",
+   "a": "Single ancilla faults during syndrome extraction can propagate into two data qubit errors aligned along a stabilizer, reducing the effective distance. Gate ordering in the extraction circuit is chosen to make hook errors perpendicular to the logical operators. Careful scheduling preserves full distance.",
+   "topic": "Surface code",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is code switching?",
+   "a": "Moving encoded information between two codes with complementary transversal gate sets, for example Steane and Reed-Muller codes, to realise universal gates. It avoids magic state distillation in principle, though it has its own overhead. It is an alternative path around Eastin-Knill.",
+   "topic": "Fault tolerance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main open challenges for large-scale fault tolerance?",
+   "a": "Scaling hardware while keeping error rates, wiring and cryogenic control, real-time decoding, leakage and correlated errors, and efficient magic state production. Software layers for compilation also need development. Timelines remain uncertain.",
+   "topic": "Concepts",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a topological qubit and how does it relate to error correction?",
+   "a": "A qubit encoded non-locally in the global properties of a system so that local noise cannot easily change it. The surface code is a topological code built from ordinary qubits. Hardware topological qubits based on Majorana modes remain under active research and debated; check current publications.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is lattice surgery?",
+   "a": "A method for performing logical operations between surface code patches by merging and splitting them via measuring boundary stabilizers. A merge measures a joint logical Pauli product, enabling a logical CNOT with an ancilla patch. It needs only nearest-neighbour 2D operations.",
+   "topic": "Lattice surgery",
+   "level": "Mid"
+  },
+  {
+   "q": "What are bosonic codes such as cat codes and GKP codes?",
+   "a": "They encode a logical qubit in a harmonic oscillator, such as a microwave cavity, using redundancy in the infinite Hilbert space. Cat codes suppress bit flips exponentially and GKP codes encode in grid states. They can reduce hardware overhead and may be concatenated with outer codes.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "How does error mitigation differ from error correction?",
+   "a": "Mitigation estimates noise-free expectation values statistically and cannot protect arbitrary output states, while correction actively detects and fixes errors during the computation. Mitigation costs grow exponentially with circuit size. Correction needs more qubits but scales polynomially if below threshold.",
+   "topic": "Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a syndrome?",
+   "a": "The pattern of stabilizer measurement outcomes, indicating which checks detect an error. It reveals information about the error but not the logical state. Decoders use it to infer corrections.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a degenerate quantum code?",
+   "a": "In degenerate codes, different errors have the same effect on codewords, so they need not be distinguished by syndromes. This can yield codes beyond non-degenerate bounds. Surface code error chains are an example of degeneracy.",
+   "topic": "Shor code",
+   "level": "Mid"
+  },
+  {
+   "q": "Which qubit properties matter most for error correction?",
+   "a": "Two-qubit gate fidelity, measurement fidelity and speed, qubit reset ability, connectivity and the nature of errors, for example leakage and correlation. Coherence time alone is not enough. Parallel operation across many qubits is also required.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the concatenated code threshold argument say?",
+   "a": "With concatenation, each level squares the logical error rate relative to the previous roughly as p -> c p^2, so below p = 1/c errors double-exponentially decrease. Overhead grows polylogarithmically. It gave the original threshold proofs, with relatively low thresholds.",
+   "topic": "Thresholds",
+   "level": "Mid"
+  },
+  {
+   "q": "What are logical operators?",
+   "a": "Pauli operators that commute with all stabilizers but are not in the stabilizer group, acting as X, Z on the encoded qubit. The minimum weight of a nontrivial logical operator is the code distance. Undetected errors that equal a logical operator cause logical failure.",
+   "topic": "Stabilizer",
+   "level": "Mid"
+  },
+  {
+   "q": "How do error rates compare to coherence times in practice?",
+   "a": "Gate error is roughly gate time divided by coherence time, plus control errors, so fast gates relative to T1 and T2 help. Many gate errors are limited by control imperfections beyond coherence. Check current documentation for device figures.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do color codes differ from surface codes?",
+   "a": "Color codes live on trivalent 3-colourable lattices and have transversal Clifford gates, enabling cheaper logical Clifford operations. They have lower thresholds and heavier stabilizers than surface code. They are an active alternative.",
+   "topic": "Surface code",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are cosmic ray and correlated error challenges?",
+   "a": "High-energy particles can create bursts of correlated errors across many superconducting qubits, breaking independence assumptions. Mitigations include shielding, underground operation and device engineering. Correlated errors can limit logical error suppression.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the 3-qubit bit-flip code work?",
+   "a": "It encodes a|0>+b|1> as a|000>+b|111>. Parity checks Z1Z2 and Z2Z3 identify which qubit flipped, and an X correction fixes it. It corrects single bit-flip errors but offers no protection against phase flips.",
+   "topic": "Repetition code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the space-time overhead of fault tolerance?",
+   "a": "Total cost combines physical qubit count and time, including logical clock rate set by syndrome extraction rounds and decoder latency. Lower physical error rates reduce required distance, shrinking both. Magic state factories add a substantial extra overhead.",
+   "topic": "Logical qubits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the threshold theorem?",
+   "a": "If physical error rates are below a threshold, arbitrarily long quantum computations can be done with arbitrarily small logical error using polynomial overhead. It relies on concatenated or topological codes with fault-tolerant gadgets. Thresholds depend on the noise model and code.",
+   "topic": "Thresholds",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the [[n,k,d]] notation mean?",
+   "a": "n physical qubits encode k logical qubits with distance d, the minimum weight of a nontrivial logical operator. A code corrects floor((d-1)/2) arbitrary errors. The [[5,1,3]] code is the smallest perfect code.",
+   "topic": "Shor code",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does logical error rate scale with code distance?",
+   "a": "Below threshold, p_L is roughly A (p/p_th)^((d+1)/2). Each increase of d by 2 reduces p_L by a constant factor Lambda. Experiments report Lambda values, and achieving Lambda greater than 1 is the below-threshold milestone.",
+   "topic": "Surface code",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are boundaries and logical operators in the surface code?",
+   "a": "Rough and smooth boundaries terminate X and Z stabilizer types, and logical operators are strings stretching between boundaries of the same type. Length of the shortest string is d. Errors forming chains across the lattice cause logical errors.",
+   "topic": "Surface code",
+   "level": "Advanced"
+  },
+  {
+   "q": "What did below-threshold experiments demonstrate?",
+   "a": "Experiments, for example from Google Quantum AI, reported logical error suppression as surface code distance increased, meaning exponential improvement with size. They show scaling feasibility, not yet large-scale computing. Check current publications for specifics.",
+   "topic": "Surface code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a logical measurement in the context of lattice surgery?",
+   "a": "Merging two patches along a boundary measures the product of their logical operators, such as Z_L Z_L. Splitting back separates them. Sequences of such multi-qubit Pauli measurements can implement Clifford circuits (Pauli-based computation).",
+   "topic": "Lattice surgery",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does break-even mean in error correction?",
+   "a": "The point where an encoded qubit's lifetime or fidelity exceeds that of the best unencoded physical qubit in the same device. It is a stepping-stone milestone, not full fault tolerance. Experiments have reported reaching it for some codes; verify the details.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Steane code?",
+   "a": "A [[7,1,3]] CSS code built from the classical Hamming code, encoding one qubit into seven. It corrects any single-qubit error and allows transversal Clifford gates. It uses 3 X-type and 3 Z-type stabilizers.",
+   "topic": "Shor code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the T2* versus T2 echo distinction?",
+   "a": "T2* includes slowly varying inhomogeneous noise measured by a Ramsey experiment, while T2 echo uses a refocusing pulse to cancel low-frequency noise. Echo T2 is typically longer. It shows how dynamical decoupling can help.",
+   "topic": "Noise",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a decoder do?",
+   "a": "It takes syndrome measurements and infers the most likely error or correction to apply, or tracks it in the Pauli frame. It must be accurate and fast. Slow decoding creates a backlog that stalls computation.",
+   "topic": "Decoders",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of erasure errors?",
+   "a": "An erasure is an error whose location is known, such as detected qubit loss, and is easier to correct than unknown errors: a distance-d code corrects d-1 erasures. Platforms engineered to convert errors into erasures, such as some neutral-atom and dual-rail designs, gain thresholds. It requires erasure detection hardware.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "How does magic state distillation work?",
+   "a": "Many noisy magic states are fed into a Clifford circuit with stabilizer measurements, postselecting on trivial syndromes to output fewer higher-fidelity states. For example, the 15-to-1 protocol reduces error from p to roughly 35 p^3. Repeating levels yields very low error at large resource cost.",
+   "topic": "Magic states",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a stabilizer code?",
+   "a": "A code defined as the joint +1 eigenspace of a commuting set of Pauli operators called stabilizers. Measuring stabilizers gives the syndrome without disturbing the logical information. Most practical codes, including surface and Steane, are stabilizer codes.",
+   "topic": "Stabilizer",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does physical error rate affect overhead?",
+   "a": "Required code distance scales roughly logarithmically with target logical error rate and inversely with log of (p_th/p). Halving the physical error rate can significantly reduce qubit counts. Hardware quality improvements are thus multiplicative with code efficiency.",
+   "topic": "Overhead",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is mid-circuit measurement and reset necessary for error correction?",
+   "a": "Syndrome qubits must be measured every round and reused, so fast, high-fidelity measurement and reset are needed. Slow or error-prone readout limits the code cycle time. Unreset or leaked ancillas cause correlated errors.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Shor 9-qubit code?",
+   "a": "It concatenates the phase-flip code with the bit-flip code, encoding one logical qubit into nine physical qubits. It corrects any single-qubit error, X, Y or Z. It was the first quantum error-correcting code, proposed by Peter Shor in 1995.",
+   "topic": "Shor code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Knill-Laflamme condition?",
+   "a": "A code with projector P corrects error set {E_a} if P E_a^dagger E_b P = c_ab P for a Hermitian matrix c. It means errors do not reveal information about the encoded state and can be distinguished. It is the necessary and sufficient condition for correctability.",
+   "topic": "Shor code",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a transversal gate and what limits it?",
+   "a": "A transversal gate applies physical gates independently on corresponding qubits of code blocks. The Eastin-Knill theorem shows no code has a universal transversal gate set. So non-Clifford gates need other methods such as magic states.",
+   "topic": "Fault tolerance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the three standard noise models in QEC analysis?",
+   "a": "Code capacity assumes only data qubit errors with perfect measurement, phenomenological adds measurement errors, and circuit-level models faults in every gate, idle, and measurement. Circuit-level is the most realistic and has the lowest thresholds. Hardware relevance requires circuit-level results.",
+   "topic": "Thresholds",
+   "level": "Mid"
+  },
+  {
+   "q": "What is measurement error mitigation?",
+   "a": "Characterise the readout confusion matrix by preparing basis states and measuring, then invert or constrain it to correct observed distributions. It is cheap for few qubits, but the matrix grows exponentially, so tensor-product or sparse assumptions are used. It does not fix gate errors.",
+   "topic": "Mitigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between physical and logical error rate?",
+   "a": "Physical error rate is the failure probability of individual hardware operations, while logical error rate is that of the encoded qubit per round or per operation after correction. QEC works when logical is below physical. Crossing that point is the break-even milestone.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a qLDPC code and why is it of interest?",
+   "a": "Quantum low-density parity-check codes have sparse stabilizers and can encode many logical qubits with far fewer physical qubits than the surface code. Examples include bivariate bicycle codes. They require long-range connectivity, which is hard for planar hardware.",
+   "topic": "Surface code",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do threshold values differ between papers?",
+   "a": "Values depend on the noise model (code capacity, phenomenological or circuit-level), the decoder and the code. Code-capacity thresholds are around 10% for surface code while circuit-level thresholds are about 1%. Always compare under the same model.",
+   "topic": "Thresholds",
+   "level": "Mid"
+  },
+  {
+   "q": "How many physical qubits does a distance-d rotated surface code use?",
+   "a": "A rotated surface code uses d^2 data qubits and d^2 - 1 measurement qubits, so about 2d^2 - 1 total. The unrotated version needs about (2d-1)^2. Logical error falls exponentially with d below threshold.",
+   "topic": "Surface code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamical decoupling?",
+   "a": "Sequences of fast pulses applied to idle qubits that refocus slow environmental noise, like spin echo generalisations. It suppresses dephasing and some crosstalk. It must be compatible with scheduling and adds gate error itself.",
+   "topic": "Mitigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is belief propagation with ordered statistics decoding?",
+   "a": "BP-OSD is used for qLDPC codes: belief propagation estimates error marginals, and ordered statistics post-processing handles degeneracy failures. It is more accurate but slower than simple decoders. Faster alternatives are active research.",
+   "topic": "Decoders",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the failure probability scaling of the 3-qubit repetition code?",
+   "a": "With independent flip probability p, it fails when at least two qubits flip, giving about 3p^2 for small p. It improves reliability if p is below 1/2, ignoring errors in correction circuits. Larger codes give higher powers of p.",
+   "topic": "Repetition code",
+   "level": "Mid"
+  },
+  {
+   "q": "What is code concatenation?",
+   "a": "Encoding each qubit of a code with another code, recursively, to reach very low logical error rates. Thresholds for concatenated codes tend to be lower than surface code but with long-range connectivity needs. It gives clean theoretical proofs.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Eastin-Knill theorem?",
+   "a": "It states that no quantum error-correcting code can implement a universal set of logical gates using only transversal operations. Consequently one must add techniques like magic state distillation, code switching or gauge fixing. It is a fundamental constraint on fault-tolerant design.",
+   "topic": "Fault tolerance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is probabilistic error cancellation and its cost?",
+   "a": "Represent the inverse of noise as a quasi-probability combination of implementable operations, and sample circuits with signs. This gives unbiased estimates, but sampling overhead grows exponentially with the total noise strength, scaling as gamma^2 per layer. It needs a learned accurate noise model.",
+   "topic": "Mitigation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does lattice surgery compare to braiding or transversal operations?",
+   "a": "It needs fewer qubits and time than defect braiding, and is the dominant planar approach. Transversal CNOTs between code patches in 3D or reconfigurable hardware such as neutral atoms could be faster. Choice depends on hardware connectivity.",
+   "topic": "Lattice surgery",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is quantum error correction overhead so large?",
+   "a": "Each logical qubit uses many physical qubits for syndrome checks, and every logical gate needs repeated rounds of measurement. Non-Clifford gates need magic state factories. Overhead falls as physical error rates improve.",
+   "topic": "Overhead",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is it important that syndrome extraction itself be fault tolerant?",
+   "a": "The extraction circuit can introduce errors on data qubits. If one ancilla fault can corrupt many data qubits, error correction would create more errors than it fixes. Careful circuit design prevents this.",
+   "topic": "Fault tolerance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the layout considerations for a surface code computer?",
+   "a": "Patches for data, routing space for ancilla patches during surgery, magic state factories, and decoders all need to fit. Compilers schedule operations to avoid congestion. Layout choices affect qubit overhead and runtime.",
+   "topic": "Lattice surgery",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is error correction essential for large quantum computations?",
+   "a": "Physical operations have error rates of order 1e-3 to 1e-2 on many platforms, while useful algorithms need billions or more of operations. Without correction, errors accumulate and destroy the result. QEC encodes logical qubits so errors can be detected and removed faster than they accumulate.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is minimum-weight perfect matching?",
+   "a": "A decoder for surface code treating syndrome defects as graph nodes and pairing them with minimum total error weight, solved by Edmonds' blossom algorithm. Implementations such as PyMatching are fast. It works for independent X and Z errors, with less accuracy for correlated noise.",
+   "topic": "Decoders",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do the syndrome measurements in the repetition code not collapse the encoded state?",
+   "a": "They measure parities of qubit pairs, which are the same for both |000> and |111>, revealing only the error location. The superposition between logical states is preserved. This is the key idea of syndrome extraction.",
+   "topic": "Repetition code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a magic state and why are they needed?",
+   "a": "A non-stabilizer ancilla state such as T-type (|0> + e^{i pi/4}|1>)/sqrt2, which allows implementing non-Clifford gates using Clifford operations and measurement. Clifford gates alone are classically simulable, so universality needs it. In the surface code the T gate is done via gate teleportation with a magic state.",
+   "topic": "Magic states",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the 3-qubit phase-flip code relate to the bit-flip code?",
+   "a": "Apply Hadamard to each qubit so phase flips become bit flips. Encode in the |+>,|-> basis as a|+++> + b|--->, and use X-type parity checks. It protects against single Z errors but not X errors.",
+   "topic": "Repetition code",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is zero-noise extrapolation?",
+   "a": "Run the circuit at several artificially amplified noise levels, for instance by gate folding or pulse stretching, and extrapolate the measured expectation value to zero noise. It needs a decent noise model assumption. Extrapolation error and statistical variance limit accuracy.",
+   "topic": "Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a detector error model?",
+   "a": "A description of how each circuit fault flips detectors, which are parities of syndrome measurements between rounds, and observables. Tools such as Stim generate it automatically from circuits. Decoders use it to weight errors.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is error detection versus error correction in a code?",
+   "a": "A distance-2 code, such as [[4,2,2]], can detect a single error but not correct it, so runs with detected errors are discarded. Correction needs distance at least 3 and decoding. Detection with postselection is cheaper but does not scale.",
+   "topic": "Logical qubits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the quantum Hamming bound and perfect codes?",
+   "a": "For non-degenerate codes correcting t errors, the number of syndromes 2^(n-k) must be at least the number of correctable errors, sum_j C(n,j) 3^j. The [[5,1,3]] code saturates it. Degenerate codes can exceed it in principle.",
+   "topic": "Shor code",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the surface code popular?",
+   "a": "It needs only a 2D nearest-neighbour layout, has a high error threshold of roughly 1% under circuit noise, and has well-developed decoders. These match superconducting-chip constraints. The downside is poor encoding rate: one logical qubit per patch.",
+   "topic": "Surface code",
+   "level": "Mid"
+  },
+  {
+   "q": "What are neutral-atom and trapped-ion approaches to logical qubits?",
+   "a": "They offer high-fidelity gates and flexible connectivity, enabling codes beyond the planar surface code, though gate speeds are slower than superconducting qubits. Experiments have demonstrated small logical qubit sets and logical gates. Check current hardware papers for details.",
+   "topic": "Logical qubits",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a syndrome identify an error?",
+   "a": "An error that anticommutes with a stabilizer flips its measurement outcome from +1 to -1. The pattern of flipped stabilizers is the syndrome. A decoder infers the likely error from it.",
+   "topic": "Stabilizer",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main sources of noise in qubits?",
+   "a": "Energy relaxation, dephasing from environment fluctuations, imperfect control pulses, crosstalk, leakage out of the qubit subspace, and measurement errors. The relative importance depends on the platform. Fabrication defects and cosmic rays also affect superconducting devices.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must errors be digitised in QEC?",
+   "a": "Continuous errors can be projected into discrete sets (identity or Pauli errors) by syndrome measurement. Therefore correcting a finite error basis corrects any error in its span. This makes continuous noise correctable.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of the below-threshold factor Lambda?",
+   "a": "Lambda = p_L(d) / p_L(d+2) is the factor by which logical errors fall when distance increases by two. Larger Lambda means fewer qubits are required for a target logical error. It is a key metric in experiments.",
+   "topic": "Overhead",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is virtual distillation?",
+   "a": "Using multiple copies of the noisy state to estimate expectation values with respect to its dominant eigenvector, by computing Tr(rho^n O)/Tr(rho^n). It suppresses incoherent errors exponentially in n. It requires multiple copies and extra circuitry.",
+   "topic": "Mitigation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is soft information or using analog readout in decoding?",
+   "a": "Using the raw analog measurement signal rather than binarised outcomes gives confidence information for each syndrome bit. Decoders can weight edges accordingly, improving logical error rates. It needs readout hardware that exposes the signals.",
+   "topic": "Decoders",
+   "level": "Mid"
+  },
+  {
+   "q": "How should one judge a claim about a number of logical qubits?",
+   "a": "Check code distance, logical error rate, whether error detection or full correction was used, whether postselection discarded runs, and which gates were demonstrated. Compare with physical qubit error rates. Claims vary, so check the primary publications.",
+   "topic": "Logical qubits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a repetition code experiment good for?",
+   "a": "It tests the ability to detect and correct one error type, such as bit flips, repeatedly over many rounds on hardware. It shows exponential suppression with code length for that error type. It does not protect against phase errors.",
+   "topic": "Concepts",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between T-state and CCZ-state resource states?",
+   "a": "CCZ states implement a Toffoli with one state rather than seven T gates. They can be produced from T states or distilled directly. Algorithm arithmetic often uses CCZ-based counts.",
+   "topic": "Magic states",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a logical qubit?",
+   "a": "A qubit encoded in many physical qubits using an error-correcting code, with lower error rate than any underlying physical qubit. Operations on it are implemented through codes and fault-tolerant gadgets. Whether a claim of logical qubits is meaningful depends on the code and error rate achieved.",
+   "topic": "Logical qubits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is postselection-based mitigation such as symmetry verification?",
+   "a": "If the ideal state satisfies a conserved quantity, such as particle number or parity, measure it and discard runs that violate it. This removes errors that change the symmetry sector. It cannot catch errors that preserve the symmetry.",
+   "topic": "Mitigation",
+   "level": "Mid"
+  },
+  {
+   "q": "How can a code correct arbitrary single-qubit errors by only handling X and Z?",
+   "a": "Any single-qubit error is a linear combination of I, X, Y and Z, and syndrome measurement projects onto one of those cases. Y = iXZ so correcting X and Z covers Y. This is the discretisation of errors.",
+   "topic": "Shor code",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can't we just clone qubits to protect them?",
+   "a": "The no-cloning theorem forbids copying an unknown state. Quantum codes instead entangle the data into a larger space. Information is protected in correlations, not copies.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are measurement errors often the bottleneck?",
+   "a": "Readout is typically slower and less accurate than gates on many platforms, and each round needs it. It also induces extra decoherence on neighbouring qubits. Improving readout fidelity is therefore a major priority.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a subsystem code or Bacon-Shor code?",
+   "a": "Subsystem codes have gauge qubits that do not store information, so only some operators need to be measured, often of low weight. Bacon-Shor uses weight-2 gauge measurements. It trades off simpler measurements for a lower threshold.",
+   "topic": "Stabilizer",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does the T gate dominate fault-tolerant cost?",
+   "a": "Clifford gates are cheap in surface code, but T needs a magic state produced by costly distillation consuming many qubits and time. Algorithms are therefore characterised by T-count and T-depth. Compilers aim to minimise them.",
+   "topic": "Magic states",
+   "level": "Mid"
+  },
+  {
+   "q": "What is T2 and how does it differ from T1?",
+   "a": "T2 is the coherence time for the phase relationship of a superposition. It includes relaxation and extra dephasing, with 1/T2 = 1/(2T1) + 1/T_phi, so T2 is at most 2*T1. Phase errors often occur sooner than bit-flip errors.",
+   "topic": "Noise",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is union-find decoding?",
+   "a": "A near-linear-time decoder that grows clusters around defects and merges them until they are neutral, then peels errors. It trades slightly lower threshold for speed. It suits hardware implementations.",
+   "topic": "Decoders",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between active correction and passive protection?",
+   "a": "Active correction repeatedly measures and corrects errors, whereas passive protection uses a physical Hamiltonian with a protected ground space like topological or bosonic systems. Passive systems would reduce control overhead. Realising them is an open research challenge.",
+   "topic": "Concepts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is flag-qubit-based fault tolerance?",
+   "a": "Extra flag ancillas detect when an ancilla fault might have spread into multiple data errors, allowing smaller overhead fault-tolerant syndrome extraction. They are useful in small codes with heavier stabilizers. They reduce qubit count compared with Shor-style extraction.",
+   "topic": "Fault tolerance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do non-Pauli errors, like coherent errors, affect threshold estimates?",
+   "a": "Coherent errors add up in amplitude, so the logical error can be worse than a Pauli-twirled estimate predicts. Twirled models may underestimate failure in the worst case. Realistic assessments use coherent models or randomised compiling.",
+   "topic": "Concepts",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the relationship between thresholds and optimal decoders?",
+   "a": "Maximum-likelihood decoding gives the highest possible threshold, linked to a phase transition in a statistical-mechanics model such as the random-bond Ising model. Practical decoders such as MWPM have slightly lower thresholds. This link helps benchmark decoders.",
+   "topic": "Thresholds",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does leakage reduction work in surface code experiments?",
+   "a": "Special operations or protocols return leaked qubits to the computational subspace, such as multi-level reset or swap-based leakage removal. Without them, leaked qubits cause correlated errors on neighbours for many rounds. Decoders may also use leakage detection information.",
+   "topic": "Concepts",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does syndrome extraction work with an ancilla?",
+   "a": "Entangle an ancilla with data qubits using CNOT or CZ gates according to the stabilizer, then measure the ancilla. The ancilla parity reveals the stabilizer eigenvalue. The order of gates matters to avoid propagating errors harmfully (hook errors).",
+   "topic": "Stabilizer",
+   "level": "Mid"
+  },
+  {
+   "q": "What are biased-noise qubits and how do they help?",
+   "a": "Qubits with errors predominantly of one type, such as phase flips in cat qubits, allow tailored codes like XZZX surface code with higher thresholds under bias. This reduces overhead if bias is preserved through gates. Maintaining bias in all operations is challenging.",
+   "topic": "Hardware",
+   "level": "Advanced"
+  }
+ ]
+}

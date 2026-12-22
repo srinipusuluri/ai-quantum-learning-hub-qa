@@ -1,0 +1,606 @@
+{
+ "title": "AI DevOps Engineer Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "What is AI DevOps?",
+   "a": "Applying DevOps practices such as automation, CI/CD, infrastructure as code and monitoring to build, deploy and operate AI and ML systems reliably, including MLOps and LLMOps.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does MLOps differ from DevOps?",
+   "a": "MLOps adds data and model lifecycles: data validation, experiment tracking, model registry, retraining, drift monitoring and evaluation gates besides code.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the stages of the ML lifecycle?",
+   "a": "Data ingestion, preparation, training, evaluation, registration, deployment, monitoring and retraining.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CI/CD for ML?",
+   "a": "Automated tests, data checks, training or evaluation runs and deployment pipelines triggered by changes to code, data or models.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tests belong in an ML pipeline?",
+   "a": "Unit tests, data schema and quality tests, model performance thresholds, integration tests and smoke tests on the deployed endpoint.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous training?",
+   "a": "Automatically retraining models when new data arrives or drift is detected, with evaluation before promotion.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What orchestration tools are used?",
+   "a": "Airflow, Kubeflow Pipelines, Argo Workflows, Prefect, Dagster and cloud services such as SageMaker Pipelines and Vertex Pipelines.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model registry?",
+   "a": "A catalogue to version models with metadata, lineage and stage transitions such as staging and production.",
+   "topic": "Registry",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is experiment tracking?",
+   "a": "Recording parameters, metrics, artefacts and code versions for each run, using MLflow or Weights & Biases.",
+   "topic": "Registry",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you version data?",
+   "a": "Use tools such as DVC or lakeFS or table versioning in lakehouse formats so each model links to exact training data.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store?",
+   "a": "A system serving consistent features for training and low-latency inference.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is training-serving skew?",
+   "a": "Differences between features at training and serving that degrade accuracy; avoided by shared code and validation.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you containerise ML workloads?",
+   "a": "Package code and dependencies in Docker images with pinned versions, using GPU-enabled base images where needed.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Kubernetes used for ML?",
+   "a": "It schedules containers, scales services, manages GPUs and supports batch and serving workloads with declarative config.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you schedule GPUs on Kubernetes?",
+   "a": "Install the NVIDIA device plugin, request nvidia.com/gpu resources, use node selectors, taints and tolerations and consider MIG or time-slicing for sharing.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Kubeflow?",
+   "a": "A Kubernetes-based platform for ML workflows, including pipelines, notebooks, training operators and serving.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is KServe?",
+   "a": "A Kubernetes-native model serving platform offering autoscaling, canary rollouts and a standard inference protocol.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What deployment strategies exist for models?",
+   "a": "Blue-green, canary, shadow, A/B testing and rolling updates, with automated rollback on metric degradation.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is shadow deployment?",
+   "a": "The new model receives live traffic copies and its predictions are logged but not returned, to compare safely.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale inference?",
+   "a": "Horizontal pod autoscaling on CPU, GPU, queue depth or custom metrics, plus batching and model optimisation.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is infrastructure as code?",
+   "a": "Defining infrastructure in version-controlled code such as Terraform, Pulumi or CloudFormation for repeatable environments.",
+   "topic": "IaC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you manage secrets?",
+   "a": "Store them in secret managers or Kubernetes secrets with encryption, never in code, with rotation and least-privilege access.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is GitOps?",
+   "a": "Using Git as the source of truth for desired state, with agents such as Argo CD or Flux reconciling clusters.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model monitoring?",
+   "a": "Tracking prediction quality, drift, latency, errors and resource use of deployed models.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you detect data drift?",
+   "a": "Compare production feature distributions to the training baseline with PSI, KS tests or distance measures, and alert past thresholds.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What tools monitor infrastructure?",
+   "a": "Prometheus and Grafana, cloud monitoring services, OpenTelemetry and log platforms, with GPU metrics from DCGM.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is LLMOps?",
+   "a": "MLOps practices adapted for LLM apps: prompt versioning, evaluation, tracing, guardrails, cost control and rollout of prompts and models.",
+   "topic": "LLMOps",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you version prompts?",
+   "a": "Store them in Git or a prompt registry with identifiers linked to evaluation results and deploy through the same CI/CD.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you gate releases for LLM features?",
+   "a": "Run evaluation suites in CI, compare to baseline, require safety checks and use staged rollouts with monitoring.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control LLM API costs?",
+   "a": "Track tokens per feature, set budgets and alerts, cache, route to cheaper models and cap usage.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a vector database operations concern?",
+   "a": "Index build time, refresh of embeddings, backups, scaling, filtering performance and consistency with source documents.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimise GPU cost?",
+   "a": "Right-size instances, use spot capacity with checkpointing, share GPUs, autoscale to zero and schedule batch jobs off-peak.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FinOps for AI?",
+   "a": "Practices to track, allocate and optimise cloud AI spend with tagging, budgets and unit-cost metrics.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure reproducibility?",
+   "a": "Pin dependencies, containerise, set seeds, version data, code and configs and log environment details.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a rollback plan for models?",
+   "a": "Keep the previous version deployable, switch traffic through routing config and verify with health checks.",
+   "topic": "Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "What SLOs do you define for AI services?",
+   "a": "Availability, latency percentiles, error rate and quality indicators such as groundedness or accuracy thresholds.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle an incident where model quality drops?",
+   "a": "Detect via alerts, roll back or switch traffic, investigate data and changes, fix, add tests and write a postmortem.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure ML pipelines?",
+   "a": "Scan images and dependencies, sign artefacts, restrict access, isolate environments and audit data and model access.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is supply chain risk in ML?",
+   "a": "Compromised packages, pretrained models or datasets, including unsafe pickle files. Verify sources, hashes and use safe formats such as safetensors.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle compliance and audit?",
+   "a": "Keep lineage, approvals, logs and documentation of data, models and deployments for traceability.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Terraform state and why protect it?",
+   "a": "It maps config to real resources and may contain secrets, so store it remotely with locking and encryption.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Helm chart?",
+   "a": "A package of Kubernetes manifests with templates and values to deploy applications consistently.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you design a CI pipeline for a training repository?",
+   "a": "On pull request: lint, unit tests, small-data training smoke test and data validation; on merge: build image, run full evaluation and register the candidate model.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you deploy an LLM on Kubernetes?",
+   "a": "Use a GPU node pool and an inference server such as vLLM or Triton, autoscale on queue depth, load weights from object storage, add monitoring and a gateway with auth and limits.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an inference gateway?",
+   "a": "A layer in front of models handling auth, routing, rate limits, caching, fallbacks and logging across providers.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you speed up image builds for ML?",
+   "a": "Layer caching, slim bases, multi-stage builds, prebuilt wheels and sharing base images.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data pipeline failure strategy?",
+   "a": "Retries with backoff, idempotent tasks, alerts, dead-letter queues and clear ownership with runbooks.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you collaborate with data scientists?",
+   "a": "Provide self-service templates, paved-road pipelines and clear standards while listening to their workflow needs.",
+   "topic": "Collaboration",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about an automation you built that saved time.",
+   "a": "Describe the manual pain, the tooling you chose, measurable reduction in time or errors and adoption.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a canary analysis?",
+   "a": "Automatically comparing metrics of a small canary release against the baseline to decide whether to promote or roll back.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a model artifact and a model package?",
+   "a": "The artifact is the trained weights file, while a package bundles weights with code, dependencies, config and metadata needed to serve it. Packaging makes deployments reproducible.",
+   "topic": "Registry",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you promote a model between environments?",
+   "a": "Promote the same immutable artifact through dev, staging and production using registry stages or aliases, with automated gates between them. Never retrain or rebuild per environment.",
+   "topic": "Registry",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model lineage?",
+   "a": "The recorded link from a deployed model back to its code commit, data version, parameters and metrics. It enables audits, debugging and rollback.",
+   "topic": "Registry",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MLflow used for?",
+   "a": "It provides experiment tracking, a model registry and model packaging and serving. Check current documentation for features of the version you use.",
+   "topic": "Registry",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DVC?",
+   "a": "Data Version Control tracks large data and models in git-compatible metadata with remote storage. It also supports pipelines and experiment reproducibility.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data contract?",
+   "a": "An agreed schema, semantics and quality expectation between data producers and consumers, enforced in CI. It prevents upstream changes from silently breaking models.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What data validation checks belong in a pipeline?",
+   "a": "Schema, null rates, range, distribution and freshness checks using tools like Great Expectations or Pandera. Fail fast before training or serving on bad data.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is point-in-time correctness in feature stores?",
+   "a": "Training features must be joined as they were at each event's timestamp to avoid leaking future information. Feature stores provide time-travel joins to guarantee this.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between online and offline feature stores?",
+   "a": "Offline stores hold historical features for training and batch scoring, while online stores serve low-latency values at inference. Keeping them consistent prevents skew.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Airflow versus Argo Workflows versus Kubeflow Pipelines?",
+   "a": "Airflow is a general DAG scheduler in Python, Argo is Kubernetes-native workflow execution and Kubeflow Pipelines builds ML pipelines on Argo or Tekton. Choose by ecosystem and team skills.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make pipeline steps idempotent?",
+   "a": "Write outputs to deterministic, versioned locations and use upserts or overwrite semantics so reruns give the same result. It makes retries and backfills safe.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a backfill?",
+   "a": "Re-running a pipeline over historical time ranges, for example after fixing a bug or adding a feature. It requires parameterised, idempotent jobs.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is pipeline caching and why does it matter?",
+   "a": "Skipping steps whose inputs and code are unchanged saves time and compute. It requires hashing inputs and deterministic steps.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a smoke test for a model service?",
+   "a": "A quick post-deploy check that the endpoint starts, loads the model and returns a valid response for a sample input. It runs before traffic is shifted.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model validation gate?",
+   "a": "An automated check that a candidate beats or matches the baseline on defined metrics and slices before promotion. It blocks regressions.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a champion-challenger setup?",
+   "a": "The current production model (champion) is compared against a new candidate (challenger) on live or shadow traffic. The challenger replaces the champion only if it proves better.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is A/B testing for models versus canary release?",
+   "a": "A canary checks safety and health on a small share of traffic, while an A/B test measures a business metric with statistical rigour. They can be combined.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs of batch versus real-time inference?",
+   "a": "Batch is cheaper and simpler with higher latency, while real-time provides fresh predictions but needs serving infrastructure and tight SLOs. Pick by use-case latency needs.",
+   "topic": "Serving",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dynamic batching in inference servers?",
+   "a": "The server groups incoming requests into batches to improve GPU utilisation, within a max latency window. Triton and vLLM-style servers support variants of this.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous batching for LLM serving?",
+   "a": "Requests join and leave a running batch at the token level instead of waiting for the batch to finish. It greatly improves throughput, and engines like vLLM implement it.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the KV cache and why does it affect capacity planning?",
+   "a": "It stores attention keys and values for generated tokens to avoid recomputation, consuming GPU memory proportional to context length and concurrency. It often limits how many requests fit per GPU.",
+   "topic": "Serving",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model quantisation in deployment?",
+   "a": "Reducing weight precision, such as to 8-bit or 4-bit, cuts memory and often latency at some accuracy cost. Always evaluate quality after quantising.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Triton Inference Server?",
+   "a": "NVIDIA's open-source server supporting multiple frameworks, dynamic batching and model ensembles on GPU and CPU. Check current documentation for supported backends.",
+   "topic": "Serving",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you autoscale GPU inference on Kubernetes?",
+   "a": "Use HPA or KEDA on metrics like queue depth or requests per second, plus cluster autoscaling for nodes. GPU nodes have slow startup, so keep warm capacity and consider model load times.",
+   "topic": "Containers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are GPU time-slicing and MIG?",
+   "a": "Time-slicing shares a GPU across pods by interleaving, while Multi-Instance GPU partitions supported NVIDIA GPUs into isolated slices. MIG gives stronger isolation.",
+   "topic": "Containers",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are node taints and tolerations used for with GPUs?",
+   "a": "GPU nodes are tainted so only pods that tolerate the taint, usually GPU workloads, schedule there. It prevents expensive nodes being used by ordinary pods.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce cold-start time for model containers?",
+   "a": "Pre-pull images, use smaller base images, cache weights on fast volumes and keep minimum replicas warm. Lazy-loading weights from object storage can add large delays.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "Why pin dependency and base-image versions in ML images?",
+   "a": "Unpinned CUDA, driver or library versions cause irreproducible builds and runtime failures. Use lockfiles and digest-pinned base images.",
+   "topic": "Containers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the CUDA and driver compatibility concern?",
+   "a": "The container's CUDA toolkit must be compatible with the host driver version. Mismatches cause runtime errors, so test images on target node pools.",
+   "topic": "Containers",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage environment parity between dev and prod?",
+   "a": "Use the same container images and IaC modules, parameterised by environment. Differences should be configuration only.",
+   "topic": "IaC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is drift in infrastructure as code?",
+   "a": "Real infrastructure diverging from the declared code due to manual changes. Detect with plan runs on a schedule and prevent with restricted console access.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage secrets in Kubernetes for ML services?",
+   "a": "Use an external secret manager with operators such as External Secrets, or cloud workload identity instead of static keys. Avoid committing secrets to git.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is workload identity?",
+   "a": "Pods assume cloud IAM roles via federated tokens instead of long-lived keys, such as IRSA on AWS or Workload Identity on GKE. It removes static credentials.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is image scanning and signing?",
+   "a": "Scanners detect known vulnerabilities in images and signing tools like cosign attest provenance, with admission controllers enforcing policy. Both belong in CI.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a service level indicator for LLM applications?",
+   "a": "Examples are time to first token, tokens per second, error rate and refusal or guardrail trigger rate. They complement conventional latency and availability SLIs.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an error budget?",
+   "a": "The allowed unreliability implied by an SLO, such as 0.1 percent for a 99.9 percent target. Burning it quickly should slow feature releases in favour of reliability.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is observability versus monitoring?",
+   "a": "Monitoring checks known conditions, while observability lets you ask new questions of logs, metrics and traces. Instrument services with OpenTelemetry for traces.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you monitor model quality when labels are delayed?",
+   "a": "Track proxy metrics such as input drift, prediction distribution and user feedback, then compute true performance when labels arrive. Alert on proxy changes.",
+   "topic": "Monitoring",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is concept drift and how do you respond?",
+   "a": "The relationship between features and target changes over time. Respond with monitoring, retraining on recent data or model redesign.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What are population stability index and KS test used for?",
+   "a": "They quantify distribution shift between reference and current data. PSI is common in finance, and KS tests compare continuous distributions.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate LLM outputs in CI?",
+   "a": "Run a fixed test set with assertions, similarity scores and LLM-as-judge rubrics, tracking pass rate against thresholds. Review judge reliability periodically.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt caching and how does it save cost?",
+   "a": "Providers can reuse processed prefix tokens for repeated prompt prefixes at a lower price and latency. Check provider documentation for rules and expiry.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle model provider outages or deprecations?",
+   "a": "Use an abstraction layer with fallback models, version pinning, retry with backoff and regression tests before migrating. Track provider deprecation notices.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a model gateway or router?",
+   "a": "A service that routes requests to different models by task, cost or availability and centralises auth and logging. It enables fallbacks and cost control.",
+   "topic": "LLMOps",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you roll out a new embedding model for a RAG system?",
+   "a": "Embeddings are not interchangeable, so build a new index in parallel, evaluate retrieval, switch traffic and then retire the old index. This is a blue-green style change.",
+   "topic": "LLMOps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is chaos engineering for ML systems?",
+   "a": "Deliberately inject failures such as dependency outages or slow GPUs to verify resilience and fallbacks. Start in staging with a controlled blast radius.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you estimate GPU capacity for a new service?",
+   "a": "Benchmark throughput per GPU at target latency with realistic inputs, then size for peak load plus headroom. Include model memory and KV cache in the calculation.",
+   "topic": "Cost",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are spot or preemptible instances for ML?",
+   "a": "Discounted interruptible instances suit fault-tolerant training with checkpointing and sometimes stateless inference with fallbacks. Design for interruption.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "Tell me about a production incident you handled in an ML system.",
+   "a": "Use a structured story: impact, detection, mitigation, root cause and the prevention you added. Emphasise blameless learning and measurable follow-up.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between build and buy for ML platform components?",
+   "a": "Compare total cost, team skills, customisation needs, lock-in and time to value, starting with managed services unless there is a clear gap. Revisit as scale grows.",
+   "topic": "Design",
+   "level": "Mid"
+  }
+ ]
+}

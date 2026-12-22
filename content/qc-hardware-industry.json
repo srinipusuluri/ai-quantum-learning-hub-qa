@@ -1,0 +1,606 @@
+{
+ "title": "Quantum Hardware & Industry Landscape — 100 Questions",
+ "category": "Quantum Computing",
+ "questions": [
+  {
+   "q": "Why is it hard to make photons interact for two-qubit gates?",
+   "a": "Photons do not naturally interact with each other, so deterministic entangling gates are difficult. Linear optical schemes use measurement and post-selection to get probabilistic gates, as in the KLM scheme. Alternatives use nonlinear materials or matter-based emitters, each with efficiency challenges.",
+   "topic": "Photonic",
+   "level": "Mid"
+  },
+  {
+   "q": "What are GKP states and why are they relevant?",
+   "a": "Gottesman-Kitaev-Preskill states encode a qubit into an oscillator mode as a grid in phase space, allowing small displacement errors to be detected and corrected. They can be used with continuous-variable platforms including photonics and superconducting resonators. Generating them with high quality remains experimentally difficult.",
+   "topic": "Photonic",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of the valley degeneracy in silicon spin qubits?",
+   "a": "Silicon conduction bands have multiple valleys with nearly equal energy, which can create low-lying states that interfere with the qubit if the valley splitting is small. Strain and interface engineering are used to raise valley splitting. Poorly controlled valley effects can cause variability between devices.",
+   "topic": "Spin",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a physical qubit versus a logical qubit in a hardware roadmap?",
+   "a": "A physical qubit is an actual device such as a superconducting circuit or a trapped ion, with real noise. A logical qubit is encoded across many physical qubits using error correction so its error rate is far lower. Roadmaps that quote only physical qubit counts say little about useful computation, so ask about logical qubits and error rates too.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can you access quantum hardware through the cloud?",
+   "a": "Providers offer access to real devices and simulators via web consoles and SDKs, often through cloud marketplaces or direct vendor platforms. You submit circuits as jobs, queue, and retrieve results. Check each provider's current documentation for available devices, pricing and access plans.",
+   "topic": "Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What causes decoherence in superconducting qubits?",
+   "a": "Main sources include two-level defects in materials and interfaces, dielectric loss, quasiparticles, flux and charge noise, and radiation or cosmic-ray events. Imperfect shielding and thermal photons in lines also contribute. Improvements have come largely from better materials, cleaner fabrication and design, which is why coherence has risen over time.",
+   "topic": "Superconducting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the DiVincenzo criteria and why do they matter for hardware?",
+   "a": "They are five requirements for a quantum computer: a scalable system of well-characterised qubits, the ability to initialise them, coherence times much longer than gate times, a universal gate set, and qubit-specific measurement. Two further criteria cover converting stationary and flying qubits for communication. They give a checklist for comparing platforms, because every technology does well on some criteria and struggles on others.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between coherent and incoherent errors?",
+   "a": "Coherent errors are systematic unitary rotations, like a slight over-rotation, which can accumulate quadratically in amplitude over repeated gates. Incoherent errors are random and accumulate more slowly. Coherent errors can be much more damaging for error correction, and techniques like randomised compiling convert them to stochastic noise.",
+   "topic": "Fidelity",
+   "level": "Mid"
+  },
+  {
+   "q": "What are spin qubits in silicon?",
+   "a": "They store quantum information in the spin of an electron or nucleus, for example in quantum dots or donor atoms in silicon. Gates use microwave or electric control. Silicon can be purified of isotopes with nuclear spin to improve coherence.",
+   "topic": "Spin",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do superconducting quantum computers need dilution refrigerators?",
+   "a": "Superconductivity and low thermal noise require temperatures of order tens of millikelvin. At higher temperatures, thermal excitations destroy the quantum states and the circuits lose superconductivity. Dilution refrigerators reach these temperatures but are costly, limited in cooling power and constrain how much wiring and electronics can sit inside.",
+   "topic": "Superconducting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dilution refrigerator?",
+   "a": "It cools by circulating a mixture of helium isotopes to reach temperatures near ten millikelvin. It uses multiple temperature stages with the coldest holding the quantum chip. It is the standard cryogenic tool for superconducting and some spin qubit systems.",
+   "topic": "Cryo",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a boson sampling device?",
+   "a": "It is a photonic device where many identical photons pass through a linear optical network and detectors record output patterns. Sampling from the distribution is believed hard for classical computers. It is not universal but has been used for quantum advantage demonstrations; check current literature for classical spoofing results.",
+   "topic": "Photonic",
+   "level": "Mid"
+  },
+  {
+   "q": "What does 'scalability' really mean for a quantum hardware platform?",
+   "a": "It means more than adding qubits. You must keep gate fidelity and connectivity as the system grows, control and read out many qubits without wiring and heat explosions, calibrate automatically, and manufacture devices with high yield. A platform can demonstrate a few high-quality qubits yet face fundamental engineering barriers to scaling by orders of magnitude.",
+   "topic": "Overview",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the idea behind topological quantum computing?",
+   "a": "It aims to encode information in non-local properties of exotic quasiparticles, such as non-Abelian anyons, so local noise cannot easily corrupt it. Operations braid the anyons, and the result depends only on the topology of the braid. If realised, it could give intrinsically low error rates.",
+   "topic": "Topological",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a hybrid quantum-classical workflow in the cloud?",
+   "a": "The classical side runs an optimiser or controller that repeatedly submits parameterised circuits to the QPU and uses results to choose the next parameters. Latency between loops matters, so providers offer sessions or co-located execution. Cloud platforms increasingly integrate with HPC and standard ML tools.",
+   "topic": "Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What is leakage in superconducting qubits and how is it handled?",
+   "a": "Leakage is population escaping from the two computational levels into higher energy levels, which standard error correction assumes does not happen. It can accumulate and cause correlated errors. Handling includes shaped pulses such as DRAG, leakage reduction units and decoding that tolerates leakage.",
+   "topic": "Superconducting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cryo-CMOS and why is it studied?",
+   "a": "Cryo-CMOS means conventional CMOS electronics designed to work at cryogenic temperatures near the qubits. It can reduce the number of wires by generating or multiplexing control signals close to the chip. The challenge is power dissipation, since the fridge has limited cooling at the coldest stages.",
+   "topic": "Control",
+   "level": "Mid"
+  },
+  {
+   "q": "What is randomised benchmarking?",
+   "a": "It applies random sequences of Clifford gates of varying length, followed by an inversion, and measures how survival probability decays. The decay rate gives an average error per gate largely independent of state-preparation and measurement errors. It is scalable and widely used, but gives only an average figure and not the type of error.",
+   "topic": "Fidelity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a transmon and why is it popular?",
+   "a": "A transmon is a superconducting qubit designed to be less sensitive to charge noise by increasing the ratio of Josephson energy to charging energy. It keeps a small but usable anharmonicity so the two lowest levels can be addressed separately from higher ones. Its simplicity, lithographic fabrication and fast gates have made it a dominant superconducting design.",
+   "topic": "Superconducting",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is wiring a scaling bottleneck for superconducting systems?",
+   "a": "Each qubit typically needs several coaxial lines passing through temperature stages into the cryostat, each carrying heat and occupying space. With thousands or millions of qubits this becomes impractical. Solutions include multiplexed readout, flex cables, cryogenic CMOS and more integrated control.",
+   "topic": "Control",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you assess a vendor's claimed fidelity figure critically?",
+   "a": "Ask which gates it applies to, whether it is average or best-pair, how it was measured, on how many qubits simultaneously, and whether it includes crosstalk when many gates run in parallel. Check calibration freshness and error bars. Best-case numbers on isolated pairs can look much better than whole-device performance.",
+   "topic": "Fidelity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a parametric amplifier used for in superconducting systems?",
+   "a": "It amplifies the very weak readout signal with near quantum-limited added noise, such as a Josephson parametric amplifier or travelling-wave version. This enables fast, high-fidelity single-shot readout. Without it, readout would need much longer integration times.",
+   "topic": "Control",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is gate set tomography more informative than randomised benchmarking, and what is its cost?",
+   "a": "Gate set tomography reconstructs a full self-consistent model of the gates, state preparation and measurement, revealing error types such as coherent versus stochastic. This detail helps diagnose and correct hardware problems. It costs many more experiments and heavy analysis, so it is practical only for small numbers of qubits.",
+   "topic": "Fidelity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is SPAM error?",
+   "a": "State preparation and measurement error is the imperfection in initialising qubits and reading them out. It is separate from gate errors. Readout error often dominates in practice and can be partially mitigated with calibration matrices.",
+   "topic": "Fidelity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is gate fidelity?",
+   "a": "It measures how closely the actual operation matches the ideal one, usually quoted as a number below 1 such as 99.9 percent. Higher is better. It is typically measured with techniques such as randomised benchmarking.",
+   "topic": "Fidelity",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is 99.9 percent fidelity not obviously enough for fault tolerance?",
+   "a": "Fault-tolerant algorithms may need billions of operations with logical error rates far below the physical error rate. Thresholds of roughly one percent for the surface code mean operating below the threshold gives suppression, but the overhead depends on how far below. Higher physical fidelity reduces the number of physical qubits per logical qubit, so improvements keep paying off.",
+   "topic": "Fidelity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a single-photon detector and where is it used?",
+   "a": "It is a device that registers individual photons, for example superconducting nanowire or avalanche photodiode types. It is central to photonic computing, quantum communication and optical readout. Efficiency, dark counts and timing jitter are the key specs.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the strengths of trapped-ion systems?",
+   "a": "They offer very high gate fidelities, long coherence times, identical qubits, and often all-to-all connectivity within a chain or module. This reduces SWAP overhead. Typically their weaknesses are slower gate speeds and difficulty scaling a single long chain.",
+   "topic": "TrappedIon",
+   "level": "Mid"
+  },
+  {
+   "q": "What is crosstalk and what causes it in hardware?",
+   "a": "Crosstalk is unintended influence of operations on neighbouring qubits, via electromagnetic coupling, shared lines, or overlapping laser beams. It causes correlated errors that standard noise models may not capture. Mitigation includes layout design, frequency allocation, pulse shaping and compensation.",
+   "topic": "Control",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do quantum annealers differ from gate-model hardware in industry offerings?",
+   "a": "Annealers are special-purpose machines that find low-energy states of an Ising-type problem and cannot run general gate circuits. They have been offered commercially with large qubit counts, but with different coherence and noise trade-offs. Evidence of practical advantage for optimisation is debated; check current benchmark literature.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean that qubits must be 'well-characterised'?",
+   "a": "Their Hamiltonian, energy levels and couplings must be known and stable enough to control precisely. Well-characterised qubits let you calibrate gates and model errors. Unknown or drifting parameters limit fidelity.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a magic state and why does hardware care?",
+   "a": "Magic states are special resource states used to implement non-Clifford gates like T in fault-tolerant schemes. Producing them with high quality via distillation is expensive in qubits and time. Hardware speed and error rate strongly affect this overhead.",
+   "topic": "EC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is anharmonicity and why must a qubit have it?",
+   "a": "Anharmonicity means the energy spacing between levels is not equal. A pure harmonic oscillator has evenly spaced levels, so a drive resonant with 0 to 1 would also excite 1 to 2 and beyond. Anharmonicity lets a pulse address just the two lowest levels, though leakage to higher levels still has to be controlled.",
+   "topic": "Superconducting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do trapped-ion qubits work?",
+   "a": "Individual atomic ions are held in place by electromagnetic fields in a vacuum chamber, and two internal electronic or hyperfine states encode the qubit. Lasers or microwaves perform gates and readout. All ions of the same species are identical by nature, which gives very uniform qubits.",
+   "topic": "TrappedIon",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a heavy-hex lattice?",
+   "a": "It is a qubit layout where qubits sit on the vertices and edges of hexagons so most have two or three neighbours. The reduced connectivity lowers frequency collisions and crosstalk. The tradeoff is more routing overhead for circuits needing wider interaction patterns.",
+   "topic": "Connectivity",
+   "level": "Mid"
+  },
+  {
+   "q": "What limits the size of a single trapped-ion chain?",
+   "a": "As a chain grows, motional modes become crowded and harder to resolve, gate speed tends to fall, and heating and laser addressing become harder. This limits chain length. A leading approach is the quantum charge-coupled device architecture, where ions are shuttled between zones, or modular links via photons.",
+   "topic": "TrappedIon",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main challenges in scaling superconducting systems beyond a single chip?",
+   "a": "Challenges include wiring density into the cryostat, heat load, control electronics, fabrication yield, crosstalk and frequency collisions. Modular approaches link chips with microwave couplers or optical transduction, but inter-chip links currently have lower fidelity than on-chip gates. Cryogenic electronics and 3D integration are active research areas.",
+   "topic": "Superconducting",
+   "level": "Advanced"
+  },
+  {
+   "q": "What challenges do spin qubits face?",
+   "a": "Challenges include device variability, difficulty achieving uniform qubits and couplings at scale, wiring for dense arrays, and limited demonstrated connectivity. Operation at low temperatures is needed, though sometimes higher than superconducting qubits. Two-qubit gate fidelities and the number of qubits operated together are still behind some other platforms; check current literature.",
+   "topic": "Spin",
+   "level": "Mid"
+  },
+  {
+   "q": "What is measurement-based quantum computing and why suits photonics?",
+   "a": "It prepares a large entangled resource state called a cluster state and then performs computation by measuring qubits in chosen bases. This avoids needing direct two-qubit gates during computation. It fits photonics because entanglement can be generated by fusing small states, and measurement is natural.",
+   "topic": "Photonic",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of mid-circuit measurement and reset in hardware?",
+   "a": "Error correction repeatedly measures ancilla qubits and resets them for reuse, so measurement must be fast, high-fidelity and not disturb data qubits. Reset speed affects cycle time. Platforms lacking fast mid-circuit readout face a larger challenge.",
+   "topic": "EC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the QCCD architecture?",
+   "a": "The quantum charge-coupled device architecture uses a trap with several zones for storage, gates and readout, and moves ions between them by changing electrode voltages. It keeps chains small while allowing flexible connectivity. Challenges include shuttling speed, heating from motion and the control complexity of many electrodes.",
+   "topic": "TrappedIon",
+   "level": "Mid"
+  },
+  {
+   "q": "How can optimal control methods such as DRAG improve gates?",
+   "a": "Derivative Removal by Adiabatic Gate shapes pulses to cancel leakage and phase errors to higher levels in weakly anharmonic qubits. More generally optimal-control techniques design pulse shapes robust to noise and imperfections. They can raise fidelity without changing the hardware.",
+   "topic": "Control",
+   "level": "Mid"
+  },
+  {
+   "q": "What kinds of organisations make up the quantum industry ecosystem?",
+   "a": "It includes large technology companies, specialist hardware start-ups, software and tooling firms, component suppliers such as cryogenics, lasers and electronics, national laboratories, universities and governments. Cloud providers offer access. This broad supply chain matters because hardware depends on many specialised components.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do neutral-atom approaches relate to analog quantum simulation?",
+   "a": "Rydberg arrays naturally realise an Ising-like or related Hamiltonian, so they can be used directly as analog simulators of many-body physics. The same hardware can also run digital gates. Analog mode is useful for certain optimisation and physics problems without full gate-model overhead, but is less general.",
+   "topic": "NeutralAtom",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can trapped-ion systems be scaled through photonic interconnects?",
+   "a": "Individual trap modules can be linked by photons emitted by ions and entangled through a heralded process, producing remote ion-ion entanglement. This lets modules be connected without moving ions between them. Challenges include low photon collection efficiency, which limits link rate, and the need for high-fidelity local operations.",
+   "topic": "TrappedIon",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are bosonic codes and cat qubits at a hardware level?",
+   "a": "They encode a qubit in the states of a harmonic oscillator, such as a microwave cavity, using redundancy in the oscillator's many levels. Cat qubits are designed so one error type, bit-flips, is exponentially suppressed. This can reduce the overhead of error correction, though maintaining the engineered properties is challenging.",
+   "topic": "Misc",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between discrete-variable and continuous-variable photonic approaches?",
+   "a": "Discrete-variable schemes use individual photons as qubits. Continuous-variable schemes encode information in the quadratures of light, often using squeezed states, and use homodyne detection. Continuous-variable approaches generate large entangled states deterministically but need special error-correcting encodings such as GKP states.",
+   "topic": "Photonic",
+   "level": "Mid"
+  },
+  {
+   "q": "How do neutral-atom quantum computers work?",
+   "a": "Individual neutral atoms such as rubidium or cesium are trapped in arrays of focused laser beams called optical tweezers. Their internal states form the qubits. Entangling gates are achieved by exciting atoms to Rydberg states that interact strongly.",
+   "topic": "NeutralAtom",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is silicon attractive for spin qubits?",
+   "a": "It builds on the mature semiconductor industry with its fabrication tools and know-how, and isotopically purified silicon has few nuclear spins to cause noise. Qubits are very small, which could allow high density. Such compatibility with CMOS could eventually ease integration with control electronics.",
+   "topic": "Spin",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do quantum computers need classical computers?",
+   "a": "Classical machines compile circuits, generate control pulses, process readout and run optimisers or error-correction decoders. Quantum devices are accelerators for specific subroutines. A strong classical stack is therefore part of any quantum system.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are two-qubit gates typically performed on superconducting hardware?",
+   "a": "Common approaches use tunable couplers, flux-tuned frequency interactions, or microwave-activated cross-resonance interactions between fixed-frequency qubits. Each trades speed, calibration complexity and crosstalk differently. Two-qubit gates are slower and noisier than single-qubit gates, so they dominate the error budget.",
+   "topic": "Superconducting",
+   "level": "Mid"
+  },
+  {
+   "q": "How does atom loss affect error correction in neutral-atom systems?",
+   "a": "Loss is an erasure-type error because it can be detected, but it removes the qubit and must be replaced or handled by the decoder. Erasure errors are easier to correct than unknown errors, so detection can raise the effective threshold. Practical systems need reloading atoms mid-circuit without disturbing others.",
+   "topic": "NeutralAtom",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is pulse-level calibration and why is it ongoing?",
+   "a": "Calibration tunes pulse amplitudes, frequencies and timings to achieve high-fidelity gates. Qubit parameters drift over hours or days because of environmental and material fluctuations. Automated recalibration routines are therefore essential for consistent performance.",
+   "topic": "Control",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the key hardware metrics you would compare across qubit platforms?",
+   "a": "Compare single- and two-qubit gate fidelity, coherence times T1 and T2, gate duration, readout fidelity and speed, qubit connectivity, qubit count, and crosstalk. Also consider the ratio of coherence time to gate time, which bounds circuit depth. Scalability factors such as wiring, cooling and control cost matter just as much for the long term.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantum volume and what are its limitations?",
+   "a": "Quantum volume is a single-number benchmark based on the largest random square circuit a device can run successfully, combining qubit count, fidelity, connectivity and compiler quality. It is useful for comparing small to mid-size devices. It becomes hard to evaluate at larger sizes, because it needs classical simulation of the circuits, and it may not reflect performance on real applications.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "Which ion species are commonly used and why?",
+   "a": "Common choices include ytterbium and barium, which have convenient internal states and wavelengths, and calcium, beryllium and others in research. Selection depends on available laser wavelengths, qubit coherence type and readout schemes. Hyperfine qubits have extremely long coherence, while optical qubits allow certain fast operations.",
+   "topic": "TrappedIon",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is real-time feedback latency important?",
+   "a": "Error correction and dynamic circuits require measuring qubits, processing results classically and applying conditioned operations before qubits decohere. Decoder and control latency must be small compared with coherence time, and the decoding throughput must keep up with syndrome generation. Otherwise a backlog builds and logical error rises.",
+   "topic": "Control",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does qubit connectivity affect algorithm performance?",
+   "a": "If two qubits that must interact are not directly coupled, the compiler inserts SWAP gates that add depth and errors. All-to-all connectivity, as in trapped ions, avoids that. Sparse layouts such as grids need more routing but may be easier to fabricate.",
+   "topic": "Connectivity",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Rydberg blockade?",
+   "a": "When one atom is excited to a high-lying Rydberg state, its strong interaction shifts the energy levels of nearby atoms so they cannot be excited at the same time. This conditional behaviour creates an entangling two-qubit gate. It acts over micrometre distances, which suits tweezer arrays.",
+   "topic": "NeutralAtom",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the KLM scheme?",
+   "a": "Knill, Laflamme and Milburn showed that universal quantum computing is possible with only linear optics, single-photon sources, and detectors with feedforward. Gates succeed probabilistically but can be boosted using ancilla photons and teleportation. The resource overhead is large, which motivated alternative measurement-based approaches.",
+   "topic": "Photonic",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is control electronics in a quantum computer?",
+   "a": "It is the classical hardware that generates precise pulses to drive qubits and digitises readout signals. It includes arbitrary waveform generators, microwave sources, mixers, amplifiers and digitisers. Quality of control electronics directly affects gate fidelity.",
+   "topic": "Control",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are NV centres in diamond?",
+   "a": "A nitrogen-vacancy centre is a defect in diamond whose electron spin can be initialised and read out optically at room temperature. It has relatively long coherence for a solid-state system. It is widely used in quantum sensing and as a node for quantum networking, and less commonly as a large-scale computing platform.",
+   "topic": "Spin",
+   "level": "Mid"
+  },
+  {
+   "q": "How are trapped-ion qubits read out?",
+   "a": "Readout typically uses state-dependent fluorescence: a laser drives a transition that scatters photons only if the ion is in one of the states. A camera or photomultiplier detects the scattered light. This achieves high readout fidelity but takes relatively long compared with superconducting readout.",
+   "topic": "TrappedIon",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is frequency-multiplexed readout?",
+   "a": "Multiple qubits' readout resonators, each at a different frequency, share one transmission line. One probe signal with many tones reads them simultaneously, and the response is demultiplexed. It cuts wiring and amplifier count considerably.",
+   "topic": "Control",
+   "level": "Mid"
+  },
+  {
+   "q": "How does connectivity interact with the choice of error-correcting code?",
+   "a": "Surface codes need only nearest-neighbour interactions on a 2D grid, matching superconducting layouts. Codes with higher encoding rate such as some LDPC codes need long-range connections, which suit reconfigurable or modular platforms but are harder on fixed 2D chips. Hardware design and code choice therefore co-evolve.",
+   "topic": "Connectivity",
+   "level": "Advanced"
+  },
+  {
+   "q": "Are there free ways to try real quantum hardware?",
+   "a": "Several providers have offered limited free or trial access plans, though terms change. Simulators are generally available free. Check current provider documentation for what is offered today.",
+   "topic": "Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main advantages of photonic quantum computing?",
+   "a": "Photons suffer little decoherence, can operate at or near room temperature for the optics, and are natural carriers for networking. Integrated photonics benefits from existing semiconductor-style manufacturing. Many designs fit neatly with fibre infrastructure.",
+   "topic": "Photonic",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is the ratio of coherence time to gate time more informative than coherence time alone?",
+   "a": "The ratio roughly tells you how many operations you can perform before the qubit decoheres. A trapped ion may have very long coherence but slow gates, while a superconducting qubit has shorter coherence but very fast gates. Comparing absolute times alone can therefore mislead, and even the ratio ignores gate errors that arise from control imperfections rather than decoherence.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the main loss problem for photonic systems?",
+   "a": "Photon loss in sources, waveguides, couplers and detectors reduces success rates and corrupts states. Fault-tolerance thresholds for loss are demanding, so every component needs very low loss. Loss is often the key engineering metric for photonic roadmaps.",
+   "topic": "Photonic",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is qubit count a poor single measure of a quantum computer?",
+   "a": "A large number of noisy, poorly connected qubits may run only shallow circuits, while fewer high-fidelity, well-connected qubits can run deeper ones. Counts also ignore gate speed, readout quality and crosstalk. Holistic metrics such as quantum volume or application-oriented benchmarks try to capture usable capability, though each has limits.",
+   "topic": "Overview",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Molmer-Sorensen gate?",
+   "a": "It is a common trapped-ion entangling gate that uses laser fields to couple the internal states of ions through shared vibrational modes. It entangles ions without needing to cool them perfectly to the motional ground state. Its fidelity depends on laser stability and control of motional heating and mode crosstalk.",
+   "topic": "TrappedIon",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the hardware requirements for a first useful logical qubit demonstration?",
+   "a": "You need physical error rates comfortably below the code threshold, enough qubits for a code patch, fast and accurate syndrome measurement, and a real-time decoder. Results should show logical error decreasing as code size increases. Check recent literature for current demonstrations rather than relying on this general description.",
+   "topic": "EC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a good way to stay current on quantum hardware developments?",
+   "a": "Follow peer-reviewed journals, arXiv preprints, vendor technical blogs and documentation, and conference talks. Treat press releases cautiously and look for independent replication. Always check current sources since figures change quickly.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Majorana zero modes and why have they been challenging?",
+   "a": "They are proposed quasiparticles in certain superconductor-semiconductor hybrids that behave as their own antiparticles and could encode topological qubits. Experimental signatures are subtle, and several early claims were disputed because other effects can mimic them. Check current literature and independent verification before accepting claims of topological qubits.",
+   "topic": "Topological",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do two-qubit gate errors usually dominate the error budget?",
+   "a": "Two-qubit gates are generally slower and involve more complex interactions than single-qubit gates, so they accumulate more decoherence and control error. Typical devices have noticeably worse two-qubit fidelity than single-qubit. Circuits are therefore often optimised to minimise two-qubit gate count.",
+   "topic": "Fidelity",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does hardware choice affect error-correction overhead?",
+   "a": "Lower physical error rates, faster measurement and higher connectivity all reduce the number of physical qubits and the time per logical operation. Platforms differ in whether they allow fast mid-circuit measurement and qubit movement. These details can matter as much as raw qubit counts.",
+   "topic": "EC",
+   "level": "Mid"
+  },
+  {
+   "q": "How should one evaluate a quantum company's roadmap claims?",
+   "a": "Look for peer-reviewed or independently reproducible results, benchmarks on standard metrics, clear distinction between physical and logical qubits, and a history of meeting milestones. Be wary of qubit counts without fidelity information. Check current public documentation, because roadmaps change often.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are trapped-ion gates generally slower than superconducting gates?",
+   "a": "Ion gates rely on laser-driven or microwave-driven interactions mediated by shared motional modes, which take tens to hundreds of microseconds or more. Superconducting gates use direct circuit coupling and take tens to hundreds of nanoseconds. Slower gates limit clock speed, though long coherence can offset this for circuit depth.",
+   "topic": "TrappedIon",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the fractional quantum Hall effect relate to topological qubits?",
+   "a": "Certain fractional quantum Hall states are predicted to host non-Abelian anyons whose braiding gives quantum gates. Realising them needs very low temperatures and high magnetic fields and the relevant states are fragile. Interest in hybrid superconductor devices partly arises from avoiding those extreme conditions.",
+   "topic": "Topological",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the infrastructure challenges for a large cryogenic quantum data centre?",
+   "a": "Large systems need bigger or multiple fridges, helium supplies including the scarce helium-3 isotope, reliable cooling cycles, low vibration, and magnetic shielding. Thermal cycling for maintenance causes downtime. These practical issues strongly influence cost and availability.",
+   "topic": "Cryo",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might the leading hardware approach remain uncertain for years?",
+   "a": "Different platforms excel on different metrics, and fault-tolerant scaling has not yet been demonstrated by any. Progress in error correction can change the ranking, as can engineering advances in manufacturing and interconnects. Hybrid systems, for example linking different qubit types, are also possible.",
+   "topic": "Ecosystem",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the hardware implications of running real-time decoders for error correction?",
+   "a": "Decoders must process syndrome data at the cycle rate of the quantum device, or latency accumulates. This pushes toward FPGAs, ASICs or GPUs close to the control system. Decoder accuracy and speed trade off, and large codes demand high throughput.",
+   "topic": "Misc",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do some people talk about a 'quantum winter' risk?",
+   "a": "Expectations and investment can outpace technical progress, and if useful applications arrive later than hyped, funding could contract as with earlier technology cycles. Real progress in error correction and hardware may moderate this. Balanced messaging helps avoid disappointment.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is motional heating in ion traps and why does it matter?",
+   "a": "Electric-field noise from nearby electrode surfaces heats the ions' motion, degrading the shared motional modes that gates rely on. Heating increases with smaller ion-electrode distances, which hurts surface-trap scaling. Mitigations include surface cleaning, cryogenic traps and sympathetic cooling with a second ion species.",
+   "topic": "TrappedIon",
+   "level": "Advanced"
+  },
+  {
+   "q": "What advantages do neutral-atom arrays offer?",
+   "a": "They can trap large numbers of identical atoms in reconfigurable one-, two- or three-dimensional patterns. Qubits can be moved during a computation, giving flexible connectivity. Coherence is good, and the approach needs no cryogenic dilution refrigerator, though vacuum and laser systems are required.",
+   "topic": "NeutralAtom",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamical decoupling at the hardware level?",
+   "a": "It applies sequences of pulses that refocus the qubit and cancel slow environmental noise, like a spin echo generalised. It extends effective coherence of idle qubits. It adds pulses that have their own error, so benefits depend on noise spectrum and gate quality.",
+   "topic": "Fidelity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do photonic quantum computers encode information?",
+   "a": "They use properties of light such as the polarisation, path, time bin or number of photons, or continuous variables like field quadratures. Operations are done with beam splitters, phase shifters and detectors. Photons travel fast and interact weakly with the environment.",
+   "topic": "Photonic",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you decide between a superconducting and trapped-ion platform for a research project?",
+   "a": "If you need many fast shots, such as variational loops, superconducting speed helps. If you need high-fidelity gates and all-to-all connectivity for small circuits, trapped ions are attractive. Check available devices, queue, pricing and current calibration data for your specific need.",
+   "topic": "Misc",
+   "level": "Mid"
+  },
+  {
+   "q": "Why are there so many competing qubit technologies?",
+   "a": "No platform yet wins on every axis: speed, fidelity, connectivity, scalability and manufacturability. Each physical system trades one strength against another. Because fault-tolerant machines are not yet built, it is still unclear which approach, or which hybrid, will scale best, so research and investment are spread across several.",
+   "topic": "Overview",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an analog and digital quantum simulator in hardware?",
+   "a": "A digital simulator uses gates to build a computation step by step, so it is programmable. An analog simulator tunes a physical system whose natural dynamics mimic the target model. Analog can be easier to scale but is less flexible and harder to correct.",
+   "topic": "Misc",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do superconducting qubits work at a high level?",
+   "a": "They are electrical circuits made from superconducting metal and Josephson junctions, cooled until they behave as quantum systems with discrete energy levels. The lowest two levels serve as 0 and 1. Microwave pulses drive gates, and coupled resonators are used for readout.",
+   "topic": "Superconducting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs of modular quantum architectures?",
+   "a": "Modularity breaks scaling into smaller chips or traps connected by links, easing fabrication and yield. Links generally have lower fidelity and rate than on-chip operations, creating a bottleneck. Compilers must partition circuits to minimise inter-module communication.",
+   "topic": "Connectivity",
+   "level": "Mid"
+  },
+  {
+   "q": "What portability issues arise when moving a circuit between vendors?",
+   "a": "Native gate sets, connectivity, pulse access, noise and supported dynamic-circuit features differ, so a circuit tuned for one device may perform poorly on another. Intermediate formats such as OpenQASM help but do not remove hardware-specific compilation. Abstraction layers and compilers can mitigate but not eliminate this.",
+   "topic": "Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quantum processing unit (QPU)?",
+   "a": "A QPU is the quantum chip together with its control and readout needed to run quantum circuits. It acts as an accelerator attached to a classical computer that prepares jobs and processes results. Most workflows are hybrid and the QPU handles only the quantum subroutines.",
+   "topic": "Control",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you check device calibration data before running a job?",
+   "a": "Qubit and gate error rates drift, and calibration data shows current quality of each qubit and coupler. Choosing good qubits can improve results substantially. Many compilers use calibration data to select layouts automatically.",
+   "topic": "Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How can spin qubits potentially operate at higher temperatures than superconducting qubits?",
+   "a": "Spin qubits are small and their energy scales are tied to magnetic fields rather than superconducting gaps, so operation at around a kelvin or above has been explored. Higher temperature gives greater cooling power, enabling control electronics closer to the qubits. Performance at those temperatures must be balanced against thermal noise and readout quality.",
+   "topic": "Spin",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is cosmic-ray or radiation impact on superconducting qubits?",
+   "a": "High-energy particles can deposit energy in the substrate, creating phonons and quasiparticles that cause correlated errors across many qubits at once. Such correlated bursts are especially damaging for error correction, which assumes mostly independent errors. Research explores shielding, underground operation, phonon traps and gap engineering to reduce the effect.",
+   "topic": "Superconducting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between T1 and T2 and which is typically shorter?",
+   "a": "T1 is the energy relaxation time, in which an excited state decays to the ground state. T2 is the dephasing time, in which phase coherence is lost. T2 is bounded by twice T1 so it is generally equal or shorter.",
+   "topic": "Fidelity",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a quantum transducer and why is it needed?",
+   "a": "A transducer converts quantum information between microwave and optical photons. Superconducting qubits work with microwave signals, but long-distance links use optical fibre, so transduction is needed for networked superconducting machines. Current devices have limited efficiency and added noise, making this an active research area.",
+   "topic": "Connectivity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main challenges for neutral-atom platforms?",
+   "a": "Challenges include atom loss during operation, slower cycle times than superconducting systems, laser power and stability requirements, and mid-circuit readout and reloading. Gate fidelities have improved but must be sustained at large scale. Check current literature for the best reported figures, as they change quickly.",
+   "topic": "NeutralAtom",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "LLM Fundamentals — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the context window of an LLM?",
+   "options": [
+    "The number of earlier conversations the model remembers about a user",
+    "The share of its training data the model can quote back word for word",
+    "The maximum number of tokens the model can consider in one request",
+    "The time limit within which the model must finish its response"
+   ],
+   "answer": 2,
+   "explain": "Prompt and output tokens together must fit within the context window."
+  },
+  {
+   "q": "What is the core pretraining objective of most LLMs?",
+   "options": [
+    "Predicting the next token",
+    "Classifying documents by topic",
+    "Answering questions from labelled pairs",
+    "Ranking web pages by relevance"
+   ],
+   "answer": 0,
+   "explain": "Autoregressive models learn language by predicting each next token on large unlabelled corpora."
+  },
+  {
+   "q": "What does RAG stand for and do?",
+   "options": [
+    "Reinforcement-aligned generation: tuning outputs with human feedback",
+    "Recursive answer generation: re-prompting until the answer is stable",
+    "Ranked attention gating: pruning heads that score low on relevance",
+    "Retrieval-augmented generation: adding fetched documents to the prompt"
+   ],
+   "answer": 3,
+   "explain": "RAG grounds answers in retrieved external knowledge, which helps reduce hallucination."
+  },
+  {
+   "q": "What is a hallucination in an LLM?",
+   "options": [
+    "Output that repeats the same phrase many times in a loop",
+    "Fluent output that is factually wrong or unsupported by sources",
+    "A refusal to answer a question that the model could handle",
+    "Output that suddenly switches into another language mid-reply"
+   ],
+   "answer": 1,
+   "explain": "Models generate plausible text and may state false information confidently."
+  },
+  {
+   "q": "What does lowering the sampling temperature typically do?",
+   "options": [
+    "Makes outputs more deterministic and focused on likely tokens",
+    "Makes outputs more random by flattening the token distribution",
+    "Shortens outputs by lowering the maximum tokens that are generated",
+    "Reduces hallucinations by making the model check its own facts"
+   ],
+   "answer": 0,
+   "explain": "Lower temperature sharpens the distribution toward the most likely tokens; it does not verify facts."
+  },
+  {
+   "q": "What is instruction tuning?",
+   "options": [
+    "Writing longer system prompts so a base model follows instructions better",
+    "Pretraining on a larger web corpus that contains more how-to articles",
+    "Compressing the model so it responds to instructions with less latency",
+    "Fine-tuning on instruction-response pairs so the model follows directions"
+   ],
+   "answer": 3,
+   "explain": "It turns a base next-token predictor into an assistant that follows prompts."
+  },
+  {
+   "q": "What is prompt injection?",
+   "options": [
+    "Inserting few-shot examples into the prompt to steer the output format",
+    "Untrusted input that tries to override the developer's instructions",
+    "Prepending a long system prompt that is cached across many requests",
+    "Training data that contains copied prompts from public benchmarks"
+   ],
+   "answer": 1,
+   "explain": "Malicious text in user or retrieved content can manipulate behaviour, so such input must be treated as untrusted."
+  },
+  {
+   "q": "What does quantization do to a model?",
+   "options": [
+    "Removes whole layers that contribute least to the model's accuracy",
+    "Trains a smaller student model to imitate a larger teacher model",
+    "Stores weights at lower numeric precision to cut memory and cost",
+    "Splits the model across several GPUs so that it fits in memory"
+   ],
+   "answer": 2,
+   "explain": "8-bit or 4-bit weights reduce memory and often speed inference with small quality loss; the others are pruning, distillation and parallelism."
+  },
+  {
+   "q": "What is the benefit of a KV cache during generation?",
+   "options": [
+    "It stores past conversations so the model can recall them in later sessions",
+    "It caches complete answers so repeated prompts skip the model entirely",
+    "It keeps the model's weights loaded in GPU memory between requests",
+    "It reuses earlier tokens' attention keys and values instead of recomputing them"
+   ],
+   "answer": 3,
+   "explain": "Caching avoids reprocessing earlier tokens at each decoding step, trading memory for speed."
+  },
+  {
+   "q": "What is benchmark contamination?",
+   "options": [
+    "Test items leaking into training data, which inflates benchmark scores",
+    "Labelling errors in a benchmark that make some reference answers wrong",
+    "Prompt formats that differ between labs, making scores hard to compare",
+    "Hardware faults during evaluation that corrupt some recorded results"
+   ],
+   "answer": 0,
+   "explain": "If a model saw the test questions during training, its score no longer measures generalisation."
+  }
+ ]
+}

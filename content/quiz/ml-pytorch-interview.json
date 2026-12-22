@@ -1,0 +1,115 @@
+{
+ "title": "Deep Learning with PyTorch Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does torch.no_grad() do?",
+   "options": [
+    "Disables gradient tracking inside its block",
+    "Sets every parameter's .grad to zero",
+    "Switches dropout and batch norm to eval mode",
+    "Freezes weights permanently by setting requires_grad"
+   ],
+   "answer": 0,
+   "explain": "Operations inside no_grad do not build a computation graph, which saves memory and time."
+  },
+  {
+   "q": "Why call model(x) instead of model.forward(x)?",
+   "options": [
+    "forward is private, so calling it directly raises an error",
+    "Calling the module runs registered hooks around forward",
+    "model(x) automatically moves the input to the model's device",
+    "model(x) skips building the graph, so it is faster"
+   ],
+   "answer": 1,
+   "explain": "nn.Module.__call__ handles hooks and setup before invoking forward."
+  },
+  {
+   "q": "What is the typical order of operations in a training step?",
+   "options": [
+    "Forward pass, optimizer step, compute loss, backward, zero gradients",
+    "Zero gradients, forward pass, optimizer step, compute loss, backward",
+    "Zero gradients, forward pass, compute loss, backward, optimizer step",
+    "Forward pass, backward, compute loss, zero gradients, optimizer step"
+   ],
+   "answer": 2,
+   "explain": "Gradients are cleared, the loss is computed from the forward pass, backward fills gradients, then the optimizer updates weights."
+  },
+  {
+   "q": "Why must you call optimizer.zero_grad() each iteration (without accumulation)?",
+   "options": [
+    "Otherwise the optimizer resets the weights to zero",
+    "Otherwise the learning-rate scheduler decays twice on each step",
+    "It frees the computation graph from the last pass",
+    "Gradients accumulate by default across backward calls"
+   ],
+   "answer": 3,
+   "explain": "PyTorch adds new gradients to existing .grad values unless they are cleared."
+  },
+  {
+   "q": "What does model.eval() change?",
+   "options": [
+    "Autograd stops tracking operations, like torch.no_grad()",
+    "Dropout and batch norm switch to inference behaviour",
+    "All parameters are frozen so they cannot be updated",
+    "The model is compiled into a faster TorchScript graph"
+   ],
+   "answer": 1,
+   "explain": "eval() affects layer behaviour; it does not by itself disable gradient tracking."
+  },
+  {
+   "q": "How does view() differ from reshape()?",
+   "options": [
+    "view copies the data into new memory, while reshape shares the storage",
+    "They behave identically; reshape is just an alias",
+    "view needs compatible strides and shares data; reshape may copy",
+    "reshape works only on contiguous tensors; view works on any"
+   ],
+   "answer": 2,
+   "explain": "view returns a tensor sharing storage and needs compatible strides; reshape falls back to copying."
+  },
+  {
+   "q": "How can you emulate a larger batch size when memory is limited?",
+   "options": [
+    "Call backward twice on each batch to double the gradient",
+    "Raise the learning rate in proportion to the batch size you want",
+    "Use torch.no_grad() so each batch uses less memory",
+    "Accumulate gradients over several mini-batches before one step"
+   ],
+   "answer": 3,
+   "explain": "Gradient accumulation sums gradients over steps, scaling the loss appropriately, to mimic a bigger batch."
+  },
+  {
+   "q": "What is the role of DistributedSampler in DDP training?",
+   "options": [
+    "It gives each process a distinct shard of the dataset",
+    "It averages gradients across processes after backward",
+    "It broadcasts model weights from rank 0 at startup",
+    "It shuffles data identically on every rank each epoch"
+   ],
+   "answer": 0,
+   "explain": "Without it, each process would iterate the whole dataset; DistributedSampler partitions it."
+  },
+  {
+   "q": "A model's loss is NaN after a few steps. Which is a sensible first check?",
+   "options": [
+    "Raise the learning rate to escape the unstable region",
+    "Switch the optimizer from Adam to plain SGD first",
+    "Check for bad inputs or exploding gradients",
+    "Increase the batch size until the NaNs disappear"
+   ],
+   "answer": 2,
+   "explain": "NaNs commonly come from instability or invalid data; clipping and lower LR help."
+  },
+  {
+   "q": "What does the 'inplace operation' autograd error indicate?",
+   "options": [
+    "The GPU ran out of memory while storing activations",
+    "A tensor saved for backward was modified in place",
+    "A tensor was moved between devices during forward",
+    "A parameter has requires_grad set to False"
+   ],
+   "answer": 1,
+   "explain": "Autograd saves tensors for the backward pass; modifying them in place invalidates that."
+  }
+ ]
+}

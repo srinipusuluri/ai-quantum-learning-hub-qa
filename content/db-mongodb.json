@@ -1,0 +1,606 @@
+{
+ "title": "MongoDB — 100 Questions",
+ "category": "Data & Databases",
+ "questions": [
+  {
+   "q": "What is the computed pattern and when would you use it?",
+   "a": "You pre-compute and store derived values, such as totals or counts, at write time or by a periodic job instead of calculating on every read. It suits read-heavy workloads like dashboards. You must handle consistency of the computed value, often via $inc or change streams.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "Does MongoDB support ACID transactions?",
+   "a": "Yes. Single-document operations are always atomic, and since 4.0 multi-document transactions work on replica sets, extended to sharded clusters in 4.2. Use session.withTransaction in drivers. They carry overhead, so good schema design that keeps related data in one document should reduce the need.",
+   "topic": "Transactions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you diagnose replication lag and what are its common causes?",
+   "a": "Check rs.printSecondaryReplicationInfo(), oplog window and secondary metrics. Common causes are slow disks, large or index-heavy writes, long-running operations blocking apply, network latency and under-provisioned secondaries. Fixes include better hardware, batching, reducing indexes and avoiding heavy reads on lagging nodes.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the WiredTiger cache and eviction affect performance under load?",
+   "a": "When the cache fills with dirty or hot data past eviction thresholds, application threads can be forced to help evict, causing latency spikes. Large write bursts or oversized working sets trigger this. Mitigate with more RAM, fewer or smaller indexes, tuning, and spreading writes.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle a monotonically increasing shard key such as ObjectId or a timestamp?",
+   "a": "All inserts hit the chunk with the max value, producing a hot shard. Use a hashed shard key or a compound key that prefixes a well-distributed field, and consider pre-splitting chunks for bulk loads. The trade-off is losing efficient range queries on the original key.",
+   "topic": "Sharding",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does mongos execute a query that needs sorting and limit across shards?",
+   "a": "mongos sends the query to the targeted shards, each sorts and returns its local top results, and mongos merges them while applying the limit. Without the shard key it broadcasts to all shards. Aggregation pipelines may push partial work to shards and merge on one shard or on mongos.",
+   "topic": "Sharding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the oplog?",
+   "a": "The oplog (local.oplog.rs) is a capped collection that records idempotent write operations on the primary. Secondaries tail it and apply the operations to stay in sync. Its size defines the replication window, so a secondary that falls behind longer than the window needs a resync.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain client-side field level encryption and queryable encryption.",
+   "a": "CSFLE encrypts selected fields in the driver before data reaches the server, so the database never sees plaintext or keys. Queryable encryption extends this to allow certain queries on encrypted fields. Capabilities and edition availability change, so check current documentation.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can a seemingly good index be ignored or slow?",
+   "a": "Reasons include low selectivity, a multikey bounds problem, a sort that cannot use the index order, type mismatch such as string versus number, unanchored regexes, or collation differences. Compare executionStats and test with hint. Also check whether the index fits in RAM.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is BSON and why does MongoDB use it instead of plain JSON?",
+   "a": "BSON is a binary-encoded serialisation of JSON-like documents. It adds types JSON lacks, such as Date, ObjectId, Decimal128, int32/int64 and binary data, and is designed for fast traversal and encoding. This makes storage, indexing and type-aware comparison more efficient than text JSON.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should a replica set have an odd number of voting members?",
+   "a": "Elections require a majority of voting members, and an odd count avoids ties and maximises fault tolerance per node. If you have an even number, add an arbiter or another data-bearing member. Three data-bearing members is the common minimum for production.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MongoDB and how does it differ from a relational database?",
+   "a": "MongoDB is a document-oriented NoSQL database that stores data as BSON documents in collections rather than rows in tables. Schemas are flexible, so documents in one collection can have different fields, and related data is often embedded in one document instead of joined. It scales horizontally through sharding and suits evolving, hierarchical data. Relational databases still win where you need heavy multi-table joins and strict normalised constraints.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a targeted versus scatter-gather query?",
+   "a": "If the query includes the shard key, mongos routes it to the relevant shards only (targeted). Without it, mongos broadcasts to all shards and merges results (scatter-gather), increasing latency and load. Design shard keys around the main queries.",
+   "topic": "Sharding",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you model time series data?",
+   "a": "Use native time series collections, which bucket data internally with timeField and metaField and optimise storage and queries. Older approaches used manual bucketing. Choose granularity to match ingest rate, and check current documentation for supported features.",
+   "topic": "Data modeling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a shard key?",
+   "a": "The shard key is one or more fields that determine how documents are distributed among shards. It strongly affects query routing, balance and write distribution. A poor key causes hot shards or scatter-gather queries.",
+   "topic": "Sharding",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does $unwind do and what is a common gotcha?",
+   "a": "$unwind deconstructs an array, producing one output document per element. By default documents with missing or empty arrays are dropped, so use preserveNullAndEmptyArrays:true to keep them. Unwinding large arrays can multiply document count and cost.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are write concern and read concern in simple terms?",
+   "a": "Write concern controls how many nodes must acknowledge a write, such as w:1 or w:\"majority\". Read concern controls what data visibility a read guarantees, such as local, majority or snapshot. Together they trade latency against durability and consistency.",
+   "topic": "Consistency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a text index and what are its limitations?",
+   "a": "A text index supports stemmed word search with $text and relevance scoring. A collection can have only one text index, and it gives basic features compared with a real search engine. For rich relevance, facets or fuzzy search, Atlas Search or Elasticsearch is generally better.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What does rs.status() tell you?",
+   "a": "It shows each member's state (PRIMARY, SECONDARY, RECOVERING), health, optime and lag, and the last heartbeat. Use it to diagnose lag, elections and unreachable members. rs.printSecondaryReplicationInfo helps with lag detail.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What is resharding and when is it needed?",
+   "a": "Resharding changes a collection's shard key online (supported since 5.0) when the original key causes imbalance or poor query targeting. It copies data into a new layout and swaps once caught up, consuming extra resources. Check current documentation for prerequisites and limits.",
+   "topic": "Sharding",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use hint()?",
+   "a": "hint forces the query to use a specific index, helpful for testing or when the planner chooses poorly. Overusing it hard-codes decisions that can become wrong as data evolves. Prefer fixing indexes and query shapes first.",
+   "topic": "Explain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an ObjectId and what does it contain?",
+   "a": "ObjectId is the default 12-byte _id type. It combines a 4-byte timestamp, a 5-byte random value and a 3-byte incrementing counter, so ids are roughly time-ordered and unique without central coordination. You can extract the creation time with ObjectId.getTimestamp(). Do not rely on it as a security token because it is guessable in structure.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is $facet?",
+   "a": "$facet runs several sub-pipelines on the same input in one stage and returns each result as an array field. It is handy for faceted search results and counts. Each sub-pipeline cannot use indexes after the facet, and the output is subject to the 16 MB limit.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the ESR rule?",
+   "a": "ESR means order compound index fields as Equality, Sort, Range. Equality fields narrow the index scan, sort fields let the index provide ordering without an in-memory sort, and range fields come last because they break ordering for later fields. It is a guideline and should be verified with explain.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an index in MongoDB and why is it important?",
+   "a": "An index is a B-tree structure that stores ordered values of selected fields with pointers to documents. Without one, a query performs a collection scan over every document. Indexes speed up reads and sorts but cost storage and slow writes, so index what queries really need.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between $project, $addFields and $set?",
+   "a": "$project reshapes the document, including or excluding fields and computing new ones. $addFields and its alias $set add or overwrite fields while keeping all others. Use $addFields when you want to preserve the rest of the document.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between embedding and referencing?",
+   "a": "Embedding stores related data inside a single document, giving one-read access and atomic single-document updates. Referencing stores the related data in another collection with an id link, and requires multiple queries or $lookup. Embed for one-to-few, data read together and bounded growth; reference for large, unbounded, shared or independently queried data.",
+   "topic": "Schema design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the extended reference pattern?",
+   "a": "Instead of embedding a whole related document, you copy only the few fields that are frequently read, such as customer name, into the referencing document, while keeping the id. This avoids $lookup on hot read paths. The cost is that duplicates may become stale and need update strategies.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create an index and see which indexes exist?",
+   "a": "db.users.createIndex({email:1},{unique:true}) creates an ascending unique index, and db.users.getIndexes() lists them. Use dropIndex to remove one. Building on large collections happens online in modern versions but still consumes resources, so plan the timing.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you approach tuning a collection with heavy writes and a lot of indexes?",
+   "a": "Audit with $indexStats to drop unused or redundant indexes, since each index adds write amplification. Batch writes with bulkWrite, use unordered bulk operations, and consider w concern tradeoffs. Also check document growth, shard key distribution and whether time-series collections fit.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain write concern levels and journaling.",
+   "a": "w:1 acknowledges from the primary only, w:\"majority\" waits for a majority of data-bearing nodes, and j:true waits for the journal flush. Majority with journaling gives the strongest durability against failover. Higher levels add latency.",
+   "topic": "Consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the WiredTiger storage engine and what does it provide?",
+   "a": "WiredTiger is the default engine, offering document-level concurrency control, compression (snappy, zstd, zlib), checkpoints and journaling. It uses an internal cache, by default around half of RAM minus 1 GB (check current documentation). It replaced MMAPv1.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a covered query?",
+   "a": "A covered query is satisfied entirely from the index, without fetching documents. It requires that all filtered and projected fields are in the index and _id is excluded from the projection unless indexed. explain shows totalDocsExamined of 0.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are hashed versus ranged shard keys?",
+   "a": "Ranged sharding keeps adjacent key values together, good for range queries but prone to hot spots with monotonically increasing keys. Hashed sharding distributes writes evenly but turns range queries into scatter-gather. Choose by access pattern.",
+   "topic": "Sharding",
+   "level": "Mid"
+  },
+  {
+   "q": "How does snapshot isolation in MongoDB differ from serializable, and what are write conflicts?",
+   "a": "Transactions read from a point-in-time snapshot, so concurrent transactions may not see each other's changes, and write skew is theoretically possible. When two transactions modify the same document, one gets a WriteConflict and must retry. Avoid by keeping transactions small and touching few documents.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the aggregation optimiser reorder stages, and how can you verify it?",
+   "a": "The optimiser can move $match before $project or $sort, coalesce adjacent stages such as $sort+$limit and $match+$match, and push filters into the initial query to use indexes. Run explain on the aggregate to see the rewritten plan and whether early stages use IXSCAN. Writing selective $match first remains good practice.",
+   "topic": "Aggregation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain read concern levels.",
+   "a": "local returns the node's latest data without durability guarantee, available is similar for sharded clusters, majority returns data acknowledged by a majority, linearizable reflects all prior majority-acknowledged writes, and snapshot is used inside transactions. Pick based on whether you can tolerate rollback of read data.",
+   "topic": "Consistency",
+   "level": "Mid"
+  },
+  {
+   "q": "How do change streams handle resumability and failover?",
+   "a": "Each event carries a resume token, which the app stores and passes via resumeAfter or startAfter after a disconnect. Events are majority-committed, so they survive failover. Resume fails if the token falls off the oplog, so consumers must keep up or checkpoint appropriately.",
+   "topic": "Change streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are read preferences?",
+   "a": "Read preference tells drivers where to route reads: primary, primaryPreferred, secondary, secondaryPreferred or nearest. Reading from secondaries can return stale data because of replication lag. Use it for analytics or geo-local reads where staleness is acceptable.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a capped collection?",
+   "a": "A capped collection has a fixed size and acts like a circular buffer, overwriting oldest documents when full and preserving insertion order. It is useful for logs or the oplog. You cannot delete individual documents from it, and sharding it is not supported.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a replica set?",
+   "a": "A replica set is a group of mongod processes that maintain the same data, with one primary receiving writes and secondaries replicating via the oplog. If the primary fails, an election picks a new primary automatically. It gives redundancy, high availability and optional read scaling.",
+   "topic": "Replication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens to a transaction on failover, and how should an application respond?",
+   "a": "If the primary steps down, in-flight transactions abort with transient errors. The driver's transaction helper retries the whole transaction, and commits are retried on unknown commit results. Application logic inside must be idempotent and short to cope with retries.",
+   "topic": "Transactions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle many-to-many relationships?",
+   "a": "Store arrays of references on one or both sides, e.g. a book has authorIds, and index the array (multikey). Choose the side with bounded cardinality to hold the array, or use a junction collection when the relationship carries attributes or is large. Query via $lookup or two queries.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a good shard key?",
+   "a": "It should have high cardinality, low frequency per value, and non-monotonic distribution, and appear in common queries so mongos can target shards. Compound keys often balance these needs. Poor keys cause jumbo chunks and uneven load.",
+   "topic": "Sharding",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the bucket and outlier schema design patterns.",
+   "a": "The bucket pattern groups many small time-series-like records into a document per time window or count, reducing document and index count. The outlier pattern handles rare large documents, such as a viral post, by flagging them and spilling extra data to an overflow collection so the common case stays simple. Both keep typical queries fast without distorting the design for edge cases.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "Is MongoDB schemaless? How do you enforce structure?",
+   "a": "It is schema-flexible, not schema-free, since applications still expect a shape. You can enforce rules with JSON Schema validation via collection validator, validationLevel and validationAction. Application-level ODMs such as Mongoose also add validation. Validation is useful for critical fields and types.",
+   "topic": "Schema design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do multi-document transactions behave and what limits apply?",
+   "a": "Transactions provide snapshot isolation across multiple documents and collections, committing atomically. They have a default time limit (check current documentation) and lock-related overhead, and large ones can hit oplog entry limits. Keep them short and retry on TransientTransactionError.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you insert, find, update and delete documents in the mongo shell?",
+   "a": "Use insertOne/insertMany, find/findOne, updateOne/updateMany and deleteOne/deleteMany. For example: db.users.insertOne({name:\"A\"}); db.users.find({name:\"A\"}); db.users.updateOne({name:\"A\"},{$set:{age:30}}); db.users.deleteOne({name:\"A\"}). Updates need operators such as $set, otherwise replaceOne semantics are needed to replace the whole document.",
+   "topic": "CRUD",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain how a replica set election works.",
+   "a": "When the primary is unreachable beyond the election timeout, an eligible secondary calls an election and needs a majority of votes. Priority, replication lag and connectivity influence who wins. The protocol (Raft-like) ensures one primary per term, and writes with majority concern survive failover.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "When can you lose acknowledged writes in MongoDB?",
+   "a": "With w:1, a primary may acknowledge a write then fail before replication, and the write is rolled back after failover. Using w:\"majority\" with journaling prevents this under normal failure assumptions. Network partitions and misconfigured arbiters can still weaken guarantees, so design topologies carefully.",
+   "topic": "Consistency",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use explain() and what do you look for?",
+   "a": "Run db.col.find(q).explain(\"executionStats\"). Check the winning plan stage: IXSCAN is good, COLLSCAN is a red flag. Compare nReturned with totalKeysExamined and totalDocsExamined, since large ratios show poor selectivity, and watch for SORT stages that run in memory.",
+   "topic": "Explain",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the balancer do?",
+   "a": "The balancer migrates chunks between shards to equalise data distribution. It runs in the background and can be limited to maintenance windows. Migration consumes IO and network, so monitor it during heavy loads.",
+   "topic": "Sharding",
+   "level": "Mid"
+  },
+  {
+   "q": "What is rollback in a replica set?",
+   "a": "If a former primary accepted writes that had not replicated to the majority before failing over, those writes are rolled back when it rejoins. Rolled-back data is saved to files for manual recovery. Using w:\"majority\" avoids losing acknowledged writes.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sharding and why use it?",
+   "a": "Sharding horizontally partitions data across multiple replica sets (shards) using a shard key. It lets you scale storage and throughput beyond one machine. A cluster comprises shards, mongos routers and config servers that store metadata.",
+   "topic": "Sharding",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare the polymorphic pattern with separate collections.",
+   "a": "The polymorphic pattern keeps different but related shapes in one collection, using a type field, so shared queries and indexes work across them. Separate collections suit very different shapes or access patterns. Consider validation per type and partial indexes keyed on the type field.",
+   "topic": "Schema design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain partial and sparse indexes.",
+   "a": "A partial index only includes documents matching a filter expression, e.g. {status:\"active\"}, reducing size and write cost. A sparse index only includes documents containing the indexed field. Partial indexes are more expressive and generally preferred to sparse.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the anti-pattern of unbounded arrays and how do you avoid it?",
+   "a": "Pushing endlessly into one array grows the document, risks the 16 MB cap, and makes index maintenance and rewrites expensive. Use bucketing, separate collections with references, or $slice with $push to cap size. Monitor document size as part of design review.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are change streams?",
+   "a": "Change streams let applications subscribe to real-time changes on a collection, database or cluster via the oplog, using db.col.watch(). They give resumable tokens, so consumers can restart where they stopped. They require a replica set or sharded cluster.",
+   "topic": "Change streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What roles and authentication mechanisms does MongoDB support?",
+   "a": "Built-in roles such as read, readWrite, dbAdmin and clusterAdmin, plus custom roles. Mechanisms include SCRAM, x.509 certificates, LDAP and Kerberos in enterprise/Atlas editions. Apply least privilege and separate admin from application users.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are jumbo chunks and how do you deal with them?",
+   "a": "A jumbo chunk exceeds the max chunk size but cannot be split because all documents share the same shard key value. It cannot be migrated by the balancer, hurting balance. Fix by choosing a higher-cardinality key, such as adding a suffix field, or refining the shard key.",
+   "topic": "Sharding",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are unique indexes and how do they treat missing fields?",
+   "a": "A unique index rejects duplicate values for the indexed key. A missing field is treated as null, so only one document can lack it unless you use a partial index with $exists or a sparse approach. Unique indexes on sharded collections must include the shard key.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the memory limits in aggregation and how do you handle them?",
+   "a": "Blocking stages like $group and $sort have a per-stage memory cap (about 100 MB by default; check current documentation). Use allowDiskUse:true to spill to disk, put $match and $project early, and rely on indexes for sorts. Rewriting the pipeline often beats raising limits.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the schema versioning pattern?",
+   "a": "You add a schemaVersion field to each document so the application can handle old and new shapes while migrating lazily or in the background. This avoids downtime for large collections. Code reads the version and upgrades the document when touched.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a multikey index and what are its restrictions?",
+   "a": "When you index an array field, MongoDB creates an index entry per element, making it multikey. A compound index can include at most one array field per document. Multikey indexes can also limit covered queries and bounds on arrays.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you take backups and restore to a point in time?",
+   "a": "Use filesystem or cloud snapshots plus the oplog, Atlas continuous backup, or Ops Manager. mongodump is simple but slow at scale and not point-in-time on its own. Test restores regularly because untested backups are not backups.",
+   "topic": "Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "Write an aggregation that totals order amount per customer.",
+   "a": "db.orders.aggregate([{$match:{status:\"PAID\"}},{$group:{_id:\"$customerId\",total:{$sum:\"$amount\"}}},{$sort:{total:-1}}]). Putting $match first lets it use an index and reduces the documents grouped. $group output fields are defined by accumulators like $sum, $avg and $max.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between find with sort limit using an index and an in-memory sort?",
+   "a": "If the sort order matches an index, results stream in order and can stop early once the limit is met. Otherwise MongoDB loads matching documents and sorts in memory, subject to a memory cap, and may error or need allowDiskUse. Design the index per ESR to avoid blocking sorts.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a compound index work and why does field order matter?",
+   "a": "A compound index orders entries by the first field, then the second and so on, so it supports queries on a prefix of its fields. The ESR guideline suggests Equality fields first, then Sort, then Range. Index {a:1,b:1} supports a, and a+b queries, but not b alone efficiently.",
+   "topic": "Indexes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the aggregation pipeline?",
+   "a": "It is a sequence of stages where each stage transforms the stream of documents, such as $match, $group, $project, $sort, $lookup and $unwind. Output of one stage feeds the next. It replaces many SQL GROUP BY and join-type needs and can run server-side and use indexes in early stages.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the upsert option do?",
+   "a": "With upsert:true, an update inserts a new document if no document matches the filter. Equality fields in the filter are copied into the new document, plus the update's $set and $setOnInsert values. It is useful for idempotent writes, but concurrent upserts on a non-unique filter can create duplicates unless backed by a unique index.",
+   "topic": "CRUD",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the delayed secondary and its use.",
+   "a": "A delayed member applies operations after a fixed interval, such as one hour, acting as a rolling backup against human errors like dropped collections. It must have priority 0 and typically be hidden. It is not a substitute for proper backups.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you perform a zero-downtime version upgrade of a replica set?",
+   "a": "Upgrade secondaries one at a time, then step down the primary and upgrade it, respecting the supported upgrade path and setting featureCompatibilityVersion afterwards. Check driver compatibility and test in staging. Follow the release notes for your version.",
+   "topic": "Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do zone sharding and tag-aware sharding help with data residency?",
+   "a": "Zones associate ranges of the shard key with specific shards, so documents for a region, for example a country prefix in the shard key, live on shards in that location. It supports data-residency rules and tiered storage such as hot and cold hardware. The shard key must include the field used for zoning.",
+   "topic": "Sharding",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is $lookup considered a code smell on hot paths, and what are alternatives?",
+   "a": "It can scan or loop over a foreign collection and cannot always leverage indexes efficiently, particularly across shards. Alternatives are embedding, extended reference, or precomputing. If joins are central, evaluate whether a relational database fits better.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "What are mongodump, mongorestore and mongoexport used for?",
+   "a": "mongodump and mongorestore create and restore BSON binary backups of databases or collections. mongoexport and mongoimport handle JSON or CSV, which loses some BSON types. For large production backups, use snapshots, Atlas backup or ops-grade tools, since dumps can be slow.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What index types does MongoDB support?",
+   "a": "Single field, compound, multikey (arrays), text, geospatial (2dsphere, 2d), hashed, TTL, partial, sparse, unique and wildcard indexes. Atlas also offers search and vector search indexes. Each suits a particular query pattern.",
+   "topic": "Indexes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MongoDB Atlas at a high level?",
+   "a": "Atlas is the managed cloud service for MongoDB, running on major clouds with automated provisioning, backups, scaling, monitoring and security controls. It also adds features such as Atlas Search and Vector Search. Pricing tiers and features change, so check current documentation.",
+   "topic": "Atlas",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you size the oplog and what happens if a secondary falls off it?",
+   "a": "Size it to cover the longest expected maintenance or lag window plus heavy write peaks, using replication oplog window metrics. If a secondary lags beyond the oplog's earliest entry, it goes stale and needs an initial sync. Since 3.6 the oplog can be resized online.",
+   "topic": "Replication",
+   "level": "Advanced"
+  },
+  {
+   "q": "What do $out and $merge do?",
+   "a": "$out writes pipeline results to a collection, replacing it. $merge can insert, merge, replace or fail on matches and can write into an existing collection incrementally. $merge is the basis for on-demand materialised views.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the working set and why does it matter?",
+   "a": "The working set is the data and indexes accessed frequently. If it fits in RAM, reads are fast; if not, the system pages from disk and latency spikes. Keep indexes lean and size memory so hot data and indexes stay cached.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe causal consistency in MongoDB.",
+   "a": "With causally consistent sessions, reads reflect the results of earlier operations in the same session, even when going to secondaries, by tracking cluster and operation times. It requires majority read and write concerns for full guarantees. It provides read-your-writes and monotonic reads.",
+   "topic": "Consistency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is GridFS?",
+   "a": "GridFS stores large files by splitting them into chunks (default 255 KB) in fs.chunks and metadata in fs.files. It is used for files over the 16 MB limit or when you want to stream parts. For many cases object storage like S3 plus metadata in MongoDB is a simpler alternative.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a projection and how is it written?",
+   "a": "A projection limits which fields are returned, reducing network and memory cost. Example: db.users.find({}, {name:1, email:1, _id:0}). You can include or exclude fields but not mix both, except for _id. Covered queries can be served entirely from an index when the projection only uses indexed fields.",
+   "topic": "Query operators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between aggregation and map-reduce?",
+   "a": "Aggregation pipeline is the recommended, optimised and more readable approach. Map-reduce uses JavaScript functions, is slower, and is deprecated in recent versions. Convert map-reduce jobs to $group or $merge pipelines.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the member roles in a replica set?",
+   "a": "Primary takes writes, secondaries replicate, and arbiters vote without holding data. Secondaries can be hidden, delayed (for point-in-time protection) or priority 0 (cannot become primary). Tags allow targeting reads and writes to specific data centres.",
+   "topic": "Replication",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you model a one-to-many relationship such as a blog post and its comments?",
+   "a": "If comments are few and always shown with the post, embed an array. If comments can grow without bound, store them in a separate collection with a postId reference and an index on it. A hybrid is to embed the latest N comments and keep the full set in another collection.",
+   "topic": "Schema design",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between updateOne and replaceOne?",
+   "a": "updateOne applies update operators like $set or $inc to modify specific fields and leaves the rest of the document unchanged. replaceOne swaps the entire document, keeping only the _id, with the supplied replacement document. Passing a plain document to updateOne without operators is an error in modern drivers.",
+   "topic": "CRUD",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are basic security measures for a MongoDB deployment?",
+   "a": "Enable authentication and role-based access control, bind to private interfaces, use TLS for transport and encrypt data at rest. Apply least-privilege roles, audit as needed, and never expose mongod to the public internet. Many historic breaches came from unauthenticated instances.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a retryable write?",
+   "a": "With retryWrites enabled, the driver automatically retries certain writes once after transient network errors or a failover, using a transaction id to prevent duplicate application. It is on by default in modern drivers. It does not cover operations like multi-updates.",
+   "topic": "Transactions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you query a field inside an embedded document or an array?",
+   "a": "Use dot notation, e.g. db.orders.find({\"address.city\":\"Pune\"}). For arrays, {tags:\"mongo\"} matches if any element equals the value. To require several conditions on the same array element use $elemMatch, e.g. {items:{$elemMatch:{sku:\"A\",qty:{$gt:2}}}}.",
+   "topic": "Query operators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you migrate a relational schema to MongoDB?",
+   "a": "Start from access patterns rather than tables. Denormalise data read together into documents, reference the rest, and plan indexes for the key queries. Migrate in stages using tools such as change data capture or batch ETL, and validate counts and results.",
+   "topic": "Data modeling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the query planner's plan cache?",
+   "a": "The planner trials candidate indexes for a query shape and caches the winning plan for similar queries. The cache is invalidated by index changes, restarts or significant data changes. Stale or poor choices can be investigated with explain and fixed with better indexes or hints.",
+   "topic": "Explain",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the 16 MB document size limit and how does it influence design?",
+   "a": "A single BSON document cannot exceed 16 MB. Unbounded arrays inside a document can eventually hit this limit and also cause large rewrites. For big files use GridFS, and for growing lists use separate collections or bucketing instead of one giant array.",
+   "topic": "Schema design",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find slow queries?",
+   "a": "Enable the profiler (db.setProfilingLevel(1, {slowms:100})) or check slow query logs, then use explain on the offenders. Atlas offers a Performance Advisor to suggest indexes. Look for COLLSCANs, in-memory sorts and high docsExamined to returned ratios.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sort, limit and skip results, and what is the problem with large skip values?",
+   "a": "Chain .sort({age:-1}).skip(20).limit(10). skip must walk past all skipped documents so deep pagination gets slow. Prefer range-based pagination, e.g. filter on _id or a sort key greater than the last seen value, backed by an index.",
+   "topic": "Query operators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name common query operators and show one example of each group.",
+   "a": "Comparison: $eq, $gt, $in, e.g. {age:{$gte:18}}. Logical: $and, $or, $not, $nor, e.g. {$or:[{a:1},{b:2}]}. Element and evaluation: $exists, $type, $regex, $expr. Array: $all, $elemMatch, $size. Knowing which operators can use indexes is a good follow-up.",
+   "topic": "Query operators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain index intersection and why it is rarely a good replacement for a compound index.",
+   "a": "The planner can combine two single-field indexes by intersecting their results, but it is uncommon and usually slower than one well-designed compound index. Compound indexes provide ordered access and cover sorts. Design compound indexes from query patterns instead of relying on intersection.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you compute a running total or rank in an aggregation?",
+   "a": "Use $setWindowFields (5.0+) with partitionBy, sortBy and output such as {$sum:\"$amount\", window:{documents:[\"unbounded\",\"current\"]}} or $rank. This resembles SQL window functions. For older versions, you would use $group with arrays and $reduce, which is clumsier.",
+   "topic": "Aggregation",
+   "level": "Mid"
+  },
+  {
+   "q": "What does $lookup do?",
+   "a": "$lookup performs a left outer join to another collection in the same database, adding matched documents as an array. Example: {$lookup:{from:\"customers\",localField:\"customerId\",foreignField:\"_id\",as:\"cust\"}}. It is not as cheap as a relational join, so heavy use hints that the schema may need more embedding.",
+   "topic": "Aggregation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a TTL index work?",
+   "a": "A TTL index on a date field makes a background thread delete documents once the field value plus expireAfterSeconds has passed. Example: createIndex({createdAt:1},{expireAfterSeconds:3600}). The monitor runs about every 60 seconds, so deletion is not instant.",
+   "topic": "Indexes",
+   "level": "Mid"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Microservices Architecture — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the main idea of a microservices architecture?",
+   "options": [
+    "One large codebase that is always built and deployed as one unit",
+    "Small, independently deployable services forming one application",
+    "A single shared database that every module reads and writes",
+    "A single team that owns and releases all of the code"
+   ],
+   "answer": 1,
+   "explain": "Microservices split a system into small services that can be deployed and scaled independently."
+  },
+  {
+   "q": "What is the usual role of an API gateway?",
+   "options": [
+    "A database that stores the data of every service",
+    "A build tool that compiles services into container images",
+    "A replacement for service discovery inside the cluster",
+    "One entry point for routing, auth and shared concerns"
+   ],
+   "answer": 3,
+   "explain": "The gateway fronts clients and centralises concerns like routing, auth and rate limiting."
+  },
+  {
+   "q": "Which approach is generally recommended for data ownership across microservices?",
+   "options": [
+    "Each service owns its own data store",
+    "All services write to one shared schema",
+    "Services read each other's tables directly",
+    "Data is kept centrally in the API gateway"
+   ],
+   "answer": 0,
+   "explain": "Private data per service preserves loose coupling and independent deployment."
+  },
+  {
+   "q": "A small startup with five engineers is building a new product. What is usually the wisest starting point?",
+   "options": [
+    "Dozens of fine-grained microservices from the first day",
+    "One service per developer, regardless of the domain",
+    "A modular monolith until the boundaries become clear",
+    "A service mesh with sidecars before the first release"
+   ],
+   "answer": 2,
+   "explain": "Early on, boundaries are uncertain and operational overhead of microservices outweighs the benefit."
+  },
+  {
+   "q": "What does the Backend for Frontend (BFF) pattern provide?",
+   "options": [
+    "A shared database that every front end reads from directly",
+    "A build tool that compiles front-end code for each device",
+    "A proxy that strips authentication from client calls",
+    "An API tailored to each client type, such as mobile or web"
+   ],
+   "answer": 3,
+   "explain": "Each frontend gets a backend shaped to its needs, avoiding one-size-fits-all APIs."
+  },
+  {
+   "q": "What is an anticorruption layer used for?",
+   "options": [
+    "Encrypting data at rest across every service database",
+    "Translating between a legacy model and your own domain model",
+    "Balancing incoming traffic across several service replicas",
+    "Generating client SDKs automatically for each legacy endpoint"
+   ],
+   "answer": 1,
+   "explain": "It shields your domain from the concepts and quirks of another system."
+  },
+  {
+   "q": "Which sign most strongly suggests two services should be merged?",
+   "options": [
+    "They always change and deploy together and call each other constantly",
+    "They are written in two different programming languages and frameworks",
+    "They are owned by separate teams that each run their own on-call",
+    "They each have their own automated test suites and pipelines"
+   ],
+   "answer": 0,
+   "explain": "Tight coupling of change and chatty calls indicates a boundary drawn in the wrong place."
+  },
+  {
+   "q": "How do you produce a report that joins data owned by three services without sharing databases?",
+   "options": [
+    "Give the reporting tool direct read access to all three databases",
+    "Merge all three databases into one schema every night",
+    "Build a read model fed by events, or use API composition",
+    "Copy the three schemas into the API gateway for querying"
+   ],
+   "answer": 2,
+   "explain": "Event-fed read models or composition keep ownership intact while enabling cross-service queries."
+  },
+  {
+   "q": "Why is a big-bang rewrite from a monolith to microservices risky?",
+   "options": [
+    "It usually makes the new system slower than the monolith it replaces",
+    "It delays value and raises failure risk, so extract incrementally",
+    "It is ruled out by the CAP theorem for distributed systems",
+    "It forces a switch away from relational databases entirely"
+   ],
+   "answer": 1,
+   "explain": "The strangler approach moves functionality gradually, reducing risk and enabling learning."
+  },
+  {
+   "q": "Under the CAP theorem, what must a distributed service choose when a network partition occurs?",
+   "options": [
+    "Between latency and storage cost",
+    "Between REST and gRPC protocols",
+    "Between partition tolerance and durability",
+    "Between consistency and availability"
+   ],
+   "answer": 3,
+   "explain": "During a partition you can preserve either consistency or availability, not both."
+  }
+ ]
+}

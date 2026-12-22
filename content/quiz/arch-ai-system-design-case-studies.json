@@ -1,0 +1,115 @@
+{
+ "title": "AI System Design Case Studies — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "A support bot must never promise refunds outside policy. Which design is most reliable?",
+   "options": [
+    "Validate each draft reply against the refund rules in code before sending",
+    "Add a strong system-prompt rule telling the model never to promise refunds",
+    "Fine-tune the model on past refund conversations so it learns the policy",
+    "Set temperature to zero so the model cannot improvise beyond the policy"
+   ],
+   "answer": 0,
+   "explain": "Prompts alone are not guarantees; deterministic checks outside the model enforce policy."
+  },
+  {
+   "q": "What is the main reason to cache LLM responses for repeated identical requests?",
+   "options": [
+    "It improves answer accuracy because cached replies were already reviewed",
+    "It cuts cost and latency for requests already answered",
+    "It lets you drop evaluation since cached outputs do not change",
+    "It replaces rate limiting because the provider no longer sees repeats"
+   ],
+   "answer": 1,
+   "explain": "A cache hit avoids another model call, saving money and time."
+  },
+  {
+   "q": "An LLM feature costs more per user than the plan revenue. Which lever is most direct?",
+   "options": [
+    "Raise the context window so each request needs fewer turns",
+    "Disable logging and monitoring to cut infrastructure cost",
+    "Route simple requests to a smaller, cheaper model",
+    "Retry every request twice and keep the better answer"
+   ],
+   "answer": 2,
+   "explain": "Model routing and shorter prompts reduce cost per request without removing the feature."
+  },
+  {
+   "q": "Fraud labels arrive 30-90 days after transactions. What is the implication for model training?",
+   "options": [
+    "Labels can be trusted as final once received, so the newest data should be weighted most",
+    "Train only on the most recent week, since older fraud patterns are no longer relevant",
+    "Delayed labels rule out supervised learning, so an unsupervised anomaly model is required",
+    "Recent transactions look falsely clean, so training and evaluation must allow for the delay"
+   ],
+   "answer": 3,
+   "explain": "Labels maturing late biases recent data toward 'not fraud' unless handled."
+  },
+  {
+   "q": "A chat feature must show the first token within 1.5 seconds. What helps most?",
+   "options": [
+    "Generate the full answer first, then send it in one response",
+    "Use the largest model so the answer needs fewer revisions",
+    "Stream tokens and keep the prompt and retrieval step small",
+    "Add a verification model that checks every reply before output"
+   ],
+   "answer": 2,
+   "explain": "Time to first token depends on pre-generation work and streaming, not total generation time."
+  },
+  {
+   "q": "Why do agents that can run shell commands need a sandbox?",
+   "options": [
+    "To limit the damage if the model is tricked or makes a mistake",
+    "To speed up code execution by running commands on dedicated hardware",
+    "To prevent hallucinations by blocking commands the model invents",
+    "To keep the agent's chat history private from other users of the system"
+   ],
+   "answer": 0,
+   "explain": "Isolation with least privilege and approvals contains harmful or accidental actions."
+  },
+  {
+   "q": "A user cancels a long-running agent task midway. What must the system do?",
+   "options": [
+    "Let the current step finish, then discard its results without any cleanup",
+    "Pause the task indefinitely and keep its resources reserved for a resume",
+    "Restart the task from the beginning so the user gets a complete result",
+    "Stop work, release resources and handle or roll back partial side effects"
+   ],
+   "answer": 3,
+   "explain": "Cancellation must propagate and leave side effects in a consistent state."
+  },
+  {
+   "q": "Overall invoice extraction accuracy is 96%, but finance wants better. What is the best next step?",
+   "options": [
+    "Swap in a larger model right away, since bigger models usually raise accuracy on every field",
+    "Measure accuracy per field and error cost, then add validation and review for risky fields",
+    "Report only the overall figure, because 96% already exceeds typical human data entry accuracy",
+    "Remove the hardest invoices from the test set so the metric reflects typical documents"
+   ],
+   "answer": 1,
+   "explain": "Aggregate accuracy hides which fields matter; field-level metrics and review loops target the real risk."
+  },
+  {
+   "q": "An LLM-as-judge pipeline needs to be trusted by teams. Which practice matters most?",
+   "options": [
+    "Use the same model as generator and judge so the scoring stays consistent",
+    "Trust the judge without checks as long as it is a larger model than the generator",
+    "Calibrate the judge against human-labelled examples and track agreement",
+    "Score only the examples where the judge reports high confidence in its verdict"
+   ],
+   "answer": 2,
+   "explain": "Judges have biases; validating them against human labels shows whether scores are meaningful."
+  },
+  {
+   "q": "Compared with calling a hosted frontier model API, which factor most favours self-hosting an open-weight model?",
+   "options": [
+    "Strict data residency or control needs, plus steady high volume to justify operations",
+    "Wanting to avoid operational work such as patching, scaling and GPU capacity planning",
+    "Needing the newest frontier capabilities on the day they are released by providers",
+    "Very low, spiky traffic where paying for idle GPUs beats per-token pricing"
+   ],
+   "answer": 0,
+   "explain": "Self-hosting trades operational effort for control and potentially lower cost at steady scale."
+  }
+ ]
+}

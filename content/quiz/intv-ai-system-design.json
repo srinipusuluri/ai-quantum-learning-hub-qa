@@ -1,0 +1,115 @@
+{
+ "title": "AI System Design Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is a good first step in an AI system design interview?",
+   "options": [
+    "Pick the largest available model so quality is not a concern",
+    "Clarify requirements, users, scale, latency and quality targets",
+    "Start by sketching the database schema and the API endpoints",
+    "Describe the training loop and the optimiser you would use"
+   ],
+   "answer": 1,
+   "explain": "Requirements drive every later design decision."
+  },
+  {
+   "q": "What does RAG do?",
+   "options": [
+    "Retrieves relevant documents into the prompt so answers are grounded",
+    "Fine-tunes the model on each incoming query before it answers it",
+    "Replaces the tokenizer with one built from the company's documents",
+    "Compresses long documents so that they fit inside the context window"
+   ],
+   "answer": 0,
+   "explain": "Retrieval-augmented generation supplies external knowledge at query time."
+  },
+  {
+   "q": "When is a semantic cache useful for an LLM service?",
+   "options": [
+    "When every request is unique and contains private user data",
+    "When you want to shrink the model so it fits on smaller GPUs",
+    "When prompts must be encrypted before reaching the provider",
+    "When many users ask similar questions and answers can be reused"
+   ],
+   "answer": 3,
+   "explain": "Matching similar queries saves cost and latency."
+  },
+  {
+   "q": "Which approach best reduces cost for a high-volume, simple classification task?",
+   "options": [
+    "Send every request to the largest model for maximum accuracy",
+    "Raise max tokens so the model can explain each classification",
+    "Route to a smaller model and reserve large models for hard cases",
+    "Disable batching so each request gets the model's full attention"
+   ],
+   "answer": 2,
+   "explain": "Model routing balances quality and cost."
+  },
+  {
+   "q": "How should you evaluate a RAG system end to end?",
+   "options": [
+    "Only check response time, since slow answers are the main failure",
+    "Rely on user complaints, since real users find the real problems",
+    "Score retrieval and answer faithfulness separately and end to end",
+    "Count documents indexed, since coverage drives answer quality"
+   ],
+   "answer": 2,
+   "explain": "Failures can come from retrieval or generation, so both need metrics."
+  },
+  {
+   "q": "A chat feature feels slow to users. Which technique improves perceived latency?",
+   "options": [
+    "Streaming tokens as they are generated",
+    "Waiting until the full answer is complete",
+    "Adding a longer, more detailed system prompt",
+    "Increasing retrieval top-k for more context"
+   ],
+   "answer": 0,
+   "explain": "Streaming shows output immediately, reducing time to first token."
+  },
+  {
+   "q": "What is a sensible way to handle LLM provider outages?",
+   "options": [
+    "Retry immediately in a tight loop until the provider recovers",
+    "Use timeouts, retries with backoff and a fallback model",
+    "Show an empty response and let the user refresh the page",
+    "Disable caching so each retry gets a fresh provider answer"
+   ],
+   "answer": 1,
+   "explain": "Resilience patterns keep the service usable."
+  },
+  {
+   "q": "Why add guardrails to an AI product?",
+   "options": [
+    "To speed up inference by skipping unnecessary tokens",
+    "To increase the usable context length of the model",
+    "To reduce embedding dimensions and storage cost",
+    "To filter unsafe input and output and enforce policy"
+   ],
+   "answer": 3,
+   "explain": "Guardrails reduce harmful or off-policy behaviour."
+  },
+  {
+   "q": "In designing a multi-tenant document assistant, what must retrieval enforce?",
+   "options": [
+    "Tenant and user access controls so no tenant sees another's data",
+    "One shared index for all tenants, relying on the prompt to filter",
+    "A higher temperature so that answers vary between different tenants",
+    "Longer chunk overlap so each tenant's documents stay together"
+   ],
+   "answer": 0,
+   "explain": "Isolation must be applied at retrieval time, not just in the prompt."
+  },
+  {
+   "q": "Why monitor an AI system after launch beyond uptime?",
+   "options": [
+    "Uptime is the metric that matters once the model is deployed",
+    "Model behaviour is fixed after launch, so only uptime can change",
+    "Quality, drift, cost and safety can degrade while the service is up",
+    "Logging prompts is usually prohibited, so uptime is all you can track"
+   ],
+   "answer": 2,
+   "explain": "AI outputs need quality and cost monitoring in addition to availability."
+  }
+ ]
+}

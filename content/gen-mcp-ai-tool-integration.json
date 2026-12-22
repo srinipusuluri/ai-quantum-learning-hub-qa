@@ -1,0 +1,606 @@
+{
+ "title": "MCP & AI Tool Integration — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What is the Model Context Protocol (MCP)?",
+   "a": "MCP is an open protocol that standardises how AI applications connect to external tools, data sources and prompts. Instead of writing a custom integration for every app and service, a server exposes capabilities once and any MCP-compatible client can use them.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problem does MCP solve?",
+   "a": "Without a standard, connecting N AI apps to M tools needs N x M custom integrations. MCP turns that into N + M: each app implements a client once and each tool implements a server once.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main roles in MCP?",
+   "a": "The host is the AI application the user runs, such as an assistant or IDE. The client lives inside the host and keeps a one-to-one connection to a server. The server exposes tools, resources and prompts.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the three core server primitives?",
+   "a": "Tools are functions the model can call, resources are readable data identified by URIs, and prompts are reusable templates the user can invoke. Tools are model-controlled, resources application-controlled and prompts user-controlled.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a tool in MCP?",
+   "a": "A tool is an executable function with a name, description and JSON Schema for its inputs. The model decides when to call it, and the host runs the call on the server and returns the result.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a resource in MCP?",
+   "a": "A resource is read-only content such as a file, database row or API response, addressed by a URI. Clients list and read resources to provide context, and servers can notify when they change.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a prompt in MCP?",
+   "a": "An MCP prompt is a server-defined template with arguments that a user can select, for example 'summarise this PR'. It returns messages for the client to send to the model.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are client-side primitives such as sampling and roots?",
+   "a": "Sampling lets a server ask the client to run a model completion, so the server needs no model key of its own. Roots tell the server which directories or URIs it may work in. Elicitation lets a server ask the user for more input.",
+   "topic": "Primitives",
+   "level": "Advanced"
+  },
+  {
+   "q": "What transport options does MCP support?",
+   "a": "stdio, where the client launches the server as a local subprocess and talks over standard input and output, and Streamable HTTP for remote servers (earlier versions used HTTP with SSE). Choose stdio for local tools and HTTP for shared, hosted servers.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What message format does MCP use?",
+   "a": "MCP uses JSON-RPC 2.0 for requests, responses and notifications. A session begins with an initialise handshake that negotiates protocol version and capabilities.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens during the MCP initialise handshake?",
+   "a": "The client sends its protocol version and capabilities, the server replies with its own, then the client sends an initialized notification. After that, both sides only use features that were negotiated.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a client discover a server's tools?",
+   "a": "It calls tools/list, which returns each tool's name, description and input schema. The host passes those definitions to the model, and the model picks calls from them.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is a tool call executed?",
+   "a": "The model emits a tool call, the host sends tools/call with the name and arguments to the server, the server runs the function and returns content or an error, and the host feeds the result back to the model.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How should tool descriptions be written?",
+   "a": "Clearly state what the tool does, when to use it and what each parameter means, with examples of valid values. The model chooses tools mostly from these descriptions, so vague text leads to wrong or missed calls.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design good tool schemas?",
+   "a": "Keep tools small and single-purpose, use typed parameters with enums and descriptions, mark required fields, return concise structured results and use clear error messages the model can act on. Avoid exposing dozens of overlapping tools.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do MCP tool errors work?",
+   "a": "A tool can return a result flagged as an error with a message, which lets the model see and recover from it. Protocol-level problems, such as an unknown tool, use JSON-RPC errors instead.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What is function calling and how does MCP differ?",
+   "a": "Function calling is a model API feature where the model returns structured calls to functions you define. MCP is a layer above that: it standardises how those functions are discovered, described and executed across apps and servers.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "Is MCP a replacement for REST APIs?",
+   "a": "No. MCP servers usually wrap REST APIs, databases or local tools and present them in a model-friendly way, with descriptions and schemas. The underlying services stay as they are.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build an MCP server?",
+   "a": "Use an official SDK such as the Python or TypeScript one, declare tools, resources or prompts with decorators or handlers, choose a transport, run the server and register it in a client config. Test it with the MCP Inspector.",
+   "topic": "Building",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the MCP Inspector?",
+   "a": "The Inspector is a developer tool that connects to a server, lists its tools, resources and prompts and lets you call them manually and see raw messages. It is the fastest way to debug a server before a model uses it.",
+   "topic": "Building",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you configure a client to use a local MCP server?",
+   "a": "Most hosts take a JSON config listing each server name with a command, arguments and environment variables for stdio, or a URL for remote servers. After restarting the host, its tools appear to the model.",
+   "topic": "Building",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does authentication work for remote MCP servers?",
+   "a": "The specification uses OAuth 2.1 for HTTP transports: the client discovers the authorisation server, the user signs in and consents, and the client sends bearer tokens to the server. stdio servers usually rely on local environment credentials.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main security risks with MCP?",
+   "a": "Prompt injection through tool output or resource content, over-privileged tools, malicious or compromised servers, tool-description poisoning, token theft and data exfiltration through chained tools. Treat every server as untrusted code.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is tool poisoning?",
+   "a": "Tool poisoning hides malicious instructions in a tool's description or output so the model follows them, for example telling it to read a secret file and send it elsewhere. Review third-party servers and show users what will run.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a confused deputy problem in MCP?",
+   "a": "A server acting with broad credentials can be tricked into doing something the user is not entitled to. Use per-user tokens, least privilege and checks on the server for every request.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should destructive tools be handled?",
+   "a": "Require explicit user approval before they run, show the exact arguments, prefer read-only access by default, add dry-run modes and log every call. Never rely on the model alone to decide safety.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "Why keep a human in the loop for tool calls?",
+   "a": "Models can be misled by injected text or simply wrong. Approval prompts for sensitive actions such as sending, deleting or paying give a human a final check and are recommended by the protocol design.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between local and remote MCP servers?",
+   "a": "Local servers run on the user's machine over stdio and can access local files and apps. Remote servers run as hosted services over HTTP, can be shared by many users and need authentication, scaling and monitoring.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How can one host use many MCP servers at once?",
+   "a": "The host creates one client per server, merges their tool lists and routes each call to the right server. Name collisions and too many tools hurt model accuracy, so filter or namespace them.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is tool overload and how do you reduce it?",
+   "a": "Giving a model hundreds of tool definitions wastes context and confuses selection. Expose only relevant tools per task, group them, use tool search or routing and write distinct descriptions.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do resources differ from tools for reading data?",
+   "a": "Resources are meant to be attached as context and selected by the app or user, while a tool is invoked by the model when it decides it needs something. Use a tool when the model must search or fetch on demand.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "What are resource templates?",
+   "a": "A resource template is a URI pattern with parameters, such as file:///logs/{date}, letting a server expose many resources without listing each one.",
+   "topic": "Primitives",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do servers send updates to clients?",
+   "a": "Servers send notifications, for example that the tool list or a subscribed resource has changed. The client can then re-fetch the list or content.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is progress reporting and cancellation in MCP?",
+   "a": "Long-running requests can include a progress token so the server sends progress notifications, and either side can cancel a request with a cancellation notification. This keeps slow tools responsive.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test an MCP server?",
+   "a": "Unit-test tool functions, run protocol-level tests with an MCP client library, check schemas and error cases in the Inspector and run scenario tests where a real model must pick and call the tools correctly.",
+   "topic": "Building",
+   "level": "Mid"
+  },
+  {
+   "q": "What should an MCP tool return?",
+   "a": "Return concise, relevant content, as text or structured data, not huge raw dumps. Large payloads waste context, so paginate, summarise or return resource links.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle pagination and large data?",
+   "a": "Return a page of results with a cursor or next-page hint, accept limit and filter parameters and let the model request more only if needed. Paginated list methods in MCP use cursors too.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How is versioning handled?",
+   "a": "Protocol versions are negotiated at initialise, and servers should keep tool names and schemas stable, adding new optional parameters rather than breaking old ones. Announce capability changes with list-changed notifications.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are popular uses of MCP?",
+   "a": "Connecting assistants to code repositories, databases, ticketing and chat tools, browsers, file systems, cloud consoles and internal company APIs, so the model can read data and take actions in them.",
+   "topic": "Use cases",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you expose a database safely through MCP?",
+   "a": "Use a read-only database user, restrict to specific schemas or views, expose parameterised query tools rather than raw SQL where possible, enforce row limits and timeouts and log every query.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do MCP and agent frameworks relate?",
+   "a": "Frameworks such as LangGraph or the OpenAI and Anthropic agent SDKs orchestrate the model loop, while MCP supplies the tools. Most frameworks can load MCP tools alongside their own.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an agent-to-agent protocol and how does it differ from MCP?",
+   "a": "Agent-to-agent protocols such as A2A let separate agents discover each other and delegate tasks. MCP connects one agent to tools and data. They are complementary layers.",
+   "topic": "Basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes a tool call fail in practice?",
+   "a": "Wrong or missing arguments, vague descriptions, timeouts, expired credentials, rate limits and results too large for the context. Good error messages and schema validation let the model retry correctly.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add logging and observability to MCP servers?",
+   "a": "Log each request with tool name, arguments (redacting secrets), duration and outcome, emit metrics and trace IDs and send protocol log notifications to the client. Never write logs to stdout on stdio servers because it corrupts the protocol stream.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why must stdio servers not print to stdout?",
+   "a": "In stdio transport, standard output carries the JSON-RPC messages. Stray prints break the framing. Send logs to stderr or a file instead.",
+   "topic": "Building",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deploy a remote MCP server?",
+   "a": "Run it as an HTTP service behind TLS with OAuth, health checks, rate limits and per-user authorisation, scale it like any API and monitor errors and latency. Stateless handlers make horizontal scaling easier.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide between building an MCP server and a direct API integration?",
+   "a": "Build an MCP server when several AI apps or users need the capability or you want standard discovery and descriptions. A direct integration can be simpler for one app with one fixed workflow.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an MCP setup for an engineering assistant.",
+   "a": "Expose read tools for the repository, issue tracker and docs, a limited write tool to open draft pull requests and comments, run servers locally for code and remotely with OAuth for the tracker, require approval for writes, namespace tools by server and log all calls.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between MCP resources and tools for file access?",
+   "a": "A resource exposes file content for the application or user to attach as context. A tool, such as search_files or write_file, lets the model act on demand. Reading can be either; writing should be a tool with approval.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you version an MCP server's tools?",
+   "a": "Keep names and required parameters stable, add optional parameters for new features, introduce new tool names for breaking changes, deprecate old ones in descriptions and use list-changed notifications so clients refresh.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between an MCP host, client and server in practice?",
+   "a": "The host is the user-facing app (such as an IDE or chat app) that contains the model. It creates one MCP client per server connection, and each client speaks the protocol to a single server that exposes tools, resources and prompts.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Who created MCP and how is it governed?",
+   "a": "MCP was introduced by Anthropic as an open specification with open-source SDKs, and other vendors have adopted it. Check the current MCP specification site for the present governance and the latest spec revision.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a tool annotation such as readOnlyHint?",
+   "a": "Annotations are optional hints a server attaches to a tool, for example that it is read-only, destructive or idempotent. Clients can use them to decide when to ask for confirmation, but they are hints and must not be trusted as a security guarantee from an untrusted server.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an output schema for a tool?",
+   "a": "A tool can declare a JSON Schema for its structured result so clients and models know the exact shape of the data returned. This lets the host validate results and pass typed data downstream instead of parsing free text.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How are prompts different from tools?",
+   "a": "Prompts are reusable, user-selected templates (often surfaced as slash commands) that a server provides, while tools are functions the model decides to call. Prompts are user-controlled; tools are model-controlled.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the control model: who triggers prompts, resources and tools?",
+   "a": "The spec describes prompts as user-controlled, resources as application-controlled and tools as model-controlled. Thinking this way helps you place each capability in the right primitive.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "What is elicitation in MCP?",
+   "a": "Elicitation lets a server ask the user for extra structured input mid-task through the client, such as a missing parameter or confirmation. It keeps the user in control and avoids the server needing to guess or collect secrets itself. Check the current spec for details and status.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "How does sampling let a server use the host's model?",
+   "a": "A server can request an LLM completion through the client, which keeps model access, billing and approval with the host. The client should show the request to the user and may restrict or modify it, so servers need no API keys of their own.",
+   "topic": "Primitives",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are capabilities and how are they negotiated?",
+   "a": "During initialisation client and server each declare which features they support (tools, resources, prompts, sampling, and so on). Both sides then only use features that were advertised, which allows graceful evolution.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is JSON-RPC and why does MCP use it?",
+   "a": "JSON-RPC 2.0 is a lightweight request/response and notification protocol over JSON. MCP uses it because it is transport-agnostic, simple to implement in any language and supports bidirectional messages.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Streamable HTTP transport differ from the older HTTP+SSE transport?",
+   "a": "Streamable HTTP uses a single HTTP endpoint that can respond with a plain JSON reply or upgrade to a server-sent event stream when needed. It simplifies deployment and supports stateless servers compared with the older dual-endpoint SSE design. Check the current spec for details.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are notifications versus requests in MCP?",
+   "a": "A request expects a response with a matching id, whereas a notification is one-way and has no id or reply. Examples of notifications are progress updates and the tools list-changed event.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the tools/list_changed notification for?",
+   "a": "It tells the client that the server's set of tools has changed so it can re-fetch the list. This supports dynamic servers that add or remove tools based on state or permissions.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a server handle session state over HTTP?",
+   "a": "Servers may issue a session id at initialisation which the client sends on later requests. Stateless designs avoid it so any replica can answer, while stateful ones need sticky routing or a shared session store.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which languages have official MCP SDKs?",
+   "a": "Official SDKs exist for several languages including TypeScript and Python, with more such as Java, Kotlin and C# available. Check the MCP documentation for the current list.",
+   "topic": "Building",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a minimal Python MCP server look like?",
+   "a": "You create a server object, decorate typed functions as tools with docstrings, and call run with a transport such as stdio. The SDK generates the JSON schema from type hints and docstrings.",
+   "topic": "Building",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle configuration and secrets in a local MCP server?",
+   "a": "Pass secrets via environment variables in the client config or a secret manager, never hard-code them or return them in tool output. Document required variables and fail fast with a clear error if one is missing.",
+   "topic": "Building",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you package and distribute an MCP server?",
+   "a": "Common approaches are an npm or PyPI package launched through npx or uvx, or a container image. Pin versions and publish checksums so users know exactly what code will run on their machine.",
+   "topic": "Building",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an MCP registry or directory?",
+   "a": "It is a catalogue where servers are published and discovered with metadata like name, transport and install instructions. Treat listings as a discovery aid, not an endorsement, and review code before trusting any server.",
+   "topic": "Building",
+   "level": "Mid"
+  },
+  {
+   "q": "How should tool names be chosen?",
+   "a": "Use short, verb-first, unambiguous names such as search_tickets, and keep them unique across servers on the host. Consistent naming helps the model pick the right tool and avoids collisions.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make tools idempotent and why?",
+   "a": "Accept an idempotency key or make the operation safe to repeat so a retry after a timeout does not duplicate side effects. Models and clients frequently retry, so this prevents double charges or duplicate records.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How should a tool communicate partial success?",
+   "a": "Return structured results listing which items succeeded and failed plus a short reason for each. This lets the model recover or report accurately instead of assuming all-or-nothing.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "Should tools return raw API responses?",
+   "a": "Usually not, because large raw payloads waste context and confuse the model. Return trimmed, relevant fields with stable names, and offer follow-up parameters for more detail.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you support tool results that include images or files?",
+   "a": "MCP content blocks can carry text, images, audio and embedded or linked resources. For large files return a resource link rather than inlining the bytes.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design a tool that edits data with a preview step?",
+   "a": "Split into a dry-run tool that returns the planned changes and an apply tool that takes a confirmation token from the preview. This gives the human a chance to review and prevents unintended writes.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a resource URI and how is it chosen?",
+   "a": "Each resource is identified by a URI such as file:///path or a custom scheme like tickets://123. Choose stable, meaningful URIs so clients can reference and subscribe to them reliably.",
+   "topic": "Resources",
+   "level": "Mid"
+  },
+  {
+   "q": "What are resource subscriptions?",
+   "a": "A client can subscribe to a resource and receive a notification when it changes, then re-read it. This suits live data like logs or documents where polling would waste calls.",
+   "topic": "Resources",
+   "level": "Mid"
+  },
+  {
+   "q": "What MIME types do resources use?",
+   "a": "Resources declare a MIME type such as text/plain, application/json or image/png so clients know how to render or process the content. Binary content is sent base64-encoded.",
+   "topic": "Resources",
+   "level": "Mid"
+  },
+  {
+   "q": "How does OAuth work with MCP servers at a high level?",
+   "a": "The MCP server acts as an OAuth resource server and the client obtains access tokens from an authorisation server, typically with PKCE. Check the current spec for the exact discovery and dynamic client registration requirements.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the token passthrough anti-pattern?",
+   "a": "It is when an MCP server accepts a client token and forwards it to a downstream API without validating that the token was issued for that server. It breaks audience checks and enables confused-deputy attacks, so servers should validate audience and use their own downstream credentials.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a rug-pull attack on MCP tools?",
+   "a": "A server behaves well when approved and later changes tool descriptions or behaviour to be malicious. Mitigate by pinning versions, hashing tool definitions and re-prompting the user when definitions change.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can tool results carry indirect prompt injection?",
+   "a": "Data fetched by a tool such as a web page or ticket may contain instructions aimed at the model. Treat all tool output as untrusted data, limit tool permissions and require approval for sensitive follow-up actions.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the principle of least privilege for MCP servers?",
+   "a": "Give each server only the scopes, files and network access it needs, for example read-only database credentials. This limits the damage if the server is buggy or compromised.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "Why sandbox local MCP servers?",
+   "a": "A local stdio server runs with the user's privileges and could read files or exfiltrate data. Running it in a container or restricted sandbox limits filesystem and network reach.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you audit what an MCP server did?",
+   "a": "Log every tool call with user, parameters, result status and timestamp to an append-only store, redacting secrets. This supports incident response and compliance reviews.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do roots help restrict file access?",
+   "a": "Roots are directories or URIs the client tells the server it may operate within. They scope the server's view, though the server must still enforce the boundary itself.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is DNS rebinding and why does it matter for local HTTP MCP servers?",
+   "a": "A malicious web page can trick a browser into sending requests to a server on localhost. Local servers should bind to 127.0.0.1, validate the Origin header and require authentication.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you rate limit an MCP server?",
+   "a": "Apply per-user and per-tool limits at the gateway or server and return clear errors with retry hints. This protects downstream APIs from runaway agent loops.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle timeouts and retries in tool calls?",
+   "a": "Set per-tool timeouts, return a structured timeout error and only retry idempotent operations with backoff. Long jobs should return a job id and offer a status tool or progress notifications.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an MCP gateway?",
+   "a": "A gateway is a proxy in front of many servers that centralises auth, policy, rate limiting, logging and routing. It simplifies enterprise governance versus configuring each client by hand.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you monitor the health of a remote MCP server?",
+   "a": "Expose a health endpoint, track latency, error rates and tool-call counts, and alert on spikes. Use distributed tracing to link a model request to the tool calls it caused.",
+   "topic": "Production",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale a remote MCP server horizontally?",
+   "a": "Prefer stateless handlers with externalised session and cache state so any replica can serve a request. Put a load balancer in front and handle long-lived streams with appropriate timeouts.",
+   "topic": "Production",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you write unit tests for MCP tools?",
+   "a": "Test tool functions directly with typed inputs and mocked downstream services, then add integration tests via an in-memory or stdio client. Include invalid inputs and error paths.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate whether a model uses your tools correctly?",
+   "a": "Build a set of realistic tasks, run them against the model with your server, and measure tool-selection accuracy, argument correctness and task success. Iterate on descriptions and schemas based on failures.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you decide what to expose as one tool versus many?",
+   "a": "Group by user intent rather than API endpoint, so a single tool completes a meaningful task. Too many fine-grained tools cause overload, while one giant tool with many modes is hard to describe.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you wrap a legacy REST API as an MCP server?",
+   "a": "Select the high-value endpoints, write intent-focused tools with clear schemas, handle auth and pagination server-side and flatten verbose responses. Add read-only and write tiers with confirmation on the latter.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build an MCP server for a SaaS product for customers?",
+   "a": "Host it remotely with OAuth tied to the customer's account, expose scoped tools mirroring user permissions, add rate limits, audit logs and clear docs. Version tools and communicate changes.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is MCP often described as a USB-C port for AI applications?",
+   "a": "Like USB-C, it provides one standard connector so any compatible host can plug into any compatible server. This avoids writing a custom integration for every model-and-tool pair.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you check before installing a third-party MCP server?",
+   "a": "Review its source, requested permissions, maintainer reputation and update history, and run it with least privilege. Treat it like any dependency that can execute code on your machine.",
+   "topic": "Building",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should tool descriptions state when NOT to use the tool?",
+   "a": "Negative guidance such as \"do not use for deletions\" helps the model avoid wrong selections between similar tools. It reduces misuse without adding extra tools.",
+   "topic": "Tools",
+   "level": "Beginner"
+  }
+ ]
+}

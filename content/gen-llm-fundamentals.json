@@ -1,0 +1,606 @@
+{
+ "title": "LLM Fundamentals — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "What is a large language model?",
+   "a": "A neural network, typically a transformer, trained on vast text data to predict the next token. At scale it learns grammar, facts and reasoning patterns that let it write, summarise, translate and code.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does an LLM generate text?",
+   "a": "It converts the prompt to tokens, computes a probability distribution over the next token, samples or picks one, appends it and repeats until a stop condition. This is called autoregressive decoding.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a token?",
+   "a": "A piece of text, such as a word or subword, that the model reads and writes. Context limits and pricing are counted in tokens.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is tokenisation and why do subwords help?",
+   "a": "Splitting text into tokens using schemes like BPE. Subwords keep the vocabulary manageable and let the model represent rare or new words as combinations of pieces.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the context window?",
+   "a": "The maximum number of tokens the model can consider at once, covering the prompt and the output. Longer windows allow bigger documents but cost more.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are parameters in an LLM?",
+   "a": "The learned weights of the network. Counts range from billions to trillions and generally correlate with capability, memory use and cost.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the training stages of an LLM?",
+   "a": "Pre-training on huge text corpora to predict the next token, supervised fine-tuning on instruction data, and alignment through methods such as RLHF or DPO so replies are helpful and safe.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pre-training?",
+   "a": "The costly first phase where the model learns general language knowledge by predicting the next token over trillions of tokens of text.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is instruction tuning?",
+   "a": "Fine-tuning a base model on examples of instructions paired with good responses so it follows directions instead of merely continuing text.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RLHF?",
+   "a": "Reinforcement Learning from Human Feedback: humans rank outputs, a reward model learns these preferences and the LLM is optimised to maximise the reward, aligning behaviour with human values.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DPO?",
+   "a": "Direct Preference Optimisation trains the model directly on preference pairs without a separate reward model or reinforcement learning loop, making alignment simpler and more stable.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a base model versus a chat model?",
+   "a": "A base model only continues text, while a chat model has been instruction-tuned and aligned to follow a conversation format and user requests.",
+   "topic": "Training",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are scaling laws?",
+   "a": "Empirical relationships showing that loss falls predictably as model size, data and compute grow. They guide how to split a budget between parameters and training tokens.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the transformer architecture?",
+   "a": "A stack of layers using self-attention and feed-forward networks, with residual connections and normalisation, that processes tokens in parallel and captures long-range dependencies.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is self-attention?",
+   "a": "Each token computes weights over all other tokens in the sequence to gather relevant context, using queries, keys and values.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is KV caching?",
+   "a": "Storing the keys and values of already processed tokens during generation so each new token needs only incremental computation. It speeds up inference but uses memory.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a mixture-of-experts model?",
+   "a": "A model with many specialised sub-networks where a router activates only a few per token, giving large total capacity with lower compute per token.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are decoder-only, encoder-only and encoder-decoder models?",
+   "a": "Decoder-only models such as GPT generate text; encoder-only models such as BERT understand text; encoder-decoder models such as T5 map inputs to outputs. Most modern LLMs are decoder-only.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What are temperature, top-p and top-k?",
+   "a": "Sampling controls: temperature scales randomness, top-k limits choices to the k likeliest tokens and top-p limits them to the smallest set with cumulative probability p.",
+   "topic": "Inference",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is greedy decoding versus beam search?",
+   "a": "Greedy picks the most likely token each step. Beam search keeps several candidate sequences and picks the best overall; sampling methods are preferred for open-ended chat.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What causes hallucinations?",
+   "a": "Models generate plausible text from patterns rather than verified facts, so they can state falsehoods confidently, especially on rare facts or without grounding. Retrieval, citations and verification reduce the problem.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is prompt engineering?",
+   "a": "Designing inputs, with instructions, context, examples and format constraints, to get reliable outputs from a model without changing its weights.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are zero-shot, few-shot and chain-of-thought prompting?",
+   "a": "Zero-shot gives no examples, few-shot includes examples, and chain-of-thought asks the model to reason step by step, which improves multi-step tasks.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is in-context learning?",
+   "a": "The ability of a model to adapt to a task from examples or instructions given in the prompt, without any weight updates.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RAG?",
+   "a": "Retrieval-Augmented Generation fetches relevant documents and adds them to the prompt so the model answers from current, private or domain data with citations.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is fine-tuning versus prompting versus RAG?",
+   "a": "Prompting is quick and cheap, RAG adds external knowledge and fine-tuning changes model behaviour or style. Try prompting and RAG first and fine-tune for consistent behaviour at scale.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parameter-efficient fine-tuning?",
+   "a": "Methods such as LoRA and adapters that train a small number of extra parameters while keeping the base weights frozen, cutting memory and cost.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LoRA?",
+   "a": "Low-Rank Adaptation adds small trainable low-rank matrices to existing layers, so fine-tuning needs a fraction of the memory and the adapters can be swapped easily.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantisation?",
+   "a": "Storing weights in lower precision such as 8-bit or 4-bit to shrink memory and speed up inference with modest quality loss. QLoRA combines it with LoRA fine-tuning.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are open-weight models versus closed API models?",
+   "a": "Open-weight models like Llama and Mistral can be self-hosted and fine-tuned; closed models like GPT and Claude are used through APIs and are often stronger but give less control.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are LLMs evaluated?",
+   "a": "With benchmarks such as MMLU, HumanEval and GSM8K, human preference tests, task-specific evaluation sets and LLM-as-a-judge. Benchmarks can be contaminated, so always test on your own data.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is LLM-as-a-judge?",
+   "a": "Using a strong model with a rubric to grade other model outputs at scale. It is cheap but has biases, so calibrate against human ratings.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is perplexity?",
+   "a": "A measure of how surprised a language model is by text, lower being better. It is mostly used for comparing language models on the same data.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is function (tool) calling?",
+   "a": "The model returns a structured request to call a function you defined, your code runs it and returns the result, letting the model use external data and actions.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What are AI agents?",
+   "a": "LLM-based systems that plan, call tools, observe results and iterate to reach a goal, rather than answering in a single step.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the lost-in-the-middle problem?",
+   "a": "Models use information at the start and end of long inputs better than the middle. Place key facts early or late and keep context focused.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt injection?",
+   "a": "Malicious text in input or retrieved content that overrides the model's instructions. Defend with data/instruction separation, least-privilege tools, output checks and human approvals.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is jailbreaking?",
+   "a": "Crafting prompts that get a model to ignore its safety rules. Providers train against it, and builders add filters and monitoring.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is alignment?",
+   "a": "Making AI systems behave according to human intentions and values, covering helpfulness, honesty and harmlessness, through training, evaluation and safeguards.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are guardrails?",
+   "a": "Checks around the model, such as input and output filters, policies, schemas and tool limits, that keep behaviour within allowed bounds.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model bias and how do you reduce it?",
+   "a": "LLMs can reproduce social biases from training data. Audit outputs across groups, curate data, add guidelines and evaluations, and keep humans in the loop for sensitive decisions.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the privacy concerns of using LLMs?",
+   "a": "Sensitive data in prompts may be logged or exposed, and models can memorise training data. Use data controls, redaction, enterprise agreements and avoid sending secrets.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What drives LLM inference cost and latency?",
+   "a": "Model size, prompt and output length, batch size, hardware and context length. Reduce them with smaller models, caching, quantisation, batching and shorter prompts.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is prompt caching?",
+   "a": "Reusing the computed state for a repeated prompt prefix to cut cost and latency, so place static content first.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is speculative decoding?",
+   "a": "A small draft model proposes several tokens that the large model verifies in one pass, speeding up generation without changing the output distribution.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are multimodal LLMs?",
+   "a": "Models that accept and sometimes produce several data types, such as text, images, audio and video, by encoding each modality into a shared representation.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a reasoning model?",
+   "a": "A model trained to spend extra inference-time computation on step-by-step thinking before answering, improving results on maths, code and planning at the cost of latency and tokens.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose a model for a project?",
+   "a": "Define the task and quality bar, shortlist models by capability, cost, latency, privacy and licence, test them on a representative evaluation set and pick the cheapest that meets the bar.",
+   "topic": "Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are good practices for putting an LLM feature into production?",
+   "a": "Evaluate on real data, validate structured output, add retries, timeouts and fallbacks, protect against injection, monitor cost, quality and safety, log with redaction and keep humans in the loop for risky actions.",
+   "topic": "Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between open-ended generation and extraction tasks for LLMs?",
+   "a": "Open-ended generation creates new text and varies between runs, while extraction pulls facts from supplied text and should be constrained with schemas and low temperature for consistency.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a model and a chatbot product?",
+   "a": "The model is the trained neural network that predicts tokens, while a chatbot product wraps it with a system prompt, memory, tools, safety filters and a UI. Behaviour users see comes from both layers.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an embedding?",
+   "a": "An embedding is a vector of numbers that represents the meaning of a token, text or image so similar items sit close together. Embeddings power semantic search, clustering and retrieval.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a token limit for input and for output?",
+   "a": "The context window caps the total tokens the model can attend to, and providers often also cap the maximum output tokens separately. Long inputs leave less room for the answer, so plan both budgets.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a system prompt?",
+   "a": "A system prompt is an instruction message that sets the model's role, rules and style before the user's input. It is not a security boundary, as users can sometimes coax it out or override behaviour.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are positional encodings and why are they needed?",
+   "a": "Self-attention is order-agnostic, so positional information must be injected, using sinusoidal, learned or rotary (RoPE) encodings. Without it the model could not tell word order apart.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-head attention?",
+   "a": "It runs several attention operations in parallel with different learned projections so each head can focus on different relationships. The outputs are concatenated and projected back together.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are grouped-query and multi-query attention?",
+   "a": "They share key and value heads across multiple query heads, shrinking the KV cache and speeding up inference with small quality loss. Many modern open models use grouped-query attention.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is FlashAttention?",
+   "a": "It is an exact attention algorithm that tiles computation to reduce memory reads and writes on the GPU. It makes long contexts faster and less memory hungry without changing results.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are residual connections and layer normalisation for?",
+   "a": "Residual connections let gradients flow through deep stacks and layer norm stabilises activations. Together they make training very deep transformers feasible.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RoPE and how does it affect context length?",
+   "a": "Rotary position embeddings encode position by rotating query and key vectors, giving good relative-position behaviour. Scaling tricks on RoPE are commonly used to extend a model's context window beyond its training length.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between supervised fine-tuning and pre-training data?",
+   "a": "Pre-training uses huge unlabelled text with next-token prediction, whereas supervised fine-tuning uses curated prompt-response pairs to teach behaviour. SFT data is far smaller but high quality.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is catastrophic forgetting?",
+   "a": "When fine-tuning on a narrow dataset, a model can lose previously learned general abilities. Mitigations include low learning rates, LoRA, mixing in general data and regular evaluation.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is RLAIF or constitutional-style training?",
+   "a": "Instead of human preference labels, an AI model critiques or ranks outputs against written principles to produce feedback. It scales supervision and makes the guiding rules explicit.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a reward model?",
+   "a": "A reward model is trained on human preference comparisons to score responses, and is used to guide RL such as PPO. Its flaws can be exploited, so the policy may optimise the score rather than true quality.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is reward hacking?",
+   "a": "It is when a model finds ways to get high reward without achieving the intended goal, such as being verbose or sycophantic. Countered by better reward models, KL penalties and diverse evaluation.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is synthetic data in LLM training?",
+   "a": "It is data generated by models, used to expand scarce domains, teach formats or distil capabilities. Quality filtering and diversity are essential to avoid compounding errors.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model distillation?",
+   "a": "A smaller student model is trained to mimic a larger teacher's outputs or distributions. It yields cheaper, faster models that keep much of the teacher's capability on target tasks.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data deduplication and why does it matter?",
+   "a": "Removing repeated documents from training data reduces memorisation, wasted compute and benchmark contamination. It generally improves generalisation.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is benchmark contamination?",
+   "a": "It occurs when test questions leak into training data so scores overstate real ability. Use held-out private evals and fresh tasks to check.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Chinchilla-style compute-optimal ratios?",
+   "a": "Research suggested that for a fixed compute budget model size and training tokens should scale together, with many earlier models undertrained. Modern practice often trains smaller models on more tokens for cheaper inference.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are stop sequences and max tokens?",
+   "a": "Stop sequences end generation when a given string appears and max tokens caps output length. Both control cost and format, for example stopping at a delimiter.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is repetition or frequency penalty?",
+   "a": "These parameters reduce the probability of tokens already used, discouraging loops and repeated phrases. Too high a value can make output unnatural.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous batching?",
+   "a": "The serving system adds and removes requests from a running batch at each decoding step rather than waiting for a full batch to finish. It greatly improves GPU utilisation and throughput.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is PagedAttention?",
+   "a": "It manages the KV cache in fixed-size blocks like virtual memory pages, cutting fragmentation and enabling more concurrent requests. It is the idea behind vLLM.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is time to first token versus tokens per second?",
+   "a": "Time to first token measures latency before output starts and is dominated by prompt processing (prefill). Tokens per second measures decode speed. Both matter for user-perceived responsiveness.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What are prefill and decode phases?",
+   "a": "Prefill processes the whole prompt in parallel and is compute-bound, while decode generates one token at a time and is memory-bandwidth-bound. Optimisations differ for each.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is structured output or constrained decoding?",
+   "a": "The decoder is restricted so only tokens valid under a schema or grammar can be chosen, guaranteeing parseable JSON. It reduces format errors but does not guarantee factual correctness.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between INT8, INT4 and FP8 quantisation?",
+   "a": "They use fewer bits per weight or activation, cutting memory and increasing speed at some accuracy cost. Lower precision such as 4-bit needs careful calibration; check the model and hardware support.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do LLMs struggle with arithmetic and counting?",
+   "a": "They predict tokens from patterns rather than executing algorithms, and tokenisation splits numbers and letters awkwardly. Tools like code execution or a calculator give reliable results.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a knowledge cutoff?",
+   "a": "The date after which the model's training data contains little or nothing, so it may not know recent events. Use retrieval or web search tools for current information.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sycophancy in LLMs?",
+   "a": "The tendency to agree with or flatter the user instead of being accurate, often a side effect of preference training. Counter with evals, neutral prompts and training on honest disagreement.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is model collapse?",
+   "a": "When models are repeatedly trained on AI-generated data, diversity and tail knowledge degrade over generations. Mixing in real human data and filtering helps.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "Can an LLM be trusted to cite sources correctly?",
+   "a": "Not without grounding, since models can fabricate plausible-looking citations. Use retrieval with real document links and verify them.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is self-consistency in prompting?",
+   "a": "Sample several reasoning paths at non-zero temperature and take the majority answer. It improves accuracy on reasoning tasks at higher token cost.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a ReAct-style loop?",
+   "a": "The model alternates between reasoning steps and actions such as tool calls, observing results each time. It is a basis for many agent designs.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of examples in a prompt?",
+   "a": "Examples show the desired format and style, often improving consistency more than long instructions. Choose diverse, representative cases.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is chunking in RAG and why does size matter?",
+   "a": "Documents are split into passages for embedding. Chunks too large dilute relevance and too small lose context, so tune size and overlap against retrieval evals.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is hybrid search?",
+   "a": "It combines keyword search (such as BM25) with vector similarity and merges results, often with reranking. It handles exact terms and semantic matches better than either alone.",
+   "topic": "Usage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is reranking?",
+   "a": "A second-stage model re-scores the top retrieved candidates against the query for finer relevance. It improves precision at a modest latency cost.",
+   "topic": "Usage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between offline and online evaluation?",
+   "a": "Offline uses fixed datasets and metrics before release, while online measures real user behaviour via A/B tests and feedback. You need both to catch regressions and real-world issues.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common LLM benchmarks used for?",
+   "a": "Benchmarks such as MMLU, HumanEval or GSM8K test knowledge, coding and maths, giving rough comparison between models. They may be saturated or contaminated, so test on your own tasks.",
+   "topic": "Evaluation",
+   "level": "Mid"
+  },
+  {
+   "q": "What are biases of LLM-as-a-judge?",
+   "a": "Judges can favour longer answers, their own style, or the first position presented. Mitigate with randomised order, rubrics, calibration against human labels and multiple judges.",
+   "topic": "Evaluation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is red teaming?",
+   "a": "Deliberately probing a model for harmful, biased or insecure behaviour to find weaknesses before attackers do. It is repeated as models and features change.",
+   "topic": "Safety",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data poisoning attack?",
+   "a": "An attacker inserts malicious examples into training or retrieval data to alter model behaviour or plant backdoors. Defend with data provenance, filtering and monitoring.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between hallucination and a mistake of reasoning?",
+   "a": "Hallucination is fabricating unsupported facts, while a reasoning error is a flawed inference from given information. Fixes differ: grounding for the first, better prompting or reasoning models for the second.",
+   "topic": "Safety",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Hugging Face used for?",
+   "a": "It hosts models, datasets and libraries such as Transformers, making it easy to download, share and fine-tune open models. Check licences before commercial use.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model licence and why does it matter?",
+   "a": "Licences define permitted uses, redistribution and restrictions, and open-weight does not always mean open-source. Review terms before shipping a product.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between AI, machine learning and deep learning?",
+   "a": "AI is the broad goal of intelligent behaviour, machine learning is learning patterns from data, and deep learning is ML using multi-layer neural networks. LLMs are deep learning models.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a prompt template?",
+   "a": "A reusable prompt with placeholders filled at runtime, keeping instructions consistent and testable. Version templates like code.",
+   "topic": "Usage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the effect of batch size on LLM serving?",
+   "a": "Larger batches raise throughput and lower cost per token but increase latency per request and memory use. Tune against your latency target.",
+   "topic": "Inference",
+   "level": "Mid"
+  }
+ ]
+}

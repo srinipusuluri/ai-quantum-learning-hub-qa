@@ -1,0 +1,606 @@
+{
+ "title": "LLM Gateway & AI Platform Engineering — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "Where does a gateway sit in a typical request path?",
+   "a": "Between client applications and model providers, usually behind an ingress or load balancer. Every model call passes through it so policies apply uniformly.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a provider adapter in a gateway?",
+   "a": "A module that translates the gateway's common request and response format to a specific provider's API, including streaming and errors. Adding a provider means adding an adapter.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a concurrency limit?",
+   "a": "A cap on how many requests a key or tenant may have in flight at once. It protects capacity from slow, long-running generations that rate limits alone do not control.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a request audit log in a gateway?",
+   "a": "A tamper-resistant record of who called which model, when, with what outcome and policy decisions. It supports security investigations and compliance evidence.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an API key scope?",
+   "a": "A restriction on what a key can do, such as allowed models, endpoints, rate and budget. Narrow scopes limit damage if a key leaks.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is graceful degradation in a gateway response?",
+   "a": "When all model targets fail, the gateway returns a clear error or a cached or simplified answer instead of hanging. Clients can then show a useful message.",
+   "topic": "Fallbacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do organisations put a gateway in front of LLM providers?",
+   "a": "It gives one place to enforce security, track cost, switch providers and add resilience. Without it every team re-implements keys, retries and logging inconsistently.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does an LLM gateway differ from a classic API gateway?",
+   "a": "It understands LLM-specific concerns: tokens, streaming, model names, prompt content, semantic caching and token-based budgets. A classic gateway mostly reasons about requests, paths and headers.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a unified or OpenAI-compatible API in a gateway?",
+   "a": "The gateway exposes one common request format, often mirroring the OpenAI chat completions schema, and translates it to each provider's native format. Clients can switch models by changing a name.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the drawbacks of adding a gateway?",
+   "a": "It adds a hop of latency, becomes a critical dependency and can lag behind new provider features. It needs high availability, careful scaling and good ownership.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a gateway and an SDK-level abstraction library?",
+   "a": "An SDK library runs inside each application, while a gateway is a shared network service. A gateway enforces policy centrally and works across languages, but adds a network hop and an operations burden.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What lowest-common-denominator risk exists in unified APIs?",
+   "a": "Provider-specific features such as special tool modes, caching controls or reasoning parameters may not map cleanly. Gateways often provide pass-through options to expose them.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "When is a gateway not worth building?",
+   "a": "For a single small application with one provider and no compliance needs, a thin client wrapper may suffice. The gateway pays off as the number of teams, models and controls grows.",
+   "topic": "Basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is model routing in a gateway?",
+   "a": "Choosing which model or provider serves each request based on rules such as the model name, tenant, task type, cost or availability. It lets the platform optimise quality, price and reliability centrally.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is rule-based routing?",
+   "a": "Static rules map request attributes such as header, route, tenant or model alias to a target provider. It is simple, predictable and easy to audit.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a model alias or logical model name?",
+   "a": "A stable name such as chat-default that the gateway maps to a concrete provider model. Platform teams can change the underlying model without changing client code.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is complexity-based or classifier routing?",
+   "a": "A small model or heuristic estimates difficulty and sends easy requests to cheap models and hard ones to stronger models. It reduces cost but needs evaluation to confirm quality is maintained.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can routing use cost, latency and quality together?",
+   "a": "Define policies such as pick the cheapest model that passes a quality threshold within a latency budget. Inputs come from price tables, live latency metrics and offline evaluation scores.",
+   "topic": "Routing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is geo or data-residency routing?",
+   "a": "Requests are sent to regional endpoints based on tenant or data classification so data stays in permitted jurisdictions. Fallbacks must also respect the same constraints.",
+   "topic": "Routing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the risks of dynamic routing on output consistency?",
+   "a": "Different models vary in format, tone and tool behaviour, so routing can cause inconsistent results and hard-to-debug regressions. Mitigate with per-route evaluation, sticky routing for conversations and logging the chosen model.",
+   "topic": "Routing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement routing based on a learned router?",
+   "a": "Train a classifier or preference model on labelled outcomes to predict which model suffices, serve it with low latency and monitor mis-routes. Keep a fallback rule path and revalidate as models change.",
+   "topic": "Routing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a fallback in an LLM gateway?",
+   "a": "When the primary model or provider fails or is rate limited, the gateway retries the request on a secondary target. It improves availability without client changes.",
+   "topic": "Fallbacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which errors should trigger a retry?",
+   "a": "Transient ones such as timeouts, 429 rate limits and 5xx server errors. Client errors like 400 or 401 should not be retried because they will fail again.",
+   "topic": "Fallbacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the danger of retry storms?",
+   "a": "When many clients retry a failing service simultaneously, they amplify load and prolong the outage. Use retry budgets, backoff with jitter, and circuit breakers.",
+   "topic": "Fallbacks",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you consider when falling back to a different model?",
+   "a": "Prompt format, context window, tool support, output quality and data-processing terms may differ. A fallback must be validated and, for regulated data, approved for that data.",
+   "topic": "Fallbacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What are timeouts versus time-to-first-token limits?",
+   "a": "A total timeout bounds the whole request, while a first-token timeout detects stalled starts in streaming. Separate limits let the gateway fail over quickly without cutting off long valid generations.",
+   "topic": "Fallbacks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is request hedging and when is it used?",
+   "a": "Send the request to a second target if the first has not responded within a latency threshold, and use whichever returns first. It cuts tail latency but increases cost, so reserve it for latency-critical paths.",
+   "topic": "Fallbacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle fallback during an in-progress stream?",
+   "a": "If a stream fails mid-way, you cannot safely splice another model's output into it. Options are to fail the stream with a clear error, or restart on a fallback and signal the client to discard partial text.",
+   "topic": "Fallbacks",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is load balancing across model deployments?",
+   "a": "Distributing requests over multiple deployments or API keys of the same model to increase throughput and resilience. Strategies include round robin, weighted and least-busy.",
+   "topic": "Load",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is weighted load balancing and why use it?",
+   "a": "Targets receive traffic in proportion to assigned weights, such as 80 percent to a primary deployment and 20 to another. It supports gradual migrations and capacity differences.",
+   "topic": "Load",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why balance across multiple provider accounts or regions?",
+   "a": "Per-account and per-region rate limits cap throughput, so spreading load raises effective capacity and reduces single-region risk. Check provider terms for allowed practices.",
+   "topic": "Load",
+   "level": "Mid"
+  },
+  {
+   "q": "What is least-latency or latency-based routing?",
+   "a": "The gateway tracks recent response times per target and favours the fastest. It adapts to degradation but needs smoothing to avoid oscillation.",
+   "topic": "Load",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you load balance with provisioned throughput plus pay-as-you-go capacity?",
+   "a": "Send traffic first to reserved capacity, then spill over to on-demand endpoints when saturation or 429s occur. This keeps costs predictable while absorbing peaks.",
+   "topic": "Load",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do gateways enforce rate limits?",
+   "a": "To protect providers' quotas, prevent abuse and ensure fair use across teams. Limits stop one client from exhausting shared capacity.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between requests-per-minute and tokens-per-minute limits?",
+   "a": "RPM counts calls, while TPM counts input and output tokens. LLM workloads usually need both because a few huge requests can consume far more capacity than many small ones.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What algorithms are used for rate limiting?",
+   "a": "Common ones are fixed window, sliding window, token bucket and leaky bucket. Token bucket allows controlled bursts while enforcing an average rate.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you rate limit by tokens when output length is unknown?",
+   "a": "Estimate using input tokens plus max_tokens up front, then reconcile with actual usage after completion. This prevents overshoot while keeping accounting accurate.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quota versus a rate limit?",
+   "a": "A rate limit controls speed over short windows, while a quota caps total usage over a longer period such as a day or month. Both are often applied per key, user or team.",
+   "topic": "Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What HTTP status and headers should a gateway return when throttling?",
+   "a": "Return 429 Too Many Requests with a Retry-After header and ideally remaining-limit headers. Clients can then back off correctly.",
+   "topic": "Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you implement distributed rate limiting across gateway replicas?",
+   "a": "Use a shared store such as Redis with atomic operations or a local-plus-sync approximation to count usage. Trade accuracy against latency, and decide behaviour if the store is unavailable.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement priority tiers during capacity shortage?",
+   "a": "Reserve capacity for high-priority traffic, queue or shed lower tiers and use separate quotas per tier. Interactive requests should preempt batch work.",
+   "topic": "Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is exact caching in a gateway?",
+   "a": "The gateway stores responses keyed by a hash of the full request, returning the stored answer on identical requests. It is safe and cheap but only helps for repeated identical prompts.",
+   "topic": "Caching",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the risks of semantic caching?",
+   "a": "False hits can return wrong or stale answers, and personalised or permission-bound responses could leak between users. Use tight thresholds, tenant-scoped keys, TTLs and exclusions for sensitive routes.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "What should be included in a cache key?",
+   "a": "Model, parameters like temperature, system prompt version, tool definitions, tenant and relevant user scope, plus the messages. Omitting any can serve incorrect or cross-tenant responses.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "When is caching inappropriate for LLM responses?",
+   "a": "When outputs must be unique, depend on live data, are personalised, or temperature is high and variety is desired. Caching also conflicts with strict freshness requirements.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "How does provider prompt caching differ from gateway caching?",
+   "a": "Provider prompt caching reuses processed prompt prefixes to cut cost and latency while still generating a new answer. Gateway response caching returns a whole stored response without a model call.",
+   "topic": "Caching",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you tune a semantic cache similarity threshold?",
+   "a": "Label sample pairs as equivalent or not, measure precision and recall at different thresholds and choose a conservative point favouring precision. Re-tune when the embedding model or domain changes.",
+   "topic": "Caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you invalidate cached LLM responses?",
+   "a": "Use TTLs plus explicit invalidation on prompt, model or knowledge-source version changes, by including versions in keys or purging by tag. Stale answers after a policy change can be a compliance issue.",
+   "topic": "Caching",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do gateways authenticate clients?",
+   "a": "With API keys, OAuth or JWT tokens, or mutual TLS, mapping each credential to an identity such as a team or application. The identity drives permissions, quotas and attribution.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should clients not hold provider API keys?",
+   "a": "Provider keys are powerful, hard to attribute and costly if leaked. The gateway holds them in a vault and issues scoped virtual keys to clients.",
+   "topic": "Auth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a virtual key?",
+   "a": "A gateway-issued credential with its own limits, budget, allowed models and expiry, mapped internally to real provider keys. It can be revoked or rotated without touching provider accounts.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you rotate API keys without downtime?",
+   "a": "Support two valid keys during a rollover window, deploy the new key, then revoke the old one. Automating rotation and using short-lived tokens reduces risk.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "How should authorisation to models be managed?",
+   "a": "Use roles or policies that define which teams or keys can call which models, features or tools. This prevents unapproved models and expensive tiers being used accidentally.",
+   "topic": "Auth",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you propagate end-user identity through a gateway?",
+   "a": "Pass a verified user or tenant claim, for example from a JWT, so logs, quotas and downstream data access reflect the real user. Never trust a client-supplied identity header without verification.",
+   "topic": "Auth",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you integrate the gateway with enterprise SSO and identity providers?",
+   "a": "Validate OIDC tokens issued by the identity provider, map groups to gateway roles and use workload identity for service-to-service calls. Keep key-based access only for exceptions.",
+   "topic": "Auth",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a budget in an LLM gateway?",
+   "a": "A spending or token cap assigned to a key, user, team or project over a period. Requests are blocked or throttled when it is exhausted.",
+   "topic": "Budgets",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a gateway attribute cost?",
+   "a": "It records tokens per request, multiplies by the model's price and tags the result with team, application and tenant. Aggregated reports then support showback or chargeback.",
+   "topic": "Budgets",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do cost attribution tags matter?",
+   "a": "Without consistent tags, spend cannot be traced to owners or features and cannot be optimised. Tags should be required or inherited from the credential.",
+   "topic": "Budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle price changes and multiple price schedules?",
+   "a": "Keep a versioned price table per model and apply the correct entry at request time, including cached-token and batch discounts. Reconcile gateway estimates with provider invoices.",
+   "topic": "Budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "What are soft versus hard budget limits?",
+   "a": "Soft limits alert owners as spend approaches thresholds, while hard limits block or degrade requests. A common pattern is alerts at several percent levels then a hard stop or downgrade to cheaper models.",
+   "topic": "Budgets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reconcile gateway-measured usage with provider billing?",
+   "a": "Compare token counts and costs by model and period, investigate gaps from streaming, retries, tokenisation differences or discounts, and treat the invoice as source of truth. Regular reconciliation catches metering bugs.",
+   "topic": "Budgets",
+   "level": "Advanced"
+  },
+  {
+   "q": "What guardrails can a gateway apply?",
+   "a": "Input checks for PII and prompt injection, output checks for harmful or policy-violating content, and limits on topics or formats. Centralising them gives consistent enforcement.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is PII redaction in a gateway?",
+   "a": "The gateway detects personal data such as names, emails or ID numbers in prompts and masks or tokenises it before sending to the provider. Placeholders can be restored in the response if needed.",
+   "topic": "Guardrails",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs of reversible tokenisation of PII?",
+   "a": "Replacing values with placeholders and mapping them back keeps the model from seeing real data while preserving usable output. It requires secure mapping storage and can reduce model quality if context is lost.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the limits of regex versus ML-based PII detection?",
+   "a": "Regex is fast and precise for structured identifiers but misses names or free-text cases. ML detectors catch more context but add latency and false positives, so combine them.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "Where should guardrails run: input, output or both?",
+   "a": "Both. Input guardrails block unsafe or sensitive requests early, while output guardrails catch harmful content, leaked data or format violations that the model produced.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "How do guardrails affect streaming responses?",
+   "a": "Output checks need text, so streaming either buffers chunks for scanning, scans incrementally with a lag, or accepts that some content is delivered before a block. High-risk routes may disable streaming.",
+   "topic": "Guardrails",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure guardrail effectiveness?",
+   "a": "Test with labelled adversarial and benign sets to measure detection and false-positive rates per policy, and monitor blocks in production. Over-blocking harms usability just as under-blocking harms safety.",
+   "topic": "Guardrails",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a gateway help mitigate prompt injection?",
+   "a": "It can scan inputs and retrieved content for known patterns, strip risky markup, enforce tool allowlists and limit privileges per route. It reduces but cannot eliminate injection, so downstream controls are still needed.",
+   "topic": "Guardrails",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should a gateway log for each request?",
+   "a": "Request ID, caller identity, model, provider, token counts, latency, status, cost and cache result. Prompt and response content should be logged only under a deliberate retention and privacy policy.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use trace IDs through a gateway?",
+   "a": "A correlation ID links the client request, gateway span and provider call, making debugging and latency analysis across services possible.",
+   "topic": "Observability",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does OpenTelemetry fit into gateway observability?",
+   "a": "The gateway emits traces, metrics and logs in a standard format, with GenAI semantic attributes such as model and token usage, to common backends. It avoids vendor-specific instrumentation.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What metrics should an LLM gateway export?",
+   "a": "Request rate, error rate by type, latency percentiles, time to first token, tokens in and out, cost, cache hit rate, rate-limit rejections and fallback counts. Break them down by model, team and route.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the privacy risks of logging prompts?",
+   "a": "Prompts and responses may contain personal or confidential data, so storing them creates a sensitive data store. Redact, minimise, encrypt, restrict access and apply retention limits.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sample payload logging at scale?",
+   "a": "Log metadata for all requests and full payloads for a sample, for errors, or for opted-in tenants, with redaction applied first. This preserves debuggability while controlling storage and privacy exposure.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What challenges does streaming create for a proxy?",
+   "a": "The gateway must forward chunks without buffering, handle connection timeouts, count tokens incrementally, apply output checks and manage backpressure. Intermediaries like load balancers can also buffer or time out streams.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you count tokens and cost for streamed responses?",
+   "a": "Use the usage data provider sends at the end of the stream when available, or count tokens in the proxy as a fallback. Handle aborted streams by recording partial usage.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when a client disconnects mid-stream?",
+   "a": "The gateway should detect the closed connection and cancel the upstream request to avoid paying for unused tokens. It should also record partial usage.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep proxy overhead low for streaming?",
+   "a": "Use non-blocking I/O, avoid parsing and buffering entire bodies, keep connections reused to providers and process chunks incrementally. Measure added latency at percentiles, especially time to first token.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is LiteLLM?",
+   "a": "An open-source library and proxy server that gives a unified OpenAI-style interface to many model providers, with routing, budgets and logging features. Check current documentation for supported features.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Portkey?",
+   "a": "A commercial and open-source AI gateway and observability platform offering routing, fallbacks, caching and guardrails across providers. Check current documentation for current capabilities.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Cloudflare AI Gateway?",
+   "a": "A managed service that proxies AI provider requests to add analytics, caching, rate limiting and retries. Check current documentation for supported providers and features.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How can Azure API Management be used as an LLM gateway?",
+   "a": "It can front Azure OpenAI or other endpoints with policies for authentication, token-based rate limiting, load balancing and logging. Check current documentation, as AI-specific policies evolve.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What patterns exist for LLM gateways on AWS?",
+   "a": "Common approaches put API Gateway or an application load balancer in front of a proxy service, using Amazon Bedrock or other providers behind it, with IAM, CloudWatch and quotas for control. Check current documentation for managed options.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How can Kong or Envoy be used for AI traffic?",
+   "a": "They act as programmable proxies, and plugins or filters add AI features such as provider translation, token-aware limits and prompt policies. Check current documentation for AI-specific plugins and support.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose between a managed gateway, an open-source proxy and a custom build?",
+   "a": "Weigh time to value, control, data-handling requirements, required features, operating effort and cost. Managed suits speed, open source offers flexibility, and custom is justified by unique requirements.",
+   "topic": "Tools",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you evaluate in any gateway product before adopting it?",
+   "a": "Provider coverage, streaming and tool-call fidelity, policy and guardrail features, latency overhead, high availability, observability, security posture, data handling and exit options. Run a load test and a failure-injection test on your real traffic shapes.",
+   "topic": "Tools",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a gateway support multi-tenancy?",
+   "a": "It identifies tenants via keys or tokens and applies per-tenant routes, quotas, budgets, logging and guardrail policies. Tenant context flows through logs and metrics for isolation and billing.",
+   "topic": "Tenancy",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you isolate tenants in caches and logs?",
+   "a": "Include tenant ID in cache keys and log partitions, enforce access controls on log queries and never share semantic cache entries across tenants unless the content is public. This prevents cross-tenant leaks.",
+   "topic": "Tenancy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you offer per-tenant model choice and bring-your-own-key?",
+   "a": "Store tenant configuration for allowed models and optionally tenant-supplied provider credentials in a secrets store, resolved at request time. Billing and rate limits then follow the tenant's own account.",
+   "topic": "Tenancy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop one tenant degrading others on a shared gateway?",
+   "a": "Apply per-tenant concurrency, rate and token limits, fair queueing and bulkheads, and isolate premium tenants onto dedicated pools. Monitor per-tenant saturation to catch hotspots early.",
+   "topic": "Tenancy",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why pin model versions in a gateway?",
+   "a": "Floating aliases can change behaviour silently when a provider updates the model. Pinned versions make results reproducible and let you test upgrades deliberately.",
+   "topic": "Versioning",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you roll out a new model version through the gateway?",
+   "a": "Add it as a new target, shadow or canary a small traffic share, compare quality, cost and latency, then increase weights. Keep the old target for fast rollback.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage gateway configuration safely?",
+   "a": "Keep routes, policies and prices as code in version control, validate in CI, and deploy progressively with rollback. Direct console edits make behaviour hard to audit.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle provider deprecations?",
+   "a": "Track provider announcements, map logical aliases to replacements, run evaluation against the replacement before the sunset date, and migrate gradually. Alerts on calls to deprecated models help find stragglers.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure fair A/B comparison of models?",
+   "a": "Randomise assignment consistently per user or session, hold other variables constant and measure on the same metrics such as quality scores, cost and latency. Run long enough for statistically meaningful samples.",
+   "topic": "Experiments",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shadow traffic in a gateway?",
+   "a": "The gateway duplicates real requests to a candidate model and records its response without returning it to users. It lets you evaluate a model on production traffic without risk, at extra cost.",
+   "topic": "Experiments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle sticky assignment in multi-turn conversations during experiments?",
+   "a": "Hash the conversation or user ID to keep the same variant for the whole conversation, since switching models mid-conversation confuses users and contaminates metrics.",
+   "topic": "Experiments",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an SLO for an LLM gateway?",
+   "a": "A target for a reliability measure, such as 99.9 percent availability or p95 added latency under a set milliseconds. It guides alerting and engineering priorities.",
+   "topic": "SLOs",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a kill switch in an AI gateway?",
+   "a": "A control that quickly disables a model, route, tenant or feature when something goes wrong, such as harmful output or a cost spike. It should work without a code deployment.",
+   "topic": "Ops",
+   "level": "Beginner"
+  }
+ ]
+}

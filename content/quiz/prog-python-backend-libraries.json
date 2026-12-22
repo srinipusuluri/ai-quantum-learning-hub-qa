@@ -1,0 +1,115 @@
+{
+ "title": "Python Backend & Automation Libraries — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why use a requests Session?",
+   "options": [
+    "It makes requests asynchronous so many calls run at the same time",
+    "It reuses connections and shares headers and cookies across requests",
+    "It retries failed requests automatically using exponential backoff delays",
+    "It caches responses on disk so repeated GETs skip the network"
+   ],
+   "answer": 1,
+   "explain": "Sessions pool connections and persist settings."
+  },
+  {
+   "q": "What does raise_for_status do in requests?",
+   "options": [
+    "Retries the request when the server returns a 5xx",
+    "Returns the HTTP status code as an integer value",
+    "Raises an exception for 4xx and 5xx responses",
+    "Logs a warning for 4xx responses but continues"
+   ],
+   "answer": 2,
+   "explain": "It converts HTTP error status codes into HTTPError."
+  },
+  {
+   "q": "What is dependency injection in FastAPI?",
+   "options": [
+    "Declaring dependencies with Depends so the framework provides them to endpoints",
+    "Installing any missing packages automatically when the application first imports them",
+    "Passing global objects into every route by importing them at module level",
+    "Registering middleware that runs before every request in a fixed order"
+   ],
+   "answer": 0,
+   "explain": "Depends lets shared resources like DB sessions be supplied and overridden in tests."
+  },
+  {
+   "q": "What does Pydantic primarily do?",
+   "options": [
+    "Renders HTML templates from typed context objects",
+    "Schedules background jobs defined as typed functions",
+    "Generates SQL schemas and migrations from classes",
+    "Validates and parses data using type annotations"
+   ],
+   "answer": 3,
+   "explain": "Models validate and coerce input into typed objects."
+  },
+  {
+   "q": "What is the Django MTV architecture?",
+   "options": [
+    "Module, Test, Version",
+    "Model, Template, View",
+    "Middleware, Thread, View",
+    "Model, Transaction, Validation"
+   ],
+   "answer": 1,
+   "explain": "Django's Model-Template-View splits data, presentation and logic."
+  },
+  {
+   "q": "How do you make Celery tasks safe to retry?",
+   "options": [
+    "Give each retry a new random task ID so duplicates are skipped",
+    "Keep task state in worker memory so a retry can resume from it",
+    "Disable acknowledgements so the broker does not redeliver tasks",
+    "Make them idempotent so repeating them has no extra effect"
+   ],
+   "answer": 3,
+   "explain": "Retries and at-least-once delivery mean tasks may run more than once."
+  },
+  {
+   "q": "Why is shell=True in subprocess dangerous?",
+   "options": [
+    "Untrusted input can inject shell commands",
+    "It runs the command with administrator rights",
+    "It disables capturing stdout and stderr output",
+    "It skips the PATH lookup for the executable"
+   ],
+   "answer": 0,
+   "explain": "The command string is interpreted by the shell, enabling injection."
+  },
+  {
+   "q": "Why is pickle unsafe for untrusted data?",
+   "options": [
+    "It stores data as unencrypted plain text",
+    "It cannot detect corrupted or truncated files",
+    "Unpickling can execute arbitrary code",
+    "It silently drops attributes of custom classes"
+   ],
+   "answer": 2,
+   "explain": "Pickle can call arbitrary callables during load."
+  },
+  {
+   "q": "When do you need Playwright instead of requests plus BeautifulSoup?",
+   "options": [
+    "When the page content is rendered by JavaScript in a browser",
+    "When the site serves static HTML behind a login form with cookies",
+    "When the response is a large JSON payload that needs streaming",
+    "When you need to send many requests in parallel to the same host"
+   ],
+   "answer": 0,
+   "explain": "requests fetches raw HTML without running scripts; a headless browser executes them."
+  },
+  {
+   "q": "What is optimistic locking in SQLAlchemy?",
+   "options": [
+    "Locking every row it reads with SELECT FOR UPDATE until the transaction commits",
+    "Retrying each conflicting update automatically until it succeeds",
+    "Caching query results and assuming no other session changes them",
+    "Using a version column to detect concurrent updates and fail on conflict"
+   ],
+   "answer": 3,
+   "explain": "Version checks at update time detect lost updates without holding locks."
+  }
+ ]
+}

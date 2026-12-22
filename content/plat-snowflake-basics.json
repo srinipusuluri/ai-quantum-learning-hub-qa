@@ -1,0 +1,606 @@
+{
+ "title": "Snowflake Basics — 100 Questions",
+ "category": "Cloud AI Platforms",
+ "questions": [
+  {
+   "q": "What is Snowflake?",
+   "a": "A cloud data platform delivered as a service, offering a data warehouse, data lake, sharing and applications on AWS, Azure and Google Cloud.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Snowflake's architecture?",
+   "a": "Three layers: database storage, query processing with virtual warehouses and cloud services for metadata, security and optimisation. Storage and compute scale independently.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a virtual warehouse?",
+   "a": "A cluster of compute resources that runs queries and loads data. It can be resized, suspended and resumed independently.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "How are warehouses sized?",
+   "a": "In T-shirt sizes from X-Small up; each size roughly doubles compute and credit consumption per hour.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a multi-cluster warehouse?",
+   "a": "A warehouse that adds or removes clusters automatically to handle concurrency spikes.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is auto-suspend and auto-resume?",
+   "a": "Warehouses suspend after inactivity to save credits and resume automatically when a query arrives.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Snowflake credits?",
+   "a": "The unit of compute billing, consumed by running warehouses and some services, with storage billed separately per terabyte.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are micro-partitions?",
+   "a": "Automatically created immutable storage units of roughly 50–500 MB uncompressed, with columnar organisation and metadata for pruning.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is clustering?",
+   "a": "Organising data by chosen keys so related rows sit together, improving partition pruning on large tables.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is partition pruning?",
+   "a": "Skipping micro-partitions that cannot match a query filter by using metadata such as min and max values.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the result cache?",
+   "a": "Snowflake reuses the results of identical queries for 24 hours if data has not changed, at no compute cost.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What caches exist in Snowflake?",
+   "a": "The result cache (cloud services), the local disk cache in warehouses and metadata caches.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Time Travel?",
+   "a": "Querying or restoring data as it existed in the past within a retention period, for example to undo a mistake.",
+   "topic": "Recovery",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Fail-safe?",
+   "a": "A seven-day, Snowflake-managed recovery period after Time Travel ends, intended for disaster recovery only.",
+   "topic": "Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What is zero-copy cloning?",
+   "a": "Creating an instant copy of a database, schema or table that shares storage until changes occur, so no extra storage is used initially.",
+   "topic": "Recovery",
+   "level": "Beginner"
+  },
+  {
+   "q": "What table types exist?",
+   "a": "Permanent, temporary, transient and external tables, with differing retention and Fail-safe behaviour.",
+   "topic": "Objects",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are views and materialized views?",
+   "a": "Views store a query definition; materialized views store precomputed results that Snowflake keeps up to date.",
+   "topic": "Objects",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are secure views?",
+   "a": "Views that hide their definition and optimise differently to prevent data exposure, commonly used for sharing.",
+   "topic": "Objects",
+   "level": "Mid"
+  },
+  {
+   "q": "What are stages?",
+   "a": "Locations for data files used in loading and unloading: internal (user, table, named) and external (S3, Azure Blob, GCS).",
+   "topic": "Loading",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you load data with COPY INTO?",
+   "a": "COPY INTO table FROM @stage with a file format, loading files in bulk with error handling options.",
+   "topic": "Loading",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Snowpipe?",
+   "a": "A service for continuous, event-driven loading of files as they arrive, billed by serverless compute.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "What are file formats?",
+   "a": "Named objects defining how files are parsed, such as CSV, JSON, Parquet, Avro and ORC options.",
+   "topic": "Loading",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Snowflake handle semi-structured data?",
+   "a": "The VARIANT type stores JSON, Avro, Parquet and others, queried with dot or bracket notation and FLATTEN.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does FLATTEN do?",
+   "a": "A table function that expands arrays or objects in semi-structured data into rows.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What are streams?",
+   "a": "Objects that record table changes (CDC) so downstream processes can consume inserts, updates and deletes.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are tasks?",
+   "a": "Scheduled or dependent SQL or procedure executions used to build pipelines, often combined with streams.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are dynamic tables?",
+   "a": "Tables defined by a query that Snowflake refreshes automatically to meet a target lag, simplifying pipelines.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Snowpark?",
+   "a": "A developer framework for writing data processing in Python, Java or Scala that runs inside Snowflake.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are UDFs and stored procedures?",
+   "a": "UDFs return values inside queries; stored procedures run procedural logic and can execute SQL. Both can be written in SQL, JavaScript, Python and more.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Snowflake's role-based access control?",
+   "a": "Privileges are granted to roles, and roles are granted to users, with a hierarchy such as ACCOUNTADMIN, SECURITYADMIN, SYSADMIN and USERADMIN.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ACCOUNTADMIN and best practice for it?",
+   "a": "The most powerful role. Restrict it to few people, require MFA and avoid using it for daily work.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dynamic data masking?",
+   "a": "Policies that mask column values at query time depending on the role, protecting sensitive data.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What are row access policies?",
+   "a": "Rules that filter which rows a role can see in a table or view.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How is data encrypted?",
+   "a": "All data is encrypted at rest and in transit by default, with hierarchical key management and optional customer-managed keys.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are network policies?",
+   "a": "IP allow and block lists that control from where users can connect.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is secure data sharing?",
+   "a": "Sharing live, read-only data with other Snowflake accounts without copying, using shares and listings.",
+   "topic": "Sharing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Snowflake Marketplace?",
+   "a": "A catalogue where providers publish datasets and apps that consumers can access directly.",
+   "topic": "Sharing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are reader accounts?",
+   "a": "Accounts created by a provider for consumers who do not have their own Snowflake account.",
+   "topic": "Sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Snowsight?",
+   "a": "The web interface for running queries, building dashboards and managing objects.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SnowSQL?",
+   "a": "The command-line client for executing SQL and scripts against Snowflake.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you connect from applications?",
+   "a": "Through drivers and connectors such as Python, JDBC, ODBC and Node.js, using key-pair, OAuth or SSO authentication.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Query Profile?",
+   "a": "A visual tool showing a query's operators, time and data volumes to find bottlenecks like spilling or poor pruning.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is spilling?",
+   "a": "When intermediate data exceeds warehouse memory and spills to local disk or remote storage, slowing queries; a larger warehouse can help.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimise Snowflake performance?",
+   "a": "Select needed columns, filter early, use clustering where justified, right-size warehouses, use caching and avoid repeated heavy joins.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you control costs?",
+   "a": "Use resource monitors, auto-suspend, right-sized warehouses, query tagging, monitoring of ACCOUNT_USAGE views and storage retention tuning.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a resource monitor?",
+   "a": "An object that tracks credit usage and can notify or suspend warehouses when thresholds are reached.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Cortex AI in Snowflake?",
+   "a": "Built-in AI functions and services for LLM tasks, search and analysis that run inside Snowflake's security perimeter.",
+   "topic": "AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are ACCOUNT_USAGE and INFORMATION_SCHEMA?",
+   "a": "Metadata views: INFORMATION_SCHEMA is real-time per database; SNOWFLAKE.ACCOUNT_USAGE covers the account with some latency and longer history.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Snowflake compare with a traditional warehouse?",
+   "a": "It separates storage and compute, scales elastically, needs little tuning, supports semi-structured data natively and bills by usage.",
+   "topic": "Comparison",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a database, schema and table in Snowflake?",
+   "a": "A database contains schemas, schemas contain objects such as tables and views, giving a three-part name database.schema.object.",
+   "topic": "Objects",
+   "level": "Beginner"
+  },
+  {
+   "q": "What editions does Snowflake offer?",
+   "a": "Snowflake offers editions such as Standard, Enterprise and Business Critical, with higher tiers adding features like longer Time Travel and stronger security. Check current documentation for the exact differences.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a clustering key in Snowflake?",
+   "a": "A set of columns that Snowflake uses to co-locate similar rows in micro-partitions so queries filtering on them can prune more data. It helps mainly on very large tables and has a maintenance cost, so apply it selectively.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the cloud services layer do?",
+   "a": "It handles authentication, metadata, query parsing and optimisation, and access control. Some cloud services usage is included free up to a share of compute, with the rest billed.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "Which cloud providers does Snowflake run on?",
+   "a": "Snowflake runs on AWS, Microsoft Azure and Google Cloud. An account is deployed in one provider and region.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Snowflake organisation?",
+   "a": "An organisation groups multiple accounts for centralised management, billing and replication. Managed by the ORGADMIN role.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How is storage billed in Snowflake?",
+   "a": "Storage is billed per terabyte per month on compressed data, including Time Travel and Fail-safe copies. Check current pricing for your region.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is serverless compute in Snowflake?",
+   "a": "Features such as Snowpipe, automatic clustering and serverless tasks run on Snowflake-managed compute billed by usage rather than a warehouse you size. Useful for background work.",
+   "topic": "Cost",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between scaling up and scaling out a warehouse?",
+   "a": "Scaling up means a larger warehouse size for heavier single queries, while scaling out means more clusters for higher concurrency. Choose by the bottleneck.",
+   "topic": "Warehouses",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Query Acceleration Service?",
+   "a": "It offloads parts of eligible large scans to shared serverless compute to speed up outlier queries. It is billed separately; check documentation for eligibility.",
+   "topic": "Warehouses",
+   "level": "Mid"
+  },
+  {
+   "q": "What does STATEMENT_TIMEOUT_IN_SECONDS do?",
+   "a": "It cancels queries running longer than the limit, protecting against runaway costs. Can be set at account, warehouse or session level.",
+   "topic": "Warehouses",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between permanent, transient and temporary tables?",
+   "a": "Permanent tables have Time Travel and Fail-safe, transient tables have no Fail-safe and limited Time Travel, and temporary tables last only for the session. Choose to balance protection and cost.",
+   "topic": "Storage",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are external tables?",
+   "a": "External tables expose data in cloud object storage for querying without loading it. They are usually slower than native tables.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Iceberg tables in Snowflake?",
+   "a": "They store data in open Apache Iceberg format in your cloud storage while Snowflake queries them. This helps interoperability with other engines; check current documentation for features.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you check clustering quality?",
+   "a": "Use SYSTEM$CLUSTERING_INFORMATION or SYSTEM$CLUSTERING_DEPTH on a table and columns to see overlap depth. Lower depth means better pruning.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "When does automatic clustering make sense?",
+   "a": "For very large tables with frequent selective filters where data arrives unordered. It consumes credits, so test benefits first.",
+   "topic": "Storage",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the search optimisation service?",
+   "a": "It builds extra access paths to speed up selective point lookups and certain predicates on large tables. It has storage and compute cost.",
+   "topic": "Storage",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you get an object's definition in Snowflake?",
+   "a": "Call the GET_DDL function, for example SELECT GET_DDL('TABLE','my_table'), to return the SQL that recreates a table, view or other object. It is useful for audits and migrations.",
+   "topic": "Administration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are storage integrations?",
+   "a": "A storage integration lets Snowflake access cloud storage via an IAM role or service principal without embedding keys. It is the recommended secure approach.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle load errors in COPY INTO?",
+   "a": "Use ON_ERROR options such as CONTINUE, SKIP_FILE or ABORT_STATEMENT and validate with VALIDATION_MODE. Review COPY_HISTORY for rejected rows.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Snowflake avoid loading the same file twice?",
+   "a": "Load metadata tracks files loaded into a table for a period, so COPY INTO skips already loaded files unless forced. Check documentation for retention.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Snowpipe Streaming?",
+   "a": "It ingests rows with low latency directly via an API without staging files. Suits real-time pipelines such as Kafka.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you unload data from Snowflake?",
+   "a": "Use COPY INTO a stage location to write files in formats like CSV or Parquet. Options control partitioning and compression.",
+   "topic": "Loading",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you sample data in Snowflake?",
+   "a": "Use the SAMPLE or TABLESAMPLE clause with a percentage or fixed row count, for example SELECT * FROM t SAMPLE (10). It is a quick way to explore large tables, and row and block sampling trade speed for randomness.",
+   "topic": "Querying",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you query JSON fields in Snowflake?",
+   "a": "Use colon and dot path notation such as col:a.b::string and cast to a type. Use FLATTEN for arrays.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a sequence and an identity column?",
+   "a": "Sequences generate unique numbers but may have gaps. Identity or autoincrement columns do the same automatically for a table.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a standard view and a materialized view?",
+   "a": "A standard view stores only the query, while a materialized view stores precomputed results that Snowflake keeps up to date. Materialised views have storage and maintenance cost.",
+   "topic": "Data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between standard and append-only streams?",
+   "a": "Standard streams capture inserts, updates and deletes, whereas append-only streams track only inserts. Choose based on the change types you need.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a task graph (DAG)?",
+   "a": "Tasks can be chained with predecessor dependencies to form a directed acyclic graph with a root schedule. Used for multi-step pipelines.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the target lag of a dynamic table?",
+   "a": "It is the maximum staleness you accept, and Snowflake schedules refreshes to meet it. Shorter lag costs more compute.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use streams and tasks versus dynamic tables?",
+   "a": "Dynamic tables are declarative and simpler for transformations, while streams and tasks give procedural control for custom logic. Choose by complexity.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What languages can stored procedures use?",
+   "a": "Snowflake supports SQL (Snowflake Scripting), JavaScript, Python, Java and Scala. Check documentation for current support.",
+   "topic": "Development",
+   "level": "Mid"
+  },
+  {
+   "q": "What are external functions?",
+   "a": "They call remote services such as an API through a gateway from SQL. Useful for integration but add latency and security considerations.",
+   "topic": "Development",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Snowflake Python connector?",
+   "a": "A library for connecting to Snowflake from Python to run queries and fetch results, including into pandas. Use key pair or SSO authentication in production.",
+   "topic": "Development",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Snowflake Native App framework?",
+   "a": "It lets providers package apps with data and logic that run inside a consumer's account via the Marketplace. Check current documentation.",
+   "topic": "Development",
+   "level": "Mid"
+  },
+  {
+   "q": "What are system roles in Snowflake?",
+   "a": "Roles such as ACCOUNTADMIN, SECURITYADMIN, SYSADMIN, USERADMIN and PUBLIC form a hierarchy for administration. Use them according to least privilege.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are future grants?",
+   "a": "Future grants automatically apply privileges to objects created later in a schema or database. They keep permissions consistent.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is key-pair authentication?",
+   "a": "A user authenticates with an RSA private key rather than a password, commonly for service accounts. Combine with rotation.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-factor authentication in Snowflake?",
+   "a": "MFA adds a second factor to user sign-in. Enforce it for human users; check current documentation for requirements.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is tag-based masking?",
+   "a": "Masking policies are attached to tags so columns with a tag are masked automatically. Scales governance.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Tri-Secret Secure?",
+   "a": "A Business Critical feature that combines a Snowflake key with a customer-managed key to control data decryption. Check documentation for availability.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does a data provider versus a consumer do?",
+   "a": "A provider shares objects through a share and a consumer creates a database from it. No data is copied.",
+   "topic": "Sharing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are data clean rooms?",
+   "a": "Environments where parties analyse combined data under rules that protect raw data. Check current documentation for offerings.",
+   "topic": "Sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read a query's bytes scanned and pruning stats?",
+   "a": "In the Query Profile, high partitions scanned versus total indicates poor pruning. Improve with clustering or better filters.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Why avoid SELECT * in Snowflake?",
+   "a": "Because storage is columnar, selecting only needed columns scans less data and speeds queries. It also reduces network transfer.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is query queuing?",
+   "a": "When a warehouse is overloaded, queries wait in a queue. Add clusters or size up or split workloads.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What are access history and object tagging?",
+   "a": "Access history records who read what data, supporting audit, and tags classify objects. Together they support governance.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you find the most expensive queries?",
+   "a": "Query QUERY_HISTORY and WAREHOUSE_METERING_HISTORY in ACCOUNT_USAGE. Then tune or reschedule.",
+   "topic": "Cost",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you create a database and table with SQL?",
+   "a": "Use CREATE DATABASE and CREATE TABLE with column definitions, then INSERT or COPY data. Use fully qualified names.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you restore a dropped table?",
+   "a": "Use UNDROP TABLE within the Time Travel retention period. After that only Fail-safe via Snowflake support may help.",
+   "topic": "Recovery",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Snowflake account identifier?",
+   "a": "It uniquely identifies your account, usually organisation name plus account name, and is used in connection URLs and drivers. Check documentation for current formats.",
+   "topic": "Basics",
+   "level": "Beginner"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "API Security & API Gateways — 100 Questions",
+ "category": "APIs & Microservices",
+ "questions": [
+  {
+   "q": "What is the difference between authentication and authorization in an API?",
+   "a": "Authentication proves who the caller is, for example with a token or certificate. Authorization decides what that caller may do with which resources. An API can fail at either: a valid token does not mean access to every object. Both must be checked on every request.",
+   "topic": "AuthN vs AuthZ",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problem does OAuth 2.0 solve?",
+   "a": "OAuth 2.0 lets an application get limited access to a user's resources on another service without receiving the user's password. It issues access tokens with specific scopes and lifetimes, granted by an authorization server. It is about delegated authorization, not login by itself. OpenID Connect adds identity on top.",
+   "topic": "OAuth2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the roles in OAuth 2.0?",
+   "a": "The resource owner is the user, the client is the application, the authorization server issues tokens and the resource server is the API that accepts them. Separating them lets the API validate tokens without handling credentials. In many systems the authorization server is a dedicated identity provider. Knowing the roles clarifies which component enforces what.",
+   "topic": "OAuth2",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which OAuth 2.0 flow is recommended for a web or mobile app with a user, and what is PKCE?",
+   "a": "The authorization code flow with PKCE is the recommended choice for public and confidential clients with users. PKCE has the client send a hashed code challenge up front and the plain verifier when redeeming the code, so a stolen code is useless. It replaces the older implicit flow, which is discouraged. Check current best-practice RFCs for details.",
+   "topic": "OAuth2",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which flow is used for service-to-service calls with no user?",
+   "a": "The client credentials flow, where the service authenticates to the authorization server with its own credentials and receives an access token. No user is involved, so scopes reflect the service's permissions. Use short-lived tokens and secrets stored in a vault or certificate-based authentication. Keep each service's scopes minimal.",
+   "topic": "OAuth2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a scope in OAuth 2.0?",
+   "a": "A scope is a string naming a permission the token grants, such as orders:read. The user or admin consents to scopes, and the API checks that the token carries the required one. Scopes limit damage if a token leaks. They are coarse, so fine-grained object checks are still needed.",
+   "topic": "OAuth2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are access tokens and refresh tokens?",
+   "a": "An access token is a short-lived credential presented to the API. A refresh token is a longer-lived credential used only with the authorization server to obtain new access tokens. Short access token life limits the impact of theft, while refresh tokens must be stored carefully and ideally rotated. Never send refresh tokens to APIs.",
+   "topic": "OAuth2",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is OpenID Connect and how does it relate to OAuth 2.0?",
+   "a": "OIDC is an identity layer on top of OAuth 2.0 that adds an ID token, a JWT describing the authenticated user, plus a userinfo endpoint and standard scopes like openid and profile. OAuth answers what an app can access, OIDC answers who the user is. Clients validate the ID token's signature, issuer, audience and expiry. Use ID tokens for login, access tokens for APIs.",
+   "topic": "OIDC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a JWT and what are its parts?",
+   "a": "A JSON Web Token has a header, a payload of claims and a signature, each base64url encoded and joined by dots. Signed tokens can be verified without a database lookup. The payload is readable by anyone, so never put secrets in it. Always validate signature and claims.",
+   "topic": "JWT",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which claims should an API validate in a JWT?",
+   "a": "Validate the signature against the issuer's keys, iss to match the expected issuer, aud to ensure it was meant for this API, and exp and nbf for time validity. Check the required scope or role claims too. Allow only expected algorithms. Skipping the audience check lets tokens for other services be replayed.",
+   "topic": "JWT",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an API key and what are its limitations?",
+   "a": "An API key is a static secret identifying a calling application, usually sent in a header. It is simple but offers no user identity, no standard expiry and is easily leaked in logs or code. Use it for identification and quota, not strong authorization. Prefer OAuth or mTLS for sensitive operations, and support rotation.",
+   "topic": "API keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should API keys be stored and transmitted?",
+   "a": "Send them only over TLS in a header, never in URLs where they leak into logs and referrers. Store only a hash on the server, show the key once at creation and allow rotation and revocation. Keep clients' keys in secret managers, not source control. Scope keys to the least privilege.",
+   "topic": "API keys",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why must all API traffic use TLS?",
+   "a": "TLS encrypts data in transit and authenticates the server, preventing eavesdropping and tampering, including theft of tokens. Redirecting HTTP to HTTPS is not enough for APIs because the first request may already leak credentials, so disable plain HTTP. Use modern versions and ciphers. Consider HSTS for browser-facing endpoints.",
+   "topic": "TLS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is mutual TLS?",
+   "a": "In mTLS both client and server present certificates, so each proves its identity during the handshake. It is common for service-to-service and partner APIs, giving strong machine identity. Operationally you need certificate issuance, rotation and revocation. It can be combined with tokens for user-level authorization.",
+   "topic": "mTLS",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the OWASP API Security Top 10?",
+   "a": "It is a community-maintained list of the most critical API security risks, including broken object-level authorization, broken authentication and unrestricted resource consumption. It is a awareness and checklist tool rather than a complete standard. The list is revised periodically, so check the current edition on the OWASP site. Use it to guide threat modelling and tests.",
+   "topic": "OWASP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is BOLA?",
+   "a": "Broken Object Level Authorization happens when an API accepts an object ID from the client but fails to verify the caller may access that object, so changing /orders/42 to /orders/43 reveals someone else's data. It is consistently ranked among the top API risks. Fix it by checking ownership on every object access on the server. Non-guessable IDs help but do not fix it.",
+   "topic": "BOLA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is BFLA?",
+   "a": "Broken Function Level Authorization occurs when a regular user can call an administrative or privileged endpoint because role checks are missing. For example a normal token can call DELETE /users/5 or /admin/reports. Fix it with deny-by-default policies enforced centrally per endpoint. Test using lower-privilege tokens against each function.",
+   "topic": "BFLA",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why validate input on the server even if the client validates it?",
+   "a": "Clients can be bypassed, so attackers send crafted requests directly. Server-side validation checks types, lengths, ranges, formats and allowed values against a schema, rejecting anything unexpected. It protects against injection, mass assignment and resource exhaustion. Use allow-lists and reject unknown fields where feasible.",
+   "topic": "Input validation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does rate limiting improve security?",
+   "a": "It slows brute-force attacks on credentials and tokens, limits scraping and reduces denial-of-service impact. Limits can be per IP, key, user or endpoint, with stricter ones on login and sensitive actions. It returns 429 with Retry-After. Combine with monitoring so abuse triggers alerts.",
+   "topic": "Rate limiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an API gateway?",
+   "a": "An API gateway is a single entry point in front of backend services that handles routing, authentication, rate limiting, TLS termination, logging and sometimes transformation. It centralises cross-cutting concerns so services stay simple. It can also become a bottleneck or single point of failure if poorly designed. Services should still enforce their own authorization.",
+   "topic": "Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name common responsibilities of an API gateway.",
+   "a": "Request routing, TLS termination, authentication and token validation, rate limiting and quotas, caching, request and response transformation, and observability. Some also provide developer portals and API key management. Keep business logic out of it. Check each product's current documentation for available features.",
+   "topic": "Gateway",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a web application firewall do for APIs?",
+   "a": "A WAF inspects HTTP traffic and blocks known attack patterns such as SQL injection, XSS and malformed requests, often using managed rules. It provides a quick layer against common exploits and bots. It cannot understand business logic, so it will not stop BOLA. Treat it as defence in depth, not the primary control.",
+   "topic": "WAF",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should API secrets and credentials be managed?",
+   "a": "Store them in a secrets manager or vault, not in code, images or config files in repositories. Grant access by identity with least privilege, rotate regularly and revoke on suspicion. Scan repositories and logs for leaked secrets. Prefer short-lived, dynamically issued credentials.",
+   "topic": "Secrets",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should an API audit log capture?",
+   "a": "Who (identity or client), what action on which resource, when, from where, and the outcome. Include request or correlation ID for tracing. Never log secrets, tokens or full sensitive payloads. Protect logs from tampering and keep them for the retention your compliance requires.",
+   "topic": "Auditing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does zero trust mean for APIs?",
+   "a": "Zero trust assumes no request is trustworthy just because it comes from the internal network. Every call must be authenticated, authorized and encrypted, with least privilege, regardless of origin. Techniques include mTLS between services, per-request token validation and continuous monitoring. It replaces perimeter-only security.",
+   "topic": "Zero trust",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should error messages be generic about security failures?",
+   "a": "Detailed messages reveal whether a username exists, which field failed or internal stack information, helping attackers. Return concise errors, log details server-side with a correlation ID. For auth failures use the same message for unknown user and wrong password. Balance this with enough clarity for legitimate developers.",
+   "topic": "Error handling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CORS and does it secure my API?",
+   "a": "CORS is a browser mechanism that controls which web origins may read responses from your API. It does not protect the API from non-browser clients such as curl or other servers. Configure it with specific allowed origins, not wildcards when credentials are used. Authentication and authorization are still required.",
+   "topic": "CORS",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent SQL injection in an API?",
+   "a": "Use parameterised queries or prepared statements and an ORM safely, never string concatenation of user input. Validate and constrain inputs and use least-privilege database accounts. Apply the same thinking to NoSQL, LDAP and command injection. Test with security scanners and fuzzing.",
+   "topic": "Injection",
+   "level": "Beginner"
+  },
+  {
+   "q": "Where should clients store tokens?",
+   "a": "In browsers, prefer HttpOnly, Secure, SameSite cookies or in-memory storage with a backend-for-frontend, since localStorage is exposed to XSS. In mobile apps use the platform keystore. Servers must keep client secrets out of public clients entirely. Choose based on the threat model.",
+   "topic": "Tokens",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a bearer token and a sender-constrained token?",
+   "a": "A bearer token works for whoever holds it, so theft means impersonation. Sender-constrained tokens are bound to a key or certificate, using mTLS or DPoP, so a stolen token cannot be used without the matching key. They raise the bar at some operational cost. Check current specifications for support in your stack.",
+   "topic": "Tokens",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which security headers are relevant to APIs?",
+   "a": "Strict-Transport-Security to enforce HTTPS, X-Content-Type-Options: nosniff, correct Content-Type, and Cache-Control: no-store for sensitive responses. Remove server version banners. Browser-facing responses may also use Content-Security-Policy. Not every header matters for pure JSON APIs, so apply judgement.",
+   "topic": "Headers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why are old or undocumented API versions a security risk?",
+   "a": "Forgotten versions may lack current security controls, patches or rate limits and remain reachable. This is commonly called improper inventory management in OWASP-style lists. Maintain an inventory, retire old versions on a schedule and apply the same gateway policies to all. Monitor traffic to deprecated routes.",
+   "topic": "Versions",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is the implicit flow discouraged and what replaces it?",
+   "a": "It returns tokens directly in the URL fragment, exposing them to browser history, referrers and malicious scripts, and gives no way to bind the code to the client. Authorization code with PKCE is the recommended replacement for single-page and native apps. It keeps tokens out of the redirect and prevents code interception. Check current OAuth security best-practice documents.",
+   "topic": "OAuth2",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate redirect URIs and the state parameter?",
+   "a": "Register exact redirect URIs and match them exactly, with no wildcard or open redirects. The state parameter, a random value bound to the user session, is returned unchanged and verified to prevent CSRF on the callback. PKCE also helps and nonce protects ID tokens from replay. Reject mismatches.",
+   "topic": "OAuth2",
+   "level": "Mid"
+  },
+  {
+   "q": "How does token refresh rotation work and why use it?",
+   "a": "Each use of a refresh token returns a new refresh token and invalidates the old one. If an attacker replays a stolen old token, the server detects reuse and revokes the whole token family. It limits the damage of leaked refresh tokens, especially for public clients. Add absolute lifetimes and idle timeouts.",
+   "topic": "OAuth2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is token introspection and when use it instead of local JWT validation?",
+   "a": "Introspection lets the API ask the authorization server whether an opaque token is active and what it grants. It supports instant revocation and keeps token content private, at the cost of a network call, mitigated by short caching. Local JWT validation is faster but revocation waits until expiry. Choose by revocation needs and latency.",
+   "topic": "OAuth2",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle token revocation with JWT access tokens?",
+   "a": "Keep access tokens short-lived, such as minutes, and revoke refresh tokens so no new ones are issued. For urgent cases use a denylist keyed on token ID or session, or switch to introspection for sensitive APIs. Push key rotation if keys were compromised. Accept that stateless tokens trade immediate revocation for scalability.",
+   "topic": "OAuth2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the OAuth device authorization flow?",
+   "a": "It lets input-limited devices like TVs or CLI tools obtain tokens: the device shows a code and URL, the user completes login on another device, and the device polls for the token. It avoids typing credentials on constrained hardware. Apply short code lifetimes and polling limits. Use it where a browser redirect is impractical.",
+   "topic": "OAuth2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the alg none and algorithm confusion attack?",
+   "a": "Attackers modify the header to use alg none or switch RS256 to HS256 so the server verifies the signature using the public key as an HMAC secret. Libraries that trust the token's own header are vulnerable. Fix by pinning allowed algorithms in server configuration and using up-to-date libraries. Never let the token pick its verification key without validation.",
+   "topic": "JWT",
+   "level": "Mid"
+  },
+  {
+   "q": "What are other common JWT pitfalls?",
+   "a": "Putting sensitive data in the unencrypted payload, long lifetimes, not checking audience or issuer, trusting kid or jku headers pointing at attacker-controlled keys, and storing tokens in localStorage. Also missing key rotation and weak HS256 secrets. Use well-maintained libraries and test with negative cases.",
+   "topic": "JWT",
+   "level": "Mid"
+  },
+  {
+   "q": "How does JWKS key rotation work?",
+   "a": "The issuer publishes its public keys at a JWKS URL, each with a key ID, and signs tokens with a kid header. Verifiers cache the key set and refetch when they see an unknown kid, enabling rotation with overlap so old tokens stay valid until expiry. Pin the JWKS URL to the trusted issuer. Rate limit refetching to avoid abuse.",
+   "topic": "JWT",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between scopes, roles and claims, and how do you use them for authorization?",
+   "a": "Scopes describe what an app may do on behalf of the user, roles describe the user's organisational permissions, and claims are any attributes in the token. Coarse checks use scopes and roles at the gateway, while object-level and attribute-based decisions need data from the service or policy engine. Do not overload tokens with large permission lists. Keep the token small and fetch details server-side.",
+   "topic": "Scopes and claims",
+   "level": "Mid"
+  },
+  {
+   "q": "RBAC versus ABAC versus ReBAC for APIs?",
+   "a": "RBAC grants permissions by role, simple but coarse. ABAC evaluates attributes of user, resource and context, allowing rich rules at a policy complexity cost. ReBAC bases access on relationships, such as being a document's owner or a team member, which fits sharing models. Many systems combine RBAC at the edge with ABAC or ReBAC in the service.",
+   "topic": "Authz models",
+   "level": "Mid"
+  },
+  {
+   "q": "Where should authentication and authorization be placed: gateway or service?",
+   "a": "Authenticate and validate tokens at the gateway for early rejection and consistency, and apply coarse policies like scopes and rate limits there. Authorize at the service for object-level and business rules because only the service knows the data. Pass verified identity downstream in a signed token or mTLS-protected header. Never trust the network between them blindly.",
+   "topic": "Placement",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the risk of trusting identity headers set by the gateway?",
+   "a": "If a service accepts headers like X-User-Id from anything that can reach it, an attacker bypassing the gateway can spoof identity. Restrict network access, use mTLS between gateway and service, or pass a signed internal token that the service verifies. Strip incoming copies of these headers at the edge. Treat services as independently attackable.",
+   "topic": "Placement",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you operate mTLS at scale?",
+   "a": "Use an internal CA or a service mesh that issues short-lived certificates automatically and rotates them, with workload identities such as SPIFFE IDs. Monitor expiry and handle revocation by short lifetimes. Map certificate identity to authorization rules per service. Test failure modes when the CA is unavailable.",
+   "topic": "mTLS",
+   "level": "Mid"
+  },
+  {
+   "q": "When are API keys appropriate and how do you make them safer?",
+   "a": "They suit identification, quota enforcement and low-risk public data access for server-side clients. Make them safer with scoping, per-environment keys, IP restrictions, expiry, rotation, prefixes for leak scanning and hashed storage. Pair with OAuth for user data. Monitor unusual usage by key.",
+   "topic": "API keys",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you apply the OWASP API Top 10 in a design review?",
+   "a": "Walk through each risk category as a prompt: object and function authorization, authentication strength, property-level exposure, resource consumption, sensitive business flows, SSRF, misconfiguration, inventory management and unsafe consumption of third-party APIs. Map each to a control and a test. Check the current edition of the list since categories change. Record gaps as tracked work.",
+   "topic": "OWASP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is excessive data exposure or property-level authorization failure?",
+   "a": "The API returns whole objects with fields the caller should not see, such as internal flags or other users' emails, relying on the client to filter. Define response DTOs per audience and never serialise raw entities. Apply field-level permissions. Test responses for fields beyond the documented need.",
+   "topic": "Data exposure",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent mass assignment vulnerabilities?",
+   "a": "Bind request bodies to explicit input models containing only writable fields, never directly to database entities. Reject unknown properties and apply per-field authorization for sensitive attributes like role or price. Add tests that try to set protected fields. Keep read-only fields flagged in the OpenAPI schema.",
+   "topic": "Mass assignment",
+   "level": "Mid"
+  },
+  {
+   "q": "What is unrestricted resource consumption and how do you limit it?",
+   "a": "Requests that consume excessive CPU, memory, bandwidth or paid third-party calls can cause denial of service or high cost. Limit payload size, page size, timeouts, concurrency and request rates, and apply quotas per client. Set cost-aware limits on expensive operations like export or search. Alert on abnormal usage.",
+   "topic": "Resource consumption",
+   "level": "Mid"
+  },
+  {
+   "q": "What is SSRF in an API and how do you defend against it?",
+   "a": "Server-side request forgery occurs when the API fetches a user-supplied URL, letting attackers reach internal services or cloud metadata endpoints. Defend with allow-lists of hosts, blocking private and link-local address ranges after DNS resolution, disabling redirects, and using egress controls. Use metadata service protections of your cloud provider. Do not return raw upstream responses.",
+   "topic": "SSRF",
+   "level": "Mid"
+  },
+  {
+   "q": "What are sensitive business flow abuses?",
+   "a": "Attackers automate legitimate flows such as buying limited stock, creating accounts or scraping to cause business harm even without a technical bug. Defences include bot detection, behavioural rate limits, step-up verification, per-account limits and device signals. Identify the flows with business owners. Monitor conversion anomalies.",
+   "topic": "Business flows",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design rate limits for authentication endpoints specifically?",
+   "a": "Apply tight limits per account and per IP combined, add progressive delays or temporary lockouts, and require step-up like CAPTCHA or MFA after failures. Avoid revealing whether the account exists and avoid lockouts that allow attackers to deny service to a victim. Alert on credential stuffing patterns. Consider breached password checks.",
+   "topic": "Rate limiting",
+   "level": "Mid"
+  },
+  {
+   "q": "What gateway patterns are common: edge, BFF and internal gateways?",
+   "a": "An edge gateway fronts all external traffic with shared policy. A backend-for-frontend gateway is tailored per client type such as mobile or web, aggregating calls. Internal gateways or service meshes govern service-to-service traffic. Choose by client diversity and ownership boundaries, and avoid one giant gateway owned by nobody.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the downsides of putting too much logic in an API gateway?",
+   "a": "It becomes a distributed monolith: a bottleneck, a single point of failure and a hard-to-test place where business rules hide. Deployments couple teams. Keep it to cross-cutting policy and routing, and move domain logic into services. Use configuration as code with reviews.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement a canary or blue-green rollout through a gateway securely?",
+   "a": "Route a small percentage of traffic to the new version using weighted routing, with the same authentication and policy applied to both. Monitor error rates and latency before shifting more. Keep rollback to one config change. Ensure the new version does not widen exposure, such as new endpoints without auth.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you validate requests against an OpenAPI schema at the gateway?",
+   "a": "Many gateways can load the OpenAPI document and reject requests with wrong types, missing fields or undeclared parameters before reaching services. It gives uniform first-line validation and reduces load. Services must still validate business rules. Keep the spec in sync through CI. Check your gateway's current documentation for this feature.",
+   "topic": "Validation",
+   "level": "Mid"
+  },
+  {
+   "q": "What payload limits and parsing safeguards should an API enforce?",
+   "a": "Set maximum body size, header size, JSON nesting depth, array length and string length, and reject compressed bombs. Use strict parsers and reject duplicate keys or unexpected content types. Apply timeouts for slow clients (slowloris). These limits protect memory and CPU.",
+   "topic": "Validation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you rotate API credentials without downtime?",
+   "a": "Support two valid credentials at once: issue a new one, update clients, then retire the old one after usage drops to zero. Automate through the secrets manager and monitor usage by credential ID. For signing keys, publish the new key before using it. Document the process and test it regularly.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect abuse and attacks in API traffic?",
+   "a": "Collect structured logs and metrics at gateway and service, then alert on anomalies like spikes in 401, 403, 404 or 429, enumeration patterns across IDs, and unusual geographies or volumes per key. Feed into SIEM and use runbooks for response. Correlate by client and trace ID. Retain logs with privacy controls.",
+   "topic": "Auditing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you apply zero trust between microservices?",
+   "a": "Give each workload a verifiable identity, enforce mTLS, authorise every call with policies based on caller identity, method and context, and segment the network. Short-lived credentials limit lateral movement. Log and monitor calls. Continuously verify rather than relying on location.",
+   "topic": "Zero trust",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you authenticate incoming webhooks from a third party?",
+   "a": "Verify a signature header computed with a shared secret over the raw body, usually HMAC-SHA256, using constant-time comparison, and check the timestamp within a tolerance to prevent replay. Deduplicate event IDs. Optionally restrict by source IP if the provider publishes ranges. Respond quickly.",
+   "topic": "Webhooks",
+   "level": "Mid"
+  },
+  {
+   "q": "What is unsafe consumption of third-party APIs?",
+   "a": "Developers often trust responses from partner or upstream APIs more than user input, so injected or malformed data flows into databases and logic. Validate and sanitise upstream data, use TLS, set timeouts and limit redirects. Treat integrations as untrusted. Monitor for changes in behavior.",
+   "topic": "Unsafe consumption",
+   "level": "Mid"
+  },
+  {
+   "q": "What common security misconfigurations affect APIs?",
+   "a": "Verbose errors, default credentials, open debug or admin endpoints, permissive CORS, missing TLS, unpatched components, public cloud storage and missing security headers. Automate configuration checks and scanning in CI. Use hardened baselines and infrastructure as code. Review gateway rules regularly.",
+   "topic": "Misconfiguration",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you minimise sensitive data exposure in logs and responses?",
+   "a": "Classify data, mask or tokenise sensitive fields such as card numbers and personal identifiers, and exclude them from logs and traces by default. Return only needed fields and apply retention rules. Encrypt sensitive data at rest. Review compliance requirements for your region and sector.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "Why bind access tokens to an audience and use short lifetimes?",
+   "a": "An audience claim ensures a token issued for service A cannot be replayed against service B. Short lifetimes shorten the window for stolen tokens to be useful. Combined with refresh rotation, it balances security and user experience. Choose lifetimes based on risk.",
+   "topic": "Tokens",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you propagate user identity through several services?",
+   "a": "Pass the user token along, or use OAuth token exchange to obtain a narrower token for each downstream audience, which limits what a compromised service can do. Avoid forwarding broad tokens everywhere. Preserve the original subject and add an actor claim for the calling service. Check current RFCs for the details of token exchange.",
+   "topic": "Token exchange",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test an API for BOLA and BFLA?",
+   "a": "Create two users with different roles, capture requests for one user's objects, then replay them with the other user's token and verify the server returns 403 or 404. Try admin endpoints with normal tokens and change HTTP methods. Automate these cases in CI and with tools that fuzz IDs. Include nested and indirect references.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How should a gateway handle token validation performance?",
+   "a": "Cache JWKS keys and validation results for the token's lifetime, validate locally for JWTs, and use short-cache introspection for opaque tokens. Scale gateways horizontally and keep them stateless where possible. Monitor validation latency. Fail closed on errors.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "Design the authentication architecture for a SPA, mobile app and partner API using one identity provider.",
+   "a": "Use authorization code with PKCE for SPA and mobile, preferably with a backend-for-frontend holding tokens in HttpOnly cookies for the SPA, and client credentials or mTLS-bound tokens for partners. Define scopes per API and audiences per service, with gateway validation and service-level object authorization. Use short-lived access tokens with rotating refresh tokens and central session revocation. Log all grants for audit.",
+   "topic": "OAuth2",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you systematically eliminate BOLA across hundreds of endpoints?",
+   "a": "Centralise the authorization check in a shared policy layer or repository that requires an actor for every data access, so forgetting a check fails by default. Scope queries by tenant and owner automatically. Add generated tests that replay requests across identities, enforce them in CI and review new endpoints with a checklist. Use runtime monitoring to flag ID enumeration.",
+   "topic": "BOLA",
+   "level": "Advanced"
+  },
+  {
+   "q": "A gateway outage would take down all APIs. How do you design for resilience and security?",
+   "a": "Deploy multiple instances across zones with health checks and autoscaling, keep policy configuration declarative and versioned, and make the data plane independent from the control plane so it continues serving if the control plane is down. Decide fail-open versus fail-closed per policy, with authentication failing closed. Rate limit per tenant and test failover. Keep a bypass plan that preserves security.",
+   "topic": "Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would a practical zero-trust migration look like for an existing internal API estate?",
+   "a": "Start with an inventory and traffic mapping, then introduce strong identity per workload and mTLS in permissive mode, moving to enforced mode per service. Replace network-based trust with per-method policies and central logging. Roll out gradually using a mesh or sidecars and measure breakage. Prioritise high-value data flows first.",
+   "topic": "Zero trust",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose opaque tokens over JWTs?",
+   "a": "Opaque tokens suit cases needing instant revocation, hidden claims or large permission data, since the authorization server resolves them. JWTs suit high-scale, low-latency validation across many services without a central call. A hybrid uses JWTs at the edge and exchange for internal tokens. Weigh revocation needs, latency and operational dependencies.",
+   "topic": "JWT",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build fine-grained, relationship-based authorization (like document sharing) for an API?",
+   "a": "Model relationships such as owner, editor and member of group as tuples in a dedicated authorization service in the style of Zanzibar-inspired systems, and answer check queries from the API. Keep the policy decoupled from application code and cache carefully with consistency tokens. Handle list filtering efficiently by listing accessible resources. Evaluate existing open-source or managed options before building.",
+   "topic": "Authz models",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the benefits and risks of a central policy engine such as OPA?",
+   "a": "A policy engine lets you express authorization as versioned, testable code decoupled from services, giving consistency and auditability across languages. Risks include latency if remote, availability dependency, policy complexity and data synchronisation for attributes. Mitigate with local sidecars, caching, test suites for policies and staged rollouts. Check current documentation for deployment options.",
+   "topic": "Policy",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design secrets management for a platform with hundreds of services calling external APIs.",
+   "a": "Use a central vault with workload identity so services authenticate without static bootstrap secrets, issue short-lived or dynamic credentials where supported, and enforce least-privilege policies per service. Automate rotation and detect leaked secrets with scanning in repositories and logs. Audit every secret read. Plan for vault outage with caching and break-glass procedures.",
+   "topic": "Secrets",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you defend an API that must fetch customer-provided URLs, such as webhook registration or image import?",
+   "a": "Validate scheme and host against policy, resolve DNS and block private, loopback and link-local ranges at connection time to defeat rebinding, disable redirects or revalidate each hop, and run fetchers in an isolated network segment with egress rules. Apply tight timeouts and size limits, and never return raw responses. Use cloud metadata hardening.",
+   "topic": "SSRF",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you stop credential stuffing at the API layer without blocking legitimate users?",
+   "a": "Combine per-IP, per-account and per-device limits with signals like velocity, known-bad IP reputation and credential breach checks. Escalate to step-up challenges rather than hard blocks, and use progressive delays. Use distributed counters and bot-management services at the edge. Monitor false-positive rates and customer support impact.",
+   "topic": "Rate limiting",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a tamper-resistant audit trail for sensitive API actions.",
+   "a": "Emit structured events with actor, action, resource, result and correlation ID to an append-only store with restricted write access and separate read permissions. Add integrity measures such as hashing chains or write-once storage, and ship logs off-host quickly. Exclude secrets and apply retention and access controls. Test that audit records are produced for failures too.",
+   "topic": "Auditing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare a cloud-managed gateway, an open-source self-hosted gateway and a service mesh for API security.",
+   "a": "Managed gateways reduce operations and integrate with cloud identity but can lock you in and limit customisation. Self-hosted gateways offer flexibility and portability at the cost of running and patching them. A mesh secures east-west traffic with mTLS and policy, complementing rather than replacing an edge gateway. Choose based on team capacity, compliance and multi-cloud needs.",
+   "topic": "Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "What attacks target OAuth flows and how do you mitigate them?",
+   "a": "Authorization code interception, CSRF on callbacks, open redirect abuse, mix-up attacks with multiple providers, token leakage via referrers and malicious consent phishing. Mitigate with PKCE, strict redirect URI matching, state and nonce, issuer validation, short-lived tokens and review of consent screens. Follow the current OAuth security best-current-practice documents.",
+   "topic": "OAuth2",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you guarantee tenant isolation in a multi-tenant API?",
+   "a": "Derive the tenant from the authenticated identity, never from request parameters, and enforce it centrally in the data layer through row-level security or mandatory scoped repositories. Separate caches, queues and keys per tenant where risk is high. Add cross-tenant tests and anomaly detection. Consider noisy-neighbour limits.",
+   "topic": "Multi-tenancy",
+   "level": "Advanced"
+  },
+  {
+   "q": "Walk through threat modelling a new payments API.",
+   "a": "Draw the data flow, identify trust boundaries and assets, then apply a method such as STRIDE to each flow: spoofing of clients, tampering with amounts, repudiation without audit, information disclosure, denial of service and privilege escalation. Map mitigations such as mTLS, signed requests, idempotency, strong authorization, rate limits and reconciliation. Prioritise by impact and test them. Revisit after major changes.",
+   "topic": "Threat modelling",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you use request signing in addition to TLS and tokens?",
+   "a": "For high-value or partner APIs where integrity and non-repudiation of the exact request matter, signing covers method, path, body digest and timestamp with a client key, so intermediaries cannot alter it and replays are rejected. It adds client complexity and key management. HTTP message signature standards exist, so check current documentation before inventing a scheme.",
+   "topic": "Request signing",
+   "level": "Advanced"
+  },
+  {
+   "q": "A leaked API key is found in a public repository. What is your response?",
+   "a": "Revoke or rotate the key immediately, then review logs for its use since creation to determine impact. Remove it from history as far as possible, though assume exposure is permanent. Notify affected parties as required, fix how it got there with secret scanning and pre-commit hooks, and add a post-incident review. Consider issuing narrower scoped keys.",
+   "topic": "Incident response",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure GraphQL or gRPC traffic through a gateway that was built for REST?",
+   "a": "Confirm the gateway understands the protocol, since GraphQL needs operation-aware limits (depth, cost) and gRPC needs HTTP/2 and trailers support. Apply authentication at the edge and authorization inside services. Use persisted queries for GraphQL and mTLS for gRPC. Check the product's current documentation for protocol support.",
+   "topic": "Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design quotas and cost protection for an API that fronts expensive paid backend calls?",
+   "a": "Assign cost weights per operation and enforce per-tenant budgets with hard stops and alerts, in addition to request-rate limits. Require authentication for all expensive endpoints, cache results and apply concurrency limits. Add anomaly detection to catch runaway clients and a kill switch. Show customers their usage.",
+   "topic": "Resource consumption",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does continuous authorization differ from checking a token only at login or issuance?",
+   "a": "Continuous authorization re-evaluates context on each request or at short intervals, factoring in device posture, risk signals, location and current permissions instead of trusting a token's claims for its whole lifetime. It lets you revoke or step up quickly. It needs fast policy evaluation and signal pipelines. Standards like continuous access evaluation are evolving, so check current documentation.",
+   "topic": "Zero trust",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle security for file upload endpoints?",
+   "a": "Enforce size limits, allow-list content types and verify actual file content rather than the extension, store uploads outside the web root or in object storage with non-executable settings, and scan for malware. Generate random file names, serve downloads with safe headers and use presigned URLs with short expiry. Authorise both upload and later access.",
+   "topic": "Validation",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why should tokens never be put in URL query strings?",
+   "a": "URLs are recorded in server logs, browser history, proxies and referrer headers, so a token there leaks widely. Send tokens in the Authorization header over TLS. If a URL token is unavoidable, such as a signed download link, make it single purpose and short-lived. Review log configuration to avoid capturing it.",
+   "topic": "Tokens",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a gateway, a reverse proxy and a service mesh?",
+   "a": "A reverse proxy forwards requests and balances load. An API gateway adds API-specific features such as authentication, quotas, transformation and developer management at the system edge. A service mesh manages service-to-service traffic with sidecars or similar, adding mTLS, retries and telemetry. They can coexist at different layers.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "Do token-based APIs need CSRF protection?",
+   "a": "If tokens are sent in the Authorization header by script, browsers do not attach them automatically so classic CSRF does not apply. If the API relies on cookies for authentication, CSRF protection such as SameSite cookies and anti-forgery tokens is needed. Mixed approaches need careful review. Use CORS properly as well.",
+   "topic": "CSRF",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle logout and session termination with token-based APIs?",
+   "a": "Clear client-side tokens, revoke the refresh token and session at the authorization server, and use the OIDC end-session endpoint where available. Access tokens stay valid until they expire unless you use introspection or a denylist, so keep lifetimes short. Notify other apps through back-channel logout if supported. Check your provider's current documentation.",
+   "topic": "Sessions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the principle of least privilege applied to API scopes and service accounts?",
+   "a": "Grant each client and service only the scopes and resources its job needs, split read from write permissions, and avoid wildcard or admin scopes. Review grants periodically and remove unused ones. Use separate credentials per environment and per service. This limits blast radius when a credential leaks.",
+   "topic": "Authz models",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent injection through headers, filenames and JSON fields beyond SQL?",
+   "a": "Treat every input source as untrusted, including headers, path parameters and nested JSON, and encode or parameterise at each sink: SQL, shell, LDAP, templates and log lines. Avoid passing values to shell commands, use safe APIs and escape for the target context. Validate with schemas and allow-lists. Log injection can be prevented by neutralising newlines.",
+   "topic": "Input validation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you expose APIs to partners securely through a gateway?",
+   "a": "Issue per-partner credentials, ideally OAuth client credentials or mTLS, with plan-based quotas and scopes, and IP allow-listing if appropriate. Provide a sandbox with separate keys, usage analytics and a clear onboarding and revocation process. Log and alert per partner. Contractually document security expectations.",
+   "topic": "Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a gateway policy chain and decide the order of authentication, rate limiting, validation and WAF?",
+   "a": "Typically terminate TLS, apply WAF and basic IP or size checks first to drop junk cheaply, then authenticate, then rate limit per authenticated identity, then validate schema and authorise coarse scopes before routing. Cheap rejections go early, expensive ones late, but you may want an unauthenticated IP-based limit before token validation to protect the identity provider. Log every decision with a correlation ID. Test the chain with attack scenarios.",
+   "topic": "Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do DPoP and mTLS-bound tokens reduce token theft risk, and what do they cost?",
+   "a": "Both tie the access token to a key the client holds, so a stolen token cannot be used without the private key. mTLS binds to the client certificate, DPoP signs each request with a proof JWT, which suits public clients. Costs include client complexity, key management, proxy compatibility and replay handling. Check current specifications and provider support before adopting.",
+   "topic": "Token binding",
+   "level": "Advanced"
+  }
+ ]
+}

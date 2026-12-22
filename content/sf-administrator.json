@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Administrator Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is the difference between freezing and deactivating a user?",
+   "a": "Freezing blocks a user from logging in without releasing the licence, which is useful when you need time to reassign ownership, remove them from assignments or from approval chains first. Deactivating removes the ability to log in and frees the licence, but the user cannot be deleted. You typically freeze first, clean up, then deactivate.",
+   "topic": "Users",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a profile control in Salesforce?",
+   "a": "A profile defines baseline access for a user: object and field permissions, app and tab visibility, page layout and record type assignments, login hours and IP ranges, and system permissions. Every user has exactly one profile. Modern guidance is to keep profiles minimal and add access through permission sets.",
+   "topic": "Profiles",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use a permission set instead of creating a new profile?",
+   "a": "Use a permission set when a subset of users needs extra access on top of their profile, such as access to one custom object or the Export Reports permission. It avoids a proliferation of near-duplicate profiles and is easier to audit. Permission sets are additive only, so they cannot take away access granted by the profile.",
+   "topic": "Permission Sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do permission set groups work and what is a muting permission set?",
+   "a": "A permission set group bundles several permission sets and is assigned as one unit, usually aligned to a job function. A muting permission set inside the group turns off specific permissions within that group only, without altering the underlying permission sets, which are then reused elsewhere. Check current Salesforce documentation for how the group status and recalculation behave.",
+   "topic": "Permission Sets",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role hierarchy and what does it give a user?",
+   "a": "The role hierarchy lets users higher in the hierarchy see and, depending on settings, edit the records owned by users below them. It does not control object or field permissions, only record visibility. A role is optional for a user, and the Grant Access Using Hierarchies setting can be turned off for custom objects.",
+   "topic": "Roles",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are organization-wide defaults and what values can they take?",
+   "a": "OWD sets the baseline record access for each object for users who do not own the record. Typical values are Private, Public Read Only, Public Read/Write and, for some objects, Controlled by Parent. You set OWD as restrictive as the most restricted user needs, then open access up using roles, sharing rules and manual sharing.",
+   "topic": "Sharing",
+   "level": "Beginner"
+  },
+  {
+   "q": "List the ways to open record access beyond OWD, and which is best for a rule such as 'share all EMEA accounts with the EMEA support group'.",
+   "a": "Options include the role hierarchy, sharing rules, manual sharing, teams, territory management and Apex managed sharing. For a criteria-based rule like region = EMEA shared to a public group or role, a criteria-based sharing rule is the declarative fit. Manual sharing is not rule-driven and gets lost on owner change.",
+   "topic": "Sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "A user can see a record in a report but cannot open it from a related list. Explain how that could happen.",
+   "a": "Several things can cause this: the report could be run by someone with View All Data or the report may expose data through a different object path, or the user could lack read permission to the related object while seeing summarised data. Another cause is a record that was visible through a sharing rule that has since been recalculated or deleted. I would check the user's object permissions, OWD, sharing for that record via the Sharing button, and the report type.",
+   "topic": "Sharing",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems can ownership data skew and group membership changes cause, and how do you mitigate them?",
+   "a": "A single owner with a very large number of child records, or a parent with a very large number of children, can cause lock contention and slow sharing recalculation when roles or group memberships change. Mitigations include distributing ownership across several integration users, avoiding changes to role hierarchy during business hours and deferring sharing calculations where available. Check current Salesforce documentation for thresholds and the deferred sharing options.",
+   "topic": "Sharing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between a lookup and a master-detail relationship?",
+   "a": "Master-detail makes the child dependent on the parent: ownership and sharing come from the parent, deleting the parent deletes the children, and roll-up summary fields are supported. A lookup is loose, the child has its own owner and sharing, and the parent can be optional. Choose master-detail when you need roll-ups or tight lifecycle coupling.",
+   "topic": "Objects and Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can you convert a lookup to master-detail? What do you need to check first?",
+   "a": "Yes, but every existing child record must already have a value in the lookup field, otherwise the conversion fails. You also need to consider the change in sharing, since child records inherit access from the parent, and that the child owner field disappears. Run a report to fill blanks first and test in a sandbox.",
+   "topic": "Objects and Fields",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a junction object and why is it used?",
+   "a": "A junction object has two master-detail relationships and models a many-to-many relationship between two objects, for example Campaigns to Contacts. It lets you attach its own fields to the relationship itself. The first master-detail parent determines the look and feel and the second is the secondary parent.",
+   "topic": "Objects and Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a formula field and how does it differ from a roll-up summary field?",
+   "a": "A formula field is a read-only field calculated at view time from other fields on the same record or from related parents. A roll-up summary field aggregates values from child records in a master-detail relationship using count, sum, min or max. Formula fields cannot aggregate children.",
+   "topic": "Formula Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write a formula that returns the number of days since an Opportunity was created, and a text label of 'Stale' if it is over 90 days and still open.",
+   "a": "A number formula could be TODAY() - DATEVALUE(CreatedDate). For the label use a text formula: IF(AND(NOT(IsClosed), TODAY() - DATEVALUE(CreatedDate) > 90), 'Stale', 'Active'). DATEVALUE is needed because CreatedDate is a datetime.",
+   "topic": "Formula Fields",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a validation rule and when does it run?",
+   "a": "A validation rule evaluates a formula whenever a record is saved and blocks the save with an error message if the formula returns TRUE. It runs on record create and update from the UI, APIs and automation, unless bypassed. It is evaluated before the record is committed.",
+   "topic": "Validation Rules",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write a validation rule that prevents closing an Opportunity as Closed Won when Amount is blank or the Close Date is in the future.",
+   "a": "For example: AND(ISPICKVAL(StageName, 'Closed Won'), OR(ISBLANK(Amount), CloseDate > TODAY())). Set the error location on the Amount or Close Date field with a clear message. Consider bypass logic via a custom permission for data loads.",
+   "topic": "Validation Rules",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you let an integration user or a data load bypass a validation rule without disabling it?",
+   "a": "Create a custom permission, assign it through a permission set, and add NOT($Permission.Bypass_Validation) to the rule formula. Alternatively use a hierarchy custom setting or custom metadata flag. This is auditable and avoids editing the rule in production.",
+   "topic": "Validation Rules",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a page layout and what can you control with it?",
+   "a": "A page layout controls the arrangement of fields, sections, related lists, buttons and quick actions on a record page. It can also make fields read-only or required at the layout level. It does not secure data, since field-level security governs true access.",
+   "topic": "Page Layouts",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the difference between a required field on a page layout and a required field at the field definition level.",
+   "a": "A layout-level required field applies only in the UI for users assigned that layout and does not stop API or Flow inserts. A field-level required setting is enforced everywhere, including API, imports and automation. Use field-level for data that must always exist and layout-level for a UI preference.",
+   "topic": "Page Layouts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a record type and why would you use one?",
+   "a": "Record types let you offer different business processes, picklist values and page layouts for the same object to different users. For example a Case object might have Billing and Technical record types with different picklists. Users are given access to record types through profiles or permission sets.",
+   "topic": "Record Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "A user cannot see a picklist value you just added. What would you check?",
+   "a": "First check the picklist value is added to the relevant record types, since record type picklist subsets control what appears. Then check the field-level security, page layout assignment, and whether a dependent picklist controlling field value is chosen. Also verify the value is active.",
+   "topic": "Record Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a report type and why does it matter?",
+   "a": "A report type defines which objects and related objects, and which fields, are available in a report. It determines the join: for instance, Accounts with Contacts shows only accounts that have contacts. Choosing the wrong report type is a common cause of missing rows.",
+   "topic": "Reports and Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the four report formats?",
+   "a": "Tabular, Summary, Matrix and Joined. Tabular is a simple list, summary groups rows, matrix groups by rows and columns, and joined combines multiple report blocks on different report types. Use tabular for exports and summary or matrix for analysis.",
+   "topic": "Reports and Dashboards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a dynamic dashboard and when would you use it?",
+   "a": "A dynamic dashboard runs as the viewing user, so each person sees data they are allowed to see under sharing. A standard dashboard runs as a fixed user and shows everyone the same data. Dynamic dashboards suit manager views, but check current Salesforce documentation for limits on how many you can have.",
+   "topic": "Reports and Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "A manager complains that her dashboard shows different numbers to a colleague's. What might explain it?",
+   "a": "It may be a dynamic dashboard where each viewer sees their own data, or a different running user. Another cause is that a source report has filters such as My Team's accounts that resolve differently per user, or sharing differences. Also check the refresh time and any dashboard filters applied.",
+   "topic": "Reports and Dashboards",
+   "level": "Mid"
+  },
+  {
+   "q": "Reports on a large object time out. What optimisation steps would you take?",
+   "a": "Add selective filters on indexed fields such as date ranges or record types, reduce the number of columns and groupings, avoid formula filters on huge objects, and consider using a summary snapshot or an analytics tool. Asking for a custom index through Salesforce support may help for specific fields. Consider archiving old data.",
+   "topic": "Reports and Dashboards",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between the Data Import Wizard and Data Loader?",
+   "a": "The Data Import Wizard is a browser tool for simple imports of common objects with a record cap, while Data Loader is a client application that handles larger volumes, all objects, export, delete and hard delete, and can be scripted from a command line. Check current Salesforce documentation for record limits. Data Loader supports Bulk API options.",
+   "topic": "Data Import",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an External ID and how does it help during a data load?",
+   "a": "An External ID is a custom field marked as External ID, typically unique, that stores the key from another system. It enables upsert operations to insert or update without knowing the Salesforce ID and also lets you map relationships using the parent's external ID. This avoids VLOOKUP steps in spreadsheets.",
+   "topic": "Data Import",
+   "level": "Mid"
+  },
+  {
+   "q": "In what order would you load data for Accounts, Contacts, Opportunities and Opportunity Contact Roles?",
+   "a": "Parents before children: Accounts first, then Contacts, then Opportunities, and finally Contact Roles, which reference both. Capture the new Salesforce IDs or use external IDs for relationships. Turn off or plan for automation, and load a small test in a sandbox.",
+   "topic": "Data Import",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent triggers, flows and emails from firing during a bulk load?",
+   "a": "Use a bypass mechanism such as a custom setting or custom permission that the automation checks, and assign it to the load user. Disable email deliverability changes only where appropriate in sandboxes and in production consider the Don't send notification emails option. Plan to re-enable and verify immediately after the load.",
+   "topic": "Data Import",
+   "level": "Mid"
+  },
+  {
+   "q": "What are matching rules and duplicate rules?",
+   "a": "A matching rule defines how Salesforce decides two records are potential duplicates, such as fuzzy match on name and exact email. A duplicate rule decides what happens when a match is found, either blocking the save or allowing it with an alert, and can report the duplicate. They are used together.",
+   "topic": "Duplicate Management",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you clean up existing duplicate Contacts after turning on duplicate management?",
+   "a": "Duplicate rules only affect new saves, so create duplicate record sets via a duplicate job where available or run reports using the matching rule, then merge. Merge standard objects through the UI or tooling and review which values win. For large volumes consider an appexchange or data quality tool.",
+   "topic": "Duplicate Management",
+   "level": "Mid"
+  },
+  {
+   "q": "Emails sent from Salesforce sandbox never reach users. Why?",
+   "a": "Sandboxes default Email Deliverability to System email only after refresh, to prevent accidental customer email. You change the access level in Setup under Deliverability. Also user emails are modified with .invalid suffixes, which you fix when testing.",
+   "topic": "Email",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an approval process?",
+   "a": "An approval process is an automated way to route a record through one or more approvers, with entry criteria, approver selection and actions on approval, rejection or recall. Actions can update fields, send emails or lock the record. It supports multiple steps and parallel or unanimous approvals.",
+   "topic": "Approval Processes",
+   "level": "Beginner"
+  },
+  {
+   "q": "A record stays locked after an approval request. What would you check?",
+   "a": "A pending approval locks the record to everyone except admins and, where configured, approvers. Check whether the approval is still pending, whether the approver has acted and whether the final approval and rejection actions unlock the record. An admin can recall or reassign the request.",
+   "topic": "Approval Processes",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Flow Approvals or Orchestrator over the classic approval process?",
+   "a": "Use the classic process for straightforward, record-based approvals with stable declarative needs. Flow-based approvals and Orchestrator offer more flexible and modern designs with multi-stage, multi-user work and external integration. Check current Salesforce documentation since classic and modern approval capabilities and product direction evolve.",
+   "topic": "Approval Processes",
+   "level": "Advanced"
+  },
+  {
+   "q": "What types of sandboxes are available?",
+   "a": "Developer, Developer Pro, Partial Copy and Full sandbox, differing in storage, refresh interval and whether they carry production data. Developer types copy metadata only, Partial copies a sample of data through a sandbox template and Full copies everything. Check current Salesforce documentation for refresh intervals and storage.",
+   "topic": "Sandboxes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you do after refreshing a sandbox?",
+   "a": "Update users email addresses, restore integration endpoints and named credentials to non-production values, disable or adjust scheduled jobs, change email deliverability appropriately and mask sensitive data. Run a sandbox post-copy Apex class to automate these tasks. Verify connected apps and remote site settings.",
+   "topic": "Sandboxes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a change set and what are its limitations?",
+   "a": "A change set is a declarative way to move metadata between related orgs such as sandbox to production using an outbound and inbound pair. It cannot delete components, offers limited dependency visibility and has no version control. It is suitable for small teams or simple deployments.",
+   "topic": "Change Sets",
+   "level": "Beginner"
+  },
+  {
+   "q": "A change set validation passes but deployment fails or behaves differently in production. What can cause that?",
+   "a": "Differences in metadata, missing dependencies, org settings or features that exist in the sandbox but not production, and test classes affected by production data can all cause it. Also users and permissions may differ. Compare environments and run all local tests in a validation before deploying.",
+   "topic": "Change Sets",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe a sensible release management process for a mid-size admin team.",
+   "a": "Use a path such as developer sandboxes, a UAT or integration sandbox, and production, with ticketing and documented approvals. Track changes in version control using the CLI or a DevOps tool, and promote through pipelines where possible. Schedule release windows, communicate to users, and plan a rollback by keeping previous metadata.",
+   "topic": "Release Management",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are field-level security and object permissions?",
+   "a": "Object permissions control whether a user can create, read, edit or delete records of an object, and field-level security controls visibility and edit access for each field. They are set through profiles and permission sets. Sharing rules are separate and control which records, not which objects or fields.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between View All Data / Modify All Data and View All / Modify All on an object?",
+   "a": "The system permissions View All Data and Modify All Data apply to every object in the org, bypassing sharing. The object-level View All and Modify All apply to a single object. Grant the narrower one where possible.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure access to the org for users: password policy, MFA and network settings?",
+   "a": "Set password policies and session settings, enable and enforce MFA for logins as required by current Salesforce policy, and restrict by login IP ranges or login hours where appropriate. Use SSO with an identity provider where available. Check current Salesforce documentation for MFA requirements.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a connected app and what do you configure as an admin?",
+   "a": "A connected app represents an external application using Salesforce for authentication or API access through OAuth or SAML. Admins configure OAuth scopes, IP relaxation, session policy and which profiles or permission sets are pre-authorised. Check current Salesforce documentation on the move toward external client apps.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "An auditor asks who changed a particular setting last month. How would you find out?",
+   "a": "The Setup Audit Trail shows the recent history of administrative changes, including the user and time, for the last six months in the UI with a download option. For field history on data you use field history tracking or Field Audit Trail. Check current Salesforce documentation for retention periods.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design access for a team where managers see subordinates' cases but peers cannot see each other's?",
+   "a": "Set Case OWD to Private so peers cannot see each other, and use the role hierarchy so managers inherit subordinates' records. Keep all agents in sibling roles under a manager role. Ensure Grant Access Using Hierarchies is on for the object, and watch for sharing rules that unintentionally widen access.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "A user says they cannot see a custom tab. What do you check?",
+   "a": "Check the tab visibility on the profile or permission set, whether the app contains the tab and the user has access to the app, and the object permissions. Check if the tab is set to Default On or Available. Also check licences, since some objects require specific licences.",
+   "topic": "Troubleshooting",
+   "level": "Beginner"
+  },
+  {
+   "q": "A user gets 'insufficient access rights on cross-reference id' when saving. What is likely happening?",
+   "a": "The user is trying to reference a record they cannot access, such as setting a lookup, owner or account to a record not shared with them. The error occurs for lookups to records outside their visibility or to records belonging to restricted ownership. Check sharing for the referenced record and the user's permissions.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot why an automation did not fire for a record?",
+   "a": "Check entry criteria and whether the flow or rule is active, whether the running user has access, and the order of execution. Use debug logs and the Flow debug and interview details in Setup, and check email and error notifications. Also verify the record meets the entry condition at the time of save.",
+   "topic": "Troubleshooting",
+   "level": "Mid"
+  },
+  {
+   "q": "What kinds of Flow can an admin build?",
+   "a": "Screen flows for guided user input, record-triggered flows that run on create, update or delete, scheduled flows, autolaunched flows invoked by other automation and platform-event-triggered flows. Record-triggered flows can run before or after save. Choose the type that fits the trigger and user interaction.",
+   "topic": "Flow",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you use a before-save flow over an after-save flow?",
+   "a": "Before-save flows update fields on the triggering record very efficiently without needing a DML, so they are preferred for simple field defaults and calculations. After-save flows are needed to create or update related records, send emails, or call actions. Use before-save where possible for performance.",
+   "topic": "Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a fault path do in a flow?",
+   "a": "A fault path catches errors from an element like Create Records or Get Records so the flow can handle them gracefully, for example by logging an error record, sending an alert and showing a friendly message. Without it the flow fails with an unhandled error and notifies the admin. Build fault paths on elements that can fail.",
+   "topic": "Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "Multiple record-triggered flows exist on the same object. How do you manage their order and avoid conflicts?",
+   "a": "Consolidate where possible and use flow trigger ordering to explicitly sequence them, available in current releases. Avoid two flows updating the same fields and design them idempotent. Document entry criteria and test bulk loads to look for governor limit and recursion issues.",
+   "topic": "Flow",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are standard objects commonly used in Sales Cloud?",
+   "a": "Account, Contact, Lead, Opportunity, Product, Price Book, Quote, Campaign and Task or Event. Leads convert to Account, Contact and Opportunity. Admins customise these by adding fields and processes rather than creating new objects.",
+   "topic": "Data Model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when a Lead is converted?",
+   "a": "Salesforce creates or merges to an Account and Contact and optionally an Opportunity, and maps fields according to lead field mapping. The Lead is marked converted and cannot be edited as a normal lead. Related activities move to the new records.",
+   "topic": "Data Model",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are dynamic forms and dynamic actions?",
+   "a": "Dynamic forms let you place fields and sections directly in Lightning App Builder and show or hide them using visibility rules rather than relying on page layouts. Dynamic actions similarly control the visibility of buttons by conditions. They reduce layout and record-type proliferation. Check current Salesforce documentation on supported objects.",
+   "topic": "Lightning Experience",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Lightning record pages get assigned and which has priority?",
+   "a": "Pages are assigned as org default, app default, or by app, record type and profile combinations in activation. More specific assignments override defaults. Activation settings also support filters by form factor.",
+   "topic": "Lightning Experience",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a quick action?",
+   "a": "A quick action is a button that lets users create a record, update a record, log a call, send email or launch a flow or Lightning component from a record or global context. Fields can be predefined with default values. They are added to page layouts or the highlights panel.",
+   "topic": "Lightning Experience",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between custom settings, custom metadata types and custom labels?",
+   "a": "Custom settings store org or user specific data in cache and are data, not metadata. Custom metadata types store configuration as records that can be deployed with metadata and used in formulas and flows. Custom labels hold translatable text strings.",
+   "topic": "Custom Metadata",
+   "level": "Mid"
+  },
+  {
+   "q": "What field types can an admin choose when creating a custom field?",
+   "a": "Text, Number, Currency, Date, Picklist, Multi-select picklist, Checkbox, Lookup, Master-Detail, Formula, Roll-up summary, Email, Phone, URL, Geolocation and others. Pick the type that fits the data because converting later can have restrictions. Check current Salesforce documentation for conversion rules.",
+   "topic": "Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why might you avoid multi-select picklists?",
+   "a": "They are hard to report on and filter, cannot be used well in formulas, can be messy for automation and integrations, and values are stored as semicolon-delimited strings. A junction object or separate checkboxes often models the data more cleanly. Use them only where simplicity matters.",
+   "topic": "Fields",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a user licence and a permission set licence?",
+   "a": "A user licence determines the baseline type of access, such as Salesforce or Platform, and which profiles are available. A permission set licence unlocks specific additional features needing licensing for a user, such as certain add-on products. Check current Salesforce documentation for available licences, since they change.",
+   "topic": "Licences",
+   "level": "Beginner"
+  },
+  {
+   "q": "A user is on a Platform licence but cannot access Opportunities. Why?",
+   "a": "Platform licences give access to custom objects and a limited set of standard objects but not all standard CRM objects such as Opportunities. Upgrading licence or using a custom object is required. Check current Salesforce documentation for the licence entitlements.",
+   "topic": "Licences",
+   "level": "Mid"
+  },
+  {
+   "q": "How does sharing differ for external users compared to internal users?",
+   "a": "External users have separate OWD settings for external access and use sharing sets, share groups and sharing rules to access records. Their role hierarchy is simplified. Licence types determine capabilities. Check current Salesforce documentation for licence-specific sharing options.",
+   "topic": "Experience Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What are assignment rules and escalation rules for cases?",
+   "a": "Assignment rules route new or updated cases or leads to users or queues based on criteria in order. Escalation rules take action when a case is open too long, such as reassigning or sending notifications. Only one assignment rule can be active at a time.",
+   "topic": "Case Management",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a queue and why use one?",
+   "a": "A queue holds records for a group of users to claim, supporting objects such as Cases, Leads and custom objects. Members can pick records from the queue. They are used with assignment rules and ownership.",
+   "topic": "Case Management",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Omni-Channel at a high level and what does an admin configure?",
+   "a": "Omni-Channel routes work items such as cases and chats to the most appropriate available agents based on capacity and priority. Admins configure service channels, routing configurations, queues and presence statuses. Check current Salesforce documentation for routing options.",
+   "topic": "Case Management",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the order of execution and why does an admin need to know it?",
+   "a": "It describes the sequence Salesforce runs when a record is saved, including before-save flows, validation, triggers, duplicate rules, after-save automation and workflow. It explains why field values differ between steps and why validation or automation may behave unexpectedly. Check current Salesforce documentation for the exact current order.",
+   "topic": "Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens to legacy Workflow Rules and Process Builder?",
+   "a": "Salesforce has announced retirement plans for them and recommends migrating to Flow. Existing automation continues for now but you cannot rely on it long term. Use the Migrate to Flow tool and check current Salesforce documentation for end-of-support timelines.",
+   "topic": "Automation",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you approach migrating a legacy Process Builder with 30 criteria nodes to Flow?",
+   "a": "Document the existing logic, group criteria into consolidated record-triggered flows with decisions, and use the migration tool as a starting point, not a final answer. Test in a sandbox with bulk data and compare results with regression test cases. Clean up obsolete actions and activate while deactivating the old process during cutover.",
+   "topic": "Automation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a custom permission and what is it used for?",
+   "a": "A custom permission is a user-defined access flag that you assign through permission sets and check in formulas, flows or Apex. It is commonly used to control feature access or bypass behaviour. It avoids hard-coded profile names.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the 'System Administrator' profile risk and how would you limit it?",
+   "a": "It grants full access with Modify All Data, so too many admins creates security and change risk. Create delegated admin roles and specific permission sets for support tasks and use login access controls. Audit who holds it regularly.",
+   "topic": "Setup",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Enterprise Territory Management at a high level?",
+   "a": "It lets you organise accounts into territories by criteria such as geography or industry and assign users and opportunities to territories, giving access independent of the role hierarchy. A territory model contains the territory hierarchy and assignment rules. Check current Salesforce documentation for limits and availability.",
+   "topic": "Territory",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a custom report type and when do you create one?",
+   "a": "A custom report type defines objects and relationships with join type, such as Accounts with or without Opportunities, and the fields available. Create it when standard report types do not link the objects you need or to include lookup related objects. Control layout and deploy it.",
+   "topic": "Analytics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is field history tracking?",
+   "a": "It records changes to selected fields on an object, storing the old value, new value, user and timestamp. Admins choose fields to track in object settings. There is a limit on the number of tracked fields per object and retention is limited, so check current Salesforce documentation.",
+   "topic": "Fields",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you improve data quality in a CRM where users enter free-text states and countries?",
+   "a": "Enable state and country picklists, use validation rules for formats, and add required fields where appropriate. Cleanse existing data using Data Loader or tools and use duplicate rules. Train users and monitor with reports.",
+   "topic": "Data Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide whether a requirement should be handled with configuration, Flow or code?",
+   "a": "Prefer declarative configuration for maintainability, use Flow for complex process logic that fits within platform limits, and use Apex for needs like complex calculations, large volume processing or integration patterns. Consider team skills, testing and long-term ownership. Document the decision.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you rationalise an org with hundreds of unused fields, flows and profiles?",
+   "a": "Use Field Trip style analysis or the dependency and usage reports to find unused fields, review flow run history and permission assignments. Create a backlog, deprecate in sandbox with communication, and delete in controlled batches while retaining backups. Establish naming conventions and governance going forward.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "A newly deployed validation rule is blocking an integration at 2am. How do you respond?",
+   "a": "Assess impact and temporarily bypass the rule using the custom permission or deactivate the rule through an emergency change with approval. Notify stakeholders and fix the rule or the integration data. Run a post-incident review and add integration test coverage.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What topics does the Administrator certification exam typically cover?",
+   "a": "Exam guides usually cover configuration and setup, object manager and Lightning App Builder, sales and marketing applications, service and support applications, data and analytics management, workflow and process automation and security. Percentages and format change, so check the current official exam guide. Hands-on practice in a developer org is the best preparation.",
+   "topic": "Certification",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you approach a scenario question about choosing between a profile, permission set and sharing rule?",
+   "a": "Identify whether the requirement is about object and field access, which are permissions through profiles and permission sets, or about which records are visible, which is sharing. Then pick the narrowest tool that meets it, such as a permission set for extra object access and a sharing rule for record access. Eliminate answers that mix up the two concepts.",
+   "topic": "Certification",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a public group and how is it used?",
+   "a": "A public group is a collection of users, roles, or other groups that can be used in sharing rules, list view visibility, folder access and queues. It simplifies maintenance because you change membership rather than rules. Group membership changes can trigger sharing recalculation.",
+   "topic": "Users",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you handle onboarding and offboarding of users at scale?",
+   "a": "Automate with SSO and SCIM provisioning where available, use permission set groups by job function and Data Loader for bulk creation. For offboarding, freeze, reassign records and deactivate in the process. Document and audit regularly.",
+   "topic": "Users",
+   "level": "Mid"
+  },
+  {
+   "q": "A user is locked out after failed login attempts. How do you resolve?",
+   "a": "In Setup open the user record and click Unlock, optionally reset the password. If the user has trouble with MFA, you may need to reset registered verification methods. Review login history for suspicious activity.",
+   "topic": "Login",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Salesforce org merge or consolidation concern from an admin viewpoint?",
+   "a": "Consider data volume, duplicate metadata and naming conflicts, profile and role differences, integrations and licence entitlements. Plan data mapping, user migration and phased cutover with testing. It is typically a significant project requiring architectural review.",
+   "topic": "Orgs",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you evaluate before installing an AppExchange package in production?",
+   "a": "Review the security review status, reviews and vendor support, the data and permissions it needs, and install in a sandbox first. Check dependencies, governor limit consumption, and the uninstall path. Verify cost and licences.",
+   "topic": "AppExchange",
+   "level": "Mid"
+  },
+  {
+   "q": "Users report slow page loads on a Lightning record page. How do you investigate?",
+   "a": "Use the Lightning Usability and Page Optimiser tools in Salesforce to review component count and performance, then reduce components, related lists and heavy reports on the page. Check for slow custom components, long formulas and automation on load. Compare browser performance with Chrome dev tools.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "A role hierarchy change is scheduled for a Friday afternoon in an org with millions of records. What risks do you plan for?",
+   "a": "Moving roles or changing group membership triggers sharing recalculation across affected records, which can take a long time and lock records, slowing users and integrations. Schedule it off-hours, consider deferred sharing calculations where available, test timing in a Full sandbox and communicate the window. Check current Salesforce documentation for the recalculation and defer-sharing options.",
+   "topic": "Sharing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a permission strategy that moves an org from 40 bespoke profiles toward a minimum-access profile plus permission set groups.",
+   "a": "Inventory what each profile grants, cluster the permissions by job function and create permission sets and groups for each, then assign groups to users in parallel with the old profiles. Validate with test users and the access summary views, then move users to minimum-access profiles and retire profiles. Do it in phases with rollback and keep system permissions and tab visibility in mind. Check current Salesforce documentation on the status of profile-based permissions.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you give contractors access to some fields in Account but never salary-related fields, and prove it to an auditor?",
+   "a": "Set field-level security off by default on sensitive fields and grant read access only through a restricted permission set assigned to authorised roles. Use the field access reports and the Permission Set Summary or View Summary to show effective access. Combine with Field Audit Trail or Event Monitoring where appropriate and check current Salesforce documentation for what each audit tool covers.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "You must load 5 million records with relationships and ownership into production in a weekend. Describe the plan.",
+   "a": "Rehearse in a Full sandbox, order loads parent-before-child using external IDs, use Bulk API settings in Data Loader and pre-sort by parent to reduce lock contention. Disable or bypass automation with a bypass flag, spread ownership across users to avoid skew, and plan reconciliation reports for counts and sums. Define rollback via the saved success and error files.",
+   "topic": "Data Import",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you recommend a custom object over adding fields to Account, and what does that choice affect?",
+   "a": "Create a custom object when the data has its own lifecycle, volume, security or many-to-one relationship, such as multiple contracts per account. Adding too many fields to Account hurts layouts, performance and permissions. A custom object affects sharing, reporting through report types, licensing and storage, so consider these upfront.",
+   "topic": "Data Model",
+   "level": "Advanced"
+  },
+  {
+   "q": "A record-triggered flow works for single edits but fails with 'Too many SOQL queries' on a bulk load. What do you do?",
+   "a": "Look for Get Records, Update Records or Create Records elements inside loops, which run per record and exhaust limits when triggered in bulk. Move them outside the loop, assemble collections and perform one operation. Test with Data Loader batches and use debug logs and the flow's fault emails to confirm. Check current Salesforce documentation on flow bulkification behaviour.",
+   "topic": "Automation",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you set up source control for an admin team that currently only uses change sets?",
+   "a": "Create a Salesforce DX project and a repository, retrieve current metadata from production as a baseline, and agree on branching with a protected main. Train admins to work in sandboxes or scratch orgs and use pull requests with automated validation deployments. Introduce it gradually and keep change sets as a fallback during transition.",
+   "topic": "Release Management",
+   "level": "Advanced"
+  },
+  {
+   "q": "Executives want a dashboard of year-over-year pipeline that standard reports cannot produce. What options do you consider?",
+   "a": "Use a reporting snapshot or historical trending where available to capture state over time, or custom summary formulas and cross-block joined reports for comparisons. For richer analytics consider CRM Analytics or an external BI tool. Check current Salesforce documentation for historical trend and analytics licence options.",
+   "topic": "Reports and Dashboards",
+   "level": "Advanced"
+  },
+  {
+   "q": "Users in one region intermittently see UNABLE_TO_LOCK_ROW errors during the nightly integration. How would you approach it?",
+   "a": "The usual cause is concurrent updates to the same parent or a skewed parent, such as an Account with a huge child set, or sharing recalculation. Reduce parallelism, sort batches by parent, and use serial mode in Bulk API. Look at debug logs and the integration timing, and redistribute record ownership if skew is present.",
+   "topic": "Troubleshooting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a governance board and intake process for an org with 20 admins and several business units?",
+   "a": "Define an intake form, triage by impact and risk, and hold a regular review for cross-cutting changes such as data model and security. Publish naming conventions, a release calendar and minimum documentation and test requirements. Measure through cycle time and incident count and review the process periodically.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "A customer portal user can see another customer's cases. How do you diagnose and fix this?",
+   "a": "Check the external OWD for Case and Account, then sharing sets, share groups and sharing rules to see which grants cross-account access. Review role-based access for the portal users and any guest or manager-level sharing. Fix by tightening the sharing mechanism, and test using Login As or a test user. Treat it as a security incident and review for exposure.",
+   "topic": "Experience Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how to design a record-triggered flow to prevent infinite loops when it updates its own object.",
+   "a": "Use entry conditions that include 'is changed' checks, or a guard field, so the flow runs only when relevant fields change. Prefer before-save flows for same-record updates since they do not retrigger. For after-save updates, make updates conditional and idempotent, and test with recursive scenarios across other automation.",
+   "topic": "Automation",
+   "level": "Advanced"
+  }
+ ]
+}

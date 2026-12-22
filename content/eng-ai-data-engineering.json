@@ -1,0 +1,606 @@
+{
+ "title": "AI Data Engineering — 100 Questions",
+ "category": "Engineering",
+ "questions": [
+  {
+   "q": "What is data engineering for AI?",
+   "a": "Building reliable pipelines, storage and serving systems that deliver high-quality data for training, evaluation and inference of AI and ML models.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does it differ from traditional data engineering?",
+   "a": "It adds ML needs: feature pipelines, training dataset versioning, unstructured data, embeddings, vector stores, labelling, and training-serving consistency.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is ETL versus ELT?",
+   "a": "ETL transforms data before loading; ELT loads raw data first and transforms inside the warehouse or lakehouse, common on modern cloud platforms.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data pipeline?",
+   "a": "Automated steps that ingest, clean, transform and deliver data to a destination on a schedule or continuously.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is batch versus streaming processing?",
+   "a": "Batch processes bounded datasets periodically; streaming processes events continuously with low latency.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the lambda and kappa architecture?",
+   "a": "Lambda runs separate batch and speed layers; kappa uses a single streaming path and replays the log for reprocessing.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data lake, warehouse and lakehouse?",
+   "a": "A lake stores raw data cheaply; a warehouse holds structured, modelled data for analytics; a lakehouse combines both on open table formats.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are open table formats?",
+   "a": "Delta Lake, Apache Iceberg and Apache Hudi add ACID transactions, schema evolution and time travel to files in object storage.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the medallion architecture?",
+   "a": "Bronze raw, Silver cleaned and conformed, Gold curated for use cases, progressively improving quality.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data orchestration?",
+   "a": "Scheduling and managing dependencies, retries and alerts for pipelines, with tools like Airflow, Dagster and Prefect.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache Airflow?",
+   "a": "A workflow orchestrator where pipelines are defined as Python DAGs of tasks with scheduling and monitoring.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is dbt?",
+   "a": "A tool for SQL-based transformations with version control, testing and documentation, running in the warehouse.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache Kafka?",
+   "a": "A distributed event streaming platform for high-throughput, durable, publish-subscribe messaging.",
+   "topic": "Streaming",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Apache Spark used for?",
+   "a": "Distributed processing of large datasets in batch and streaming, including SQL, ML and graph workloads.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is idempotency in pipelines?",
+   "a": "Re-running a task produces the same result without duplicates, which makes retries and backfills safe.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a backfill?",
+   "a": "Reprocessing historical data after a bug fix or logic change, requiring idempotent and partition-aware jobs.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "What is change data capture?",
+   "a": "Capturing inserts, updates and deletes from a source database's log to replicate changes downstream in near real time.",
+   "topic": "Ingestion",
+   "level": "Mid"
+  },
+  {
+   "q": "What is schema evolution?",
+   "a": "Handling changes to data structure, such as new columns, without breaking pipelines, using compatible formats and contracts.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a data contract?",
+   "a": "An agreement between data producers and consumers on schema, semantics, quality and SLAs, enforced automatically.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What dimensions define data quality?",
+   "a": "Accuracy, completeness, consistency, timeliness, validity and uniqueness.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test data quality?",
+   "a": "Schema, null, range, uniqueness and referential checks, anomaly detection and volume or freshness monitors, using tools like Great Expectations or dbt tests.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data lineage?",
+   "a": "Tracking how data moves and transforms across systems to debug, assess impact and satisfy audits.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data catalogue?",
+   "a": "A searchable inventory of datasets with metadata, owners, definitions and usage to support discovery and governance.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is data governance?",
+   "a": "Policies and processes for ownership, access, quality, privacy and compliance of data.",
+   "topic": "Governance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle PII in AI data pipelines?",
+   "a": "Classify, minimise, mask or tokenise, encrypt, restrict access, enforce retention and keep PII out of training data and logs.",
+   "topic": "Privacy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature store?",
+   "a": "A system to define, compute, store and serve features consistently for training (offline) and inference (online).",
+   "topic": "ML data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is training-serving skew?",
+   "a": "Differences between how features are computed in training and in production, harming accuracy. Share transformation code to avoid it.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is point-in-time correctness?",
+   "a": "Building training sets using only information available at each event time, preventing leakage from the future.",
+   "topic": "ML data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is dataset versioning?",
+   "a": "Tracking immutable versions of training data and labels, using tools such as DVC, lakeFS or table time travel, to reproduce experiments.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle class imbalance in data prep?",
+   "a": "Resampling, class weights, synthetic examples or collecting more minority data, while keeping the test set untouched.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data labelling?",
+   "a": "Annotating data with ground truth using humans, tools or models, with guidelines, review and quality checks.",
+   "topic": "ML data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is active learning?",
+   "a": "Selecting the most informative unlabelled examples to label next, reducing labelling cost.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data drift and how do you detect it?",
+   "a": "Change in input distributions over time, detected via statistical tests like PSI and KS and monitored against a training baseline.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data preparation for LLMs?",
+   "a": "Collecting, cleaning, deduplicating, filtering for quality and safety, removing PII and formatting text into instruction or document datasets.",
+   "topic": "LLM data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you chunk documents for RAG?",
+   "a": "Split by structure or semantics with overlap, sizing chunks for retrieval and context limits, and keep metadata such as source and section.",
+   "topic": "LLM data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an embedding pipeline?",
+   "a": "A process that chunks content, generates vectors with an embedding model, stores them with metadata and refreshes them when sources change.",
+   "topic": "LLM data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a vector database?",
+   "a": "A store optimised for similarity search over embeddings using approximate nearest neighbour indexes.",
+   "topic": "LLM data",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you process unstructured data?",
+   "a": "Use parsers and OCR for documents, speech-to-text for audio, and models for images, then store extracted text, metadata and embeddings.",
+   "topic": "LLM data",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data partitioning?",
+   "a": "Dividing tables by keys such as date so queries read only relevant parts, improving performance and cost.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What file formats are best for analytics?",
+   "a": "Columnar formats such as Parquet and ORC, which compress well and allow column pruning and predicate pushdown.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the small files problem?",
+   "a": "Many tiny files slow reads and metadata operations. Compact them periodically and tune writer settings.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scale pipelines cost-effectively?",
+   "a": "Use incremental processing, partition pruning, autoscaling, spot capacity, efficient formats and lifecycle policies.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is observability for data pipelines?",
+   "a": "Monitoring freshness, volume, schema, quality and lineage with alerts and run history to detect and fix issues quickly.",
+   "topic": "Reliability",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an SLA and SLO for data?",
+   "a": "Targets for freshness, availability and quality of data products that consumers can rely on.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure a data platform?",
+   "a": "Least-privilege access, encryption, network isolation, secrets management, audit logs and masking of sensitive columns.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the role of cloud storage in AI pipelines?",
+   "a": "Cheap, durable object storage such as S3, ADLS and GCS holds raw and curated data and checkpoints, accessed by processing engines.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data mesh?",
+   "a": "A decentralised approach where domain teams own and publish data products, supported by self-serve infrastructure and federated governance.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a pipeline to train a recommendation model daily?",
+   "a": "Ingest events through a stream into a lake, build and validate features in a scheduled job, version the training set, trigger training and evaluation, then publish features and model with monitoring.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a slowly changing dimension?",
+   "a": "A dimension whose attributes change over time. Type 1 overwrites, Type 2 adds new versioned rows with validity dates.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a star schema?",
+   "a": "A model with a central fact table of measurements linked to dimension tables, optimised for analytics queries.",
+   "topic": "Modelling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What skills does an AI data engineer need?",
+   "a": "Strong SQL and Python, distributed processing, orchestration, cloud storage and data modelling, plus awareness of ML needs such as feature pipelines and embeddings. Quality and observability habits matter too.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a data warehouse versus an operational database?",
+   "a": "An operational database serves transactions with fast row-level reads and writes, while a warehouse is optimised for analytical queries over large history. They are usually kept separate.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a DAG in orchestration?",
+   "a": "A directed acyclic graph defines tasks and their dependencies with no cycles, so the scheduler knows execution order and what can run in parallel. Airflow and Dagster use this model.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is exactly-once processing and how is it approximated?",
+   "a": "It means each record affects results once despite failures. In practice it is achieved with idempotent writes, transactions or deduplication keys on top of at-least-once delivery.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle late-arriving and out-of-order events?",
+   "a": "Use event-time processing with watermarks, allowed lateness windows and the ability to update results. Late data beyond the window goes to a correction or reprocessing path.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between pull-based and push-based ingestion?",
+   "a": "Pull-based ingestion polls sources on a schedule, while push-based receives events from the source or via webhooks. Push reduces latency, pull gives more control.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a pipeline for incremental loads?",
+   "a": "Track a high-water mark such as updated timestamp or log position, extract only changes and merge into targets with upserts. Handle deletes and late updates explicitly.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a merge or upsert and where is it used?",
+   "a": "It inserts new rows and updates matching ones in a single operation, commonly used to apply CDC or incremental data to a table. Lakehouse formats support MERGE with transactional guarantees.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ACID in a lakehouse table?",
+   "a": "Open table formats add atomic, consistent, isolated and durable commits on object storage via transaction logs. This enables safe concurrent writes and time travel.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How does time travel in table formats help ML?",
+   "a": "You can query a table as of a past version, which reproduces training datasets and supports audits and rollback. It requires retaining old snapshots.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a reverse ETL?",
+   "a": "It syncs curated warehouse data back into operational tools such as CRMs or ad platforms. It activates analytics and model outputs in business workflows.",
+   "topic": "Architecture",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design multi-region data platforms?",
+   "a": "Decide on replication, data residency, failover and consistency needs, and keep metadata consistent across regions. Cost and legal limits on data movement usually drive the design.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is object storage and why is it used for data lakes?",
+   "a": "Object storage such as S3 stores files cheaply and durably at massive scale. Compute is separated from storage so each scales independently.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Kafka consumer group?",
+   "a": "A set of consumers sharing a topic's partitions so each partition is read by one member. It allows horizontal scaling and failover of consumption.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Kafka partitions and why do they matter?",
+   "a": "Partitions split a topic for parallelism and ordering is guaranteed only within one. The partition key choice affects balance and ordering.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with consumer lag?",
+   "a": "Monitor lag per partition, scale consumers up to the partition count, optimise processing and check for skewed keys. Alert when lag exceeds your freshness SLO.",
+   "topic": "Streaming",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a schema registry?",
+   "a": "A service that stores versioned schemas for messages and enforces compatibility rules. It prevents producers breaking consumers when schemas change.",
+   "topic": "Streaming",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between narrow and wide transformations in Spark?",
+   "a": "Narrow transformations work within a partition, while wide ones such as joins and groupBy require a shuffle across the network. Minimising shuffles is key to performance.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle data skew in Spark?",
+   "a": "Salt hot keys, use broadcast joins for small tables, enable adaptive query execution or repartition on better keys. Identify skew via task time distribution in the UI.",
+   "topic": "Spark",
+   "level": "Advanced"
+  },
+  {
+   "q": "When should you use a broadcast join?",
+   "a": "When one side is small enough to fit in executor memory, broadcasting it avoids shuffling the large side. It is much faster than a sort-merge join in that case.",
+   "topic": "Spark",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data observability?",
+   "a": "It is monitoring freshness, volume, schema, distribution and lineage to detect data problems early. It goes beyond tests by alerting on unexpected changes.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement quarantine for bad records?",
+   "a": "Validate during ingestion, route failing rows to a quarantine table with error reasons and continue with good data. Review and replay fixed records.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a golden record in master data management?",
+   "a": "It is the single, authoritative version of an entity assembled from duplicate sources via matching and survivorship rules. It supports consistent analytics and ML features.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is deduplication and why does it matter for ML data?",
+   "a": "Removing duplicate records prevents biased counts and train-test leakage. Near-duplicates can be found with hashing or similarity techniques.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is column-level and row-level security?",
+   "a": "Column-level controls restrict sensitive fields, while row-level policies filter rows by user attributes. They enable sharing a table without exposing all data.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you implement right-to-erasure in a data lake?",
+   "a": "Track subject keys across datasets, delete or rewrite files using table-format deletes and propagate to derived data and backups where feasible. Document processes for compliance.",
+   "topic": "Governance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is data retention policy and how is it enforced?",
+   "a": "It defines how long data is kept and then deleted. Enforce it through lifecycle rules, table vacuum operations and audits.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a feature pipeline versus a training pipeline?",
+   "a": "A feature pipeline computes and stores features, while a training pipeline reads them to train and evaluate models. Separating them enables reuse and consistent serving.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you ensure train-test split integrity?",
+   "a": "Split by entity or time to avoid leakage, freeze the split definition and version it. Check no overlapping users or near-duplicates cross the boundary.",
+   "topic": "ML data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is online versus offline feature store?",
+   "a": "The offline store holds historical features for training, while the online store serves latest values at low latency. Both must compute features from the same definitions.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a dataset for fine-tuning an LLM?",
+   "a": "Collect and clean examples, deduplicate, filter for quality and safety, remove PII, format into prompt-response pairs and hold out an eval set. Track provenance and licences.",
+   "topic": "ML data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is synthetic data and what are its risks?",
+   "a": "Synthetic data is generated artificially to augment or replace real data. Risks include inherited bias, unrealistic distributions and model collapse if overused.",
+   "topic": "ML data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you detect label noise?",
+   "a": "Use cross-validated model disagreement, confident-learning methods and annotator agreement metrics, then review suspicious examples. Fix guidelines to prevent recurrence.",
+   "topic": "ML data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is metadata filtering in a vector database?",
+   "a": "It restricts similarity search to items matching attributes such as tenant, date or document type. It improves relevance and enforces access control.",
+   "topic": "LLM data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep a vector index fresh?",
+   "a": "Capture source changes by CDC or events, re-chunk and re-embed only changed documents and delete stale vectors. Version the embedding model and reindex when it changes.",
+   "topic": "LLM data",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does embedding model choice matter for the pipeline?",
+   "a": "It sets dimensionality, cost, language coverage and quality, and vectors from different models are not comparable. Changing models requires re-embedding everything.",
+   "topic": "LLM data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate a RAG data pipeline?",
+   "a": "Measure retrieval recall and precision on labelled queries, answer faithfulness and freshness. Analyse failures by chunking, parsing and indexing stage.",
+   "topic": "LLM data",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is document parsing for AI pipelines?",
+   "a": "Parsing extracts text, tables and structure from PDFs, HTML and images. Parsing quality strongly limits downstream retrieval quality.",
+   "topic": "LLM data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Z-ordering or clustering?",
+   "a": "It co-locates related data in files by sorting on multiple columns so queries skip irrelevant files. It improves selective-filter performance on large tables.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What is predicate pushdown?",
+   "a": "The engine applies filters at the storage or file-format level so less data is read. Columnar formats with statistics make it effective.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce cloud cost of large pipelines?",
+   "a": "Use spot instances, right-size clusters, compact files, prune partitions, cache wisely and tier cold data. Track cost per pipeline to find waste.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is encryption at rest and in transit?",
+   "a": "At rest data is encrypted on storage with managed keys, and in transit it is protected by TLS. Both are baseline controls for data platforms.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage secrets and service identities in pipelines?",
+   "a": "Use a secrets manager and workload identities with short-lived credentials rather than static keys. Apply least-privilege roles and audit access.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a retry with dead-letter handling in pipelines?",
+   "a": "Transient failures are retried with backoff, and persistent failures go to a dead-letter store for inspection. It stops one bad record blocking the flow.",
+   "topic": "Reliability",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plan disaster recovery for a data platform?",
+   "a": "Define RPO and RTO, replicate critical data and metadata, automate infrastructure as code and rehearse restores. Prioritise datasets by business impact.",
+   "topic": "Reliability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a fact table versus a dimension table?",
+   "a": "Fact tables record measurable events at a chosen grain, while dimension tables describe the context such as customer or product. Defining the grain first prevents modelling mistakes.",
+   "topic": "Modelling",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a real-time fraud feature pipeline?",
+   "a": "Stream events through Kafka into a stateful processor computing windowed aggregates, write to an online store and mirror to offline for training. Ensure low latency, exactly-once effects and monitoring of feature drift.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is schema drift and how do you handle it in pipelines?",
+   "a": "Schema drift is an unexpected change in source structure such as added, removed or retyped columns. Handle it with schema validation, data contracts, tolerant ingestion that quarantines bad records and alerts to owners.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are expectations or assertions in data pipelines?",
+   "a": "They are declarative checks such as not-null, uniqueness or value ranges that run as part of the pipeline. Failures can warn, quarantine or stop the run.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "What is compaction and when should you run it?",
+   "a": "Compaction merges many small files into larger ones to speed reads and reduce metadata overhead. Run it after frequent small writes, often on a schedule.",
+   "topic": "Performance",
+   "level": "Mid"
+  }
+ ]
+}

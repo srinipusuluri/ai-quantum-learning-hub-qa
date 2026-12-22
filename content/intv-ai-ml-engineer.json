@@ -1,0 +1,606 @@
+{
+ "title": "AI/ML Engineer Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "How do you detect and respond to data drift in a deployed model?",
+   "a": "Monitor input feature distributions against a training or recent reference using statistics like PSI, KS tests or distribution distances, as well as prediction distribution and data quality. Track performance with delayed labels, or proxy metrics when labels are slow. Drift alone does not always harm accuracy, so alerts should be tied to impact and tuned to avoid fatigue. Responses include investigating upstream data changes, retraining on fresh data, or rolling back.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What is mixed-precision training and what can go wrong?",
+   "a": "Mixed precision runs most operations in float16 or bfloat16 while keeping master weights and sensitive operations in float32, giving faster training and lower memory. Float16 has a narrow range, so gradients can underflow; loss scaling is used to counter this. bfloat16 has the range of float32 and usually needs no scaling but has less precision. Problems include NaNs, silent accuracy loss in reductions, and hardware support differences.",
+   "topic": "Deep Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle documents longer than the context window or very large corpora for question answering?",
+   "a": "For corpora, use retrieval to select relevant chunks rather than putting everything in the prompt. For a single long document, use hierarchical or map-reduce summarisation, section-aware retrieval or long-context models, understanding that very long contexts can reduce accuracy on details in the middle. Evaluate different strategies on your question types. Consider cost and latency, since long prompts are expensive.",
+   "topic": "LLM Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does explainability matter in ML deployments?",
+   "a": "Explanations help debug models, build user and regulator trust, and detect spurious reasoning or bias. In regulated domains like lending, decisions may need reasons. Techniques include inherently interpretable models, feature importance, SHAP and counterfactual examples. Explanations are approximations and should be validated, not trusted blindly.",
+   "topic": "Responsible AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design a platform so that ten data scientists can ship models without each building their own infrastructure?",
+   "a": "Provide golden paths: templates for training and serving, shared feature store, central experiment tracking and registry, standard CI/CD and monitoring. Abstract infrastructure behind simple interfaces while allowing escape hatches. Include governance defaults like access control, lineage and cost tracking. Treat the platform as a product, gather user feedback and measure time from idea to production.",
+   "topic": "MLOps and Tooling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a model card and why create one?",
+   "a": "A model card is a short document describing a model's purpose, training data, performance, limitations, intended use and ethical considerations. It helps users and reviewers understand when the model should and should not be used. It supports governance, audits and handovers. Keep it updated with each model version.",
+   "topic": "Responsible AI",
+   "level": "Beginner"
+  },
+  {
+   "q": "Your training loss becomes NaN after a few hundred steps. How do you debug it?",
+   "a": "Check for bad inputs first, such as NaN or inf in the data or labels. Then lower the learning rate, add gradient clipping, and check for numerically unstable operations like log of zero or division by zero. Use stable loss implementations such as log-softmax with cross-entropy, and in mixed precision confirm loss scaling is working. Enable anomaly detection or log per-layer activation and gradient norms to find where it first explodes.",
+   "topic": "Deep Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you keep up with fast-moving ML developments without chasing every trend?",
+   "a": "Follow a small number of trusted sources, such as key papers, newsletters and framework release notes, and set aside regular time. Evaluate new methods against a concrete problem you have and try them in small experiments. Share learnings with the team. Prefer proven tools for production and adopt new ones when they show measurable benefit.",
+   "topic": "Behavioural and Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle personal data in an ML pipeline?",
+   "a": "Minimise collection to what is needed, apply access control and encryption, and anonymise or pseudonymise where possible. Understand legal bases and retention requirements, and support deletion requests, including how they affect trained models and derived datasets. Avoid putting personal data into logs or third-party tools without agreements. Involve privacy and legal teams early.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do we need separate validation and test sets?",
+   "a": "The validation set is used repeatedly to tune hyperparameters and pick models, so it gradually becomes optimistically biased. The test set is touched once at the end to give an unbiased estimate of generalisation. If you keep tuning against the test set, it effectively becomes a second validation set and your reported performance is inflated.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between batch norm and layer norm, and why do transformers use layer norm?",
+   "a": "Batch norm normalises each feature across the batch, so it depends on batch statistics and behaves differently at train and inference time using running averages. Layer norm normalises across the features of a single example, so it is independent of batch size and works with variable-length sequences. Transformers train with small per-device batches and sequences of varying length, making layer norm a better fit. Many modern models use variants such as RMSNorm.",
+   "topic": "Deep Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "Your model has 99% training accuracy and 82% validation accuracy. Walk me through how you diagnose and fix it.",
+   "a": "This is a high-variance signal, but first check that the gap is real: confirm the split is not leaky and the validation set is representative. Plot learning curves to see whether more data would help, then try regularisation, simpler models, early stopping, augmentation or feature pruning. Compare per-slice errors to see whether the gap is concentrated in a subpopulation. Change one thing at a time and track each run so you know what actually closed the gap.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Implement k-means conceptually and list the key code steps.",
+   "a": "Initialise k centroids, ideally with k-means++. Repeat: assign each point to the nearest centroid with labels = argmin(cdist(X, C), axis=1), then recompute each centroid as the mean of its assigned points, handling empty clusters by reinitialising. Stop when assignments or centroids stop changing or after a maximum number of iterations. Each iteration does not increase the within-cluster sum of squares, but the result is a local optimum, so run several restarts.",
+   "topic": "Coding and Maths",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose between Airflow, Kubeflow, Prefect or a managed service to orchestrate ML pipelines?",
+   "a": "Consider team skills, existing infrastructure, scheduling versus ML-specific needs, scale and ops burden. Airflow is common for scheduled data and ML workflows, Kubeflow Pipelines is Kubernetes-native for ML, and Prefect and Dagster offer Python-first developer experience. Managed cloud services reduce operational work at the cost of lock-in. Run a small proof of concept and check current documentation for feature support.",
+   "topic": "MLOps and Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do transformers scale quadratically with sequence length and what are the main mitigation approaches?",
+   "a": "Self-attention computes pairwise scores between all tokens, so compute and attention-matrix memory grow with the square of the sequence length. Mitigations include memory-efficient exact attention kernels like FlashAttention, sparse or sliding-window attention, linear or low-rank approximations, and KV-cache management at inference. Architectural choices like grouped-query attention reduce memory for decoding. Which is best depends on whether training or inference is the bottleneck.",
+   "topic": "Deep Learning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a customer churn prediction system end to end?",
+   "a": "Define churn precisely, the prediction horizon and what action will be taken, since this determines features and metrics. Build point-in-time correct features from usage, billing and support data, train a baseline and gradient boosting model, and evaluate with PR-AUC and lift at the capacity of the retention team. Deploy as a batch scoring job feeding CRM, and run an experiment to test whether interventions actually reduce churn. Monitor drift and uplift, since predicting churn is not the same as predicting who can be saved.",
+   "topic": "ML System Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What problem do residual connections solve?",
+   "a": "Residual connections add a layer's input to its output, giving gradients a direct path through the network. This eases optimisation of very deep networks by mitigating vanishing gradients and degradation, where deeper plain networks train worse than shallow ones. They also let layers learn small corrections rather than full transformations. They are used in ResNets and in every transformer block.",
+   "topic": "Deep Learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a search ranking system for a marketplace.",
+   "a": "Split into retrieval and ranking: lexical plus embedding-based retrieval gets a few hundred candidates, then a learning-to-rank model orders them using query, item, user and context features. Train with click and purchase signals while correcting for position bias, and use human relevance judgments for evaluation. Metrics include NDCG offline and conversion plus guardrails online. Address query understanding, latency, freshness of inventory, and cold-start items.",
+   "topic": "ML System Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage GPU cost for training and serving?",
+   "a": "For training, use spot or preemptible instances with checkpointing, right-size instance types, mixed precision and efficient data loading to avoid idle GPUs. For serving, use dynamic batching, quantisation, autoscaling to demand, and consider smaller or distilled models. Monitor utilisation and cost per training run or per thousand predictions, and set budgets and alerts.",
+   "topic": "MLOps and Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between model monitoring and infrastructure monitoring, and what do you need for each?",
+   "a": "Infrastructure monitoring covers latency, error rates, throughput, CPU, GPU and memory and is needed for service health. Model monitoring covers input and output distributions, data quality, prediction quality when labels arrive, fairness and business metrics. A service can be perfectly healthy while the model silently degrades. You need both, linked to alerts with owners and runbooks.",
+   "topic": "MLOps and Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a system that flags toxic content on a social platform with millions of posts per hour.",
+   "a": "Use a tiered approach: cheap fast classifiers or rules first, heavier models for borderline cases, and human reviewers for the uncertain or high-impact ones. Consider multilingual and multimodal content, evolving adversarial behaviour and context-dependent policy. Evaluate per language and slice, set thresholds by harm severity, and provide appeals. Monitor precision, recall, reviewer load and latency, and keep a feedback path to retrain on reviewed data.",
+   "topic": "ML System Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose a loss function when the business cares about asymmetric costs, such as a missed fraud case costing 50x a false alarm?",
+   "a": "Start from the cost matrix and encode it either as class weights or sample weights in the loss, or train a calibrated probabilistic model and pick the decision threshold that minimises expected cost. Thresholding a calibrated model is usually more flexible because costs can change without retraining. For regression with asymmetric error, quantile (pinball) loss lets you penalise under- and over-prediction differently. Always validate using the business cost, not just AUC.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Your RAG system answers confidently but wrongly. How do you diagnose where it fails?",
+   "a": "Separate retrieval from generation: log the retrieved chunks and check whether the relevant evidence was present in the top-k. If not, improve chunking, embeddings, hybrid search, query rewriting or reranking. If evidence was retrieved but the answer is wrong, tighten the prompt, require citations, reduce context noise and consider a stronger model or abstention when evidence is weak. Build an evaluation set with questions, gold passages and answers so each fix is measured.",
+   "topic": "LLM Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide when to retrain a model: schedule, drift trigger or performance trigger?",
+   "a": "A fixed schedule is simple and works when drift is gradual and retraining is cheap. Drift or performance triggers react to real change but need good monitoring and delayed-label handling. Many teams combine a baseline schedule with trigger-based alerts. Whichever you choose, validate each candidate against the champion on a holdout before promotion, and automate the pipeline so retraining is routine.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  },
+  {
+   "q": "Your logistic regression coefficients flip sign when you add a feature. What happened and what do you do?",
+   "a": "This typically indicates multicollinearity: correlated features share explanatory power, so individual coefficients become unstable. Predictions may still be fine, but interpretation is unreliable. Check variance inflation factors and the correlation matrix, then drop or combine features, use PCA, or apply L2 or elastic net regularisation. If interpretation matters, choose one representative feature per correlated group.",
+   "topic": "Classical ML in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design a cold-start strategy for new users and items?",
+   "a": "For new users, use popularity, context such as location or device, an onboarding questionnaire, and quickly shift to personalised signals as behaviour accumulates. For new items, use content features and embeddings from text or images, and explore via bandits to gather feedback. Track cold-start metrics separately to ensure they are not hidden by averages. Blend strategies with a policy that depends on how much data exists.",
+   "topic": "ML System Design",
+   "level": "Mid"
+  },
+  {
+   "q": "On tabular data, why do gradient-boosted trees often beat neural networks, and when would you choose the network anyway?",
+   "a": "Tree ensembles handle heterogeneous features, missing values, monotone and non-smooth relationships and small to medium data with little tuning or scaling. Neural networks need careful preprocessing and more data to match them. I would choose a network when there are very large datasets, high-cardinality embeddings, multimodal inputs such as text or images alongside tabular data, or when multi-task or online learning is needed. Always benchmark a tuned GBM as the baseline first.",
+   "topic": "Classical ML in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Your service has p99 latency of 800 ms against a 200 ms target. How do you bring it down?",
+   "a": "Profile first to split time among network, feature fetching, preprocessing and model execution; the model is often not the bottleneck. Options include caching features, batching or dynamic batching on GPU, moving preprocessing out of Python hot paths, model optimisation such as quantisation, distillation or ONNX/TensorRT, and right-sizing hardware. Tail latency also needs timeouts, warm instances to avoid cold starts and hedged requests. Re-measure under realistic load after each change.",
+   "topic": "Building and Shipping Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate a clustering result when there are no labels?",
+   "a": "Use internal metrics like silhouette score, Davies-Bouldin or Calinski-Harabasz, but treat them as hints. Check stability by re-clustering on bootstrap samples or different seeds. Profile each cluster against business features to see whether segments are distinct and actionable. The ultimate test is downstream value, for example whether segment-specific actions improve a metric in an experiment.",
+   "topic": "Classical ML in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "You inherit an ML system that nobody understands, with no tests or documentation. What are your first steps?",
+   "a": "First understand what it does and who depends on it, then add observability so you can see inputs, outputs and performance. Write characterisation tests that capture current behaviour, document the pipeline and dependencies, and make it reproducible in a containerised environment. Then improve incrementally, prioritising the highest risks, and avoid a full rewrite until you can compare against the baseline.",
+   "topic": "Behavioural and Communication",
+   "level": "Advanced"
+  },
+  {
+   "q": "You flip a biased coin with unknown bias. After 10 flips you see 7 heads. Explain MLE versus a Bayesian estimate.",
+   "a": "The MLE of the heads probability is 7/10 = 0.7, maximising the likelihood of the data. A Bayesian approach starts with a prior, such as Beta(a, b), and the posterior is Beta(a+7, b+3), so with a uniform prior the posterior mean is 8/12 approximately 0.67. With little data the prior pulls the estimate toward 0.5, and with more data the two converge. The Bayesian result also gives a full uncertainty distribution.",
+   "topic": "Coding and Maths",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the dot product and cosine similarity, and how do they differ?",
+   "a": "The dot product of two vectors sums the products of their components and grows with both magnitude and alignment. Cosine similarity divides by the vectors' norms, so it measures only the angle between them and ranges from -1 to 1. For normalised embeddings the two are equivalent. Cosine is commonly used for text embeddings so that document length does not dominate.",
+   "topic": "Coding and Maths",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a recommendation system for an e-commerce homepage. Walk through your approach.",
+   "a": "Clarify the goal and metrics first, such as conversion or revenue with guardrails like diversity and latency. Use a two-stage architecture: candidate generation with collaborative filtering or two-tower embeddings and approximate nearest neighbour search, then a ranking model such as GBM or a deep model using user, item and context features. Add re-ranking for diversity, business rules and cold-start handling via content features and popularity. Cover offline evaluation, online A/B tests, feature freshness, logging for feedback, and monitoring.",
+   "topic": "ML System Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does temperature do and how do you choose it?",
+   "a": "Temperature scales the randomness of token sampling: lower values make output more deterministic and higher values more varied. For extraction, classification or code, use low temperature for consistency. For brainstorming or creative writing, use higher values. It does not guarantee factuality or exact reproducibility. Test settings against your evaluation set.",
+   "topic": "LLM Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you explain a model's limitations to a non-technical stakeholder?",
+   "a": "Use plain language and concrete examples tied to their decisions, such as what error rate means in terms of customers affected. Explain where the model works well and where it should not be trusted, and show uncertainty rather than false precision. Offer options and trade-offs instead of jargon. Confirm understanding by asking what decision they will make.",
+   "topic": "Behavioural and Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between latency and throughput in model serving?",
+   "a": "Latency is the time to answer a single request, while throughput is the number of requests handled per unit time. Batching improves throughput and hardware utilisation but can increase latency. Services usually have a latency target such as p95 or p99 and are scaled to meet throughput at that target. Measure both under realistic load.",
+   "topic": "Building and Shipping Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between variance and standard deviation, and why does variance matter in ML?",
+   "a": "Variance is the average squared deviation from the mean, and the standard deviation is its square root, which is in the same units as the data. Variance appears in the bias-variance decomposition, in feature scaling and in PCA, where principal components capture directions of maximum variance. Standardising features uses the standard deviation.",
+   "topic": "Coding and Maths",
+   "level": "Beginner"
+  },
+  {
+   "q": "Describe how you work with software engineers and product teams as an ML engineer.",
+   "a": "Align early on the problem, metrics and constraints such as latency and cost. Agree on interfaces, such as input schema and API contracts, and share monitoring and on-call responsibilities. Communicate progress and uncertainty openly, since ML timelines are less predictable. Learn from their engineering practices like code review and testing.",
+   "topic": "Behavioural and Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you get reliable structured output from an LLM in a production pipeline?",
+   "a": "Use the provider's structured output or function-calling features with a JSON schema where available, and validate output with a schema validator such as Pydantic. On failure, retry with the error message or fall back to a repair step. Keep schemas simple, include examples, and use low temperature. Log failure rates and treat them as a metric. Check current documentation for supported features.",
+   "topic": "LLM Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide on the learning rate schedule for a new deep learning project?",
+   "a": "Run a learning-rate range test to find a stable region, then use warmup followed by cosine or linear decay, which is a common robust default for transformers. Adjust the peak learning rate with batch size and optimiser, since larger batches usually tolerate larger rates. Monitor training loss curves for instability or plateaus. Keep the schedule fixed while comparing other changes so experiments stay comparable.",
+   "topic": "Deep Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain backpropagation to someone who knows basic calculus.",
+   "a": "A neural network is a composition of functions, and the loss is a function of all the weights. Backpropagation applies the chain rule layer by layer from the output backwards, reusing intermediate results from the forward pass to compute the gradient of the loss with respect to every weight efficiently. The optimiser then uses these gradients to update the weights. Autodiff frameworks automate this by recording operations in a computational graph.",
+   "topic": "Deep Learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tell me about a time a model you built failed in production. What did you do?",
+   "a": "Structure the answer with situation, impact, detection, action, root cause and prevention. For example describe how drift or a pipeline bug degraded results, how you rolled back quickly to limit harm, then diagnosed the cause. Highlight the lasting changes, such as adding monitoring, tests or gating. Be honest about your part and what you learned.",
+   "topic": "Behavioural and Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "Labels arrive 60 days after prediction. How do you monitor model quality in the meantime?",
+   "a": "Monitor input and output distributions, data quality and business proxy metrics such as early behavioural signals correlated with the final label. Use a small labelled sample or human review for faster ground truth if possible. Backtest on matured cohorts to estimate the lag between proxy and true performance. Compare to a stable baseline model on live traffic to catch relative regressions.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  },
+  {
+   "q": "Write the core of logistic regression trained with gradient descent, and state the gradient.",
+   "a": "With predictions p = sigmoid(Xw + b), the binary cross-entropy gradient is dw = X.T @ (p - y) / n and db = mean(p - y). Code: for _ in range(iters): p = 1/(1+np.exp(-(X@w+b))); w -= lr * (X.T@(p-y))/n; b -= lr * (p-y).mean(). Add L2 by adding lambda*w/n to dw and scale features for stable convergence. Use a numerically stable sigmoid in practice.",
+   "topic": "Coding and Maths",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose between batch, real-time and streaming inference for a new use case?",
+   "a": "Start from latency and freshness needs: if predictions can be precomputed, such as daily recommendations or churn scores, batch is cheapest and simplest. Real-time request-response serving is needed when inputs are known only at request time, like fraud checks at payment. Streaming fits continuously updated features or event-driven scoring. Also consider cost, feature availability and failure handling; hybrid designs precompute heavy parts and compute light parts online.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain how target encoding can leak and how you implement it safely.",
+   "a": "Target encoding replaces a category with the mean target for that category, so computing it on the full training set lets each row's own label influence its feature, which causes overfitting especially for rare categories. Safe implementation uses out-of-fold encoding, where each row's value comes from folds that exclude it, plus smoothing that shrinks rare-category means toward the global mean. At inference, use the encoding fitted on all training data. Time-aware data needs time-respecting folds.",
+   "topic": "Classical ML in Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "Derive the gradient of mean squared error for linear regression.",
+   "a": "With loss L = (1/n)||Xw - y||^2, the gradient is dL/dw = (2/n) X.T (Xw - y). Setting it to zero gives the normal equations X.T X w = X.T y, so w = (X.T X)^-1 X.T y when invertible. Gradient descent is preferred for large or high-dimensional data, and ridge regression adds lambda*I to make the system well conditioned.",
+   "topic": "Coding and Maths",
+   "level": "Mid"
+  },
+  {
+   "q": "A teammate reports a 0.98 AUC on a churn model. What leakage checks do you run before celebrating?",
+   "a": "Check feature importances for suspiciously dominant features, especially ones created after the prediction point such as cancellation flags or post-churn support tickets. Verify every feature is computed using only data available at prediction time, using point-in-time joins. Check for duplicates or the same customer appearing in both train and test, and ensure splits are by customer or time rather than random rows. Finally, run a time-based holdout; a large drop from the random-split score confirms leakage.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the trade-offs of chunk size and overlap in RAG, and how do you tune them?",
+   "a": "Small chunks give precise retrieval but may lose context, while large chunks keep context but dilute the embedding and waste prompt tokens. Overlap protects against splitting an idea across boundaries but increases index size and duplicates. Structure-aware chunking by headings or sections often beats fixed sizes, and parent-document retrieval can return larger context for small matched chunks. Tune empirically using retrieval recall and end-to-end answer quality on your evaluation set.",
+   "topic": "LLM Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you evaluate the safety and robustness of an LLM feature facing the public?",
+   "a": "Create red-team test sets for jailbreaks, harmful content, privacy leakage, prompt injection and biased outputs, and run them on every model or prompt change. Add layered mitigations: input and output filters, restricted tools, rate limits and human escalation. Monitor production for abuse patterns and have an incident process. Accept that coverage is never complete and iterate with real findings.",
+   "topic": "Responsible AI",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a demand forecasting system for thousands of products?",
+   "a": "Start with baselines such as seasonal naive and compare with global models such as gradient boosting on lag, calendar, price and promotion features, or neural models if data volumes justify it. A single global model across products usually helps sparse series. Use time-based backtesting with rolling origins, and evaluate with metrics such as WAPE or MASE plus business cost for stockouts and overstock. Output prediction intervals, and monitor bias and retrain on a schedule.",
+   "topic": "ML System Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the derivative of the sigmoid function and why is it convenient?",
+   "a": "The sigmoid is s(x) = 1/(1+e^-x), and its derivative is s(x)(1-s(x)). This lets you compute the gradient from the already-computed forward output. It peaks at 0.25 when x is 0 and approaches 0 for large magnitudes, which causes saturation and vanishing gradients in deep networks.",
+   "topic": "Coding and Maths",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you defend an LLM application with tool access against prompt injection?",
+   "a": "Assume untrusted content, such as retrieved documents or web pages, can contain instructions. Apply least privilege to tools, require human confirmation for sensitive actions, separate instructions from data, and validate and constrain tool arguments outside the model. Filter or sandbox outputs, limit data the model can exfiltrate, and monitor for anomalies. No single defence is complete, so use layered controls and red-team regularly.",
+   "topic": "LLM Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you fine-tune a pre-trained vision model on a small dataset of 2,000 images?",
+   "a": "Start with a strong pre-trained backbone, replace the head, and first train only the head with the backbone frozen. Then unfreeze upper layers with a lower learning rate, possibly using discriminative learning rates. Apply augmentation suitable for the domain, use early stopping, and evaluate with cross-validation because the validation set is small. Compare against a linear probe on frozen features as a baseline.",
+   "topic": "Deep Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "Tell me about a time you simplified a solution instead of building something complex.",
+   "a": "Describe a situation where a baseline, such as logistic regression or rules, matched most of the value of a complex model at a fraction of the cost and risk. Explain how you measured both and made the trade-off visible to stakeholders. Highlight faster delivery, easier debugging and lower maintenance. Show you can justify complexity only when evidence supports it.",
+   "topic": "Behavioural and Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "What does it mean to put a model behind an API, and what basics should that service include?",
+   "a": "The model is wrapped in a service, often REST or gRPC, that validates input, applies the same preprocessing as training, runs inference and returns predictions. Basics include input schema validation, timeouts, logging, health checks, metrics and versioning. It is usually containerised for consistent deployment and scaled horizontally behind a load balancer.",
+   "topic": "Building and Shipping Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problems can feedback loops cause in production ML, and how would you mitigate them?",
+   "a": "If a model's outputs decide what data is collected, such as recommendations determining which items get clicks, the training data becomes biased toward past model decisions and can reinforce itself. Mitigations include exploration such as epsilon-greedy or bandits, holding out randomised traffic for unbiased evaluation, counterfactual or inverse-propensity corrections, and monitoring diversity and coverage. Log propensities at serving time so you can correct later.",
+   "topic": "Building and Shipping Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain PCA through eigenvectors and SVD, and when it is a bad idea.",
+   "a": "PCA finds orthogonal directions of maximal variance, which are the eigenvectors of the covariance matrix of centred data, with eigenvalues giving explained variance. In practice it is computed through SVD of the centred data matrix, which is more stable. It is a poor choice when features are not scaled, when relationships are non-linear, when low-variance directions carry the signal, or when interpretability of original features is needed.",
+   "topic": "Coding and Maths",
+   "level": "Advanced"
+  },
+  {
+   "q": "What would a CI/CD pipeline for an ML project include beyond normal software tests?",
+   "a": "Beyond linting and unit tests, include data validation checks, tests for feature transformations, a quick training smoke test, and model quality gates such as minimum metrics and slice checks against the current champion. Add checks for inference latency and model size, build and scan the container, and register the model with metadata. Deployment should be staged with canary or shadow steps and automatic rollback.",
+   "topic": "MLOps and Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test a model for fairness before deployment?",
+   "a": "Define the relevant groups and harms with stakeholders, then compute metrics such as selection rate, error rates and calibration per group. Different fairness definitions can conflict, so choose those that fit the use case and legal context. Investigate data representation and label bias, and test intersections where sample sizes allow. Mitigate with data, thresholding or modelling changes and document trade-offs.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a real-time fraud detection system for card payments.",
+   "a": "Clarify the latency budget, typically tens of milliseconds, and the cost of false positives versus misses. Combine rules for known patterns with an ML model using real-time features like velocity counts, device and merchant history from an online feature store. Labels are delayed and biased by chargebacks and blocked transactions, so plan for delayed-label evaluation and exploration. Include thresholds per risk segment, human review queues, drift and adversarial monitoring, a fallback if the model is down, and fast retraining.",
+   "topic": "ML System Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you fine-tune an LLM instead of using prompting or RAG?",
+   "a": "Prompting and RAG are the first resort: RAG for injecting up-to-date or private knowledge, prompting for instructions and format. Fine-tuning suits consistent style or format, domain-specific behaviour, latency or cost reduction by moving to a smaller model, and tasks where examples are plentiful but hard to describe. It is poor at reliably adding facts and requires quality data, evaluation and maintenance. Often the best answer combines them, such as a fine-tuned small model with retrieval.",
+   "topic": "LLM Engineering",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how you would run an A/B test for a new ranking model.",
+   "a": "Define the primary metric, guardrail metrics and minimum detectable effect upfront, and compute the sample size and duration. Randomise at the right unit, usually user, and check sample-ratio mismatch. Run long enough to cover weekly cycles and novelty effects, avoid peeking without a sequential method, and analyse with confidence intervals. Roll out gradually, with a kill switch if guardrails degrade.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you safely roll out a new model version that changes predictions for millions of users?",
+   "a": "Validate offline on slices and replayed traffic, then run in shadow mode to compare outputs and latency without user impact. Move to a canary at a small traffic share with automated guardrail checks, then ramp up in stages. Keep the previous version warm for instant rollback, and version both the model and its feature pipeline. Define success and abort criteria before starting.",
+   "topic": "Building and Shipping Models",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure a model registry and promotion workflow?",
+   "a": "The registry stores versioned models with lineage to data, code and metrics plus stage or alias labels such as staging and production. Promotion requires passing automated gates and, for high-risk models, human approval, with each transition audited. Deployment systems reference aliases rather than hard-coded versions, enabling rollback by re-pointing. Include model cards and compliance metadata.",
+   "topic": "MLOps and Tooling",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can feature importance from a random forest or GBM mislead, and what alternatives do you use?",
+   "a": "Impurity-based importances favour high-cardinality and continuous features and are computed on training data, and correlated features split importance among themselves. Permutation importance on held-out data is more reliable but can still be distorted by correlated features. SHAP values give consistent local and global attributions but are also affected by correlation and by the choice of background data. Use several methods, group correlated features, and validate by ablation.",
+   "topic": "Classical ML in Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a model with monotonic constraints and why would you?",
+   "a": "Monotonic constraints force the prediction to move in only one direction as a feature increases, such as risk never decreasing as missed payments rise. Gradient boosting libraries like XGBoost and LightGBM support such constraints. They improve trust, regulatory acceptability and robustness to noise, usually at a small accuracy cost. Validate that constraints match domain knowledge and check current documentation for parameter names.",
+   "topic": "Classical ML in Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a feature store and what problem does it solve?",
+   "a": "A feature store is a system to define, compute, store and serve features for both training and inference. It solves duplicated feature logic, training-serving skew and the need for point-in-time correct training data. It typically has an offline store for historical data and a low-latency online store. It is most valuable when many models or teams share features.",
+   "topic": "Building and Shipping Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build features from raw event logs for a prediction task without leaking the future?",
+   "a": "Define the prediction timestamp for each example, then compute aggregates only over events before it, such as counts over the last 7, 30 and 90 days, recency and trends. Use point-in-time joins so that slowly changing attributes reflect values as of that timestamp. Build features through the same code path for training and serving to avoid skew. Test by recomputing features at a past time and confirming they match what was logged online.",
+   "topic": "Classical ML in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between accuracy, precision, recall and F1, and when would you report each?",
+   "a": "Accuracy is the share of correct predictions and is fine only when classes are balanced and costs are symmetric. Precision measures how many flagged positives are real, recall measures how many real positives you caught, and F1 is their harmonic mean. Report precision when false alarms are costly, recall when misses are costly, and F1 or PR-AUC for a single summary on imbalanced data.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prioritise between improving the model and improving the data?",
+   "a": "Do error analysis to find what drives mistakes: label noise, missing coverage, ambiguous cases or model capacity. If errors cluster in specific data problems, data work often yields the biggest gains per effort. If a model is clearly underfitting or the data is clean, try modelling improvements. Estimate effort and expected impact for each and pick the cheapest experiment that tests the hypothesis.",
+   "topic": "Behavioural and Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "Why do you want to be an ML engineer rather than a data scientist or software engineer?",
+   "a": "Frame it around the problems you enjoy: turning models into reliable products, combining software engineering with ML, and owning systems end to end. Give a concrete example from a project where you enjoyed deployment, performance or monitoring work. Acknowledge that data scientists emphasise analysis and experimentation, while ML engineers emphasise production systems, though the roles overlap. Be genuine and specific.",
+   "topic": "Behavioural and Communication",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is transfer learning versus fine-tuning versus feature extraction?",
+   "a": "Transfer learning means reusing knowledge from a model trained on a large task for a new one. Feature extraction freezes the pre-trained model and trains a new head on its outputs, which is cheap and works with little data. Fine-tuning updates some or all of the pre-trained weights with a small learning rate and usually performs better with enough data. The choice depends on data size, similarity to the source task and compute.",
+   "topic": "Deep Learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do you test in a data pipeline that feeds a model?",
+   "a": "Test schema and types, ranges, null rates, uniqueness, freshness and volume anomalies, as well as distribution changes against a reference. Unit test transformations with small known inputs and test joins for row-count surprises. Fail loudly or quarantine bad batches rather than letting them silently train a model. Tools like Great Expectations or similar exist; check current documentation.",
+   "topic": "MLOps and Tooling",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use an RNN or LSTM today instead of a transformer?",
+   "a": "Transformers dominate language and many sequence tasks, but recurrent models can still be reasonable for small datasets, streaming inputs with constant memory, or tiny edge devices. They process sequentially, which limits training parallelism. For time series, simple baselines and gradient boosting with lag features often compete well too. I would benchmark rather than assume.",
+   "topic": "Deep Learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose k-means, and what are its limitations?",
+   "a": "K-means is quick and works well for roughly spherical, similar-sized clusters in numeric feature spaces, such as customer segmentation or vector quantisation. It needs k in advance, is sensitive to initialisation, scale and outliers, and assumes Euclidean distance. Scale features, use k-means++ with several restarts, and choose k with the elbow method, silhouette score and business usefulness. For arbitrary shapes or noise consider DBSCAN or a Gaussian mixture.",
+   "topic": "Classical ML in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you make ML experiments reproducible?",
+   "a": "Version code, data, configuration and environment; fix random seeds where possible; and log hyperparameters, metrics and artifacts with an experiment tracker. Use pinned dependencies or containers, and record the data snapshot hash. Some GPU operations are nondeterministic, so aim for statistical reproducibility, checking variance across seeds. Store the lineage from model back to data and code.",
+   "topic": "MLOps and Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "A product manager wants to launch with 85% accuracy because of a deadline, but you think the model is not ready. How do you handle it?",
+   "a": "Translate accuracy into business and user impact, quantifying cost of errors, and check which slices fail. Propose options such as a limited rollout, human-in-the-loop, higher abstention thresholds, or a simpler version of the feature. Agree on launch criteria and monitoring so risk is shared and explicit. Escalate only if the risk is serious, such as harm or compliance.",
+   "topic": "Behavioural and Communication",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you reduce the cost of an LLM application by 50 percent without hurting quality much?",
+   "a": "Measure cost per request by component first. Options include routing easy queries to smaller models, prompt caching, trimming context and retrieved chunks, semantic caching for repeated queries, limiting output length, and batching offline workloads. Evaluate each change against the test set to confirm quality holds. Consider distilling or fine-tuning a smaller model if volume is high. Check current provider pricing and caching features.",
+   "topic": "LLM Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "Why containerise ML services with Docker?",
+   "a": "Docker packages code, dependencies and runtime into an image so the service behaves the same on a laptop, in CI and in production. It avoids version conflicts and makes deployments and rollbacks repeatable. For ML, pin library and CUDA versions, keep images small with multi-stage builds, and keep large model artifacts out of the image where possible, loading them from a registry or storage.",
+   "topic": "MLOps and Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you balance model performance against privacy techniques like differential privacy?",
+   "a": "Differential privacy adds calibrated noise, for example in DP-SGD, to bound what can be learned about any individual, at a cost to accuracy that depends on the privacy budget, dataset size and model. Larger datasets and simpler models tolerate it better. Choose the privacy budget with stakeholders, measure the accuracy hit and consider alternatives such as federated learning or data minimisation, noting they are not equivalent guarantees.",
+   "topic": "Responsible AI",
+   "level": "Advanced"
+  },
+  {
+   "q": "A model scores well offline but badly live, and you suspect training-serving skew. How do you confirm and prevent it?",
+   "a": "It is a mismatch between the features or preprocessing seen during training and those used at serving, for example different code paths, missing values handled differently, or stale data. Prevent it by sharing transformation code or using a feature store with one definition for offline and online features. Log the exact features used at prediction time and compare their distributions to training. Add integration tests that run the same examples through both paths and compare outputs.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  },
+  {
+   "q": "Why might a model with excellent offline metrics perform poorly after launch?",
+   "a": "Common causes are training-serving skew, leakage in offline evaluation, distribution shift between historical and live data, and feedback loops where the model influences the data it later sees. The offline metric may also not reflect the product goal, for example optimising click-through while the business wants retention. Latency or fallbacks may change behaviour in production too. I would compare feature distributions online versus offline, replay logged traffic, and run a shadow or A/B test before trusting offline numbers.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you evaluate an LLM-powered feature before launch?",
+   "a": "Build a representative test set from real or realistic inputs, including edge cases and adversarial ones, with reference answers or rubrics. Use automated metrics where applicable, LLM-as-judge with a validated rubric, and human review on a sample, checking judge agreement with humans. Evaluate per slice and track regressions with every prompt or model change. Follow with online metrics and user feedback after launch.",
+   "topic": "LLM Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an embedding and how is it used in search?",
+   "a": "An embedding is a vector representation of text or other data where semantically similar items are close together. In search, documents and queries are embedded and the nearest document vectors to the query are retrieved using a similarity measure like cosine. This finds relevant results even without keyword overlap. Vectors are stored in a vector index for fast approximate nearest-neighbour search.",
+   "topic": "LLM Engineering",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you tune XGBoost or LightGBM efficiently, and which parameters matter most?",
+   "a": "Start with a learning rate of about 0.05 to 0.1 and use early stopping on a validation set to choose the number of trees. Then tune tree complexity such as max depth or num_leaves and min_child_weight or min_data_in_leaf, followed by row and column subsampling and L1/L2 regularisation. Use Bayesian optimisation or random search rather than a full grid. Lower the learning rate and increase trees at the end for a final gain. Check current documentation for exact parameter names in your version.",
+   "topic": "Classical ML in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain why a random k-fold cross-validation can overestimate performance on a time-dependent or grouped dataset, and what you would use instead.",
+   "a": "Random folds put correlated rows, such as the same user or neighbouring time steps, in both train and validation, so the model effectively sees near-copies of the validation data. This inflates scores and hides the drift that exists in deployment. Use forward-chaining time-series splits, with a gap between train and validation if features use lookback windows, and GroupKFold when entities repeat. The validation scheme should mimic how the model will be used in production.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "You have one GPU that cannot hold the model you want to train. What are your options?",
+   "a": "Reduce memory with mixed precision, gradient checkpointing, smaller batch size with gradient accumulation, and an 8-bit or paged optimiser. Use parameter-efficient fine-tuning like LoRA or QLoRA so only a small set of weights needs optimiser state. With multiple GPUs, shard parameters, gradients and optimiser state using FSDP or ZeRO, and add tensor or pipeline parallelism for very large models. Pick the least complex approach that fits and measure throughput.",
+   "topic": "Deep Learning",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is softmax cross-entropy gradient simply p minus y, and why does that matter?",
+   "a": "For logits z, softmax p_i = e^z_i / sum e^z_j, and the loss is -sum y_i log p_i. Differentiating and combining the softmax Jacobian with the log term yields dL/dz = p - y. This is simple and numerically stable, and it is why frameworks fuse log-softmax and cross-entropy. It also shows the gradient is bounded and proportional to prediction error.",
+   "topic": "Coding and Maths",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you reason about regularisation from a Bayesian viewpoint, and why does it matter in practice?",
+   "a": "L2 regularisation corresponds to a zero-mean Gaussian prior on weights and L1 to a Laplace prior, so the regularised solution is a MAP estimate. This explains why L1 gives sparse solutions and L2 shrinks smoothly. It matters because the regularisation strength becomes a statement about prior belief and can be tuned by cross-validation or marginal likelihood. It also clarifies why weight decay and L2 are equal in plain SGD but differ in adaptive optimisers like Adam, which motivated decoupled weight decay (AdamW).",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should an experiment tracker record?",
+   "a": "At minimum: code version, parameters, dataset version, environment, metrics over time, and output artifacts such as models and plots. Tags and notes help comparison and search. The goal is to be able to reproduce a run and to compare runs fairly. Tools such as MLflow and Weights and Biases do this.",
+   "topic": "MLOps and Tooling",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design a document AI pipeline to extract fields from scanned invoices.",
+   "a": "Stages are ingestion, image preprocessing, OCR or a layout-aware document model, field extraction, validation and human review. Use confidence scores to route low-confidence items to reviewers, and validate with business rules such as totals matching line items. Capture reviewer corrections as new training data. Evaluate per field with precision and recall, track straight-through-processing rate, and handle layout variety through template-free models plus per-vendor monitoring.",
+   "topic": "ML System Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle categorical features for tree models versus linear models?",
+   "a": "Linear models need numeric encodings, typically one-hot for low cardinality and target or hashing encodings for high cardinality. Some tree libraries such as LightGBM and CatBoost handle categoricals natively, while others need ordinal or one-hot encoding. Target encoding must be computed out-of-fold to avoid leakage. Rare categories should be grouped into an 'other' bucket to keep the model stable.",
+   "topic": "Classical ML in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "Given two independent models with 90% and 80% accuracy making independent errors, what is the probability both are wrong, and why is this relevant to ensembling?",
+   "a": "If errors are independent, the probability both are wrong is 0.1 x 0.2 = 0.02. Ensembling helps when model errors are diverse, because averaging cancels individual mistakes. In reality errors are correlated, as models trained on the same data share failure modes, so the real gain is smaller. This is why diverse model types and data views improve ensembles.",
+   "topic": "Coding and Maths",
+   "level": "Mid"
+  },
+  {
+   "q": "What is early stopping and why does it act as regularisation?",
+   "a": "Early stopping halts training when validation performance stops improving, usually restoring the best checkpoint. Because weights start small and grow as training continues, stopping early limits the effective model complexity. It needs a patience parameter and a validation set that is not used for the final evaluation. It is cheap and widely used for neural networks and gradient boosting.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare class weighting, resampling and threshold moving for imbalanced data. How do you decide?",
+   "a": "Class weighting changes the loss and is simple and leak-free. Resampling such as undersampling or SMOTE changes the training distribution and must only be applied inside training folds, never before splitting. Threshold moving leaves the model alone and adjusts the operating point, which is often enough when the model ranks well. In practice I try weights and threshold tuning first, evaluate with PR-AUC and cost-based metrics, and keep probabilities calibrated if they feed downstream decisions.",
+   "topic": "ML Fundamentals in Practice",
+   "level": "Mid"
+  },
+  {
+   "q": "A model's explanation shows it uses a proxy for a protected attribute. What do you do?",
+   "a": "Confirm the finding by testing how predictions and errors differ across groups and whether the feature is a proxy. Assess whether the feature is legitimately needed and whether less discriminatory alternatives with similar performance exist. Remove or constrain it, retrain, and re-evaluate fairness and accuracy. Document the decision and escalate to governance owners since removing one proxy may leave others.",
+   "topic": "Responsible AI",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose an embedding model for a retrieval application?",
+   "a": "Start with the domain, language and length of your documents, then evaluate candidates on your own labelled query-document pairs rather than only public leaderboards. Compare retrieval metrics such as recall@k and MRR, along with embedding dimension, latency, cost and licensing. Consider hosting needs and whether you must re-embed the corpus when changing models. Check current documentation and benchmarks, since the options change quickly.",
+   "topic": "LLM Engineering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between bagging and boosting in practical terms?",
+   "a": "Bagging trains many models independently on bootstrap samples and averages them, which mainly reduces variance; random forest is the example. Boosting trains models sequentially, each correcting the errors of the previous ones, which mainly reduces bias. Boosting often achieves higher accuracy but is more sensitive to noise and needs more careful tuning. Random forests are more forgiving defaults.",
+   "topic": "Classical ML in Practice",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle missing or malformed inputs at serving time?",
+   "a": "Validate inputs against a schema and decide a policy for each field: impute with training-time rules, use a default flagged by an indicator, or reject the request. The policy should match what the model saw in training. Log and count these cases, since spikes often reveal upstream bugs. For critical paths, define a fallback such as a simpler model or business rules.",
+   "topic": "Building and Shipping Models",
+   "level": "Mid"
+  }
+ ]
+}

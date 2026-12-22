@@ -1,0 +1,606 @@
+{
+ "title": "Machine Learning Algorithms — 100 Questions",
+ "category": "Machine Learning, Deep Learning & Data",
+ "questions": [
+  {
+   "q": "Why do impurity-based splits favour high-cardinality features, and how can you mitigate it?",
+   "a": "A feature with many distinct values, such as an ID, offers many candidate thresholds, so by chance one will purify the children well on training data, giving a spuriously high gain. This also inflates impurity-based feature importance. Mitigations include gain ratio (as in C4.5), minimum samples per leaf, grouping rare categories, using permutation importance on held-out data, and algorithms with conditional inference splitting. Always remove identifier-like columns.",
+   "topic": "Decision Trees",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the C hyperparameter do in a soft-margin SVM?",
+   "a": "C weights the penalty on margin violations (slack) against the margin width. A large C punishes misclassification heavily, producing a narrower margin that fits training data closely and risks overfitting. A small C tolerates more violations, giving a wider, smoother margin with higher bias and lower variance. Tune C, together with kernel parameters, by cross-validation on a log scale.",
+   "topic": "Support Vector Machines",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can accuracy comparisons between algorithms on one train-test split mislead, and how should you compare them?",
+   "a": "A single split gives a noisy estimate, so a 1 percent difference can come from the sampling alone, and tuning on the test set leaks information. Compare algorithms with repeated or nested cross-validation (inner loop for tuning, outer loop for evaluation) using the same folds, and report the mean and spread. Use a paired test or confidence interval on the fold differences, noting that folds are not independent so tests are approximate. Use time-based splits for temporal data.",
+   "topic": "Algorithm Selection",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why can a single perceptron not learn XOR, and how does an MLP fix this?",
+   "a": "XOR is not linearly separable, so no single line separates its two classes. A hidden layer with non-linear activations can compute intermediate features, for instance one unit for OR and one for AND, and the output combines them as OR and not AND. Without non-linear activations, stacked layers collapse into a single linear map. So non-linearity plus at least one hidden layer gives the capacity.",
+   "topic": "Neural Network Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How does FP-growth improve on Apriori?",
+   "a": "FP-growth compresses the transactions into a prefix tree (the FP-tree) ordered by item frequency and mines frequent itemsets by recursively building conditional trees, without generating candidate itemsets. It needs only two passes over the data and is usually much faster when there are many frequent patterns. Memory can be an issue if the tree is large. Choose minimum support and confidence thresholds to control rule counts, and rank by lift to reduce obvious rules.",
+   "topic": "Association Rules",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Holt-Winters exponential smoothing work?",
+   "a": "Simple exponential smoothing forecasts with a weighted average of past values with exponentially decaying weights, controlled by alpha. Holt's method adds a smoothed trend component, and Holt-Winters adds a seasonal component, with additive or multiplicative seasonality and its own smoothing parameter. Level, trend and season are updated each step. It is simple, fast and strong for series with stable trend and seasonality, but does not use external regressors.",
+   "topic": "Time-Series Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can naive Bayes work well even when the independence assumption is false?",
+   "a": "Classification only needs the correct ranking of class scores, not accurate probabilities, and dependencies often affect all classes similarly so the argmax is unchanged. The strong assumption also gives low variance, which helps with small samples or many features such as words in text. It tends to fail when correlated features are numerous and push the posterior to extremes by double counting evidence. Its probability outputs are usually overconfident and should be calibrated if needed.",
+   "topic": "Naive Bayes",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between hard and soft voting in an ensemble classifier?",
+   "a": "Hard voting takes the majority class predicted by the models. Soft voting averages the predicted class probabilities (optionally with weights) and picks the highest, which usually performs better because it uses confidence information. Soft voting needs reasonably calibrated probabilities. Ensembles help most when the members are accurate and diverse.",
+   "topic": "Ensemble Methods",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a Prophet-style model forecast, and where does it fit best?",
+   "a": "It decomposes the series as trend plus seasonality plus holidays plus error, fitting a piecewise linear or saturating growth trend with automatically detected changepoints, Fourier terms for yearly and weekly seasonality, and holiday effects. It is fit as a regularised regression in a Bayesian framework, handles missing values and outliers reasonably, and is easy to tune by analysts. It suits business series with strong seasonality and holidays, but it may underperform tuned ARIMA, ETS or gradient-boosted models, so benchmark it. Check current documentation for the library state.",
+   "topic": "Time-Series Models",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use gradient descent instead of the normal equation for linear regression?",
+   "a": "The normal equation costs roughly O(n p^2 + p^3), so it becomes slow when the number of features p is very large, and it needs all data in memory. Gradient descent (batch, mini-batch or stochastic) scales to millions of rows and can stream data, at the price of tuning a learning rate and feature scaling. The MSE loss is convex, so both reach the same global optimum when gradient descent converges. For small or medium p, the closed form is simpler and exact.",
+   "topic": "Linear Regression",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Laplace smoothing in naive Bayes and why is it needed?",
+   "a": "If a feature value never appears with a class in training, its estimated probability is zero and the whole product becomes zero, wiping out all other evidence. Laplace (add-one or additive alpha) smoothing adds a pseudo-count alpha to every count and adjusts the denominator, for example (count + alpha) / (total + alpha * V). This guarantees non-zero probabilities. The alpha is a hyperparameter; smaller values trust the data more.",
+   "topic": "Naive Bayes",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does ordinary least squares find the coefficients, and what is the normal equation?",
+   "a": "OLS chooses the weights that minimise the sum of squared residuals, sum (y - Xw)^2. Setting the gradient to zero gives the normal equation w = (X^T X)^-1 X^T y. It needs X^T X to be invertible, so perfectly collinear features break it. In practice libraries use QR or SVD decompositions rather than an explicit inverse for numerical stability.",
+   "topic": "Linear Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "How is PCA related to SVD, and why must data be centred?",
+   "a": "If X is the centred n-by-p data matrix, its SVD X = U S V^T gives principal directions in V and component variances s_i^2 / (n - 1). Using SVD avoids forming the covariance matrix and is more numerically stable, and randomised SVD scales to large data. Without centring, the first component mostly points toward the data mean rather than the direction of greatest variance. Features usually need standardising too if their units differ.",
+   "topic": "PCA",
+   "level": "Mid"
+  },
+  {
+   "q": "How do SGD and alternating least squares differ for matrix factorisation?",
+   "a": "SGD loops over observed ratings, updating the involved user and item vectors with gradient steps; it is simple and flexible but sequential. ALS alternates between fixing item factors and solving a least-squares problem for all user factors, then vice versa, and each subproblem has a closed form and is easily parallelised. ALS is especially natural for implicit feedback with many entries. Both need regularisation, and k, lambda and learning rate or iterations are tuned on validation data.",
+   "topic": "Recommender Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the margin and support vectors in an SVM?",
+   "a": "A linear SVM finds the hyperplane that separates classes with the largest margin, the distance to the nearest points of each class. Those nearest points that lie on or inside the margin are the support vectors, and only they determine the hyperplane. Maximising the margin is equivalent to minimising ||w||^2 under classification constraints, which tends to improve generalisation. Points far from the boundary do not affect the solution.",
+   "topic": "Support Vector Machines",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does k-means always converge, and how is it related to a Gaussian mixture model?",
+   "a": "The assignment step minimises the objective for fixed centroids and the update step minimises it for fixed assignments, so the objective decreases monotonically. There are finitely many partitions, so the algorithm must terminate, though possibly at a local minimum. K-means is the limiting case of EM for a GMM with equal spherical covariances sigma^2 I and equal weights as sigma goes to zero, which turns soft responsibilities into hard assignments. This explains its spherical bias.",
+   "topic": "k-Means Clustering",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the kernel trick work, and what does gamma control in an RBF kernel?",
+   "a": "The SVM dual only needs dot products between points, so replacing them with a kernel K(x, z) computes the dot product in a high-dimensional feature space without constructing it. The RBF kernel is exp(-gamma ||x - z||^2). A large gamma makes each point's influence very local, giving wiggly boundaries that overfit, while a small gamma gives smoother, nearly linear boundaries. Scale features before using RBF.",
+   "topic": "Support Vector Machines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is distinctive about CatBoost?",
+   "a": "CatBoost has built-in handling of categorical features using ordered target statistics, which compute each row's encoding from only earlier rows in a random permutation to avoid target leakage. It uses ordered boosting to reduce the prediction shift that causes overfitting on small datasets, and builds symmetric (oblivious) trees that are fast to evaluate and act as regularisation. It often works well with little tuning on categorical-heavy data. Speed and API details change, so check current documentation.",
+   "topic": "Gradient Boosting",
+   "level": "Mid"
+  },
+  {
+   "q": "Define support, confidence and lift for the rule {bread} -> {butter} with a small example.",
+   "a": "Suppose 1000 baskets: 200 contain bread, 100 contain butter, and 80 contain both. Support of the rule is 80/1000 = 0.08. Confidence is P(butter | bread) = 80/200 = 0.40. Lift is confidence divided by P(butter) = 0.40 / 0.10 = 4, meaning butter is four times more likely with bread than overall; lift 1 means independence.",
+   "topic": "Association Rules",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do p, d and q mean in ARIMA(p, d, q)?",
+   "a": "p is the number of autoregressive lags (the series depends on its own past values), d is the number of differences applied to make the series stationary, and q is the number of moving-average terms (dependence on past forecast errors). ARIMA models a differenced series as a linear combination of lags and lagged errors. Seasonal data uses SARIMA with extra seasonal orders. The model is fit by maximum likelihood.",
+   "topic": "Time-Series Models",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is k-means++ initialisation better than random initialisation?",
+   "a": "Random starts can place several centroids in the same cluster and leave others uncovered, giving poor local optima. k-means++ picks the first centroid at random, then chooses each subsequent centroid with probability proportional to the squared distance from the nearest existing centroid. This spreads the starting points and gives an O(log k) approximation guarantee in expectation. It also usually converges faster. It is the default in most libraries.",
+   "topic": "k-Means Clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "What can residual plots tell you about violated linear regression assumptions?",
+   "a": "Residuals versus fitted values should look like random noise around zero. A curve suggests non-linearity (add polynomial or interaction terms), a funnel shape indicates heteroscedasticity (transform the target or use weighted or robust standard errors), and a pattern over time implies autocorrelated errors. A Q-Q plot of residuals checks approximate normality, which matters mainly for inference on small samples rather than for point predictions.",
+   "topic": "Linear Regression",
+   "level": "Mid"
+  },
+  {
+   "q": "How do single, complete, average and Ward linkage differ?",
+   "a": "Single linkage uses the minimum distance between clusters and can chain points into long straggly clusters but handles non-convex shapes. Complete linkage uses the maximum distance and favours compact clusters of similar diameter. Average linkage uses the mean pairwise distance as a compromise. Ward merges the pair that least increases total within-cluster variance, giving compact, similarly sized clusters similar to k-means, and requires Euclidean distance.",
+   "topic": "Hierarchical Clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "How do impurity-based and permutation feature importance differ in random forests?",
+   "a": "Impurity importance sums the impurity reduction from splits on a feature across all trees, computed on training data. It is biased toward high-cardinality and continuous features and can rank noise features highly. Permutation importance shuffles one feature on held-out or OOB data and measures the drop in score, which reflects real predictive use but is distorted when features are correlated. Prefer permutation or SHAP-style methods for decisions.",
+   "topic": "Random Forests",
+   "level": "Mid"
+  },
+  {
+   "q": "How is logistic regression extended to multiple classes?",
+   "a": "One option is one-vs-rest, training K binary classifiers and picking the highest score. The other is multinomial (softmax) regression, which models P(class k) = exp(z_k) / sum_j exp(z_j) and optimises the cross-entropy jointly, giving better-calibrated probabilities that sum to one. Softmax is usually preferred when classes are mutually exclusive. One-vs-rest is simple and parallelisable but its scores are not directly comparable probabilities.",
+   "topic": "Logistic Regression",
+   "level": "Mid"
+  },
+  {
+   "q": "What data shapes and conditions make k-means fail?",
+   "a": "K-means assumes roughly spherical, similarly sized and similarly dense clusters, because it uses Euclidean distance to a mean. It fails on elongated, non-convex (rings, moons) or varying-density clusters, is sensitive to outliers that drag centroids, and needs k in advance. Features must be scaled. Alternatives are DBSCAN for arbitrary shapes, GMMs for elliptical clusters, and k-medoids for outlier robustness.",
+   "topic": "k-Means Clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "How does logistic regression turn a linear score into a probability?",
+   "a": "It computes a linear score z = w.x + b and passes it through the sigmoid, p = 1 / (1 + e^-z), which maps any real number to (0, 1). Equivalently, the log-odds log(p / (1-p)) is modelled as linear in the features. A threshold (often 0.5, but adjustable) turns the probability into a class label. Weights are fit by maximum likelihood.",
+   "topic": "Logistic Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the main strengths and weaknesses of decision trees?",
+   "a": "Trees handle numeric and categorical features, need no scaling, capture non-linearities and interactions automatically, and are easy to visualise. They overfit easily, are unstable (small data changes can change the structure), and produce piecewise-constant, axis-aligned boundaries that approximate diagonal ones poorly. Regression trees cannot extrapolate beyond the target range seen in training. Ensembles such as random forests and boosting fix most of the variance problems.",
+   "topic": "Decision Trees",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does k-nearest neighbours make a prediction, and what does k control?",
+   "a": "kNN stores the training data and, for a new point, finds the k closest points by a distance metric. Classification takes a majority vote and regression averages the neighbours' targets. Small k gives flexible, noisy boundaries (low bias, high variance), while large k smooths them (higher bias, lower variance). Choose k by cross-validation, using an odd k for binary problems to avoid ties.",
+   "topic": "k-Nearest Neighbours",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which algorithms would you try first on a small tabular classification dataset (about 2,000 rows), and why?",
+   "a": "Start with a regularised logistic regression baseline (fast, interpretable, needs scaling), then a random forest and a gradient-boosted tree model, which capture non-linearities and interactions without scaling. With so little data prefer strong regularisation and simple models, use repeated cross-validation, and avoid deep networks. Compare on a metric tied to the business cost, and choose the simpler model if the differences lie within the cross-validation noise.",
+   "topic": "Algorithm Selection",
+   "level": "Mid"
+  },
+  {
+   "q": "What does perplexity do in t-SNE, and what are common misreadings of the plots?",
+   "a": "Perplexity sets the effective number of neighbours each point considers (typical values 5 to 50), balancing local against broader structure. Too low gives fragmented clumps, too high merges clusters. Distances between clusters, cluster sizes and densities in the plot are generally not meaningful, and different runs or seeds give different layouts. Try several perplexities and treat the plot as exploratory, not as proof of clusters.",
+   "topic": "t-SNE and UMAP",
+   "level": "Mid"
+  },
+  {
+   "q": "How is the isolation forest anomaly score computed?",
+   "a": "The score is s(x, n) = 2^( - E[h(x)] / c(n) ), where E[h(x)] is the average path length of x over the trees and c(n) is the average path length of an unsuccessful search in a binary search tree of n points, used for normalisation. Scores near 1 indicate anomalies, scores well below 0.5 indicate normal points, and scores around 0.5 everywhere mean no clear anomalies. Each tree is built on a small subsample (for example 256 points), which also helps accuracy.",
+   "topic": "Anomaly Detection",
+   "level": "Advanced"
+  },
+  {
+   "q": "What makes XGBoost different from classic gradient boosting?",
+   "a": "XGBoost uses a second-order Taylor expansion of the loss, using both gradients and Hessians to compute leaf weights and split gain, and adds explicit L1 and L2 penalties on leaves and a per-leaf complexity cost. It adds engineering such as column and row subsampling, sparsity-aware split finding, approximate histogram splits and parallel tree construction. These make it faster and more regularised than a basic GBM. Check current documentation for newer options and defaults.",
+   "topic": "Gradient Boosting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose the number of GMM components, and what is the singularity problem?",
+   "a": "Fit models for a range of K and choose by BIC or AIC, which penalise the number of parameters (BIC penalises more strongly), or by held-out likelihood. The singularity problem arises when a component collapses onto a single point, its covariance goes to zero and the likelihood diverges to infinity. Adding a small regulariser to covariance diagonals, restarting the component or using priors avoids it.",
+   "topic": "Gaussian Mixture Models and EM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between Q-learning and SARSA?",
+   "a": "Q-learning is off-policy: its target uses the max over next actions, learning the greedy policy while behaving with an exploratory one. SARSA is on-policy: its target uses the action actually taken next, r + gamma Q(s', a'), so it learns the value of the exploring policy. In risky environments (like cliff walking) SARSA learns safer paths because it accounts for exploration mistakes, while Q-learning learns the optimal but riskier path.",
+   "topic": "Reinforcement Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "How do bias and variance differ across algorithm families, and how should that guide model choice?",
+   "a": "High-bias, low-variance models (linear regression, naive Bayes, shallow trees, large-k kNN) underfit rich patterns but are stable with small data. Low-bias, high-variance models (deep trees, small-k kNN, high-gamma RBF SVM, big networks) fit complex patterns but overfit without regularisation or more data. Ensembles move along the trade-off: bagging cuts variance, boosting cuts bias. Use learning curves: if both train and validation errors are high, add capacity; if there is a large gap, add regularisation, data or bagging.",
+   "topic": "Algorithm Selection",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does UMAP compare with t-SNE?",
+   "a": "UMAP builds a weighted k-nearest-neighbour graph, uses a fuzzy topological representation, and optimises a low-dimensional layout with a cross-entropy objective. It is usually faster, scales better, preserves more global structure than t-SNE, and can embed new points with a fitted transform. Key parameters are n_neighbors (local versus global) and min_dist (how tightly points pack). Like t-SNE, the layout is not a faithful metric, so avoid over-interpreting distances.",
+   "topic": "t-SNE and UMAP",
+   "level": "Mid"
+  },
+  {
+   "q": "How does bagging reduce variance, and when does it not help?",
+   "a": "Bagging trains models on bootstrap resamples and averages them. Averaging reduces variance mainly for unstable, high-variance learners such as deep trees, while bias stays about the same. It helps little for stable low-variance models such as linear regression or kNN with large k, and it cannot fix a biased model. Gains also shrink if the models' errors are highly correlated.",
+   "topic": "Ensemble Methods",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does EM never decrease the likelihood?",
+   "a": "The E-step sets the distribution over latent variables to the exact posterior, which makes a lower bound (the evidence lower bound, from Jensen's inequality) equal to the log-likelihood at the current parameters. The M-step then maximises that bound with respect to parameters, which cannot lower it. Because the bound is below or equal to the true log-likelihood everywhere, the log-likelihood cannot decrease. This guarantees convergence to a local maximum or saddle point, not the global optimum.",
+   "topic": "Gaussian Mixture Models and EM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a decision tree choose where to split?",
+   "a": "At each node it evaluates candidate feature and threshold splits and picks the one that most reduces impurity in the child nodes. For classification, impurity is Gini (1 - sum p_k^2) or entropy (-sum p_k log p_k); for regression it is variance or squared error. The tree recursively splits until a stopping rule such as maximum depth, minimum samples per leaf or no improvement is reached. This greedy process is fast but not globally optimal.",
+   "topic": "Decision Trees",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a naive Bayes classifier make predictions?",
+   "a": "It applies Bayes' theorem, choosing the class c that maximises P(c) times the product of P(x_i | c) over features. The 'naive' assumption is that features are conditionally independent given the class, which turns a hard joint density estimate into many one-dimensional ones. Training only requires counting or estimating per-class feature statistics, so it is very fast and works with little data. In practice sums of log probabilities are used to avoid numerical underflow.",
+   "topic": "Naive Bayes",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Q-learning update rule and what does each term mean?",
+   "a": "Q(s, a) <- Q(s, a) + alpha [ r + gamma max_a' Q(s', a') - Q(s, a) ]. Alpha is the learning rate, r the immediate reward, gamma the discount factor, and the bracketed term is the temporal-difference error between the bootstrapped target and the current estimate. The max over next actions uses the greedy policy for the target regardless of how the agent behaves, which makes it off-policy. With sufficient exploration in a tabular setting it converges to the optimal Q.",
+   "topic": "Reinforcement Learning",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a random forest build and combine its trees?",
+   "a": "It trains many decision trees, each on a bootstrap sample of the rows, and at each split considers only a random subset of features. Predictions are the majority vote for classification or the average for regression. The randomness makes trees diverse, and averaging diverse high-variance trees cuts variance without raising bias much. Trees are usually grown deep without pruning.",
+   "topic": "Random Forests",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does PCA find principal components?",
+   "a": "PCA centres the data, computes the covariance matrix, and takes its eigenvectors as principal directions, ordered by eigenvalue, which is the variance along that direction. The first component is the direction of maximum variance and each next one is orthogonal and captures the most remaining variance. Projecting data onto the top k components gives a k-dimensional representation that minimises squared reconstruction error among linear projections.",
+   "topic": "PCA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between pre-pruning and post-pruning of a decision tree?",
+   "a": "Pre-pruning stops growth early with limits such as max depth, minimum samples to split, minimum samples per leaf or minimum impurity decrease. Post-pruning grows a full tree and then removes branches that do not improve validation performance, for example cost-complexity pruning, which minimises error plus alpha times the number of leaves. Post-pruning can find better trees because it sees the full structure, but is costlier. Alpha is chosen with cross-validation.",
+   "topic": "Decision Trees",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens to logistic regression when classes are perfectly separable?",
+   "a": "The likelihood has no finite maximum: the weights can grow without bound to push predicted probabilities toward 0 and 1, so unregularised fits diverge or give huge coefficients and unstable standard errors. Adding an L2 or L1 penalty keeps the solution finite, as do Firth's bias-reduced estimator or Bayesian priors. Many libraries apply L2 by default for this reason; check the current documentation of your library. Separation often signals leakage or too many features for the sample size.",
+   "topic": "Logistic Regression",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the limitations of PCA and how does kernel PCA address some?",
+   "a": "PCA captures only linear structure and treats variance as importance, so low-variance directions that are discriminative can be discarded, and it is sensitive to scaling and outliers. Components are also hard to interpret as they mix all features. Kernel PCA applies PCA in an implicit feature space via a kernel matrix, which can unfold non-linear structure such as concentric circles, but it needs an n-by-n matrix and a kernel choice. For supervised goals, LDA or supervised methods may separate classes better.",
+   "topic": "PCA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does the Gauss-Markov theorem say, and which assumptions does it need?",
+   "a": "It states that under linearity in parameters, strict exogeneity (errors have zero mean given X), no perfect multicollinearity, and homoscedastic uncorrelated errors, OLS is the Best Linear Unbiased Estimator (lowest variance among linear unbiased estimators). It does not require normal errors; normality is only needed for exact finite-sample t and F tests. If errors are heteroscedastic, generalised or weighted least squares can have lower variance, and biased estimators such as ridge can beat OLS in mean squared error.",
+   "topic": "Linear Regression",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe the E-step and M-step of EM for a Gaussian mixture model.",
+   "a": "In the E-step, using current parameters, compute each point's responsibility for component k: gamma_ik = pi_k N(x_i | mu_k, Sigma_k) / sum_j pi_j N(x_i | mu_j, Sigma_j). In the M-step, update each component using these as soft weights: mu_k is the weighted mean, Sigma_k the weighted covariance, and pi_k the average responsibility. Repeat until the log-likelihood stops improving. Results depend on initialisation, so k-means is often used to start.",
+   "topic": "Gaussian Mixture Models and EM",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the universal approximation theorem say and what does it not guarantee?",
+   "a": "It says a feedforward network with one hidden layer and a non-polynomial activation can approximate any continuous function on a compact domain to arbitrary accuracy, given enough hidden units. It does not say how many units are needed (possibly exponentially many), that gradient descent will find the weights, or that the model will generalise. Depth often gives a more efficient representation of hierarchical functions than width alone.",
+   "topic": "Neural Network Basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "When would you choose gradient boosting over a random forest, or the reverse?",
+   "a": "Gradient boosting usually gives higher accuracy on tabular data when tuned, because it reduces bias by fitting residuals. It is more sensitive to hyperparameters, noisy labels and outliers, and trains sequentially. Random forests are robust with defaults, parallelise easily, give an OOB estimate, and are harder to overfit by adding trees. Choose a forest for a quick strong baseline and boosting when squeezing out accuracy.",
+   "topic": "Gradient Boosting",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide how many principal components to keep?",
+   "a": "Plot cumulative explained variance ratio and keep enough components to reach a target such as 90 to 95 percent, or look for an elbow in the scree plot. Alternatives are the Kaiser rule (eigenvalues above the average), cross-validating the downstream model's performance, or minimising reconstruction error. The best number depends on the goal: visualisation needs 2 or 3, while preprocessing for a model should be validated on its performance.",
+   "topic": "PCA",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Gaussian mixtures differ from k-means in practice?",
+   "a": "GMMs give soft assignments (probabilities) rather than hard labels, and each component has its own mixing weight and covariance, so they model elliptical clusters of different sizes and orientations. They provide a density model usable for anomaly scoring and sampling. They are costlier, have more parameters (especially with full covariances), and are more prone to local optima. Covariance type (spherical, diagonal, tied, full) trades flexibility against parameters.",
+   "topic": "Gaussian Mixture Models and EM",
+   "level": "Mid"
+  },
+  {
+   "q": "When do you use Gaussian, multinomial and Bernoulli naive Bayes?",
+   "a": "Gaussian NB models each continuous feature per class as a normal distribution with its own mean and variance. Multinomial NB models count data such as word frequencies or TF-IDF-like features in document classification. Bernoulli NB models binary presence or absence features and explicitly penalises absent words. Pick the variant matching the feature type, and discretise or transform features that are poorly modelled by a normal.",
+   "topic": "Naive Bayes",
+   "level": "Mid"
+  },
+  {
+   "q": "How does stacking work, and how do you avoid leakage when training the meta-learner?",
+   "a": "Stacking trains diverse base models and then a meta-learner that takes their predictions as features. To avoid leakage, base-model predictions for the meta-learner's training set must be out-of-fold: produce them by K-fold cross-validation so each prediction comes from a model that did not see that row. The meta-learner is then fit on these out-of-fold predictions, and at test time the base models (refit on all training data or averaged across folds) feed it. Keep the meta-learner simple, such as regularised linear or logistic regression.",
+   "topic": "Ensemble Methods",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do the learning rate and number of trees trade off in gradient boosting?",
+   "a": "A smaller learning rate (shrinkage) makes each tree contribute less, which regularises the model and usually improves generalisation but needs more trees. They are inversely related: halving the rate often needs roughly double the trees. A common recipe is to fix a small rate such as 0.05 or 0.1 and pick the number of trees by early stopping on a validation set. Other regularisers are tree depth, subsampling of rows and columns, and leaf-weight penalties.",
+   "topic": "Gradient Boosting",
+   "level": "Mid"
+  },
+  {
+   "q": "Which hyperparameters matter most in a random forest and how do they affect behaviour?",
+   "a": "The number of trees: more trees reduce variance and plateau, so extra trees mainly cost time. The number of features per split (max_features, often sqrt(p) for classification) controls decorrelation: lower gives more diverse but weaker trees. Depth, minimum samples per leaf and max leaf nodes control individual tree complexity. Forests are fairly robust to defaults, so check current library documentation for defaults and tune max_features and leaf size first.",
+   "topic": "Random Forests",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is t-SNE unsuitable as a general feature-extraction step before a model?",
+   "a": "Standard t-SNE learns an embedding for the given points only and has no parametric mapping, so new points cannot be transformed consistently. Its non-convex optimisation depends on random initialisation and perplexity, and it distorts global distances and densities. So an embedding is not stable between runs and training and test data would not live in the same space. Use PCA, autoencoders, or UMAP's transform for feature extraction and keep t-SNE for visualisation.",
+   "topic": "t-SNE and UMAP",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between user-based and item-based collaborative filtering?",
+   "a": "User-based CF finds users similar to the target user and recommends items those neighbours liked. Item-based CF finds items similar to those the user already rated, based on co-rating patterns across users, and recommends close items. Item-based methods are often more stable and scalable because item similarities change slowly and there are usually fewer items than users. Both use similarities such as cosine or adjusted cosine.",
+   "topic": "Recommender Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do ACF and PACF plots help choose ARIMA orders?",
+   "a": "For a pure AR(p) process the PACF cuts off after lag p while the ACF decays gradually. For a pure MA(q) process the ACF cuts off after lag q while the PACF decays. Mixed ARMA patterns show gradual decay in both. A slowly decaying ACF suggests differencing is needed. These are guides, so confirm with information criteria such as AIC and residual diagnostics that should look like white noise.",
+   "topic": "Time-Series Models",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main ideas behind LightGBM?",
+   "a": "LightGBM bins features into histograms to speed up split finding and reduce memory. It grows trees leaf-wise (best-first), splitting the leaf with the largest gain, which reaches lower loss than level-wise growth for the same number of leaves but can overfit small data, so limiting num_leaves and min_data_in_leaf is important. It also offers sampling by gradient (GOSS) and exclusive feature bundling for sparse data. It handles categorical features natively.",
+   "topic": "Gradient Boosting",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the computational limits of hierarchical clustering and how do you pick the cut?",
+   "a": "Standard agglomerative clustering needs an n-by-n distance matrix, so memory is O(n^2) and time between O(n^2) and O(n^3), which limits it to roughly tens of thousands of points. Choose the cut by looking for a large gap in merge heights, using the silhouette score, or by domain knowledge. Merges cannot be undone, so early mistakes persist. Subsampling or connectivity constraints can help scaling.",
+   "topic": "Hierarchical Clustering",
+   "level": "Mid"
+  },
+  {
+   "q": "What is out-of-bag error in a random forest?",
+   "a": "Each bootstrap sample leaves out about 36.8 percent of rows (1/e) for that tree. Predicting each row using only the trees that did not train on it gives an out-of-bag prediction, and aggregating these yields an almost-unbiased error estimate similar to leave-one-out cross-validation. It is free because no separate validation split or refit is needed. It is not suitable for time-ordered or grouped data where rows are not independent.",
+   "topic": "Random Forests",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the core idea of gradient boosting?",
+   "a": "It builds an additive model of many shallow trees sequentially, where each new tree is trained to correct the errors of the current ensemble. For squared error, these errors are simply the residuals. The tree's output is added to the prediction scaled by a learning rate. Unlike random forests, the trees are dependent and mainly reduce bias.",
+   "topic": "Gradient Boosting",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do content-based and collaborative recommenders differ, and how does each handle cold start?",
+   "a": "Content-based systems recommend items similar in attributes (text, genre, embeddings) to those the user liked, so they can recommend new items with known features but tend to be narrow. Collaborative filtering uses interaction patterns only, and so finds surprising matches but fails for new users or items with no interactions. Hybrids combine both, using content for cold start and collaborative signals as data accumulates. Popularity and onboarding questions are common fallbacks.",
+   "topic": "Recommender Algorithms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the computational cost of kNN and how can search be sped up?",
+   "a": "Training is just storing data, but a brute-force prediction costs O(n p) per query and needs the whole dataset in memory. KD-trees and ball trees speed up exact search in low dimensions (roughly under 20 features). For high dimensions or large n, approximate nearest-neighbour indexes such as HNSW, IVF or LSH trade a little recall for big speedups. Dimensionality reduction before the search can also help.",
+   "topic": "k-Nearest Neighbours",
+   "level": "Mid"
+  },
+  {
+   "q": "Your model has 98 percent training accuracy and 75 percent validation accuracy. How does the algorithm choice change your fix?",
+   "a": "This gap signals high variance (overfitting). For trees or boosting, reduce depth, increase minimum leaf size, lower the learning rate with early stopping, and add subsampling. For SVM or logistic regression, reduce C or increase the penalty and gamma. For kNN, raise k. For all, consider more data, fewer features, or bagging, rather than a more complex model.",
+   "topic": "Algorithm Selection",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does feature subsampling improve a random forest, using the variance of averaged trees?",
+   "a": "For B trees each with variance sigma^2 and pairwise correlation rho, the variance of the average is rho sigma^2 + (1 - rho) sigma^2 / B. Adding trees only shrinks the second term, so the correlation term sets a floor. Bagging alone leaves trees correlated because strong features dominate every tree. Randomly restricting split candidates lowers rho, at the cost of slightly higher bias per tree, and the net variance usually drops.",
+   "topic": "Random Forests",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do feature scaling and the distance metric matter so much for kNN?",
+   "a": "kNN relies entirely on distances, so a feature with a large numeric range dominates Euclidean distance and swamps the others. Standardise or normalise numeric features, and consider feature selection because irrelevant features add noise to distance. The metric should fit the data: Euclidean for dense continuous features, Manhattan for robustness, cosine for text or embeddings, Hamming for categorical codes. Wrong scaling can degrade kNN more than any hyperparameter choice.",
+   "topic": "k-Nearest Neighbours",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the lasso produce exactly-zero coefficients while ridge does not?",
+   "a": "The L1 constraint region is a diamond with corners on the axes, so the elliptical loss contours often touch it at a corner where some coefficients are exactly zero. The L2 region is a smooth sphere, so the contact point rarely lies on an axis and coefficients are shrunk but stay non-zero. Algebraically, the L1 penalty has a non-zero subgradient at zero, so soft-thresholding can set a weight to zero, whereas the L2 gradient vanishes at zero.",
+   "topic": "Regularised Regression",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the exploration-exploitation trade-off, and how does epsilon-greedy handle it?",
+   "a": "The agent must exploit actions known to give high reward but also explore others that might be better. Epsilon-greedy picks a random action with probability epsilon and the best-known action otherwise, and epsilon is often decayed over time. It is simple but explores undirected. Other approaches are upper confidence bounds and Thompson sampling, common in multi-armed bandits.",
+   "topic": "Reinforcement Learning",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you prefer an interpretable model such as a linear model or shallow tree over a more accurate ensemble?",
+   "a": "Choose an interpretable model when regulation or trust requires explaining each decision (credit, healthcare), when stakeholders must act on the rules, or when data is small and an ensemble gains little. A simple model is also easier to debug, monitor and deploy cheaply. If the accuracy gap is small, the interpretable model usually wins. When accuracy matters more, use post-hoc explanations such as permutation importance or SHAP, with caution.",
+   "topic": "Algorithm Selection",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why would a linear model fail on a dataset where the label depends on the product of two features, and what are your options?",
+   "a": "A linear model can only add feature effects, so it cannot represent an interaction such as x1 * x2 (the XOR-like case has zero linear correlation with each feature alone). Options are adding an explicit interaction or polynomial feature, using a tree-based model or boosting that learns interactions through successive splits, using a kernel SVM, or a small neural network. Adding the product feature keeps interpretability, while trees need more data to find the interaction.",
+   "topic": "Algorithm Selection",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Apriori principle and how does it prune the search?",
+   "a": "If an itemset is frequent, all its subsets must also be frequent; equivalently, any superset of an infrequent itemset is infrequent. Apriori generates candidate itemsets level by level, counts them, keeps those meeting minimum support, and only joins frequent k-itemsets to form (k+1)-candidates. This avoids evaluating the exponential space of all itemsets. It still needs multiple passes and can generate many candidates when support is low.",
+   "topic": "Association Rules",
+   "level": "Mid"
+  },
+  {
+   "q": "How is the SVM related to hinge loss and regularisation?",
+   "a": "A soft-margin SVM is equivalent to minimising the hinge loss, sum of max(0, 1 - y_i f(x_i)), plus an L2 penalty on the weights. The hinge loss is zero for points correctly classified beyond the margin, so they contribute no gradient, which explains the sparsity of support vectors. Compared with log loss, hinge loss gives no probabilistic output; probabilities are added afterwards via Platt scaling. Seeing the SVM as regularised loss minimisation lets you train linear versions with SGD on very large data.",
+   "topic": "Support Vector Machines",
+   "level": "Advanced"
+  },
+  {
+   "q": "What shape is the decision boundary of logistic regression?",
+   "a": "The boundary is where the probability equals 0.5, which is w.x + b = 0, a straight line in 2D or a hyperplane in higher dimensions. The model is therefore linear in the original features and cannot separate classes like XOR. You can obtain curved boundaries by adding polynomial or interaction features, or by using kernels or tree and neural models. Changing the threshold shifts the hyperplane parallel to itself.",
+   "topic": "Logistic Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the objective of matrix factorisation for recommendations?",
+   "a": "The rating matrix R is approximated as P Q^T, with user vectors p_u and item vectors q_i of k latent dimensions. The model minimises the sum over observed ratings of (r_ui - p_u . q_i)^2 plus lambda times (||p_u||^2 + ||q_i||^2), often with user and item bias terms and a global mean. Latent factors capture tastes such as genre, and prediction is a dot product. Regularisation is essential because the matrix is sparse.",
+   "topic": "Recommender Algorithms",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the REINFORCE policy gradient algorithm work, and why is a baseline used?",
+   "a": "REINFORCE parameterises a policy pi_theta(a | s), samples whole episodes and updates theta along the gradient estimate sum_t G_t grad log pi_theta(a_t | s_t), where G_t is the return from step t. It is unbiased but has high variance. Subtracting a baseline such as a learned state value V(s) leaves the expected gradient unchanged while reducing variance, which leads to actor-critic methods. Policy gradients handle continuous actions and stochastic policies, at the cost of sample efficiency.",
+   "topic": "Reinforcement Learning",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose eps and min_samples for DBSCAN?",
+   "a": "A common rule sets min_samples to at least p + 1 (often 2p for noisy data, where p is the number of features), larger for noisier data. For eps, plot the sorted distance to each point's k-th nearest neighbour (k = min_samples) and choose the value at the 'knee' where distances rise sharply. Scale features first, because eps is a single distance threshold. Validate by checking the cluster count and the proportion labelled noise.",
+   "topic": "DBSCAN",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Local Outlier Factor and one-class SVM work?",
+   "a": "Local Outlier Factor compares each point's local density (based on its k nearest neighbours) with the densities of its neighbours; a point in a much sparser region than its neighbours gets an LOF well above 1. This finds outliers relative to local context and handles varying density. A one-class SVM learns a boundary, often with an RBF kernel, enclosing most training data, using nu to bound the fraction of outliers. Both are sensitive to scaling and parameters and perform poorly in very high dimensions.",
+   "topic": "Anomaly Detection",
+   "level": "Mid"
+  },
+  {
+   "q": "Walk through backpropagation for a single sigmoid neuron with squared error.",
+   "a": "Forward: z = w.x + b, a = sigmoid(z), loss L = 0.5 (a - y)^2. Backward by the chain rule: dL/da = (a - y), da/dz = a (1 - a), so dL/dz = (a - y) a (1 - a), and then dL/dw = dL/dz * x and dL/db = dL/dz. The update is w = w - eta dL/dw. In deeper networks the same chain rule is applied layer by layer, reusing the gradients computed in later layers.",
+   "topic": "Neural Network Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "A node has 40 positive and 60 negative samples. Compute its Gini impurity and say what a good split achieves.",
+   "a": "Gini = 1 - (0.4^2 + 0.6^2) = 1 - (0.16 + 0.36) = 0.48. A perfectly pure node scores 0 and a 50/50 binary node scores 0.5. A good split makes the weighted average of the children's Gini much lower than 0.48, for example children of 35 positive/5 negative and 5 positive/55 negative. The reduction is the information gain used to rank splits.",
+   "topic": "Decision Trees",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should you standardise features before using ridge or lasso?",
+   "a": "The penalty acts on coefficient size, and coefficient size depends on feature units: a feature measured in small units needs a large weight and gets penalised more. Standardising to zero mean and unit variance puts all features on a common scale so the penalty treats them fairly. Compute the scaling on the training fold only, ideally inside a pipeline, to avoid leakage.",
+   "topic": "Regularised Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does DBSCAN define clusters and noise?",
+   "a": "DBSCAN uses two parameters: eps, a neighbourhood radius, and min_samples. A core point has at least min_samples points (including itself) within eps. Clusters are formed by connecting core points that lie within eps of each other, along with border points reachable from them; points reachable from no core point are labelled noise. It needs no preset number of clusters and finds arbitrary shapes.",
+   "topic": "DBSCAN",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are DBSCAN's weaknesses and how does HDBSCAN address them?",
+   "a": "A single eps cannot handle clusters of very different densities: a value suited to dense clusters labels sparse ones as noise, and vice versa. Euclidean distance also degrades in high dimensions. HDBSCAN builds a hierarchy over all eps values, extracts the most persistent clusters, and needs mainly a minimum cluster size, so it handles variable density. Border points can be ambiguous in DBSCAN, depending on processing order.",
+   "topic": "DBSCAN",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is log loss used for logistic regression instead of mean squared error?",
+   "a": "Log loss is the negative log-likelihood of a Bernoulli model, so minimising it is maximum likelihood estimation. With a sigmoid output, log loss is convex in the weights, and its gradient is simply X^T (p - y), with no vanishing sigmoid derivative factor. Squared error on sigmoid outputs gives a non-convex loss and small gradients when the model is confidently wrong, which slows learning.",
+   "topic": "Logistic Regression",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you interpret a coefficient in a multiple linear regression?",
+   "a": "A coefficient is the expected change in the target for a one-unit increase in that feature while holding all other features constant. This 'holding constant' reading depends on the other features being in the model and not being strongly correlated with it. Coefficients are in the units of the feature, so compare magnitudes only after standardising. They describe association, not causation, unless the design justifies it.",
+   "topic": "Linear Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the SVM dual formulation make kernels possible, and what is Mercer's condition?",
+   "a": "In the dual, the objective and the decision function depend on the training data only through inner products x_i . x_j, weighted by multipliers alpha_i that are non-zero only for support vectors. Substituting a kernel for the inner product therefore needs no explicit feature map. A kernel must be symmetric positive semi-definite (Mercer's condition), meaning every Gram matrix is PSD, so it corresponds to a real inner product and the optimisation stays convex. Training cost grows between O(n^2) and O(n^3) with sample size.",
+   "topic": "Support Vector Machines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does t-SNE create a 2D embedding?",
+   "a": "t-SNE converts pairwise high-dimensional distances into probabilities that points are neighbours (Gaussian kernel), converts low-dimensional distances into similar probabilities using a heavy-tailed Student-t distribution, and minimises the KL divergence between them by gradient descent. The heavy tail lets moderately distant points sit far apart, reducing crowding. It prioritises preserving local neighbourhoods. The cost is quadratic in n unless accelerated approximations like Barnes-Hut are used.",
+   "topic": "t-SNE and UMAP",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the lasso behave with correlated features, and how does elastic net help?",
+   "a": "With a group of highly correlated features the lasso tends to pick one arbitrarily and drop the rest, and the choice can change between samples. Elastic net adds an L2 term to the L1 term, which encourages correlated features to receive similar weights (a grouping effect) while still giving sparsity. It has two hyperparameters, the overall strength and the L1 ratio, usually chosen by cross-validation. It also lets the lasso select more than n features when p is greater than n.",
+   "topic": "Regularised Regression",
+   "level": "Mid"
+  },
+  {
+   "q": "How is implicit feedback handled differently from explicit ratings in matrix factorisation?",
+   "a": "Implicit data such as clicks or plays has only positive observations, and missing entries are ambiguous rather than negative. The approach of Hu, Koren and Volinsky treats all entries as binary preferences p_ui and attaches a confidence c_ui = 1 + alpha r_ui to each, so frequent interactions count more, minimising the confidence-weighted squared error over all pairs using ALS tricks for efficiency. Alternatives are Bayesian personalised ranking (pairwise loss) and negative sampling. Evaluation uses ranking metrics rather than RMSE.",
+   "topic": "Recommender Algorithms",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Lloyd's algorithm for k-means work?",
+   "a": "It initialises k centroids, then alternates between assigning each point to its nearest centroid and recomputing each centroid as the mean of its assigned points. It stops when assignments stop changing or a maximum number of iterations is reached. The objective, the within-cluster sum of squared distances (inertia), never increases at either step. It converges but only to a local optimum, so run several initialisations.",
+   "topic": "k-Means Clustering",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you interpret logistic regression coefficients as odds ratios?",
+   "a": "Each coefficient is the change in log-odds for a one-unit increase in the feature, holding others fixed, so exp(coefficient) is the multiplicative change in odds. For example, a coefficient of 0.69 means the odds roughly double (e^0.69 is about 2). The effect on probability is not constant because it depends on the current probability level. This makes the model popular in regulated settings where explanations are needed.",
+   "topic": "Logistic Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does an isolation forest detect anomalies?",
+   "a": "It builds many random trees by repeatedly choosing a random feature and a random split value until points are isolated. Anomalies are few and different, so they are isolated in fewer splits, which means shorter average path lengths. The path length across trees is converted to an anomaly score. It needs no distance computation, scales linearly, and works well on high-dimensional tabular data.",
+   "topic": "Anomaly Detection",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Bayesian interpretation of ridge and lasso regression?",
+   "a": "Ridge is the maximum a posteriori (MAP) estimate for a Gaussian likelihood with independent zero-mean Gaussian priors on the weights, with lambda equal to noise variance divided by prior variance. The lasso corresponds to a Laplace (double-exponential) prior, which is sharply peaked at zero and so favours sparse solutions. The MAP view explains why stronger priors (larger lambda) shrink more. Note that the lasso MAP is sparse but the full posterior is not.",
+   "topic": "Regularised Regression",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the ridge penalty change the closed-form regression solution?",
+   "a": "Ridge minimises squared error plus lambda times the sum of squared weights, giving w = (X^T X + lambda I)^-1 X^T y. Adding lambda I makes the matrix invertible even when features are collinear or p exceeds n. Larger lambda shrinks coefficients toward zero, trading a little bias for lower variance. The intercept is normally left unpenalised.",
+   "topic": "Regularised Regression",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the perceptron learning rule work?",
+   "a": "A perceptron outputs 1 if w.x + b > 0 and otherwise 0 (or -1). For each misclassified example it updates the weights w = w + eta (y - y_hat) x, nudging the boundary toward the correct side. If the data is linearly separable the algorithm provably converges in a finite number of updates; otherwise it never settles. It is the building block of the multilayer network but its hard threshold is not differentiable.",
+   "topic": "Neural Network Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does agglomerative hierarchical clustering work?",
+   "a": "It starts with each point as its own cluster and repeatedly merges the two closest clusters until one remains. The merge history forms a dendrogram, whose height shows the distance at which merges happened. You choose the number of clusters by cutting the dendrogram at a height, which does not need to be fixed in advance. It is deterministic given the metric and linkage.",
+   "topic": "Hierarchical Clustering",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does kNN degrade in high-dimensional spaces?",
+   "a": "As dimension grows, distances concentrate: the ratio between the nearest and farthest neighbour distances approaches one, so 'nearest' carries little information. Data also becomes sparse, so the neighbourhood needed to contain k points covers much of the space and is no longer local. Irrelevant features further corrupt distances. Remedies are feature selection, PCA or metric learning, or switching to models that learn which features matter.",
+   "topic": "k-Nearest Neighbours",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain gradient boosting as gradient descent in function space.",
+   "a": "Boosting minimises a loss L(y, F(x)) by iteratively adding a function h_m that points in the direction of steepest descent of the loss with respect to the current predictions. The negative gradient for each sample, called the pseudo-residual, is -dL/dF evaluated at F_{m-1}(x_i). A weak learner (a small tree) is fit to these pseudo-residuals and added with a step size. Any differentiable loss (squared, logistic, quantile, Huber) can be used by changing the pseudo-residuals, and for squared error they equal ordinary residuals.",
+   "topic": "Gradient Boosting",
+   "level": "Advanced"
+  }
+ ]
+}

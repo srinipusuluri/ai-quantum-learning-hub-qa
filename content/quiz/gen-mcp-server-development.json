@@ -1,0 +1,115 @@
+{
+ "title": "MCP Server & Client Development — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What are the three main primitives an MCP server can expose?",
+   "options": [
+    "Models, weights and tokens",
+    "Tools, resources and prompts",
+    "Routes, controllers and templates",
+    "Queues, topics and streams"
+   ],
+   "answer": 1,
+   "explain": "MCP servers offer tools for actions, resources for data and prompts for templates."
+  },
+  {
+   "q": "Why must a stdio MCP server never print debug output to stdout?",
+   "options": [
+    "Stdout is disabled on most operating systems by default",
+    "It would make the server crash as soon as it exits",
+    "Stdout carries the JSON-RPC protocol messages",
+    "Stdout is reserved for the model's private reasoning"
+   ],
+   "answer": 2,
+   "explain": "Stray output corrupts the message stream, so logs belong on stderr."
+  },
+  {
+   "q": "What does a tool's inputSchema describe?",
+   "options": [
+    "The memory limit applied to the tool at runtime",
+    "The network address of the connected client",
+    "The software licence under which the server is distributed",
+    "The JSON Schema of the arguments the tool accepts"
+   ],
+   "answer": 3,
+   "explain": "The schema lets clients and models know what arguments are valid."
+  },
+  {
+   "q": "How do tool execution errors differ from JSON-RPC protocol errors?",
+   "options": [
+    "Tool errors come back in the result so the model can react",
+    "Tool errors always terminate the whole client connection",
+    "Protocol errors are passed to the model as tool output text",
+    "The two kinds are handled identically by every MCP client"
+   ],
+   "answer": 0,
+   "explain": "Reporting tool failures in the result lets the model recover or adjust, while protocol errors signal malformed requests."
+  },
+  {
+   "q": "Why use a schema library like zod for tool inputs?",
+   "options": [
+    "To encrypt the arguments while they travel over the wire",
+    "To speed up network transport between client and server",
+    "To let handlers skip separate authorization checks entirely",
+    "To validate arguments at runtime and derive the JSON Schema"
+   ],
+   "answer": 3,
+   "explain": "Validation catches bad input, but it does not enforce permissions or protect against malicious yet valid values."
+  },
+  {
+   "q": "Why should credentials never be tool parameters?",
+   "options": [
+    "Tool parameters are not allowed to contain string values",
+    "Parameters pass through the model and may be logged or leaked",
+    "Credentials are far too long to fit inside any tool input schema",
+    "Tools may only accept a single argument per call by design"
+   ],
+   "answer": 1,
+   "explain": "Secrets should come from server configuration or auth flows, not model-visible arguments."
+  },
+  {
+   "q": "A tool returns an enormous result. What is a good approach?",
+   "options": [
+    "Paginate or summarise and offer a way to fetch more",
+    "Return everything in one response and hope that it fits",
+    "Remove the tool so the model never sees large data",
+    "Raise the model's temperature so it skims the excess"
+   ],
+   "answer": 0,
+   "explain": "Limiting output protects the context window and keeps the model focused."
+  },
+  {
+   "q": "What is a good way to test a tool's logic without a model or transport?",
+   "options": [
+    "Only test through a production chatbot with real users",
+    "Ask the model itself to grade the handler's code",
+    "Call the handler function directly in unit tests",
+    "Skip testing entirely until the release candidate"
+   ],
+   "answer": 2,
+   "explain": "Tool handlers are ordinary functions, so they can be tested deterministically."
+  },
+  {
+   "q": "Why is idempotency valuable for tools used by agents?",
+   "options": [
+    "It lets the client run all tool calls in parallel so they finish faster",
+    "Agents may repeat calls, so repeats must not duplicate effects",
+    "It removes the need for an input schema on each tool",
+    "It stops the model from ever calling the same tool twice"
+   ],
+   "answer": 1,
+   "explain": "Retries are common, so safe repeated execution avoids duplicate side effects."
+  },
+  {
+   "q": "A tool fetches web pages for the model. What is a key security concern?",
+   "options": [
+    "Indirect prompt injection from the fetched content",
+    "Fetched pages may exceed the client's bandwidth quota",
+    "HTML content cannot be converted to plain text by tools",
+    "The tool's JSON results may be too small to be useful"
+   ],
+   "answer": 0,
+   "explain": "Third-party content may contain instructions meant to hijack the model, so treat it as untrusted data."
+  }
+ ]
+}

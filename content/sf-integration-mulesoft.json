@@ -1,0 +1,606 @@
+{
+ "title": "Salesforce Integration & MuleSoft Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is the Salesforce REST API and what is a typical use?",
+   "a": "It is a resource-based API over HTTPS using JSON or XML to create, read, update and delete records and run queries. It suits mobile and web apps and lightweight integrations. Endpoints are versioned, for example /services/data/vXX.X/sobjects/Account.",
+   "topic": "REST API",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you query records through the REST API?",
+   "a": "Send a GET to the query endpoint with a SOQL string, for example /services/data/vXX.X/query?q=SELECT+Id+FROM+Account. Large results return a nextRecordsUrl for pagination. Use queryAll to include deleted and archived records.",
+   "topic": "REST API",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you still choose the SOAP API?",
+   "a": "SOAP suits enterprise tools and middleware that consume a WSDL and need strongly typed contracts, such as older ETL tools or Java and .NET clients. Enterprise WSDL is typed to your org and Partner WSDL is generic. For new web-style integrations REST is usually simpler.",
+   "topic": "SOAP API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between the Enterprise and Partner WSDL?",
+   "a": "Enterprise WSDL is strongly typed and specific to one org's objects and fields, so it breaks when schema changes. Partner WSDL is loosely typed and works across orgs, suiting ISV tools. Choose based on how stable and org-specific the client is.",
+   "topic": "SOAP API",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Bulk API 2.0 differ from the REST API for loading data?",
+   "a": "Bulk API 2.0 is asynchronous and designed for large volumes, using a job with CSV data that Salesforce processes in batches it manages. REST is synchronous and per-request. Use Bulk for large loads and REST for interactive or small transactions.",
+   "topic": "Bulk API",
+   "level": "Mid"
+  },
+  {
+   "q": "A nightly load of several million records is slow and causes lock errors. How do you tune it?",
+   "a": "Sort data by parent ID to reduce lock contention, disable or defer unnecessary automation using bypass flags, and use Bulk API with suitable job sizes. Consider serial mode for conflicting parents and check for triggers and flows doing heavy work. Check current Salesforce documentation for batch and job limits.",
+   "topic": "Bulk API",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Composite API and what problem does it solve?",
+   "a": "It lets you execute multiple REST sub-requests in one call, and sub-requests can reference earlier results. It reduces round trips and API call consumption. Variants like composite graph and sObject collections support related and bulk operations, so check current documentation for limits.",
+   "topic": "Composite API",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you create an Account, its Contacts and an Opportunity atomically with one API call?",
+   "a": "Use Composite Graph, where nodes reference each other and the whole graph can be committed or rolled back together. With plain composite, set allOrNone to true and use reference IDs. Check current Salesforce documentation for node and subrequest limits.",
+   "topic": "Composite API",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does allOrNone mean in a composite request?",
+   "a": "If true, any failing sub-request causes the whole request to roll back. If false, successful sub-requests are kept and failures are reported individually. Pick based on whether partial success is acceptable.",
+   "topic": "Composite API",
+   "level": "Mid"
+  },
+  {
+   "q": "When use sObject Collections instead of Composite?",
+   "a": "Collections create, update, upsert or delete multiple records of potentially mixed types in one request, with simple semantics. Composite is better when sub-requests depend on each other. Collections is cheaper to build for bulk record DML.",
+   "topic": "sObject Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a platform event?",
+   "a": "It is a custom event message published to the event bus using the event-driven architecture, with subscribers such as Apex triggers, flows, and external clients via Pub/Sub API or CometD. Publishers and subscribers are decoupled. Events are delivered with retention for replay for a limited period.",
+   "topic": "Platform Events",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do publish behaviours (publish immediately vs after commit) affect integrations?",
+   "a": "Publish after commit sends the event only if the transaction commits, preventing ghost events. Publish immediately sends regardless of rollback. Choose after commit when events mirror committed data, and check current Salesforce documentation.",
+   "topic": "Platform Events",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an outbound integration that notifies an ERP when an Opportunity closes, using platform events, and handle subscriber failure.",
+   "a": "Publish an event after commit with a correlation ID and the key IDs, and have an external subscriber via Pub/Sub API fetch details or receive them. Store the last processed replay ID so the subscriber can resume after a failure within the retention window. Make the ERP handling idempotent and add a reconciliation job for events outside retention.",
+   "topic": "Platform Events",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a replay ID and how does a subscriber use it?",
+   "a": "Each event has a replay ID that increases in order. A subscriber stores the last processed ID and can resume from it to catch missed events within retention. Using the earliest or latest options changes what is replayed.",
+   "topic": "Platform Events",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when an Apex trigger subscribing to a platform event fails?",
+   "a": "The trigger can be retried by throwing EventBus.RetryableException, up to a limited number of times. Otherwise the event is considered processed. Design handlers to be idempotent and log failures; check current documentation for retry behaviour.",
+   "topic": "Platform Events",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Change Data Capture?",
+   "a": "CDC publishes change events for record creates, updates, deletes and undeletes on selected objects. External systems subscribe to keep copies in sync. Events carry changed fields and a header describing the change.",
+   "topic": "CDC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do CDC and platform events differ in choosing an integration approach?",
+   "a": "CDC is automatic for data changes on enabled objects, with a standard payload. Platform events are custom business messages you define and publish, and can carry data that isn't a record change. Use CDC for replication and events for business signals.",
+   "topic": "CDC",
+   "level": "Mid"
+  },
+  {
+   "q": "A downstream system misses a CDC event after an outage longer than the retention window. How do you recover?",
+   "a": "Detect the gap using replay IDs and timestamps, then run a reconciliation with SOQL or Bulk query for records modified since the last good checkpoint. Use SystemModstamp for incremental queries and then resume streaming. Design every CDC consumer with a periodic full or delta reconciliation for this reason.",
+   "topic": "CDC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are gap events and overflow events in CDC?",
+   "a": "Gap events signal that Salesforce couldn't generate full change details, and the consumer should refetch the record. Overflow events indicate too many changes in a transaction. Consumers must handle them by re-querying.",
+   "topic": "CDC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Pub/Sub API and how does it relate to the Streaming API?",
+   "a": "It is a gRPC-based API to publish and subscribe to events with flow control and schemas, intended as the modern option to CometD-based streaming. Check current Salesforce documentation for the recommended approach and client libraries.",
+   "topic": "Pub/Sub API",
+   "level": "Beginner"
+  },
+  {
+   "q": "What problem do Named Credentials solve?",
+   "a": "They store endpoint URL and authentication in a managed config so code and flows don't contain secrets. Apex can reference callout:Name/path. Secrets can be rotated without code changes.",
+   "topic": "Named Credentials",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a legacy Named Credential and the current Named Credential with External Credential?",
+   "a": "Newer named credentials separate the endpoint from an External Credential holding authentication and principals, with permission set mapping. This allows per-user or named principal authentication more securely. Check current Salesforce documentation for migration guidance.",
+   "topic": "Named Credentials",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you set up per-user OAuth to a third-party API so each Salesforce user acts as themselves?",
+   "a": "Use an External Credential with a per-user principal and an auth provider or OAuth configuration, and grant principal access via permission sets. Users authenticate once through the OAuth flow, and callouts use their token. Handle token expiry and users who haven't authenticated.",
+   "topic": "Named Credentials",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do External Services help a declarative integration?",
+   "a": "You register an OpenAPI schema with a Named Credential, and Salesforce generates actions usable in Flow. This avoids Apex for REST integrations. Complex auth, unsupported schema features or custom parsing may still need Apex.",
+   "topic": "External Services",
+   "level": "Mid"
+  },
+  {
+   "q": "What is OAuth 2.0 in the context of Salesforce?",
+   "a": "It is an authorization framework letting an app obtain tokens to access Salesforce without storing user passwords. Salesforce acts as authorization server for inbound apps and can be a client for outbound calls. Apps are registered as connected or external client apps.",
+   "topic": "OAuth",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare the Web Server flow and the JWT Bearer flow.",
+   "a": "Web server flow redirects the user to log in and returns a code exchanged for tokens, suited to user-facing apps with a backend. JWT bearer lets a server obtain a token by signing a JWT with a certificate for a pre-authorized user, with no interaction. Use JWT for server-to-server integrations.",
+   "topic": "OAuth",
+   "level": "Mid"
+  },
+  {
+   "q": "When is the Client Credentials flow appropriate, and what is the main security point?",
+   "a": "It suits server-to-server integrations where there is no user, with the app mapped to a run-as user. Protect the client secret and give the run-as user least privilege. Check current Salesforce documentation for configuration.",
+   "topic": "OAuth",
+   "level": "Mid"
+  },
+  {
+   "q": "What should you avoid regarding the username-password flow?",
+   "a": "It exposes credentials to the client and bypasses MFA, so it is discouraged and may be restricted. Prefer JWT bearer or client credentials. Check current Salesforce documentation on its status.",
+   "topic": "OAuth",
+   "level": "Mid"
+  },
+  {
+   "q": "Your integration user's refresh token stopped working after a security change. What are likely causes and fixes?",
+   "a": "Common causes include a password reset policy, session policy, IP restriction, or connected app refresh token policy changes, or the user being deactivated. Review the connected app OAuth policies and user status, then re-authorize if needed. Prefer a certificate-based JWT flow for non-interactive integrations.",
+   "topic": "OAuth",
+   "level": "Advanced"
+  },
+  {
+   "q": "What scopes are and why least privilege matters?",
+   "a": "Scopes define what an access token can do, such as api or refresh_token. Granting only needed scopes limits damage if a token leaks. Review scopes on each connected app.",
+   "topic": "OAuth",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Connected Apps and External Client Apps?",
+   "a": "They define how external apps authenticate to Salesforce, with OAuth settings, scopes, and policies. External Client Apps are a newer, more packageable model. Check current Salesforce documentation for status and migration.",
+   "topic": "Connected Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you restrict a connected app to approved users and IP ranges?",
+   "a": "Set Permitted Users to admin-approved and assign profiles or permission sets, and set IP relaxation and session policy. Pre-authorize users to avoid consent prompts. Review regularly.",
+   "topic": "Connected Apps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a callout and what are two basic restrictions?",
+   "a": "A callout is an outbound HTTP or SOAP request from Apex. You can't make a callout after uncommitted DML in the same transaction, and callouts have timeouts and per-transaction counts. Check current Salesforce documentation for numeric limits.",
+   "topic": "Callouts",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you perform a callout from a trigger?",
+   "a": "Triggers can't call out synchronously, so enqueue a Queueable or @future method with callout=true that runs after the trigger. Alternatively publish a platform event for a subscriber to call. Pass IDs, not whole records.",
+   "topic": "Callouts",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write unit tests for callouts?",
+   "a": "Tests can't make real callouts, so implement HttpCalloutMock and set it with Test.setMock. Return success and error responses to cover branches. For SOAP use WebServiceMock.",
+   "topic": "Callouts",
+   "level": "Mid"
+  },
+  {
+   "q": "A callout to a slow partner occasionally exceeds the timeout and your Queueable fails. How do you build resilience?",
+   "a": "Set explicit timeouts, catch CalloutException, and re-enqueue with a retry count and backoff, up to a cap. Persist a status record so failures are visible and retried by a scheduled job, and make the partner endpoint idempotent. Alert after repeated failures.",
+   "topic": "Callouts",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a continuation and when would you use it?",
+   "a": "Continuation lets a Visualforce or Lightning controller make a long-running callout without holding a thread, with the callback called when complete. It suits interactive pages calling slow services. Check current documentation for limits.",
+   "topic": "Callouts",
+   "level": "Mid"
+  },
+  {
+   "q": "Why shouldn't you hardcode endpoints and credentials in Apex?",
+   "a": "They differ between environments, leak in source control, and require deployments to change. Use Named Credentials or custom metadata. This also helps rotate secrets.",
+   "topic": "Callouts",
+   "level": "Beginner"
+  },
+  {
+   "q": "Design retry and dead-letter handling for an outbound integration queue in Salesforce.",
+   "a": "Create a queue object with status, attempts, next retry time and payload reference. A scheduled or Queueable job processes pending items with exponential backoff and increments attempts. After a maximum, set a dead-letter status and notify support, with a manual reprocess action.",
+   "topic": "Retry",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is idempotency and why does it matter for integrations?",
+   "a": "An idempotent operation gives the same result if repeated, so retries don't create duplicates. Use external IDs with upsert, or idempotency keys sent with requests. Without it, retries and replays cause double records or charges.",
+   "topic": "Idempotency",
+   "level": "Mid"
+  },
+  {
+   "q": "An order created in Salesforce is sent to ERP twice because of a retry after a timeout. How do you prevent it?",
+   "a": "Send a unique idempotency key, such as the order record's ID, and have the ERP reject or return the original result on duplicates. Store the ERP's response ID on success. On timeout, query by key before resending.",
+   "topic": "Idempotency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is an external ID field and why use it in integrations?",
+   "a": "It is a field flagged as external ID, indexed and used for upsert and relationships. It lets an external system reference records by its own key without knowing Salesforce IDs. Mark it unique where the key is unique.",
+   "topic": "External ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you monitor and reduce API usage?",
+   "a": "Check the Limits resource and System Overview, and enable event monitoring where available. Reduce calls using composite, bulk, collections, caching and event-driven updates instead of polling. Check current Salesforce documentation for allocation rules.",
+   "topic": "API Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "What does the Sforce-Limit-Info header or REST limits resource tell you?",
+   "a": "It reports API usage and remaining daily allocation. Integrations can monitor it and slow down before exhaustion. Use alerts at thresholds.",
+   "topic": "API Limits",
+   "level": "Mid"
+  },
+  {
+   "q": "An integration is hitting daily API limits from polling. How would you redesign it?",
+   "a": "Replace polling with CDC or platform events to push changes, and batch remaining reads with bulk or composite queries filtered by SystemModstamp. Cache stable reference data and consolidate calls. Review contract-level API entitlements, and check current documentation.",
+   "topic": "API Limits",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens when an org exceeds its API request limit?",
+   "a": "Further API requests are rejected with a REQUEST_LIMIT_EXCEEDED error until usage falls within limits. Integrations should handle this error and back off. Check current Salesforce documentation for allocations.",
+   "topic": "API Limits",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Salesforce Connect?",
+   "a": "It lets you access external data as external objects without copying it, using OData, cross-org adapter or custom Apex adapters. Records are queried on demand. Check current Salesforce documentation for licensing and limits.",
+   "topic": "Salesforce Connect",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose Salesforce Connect over replicating data into Salesforce?",
+   "a": "Choose it for large, frequently changing or sensitive data you don't want to store, where occasional reads are acceptable. Replicate when you need reporting, automation, complex sharing or offline performance. Weigh latency, external system availability and feature restrictions on external objects.",
+   "topic": "Salesforce Connect",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are limitations of external objects?",
+   "a": "They have restrictions in reporting, triggers support limited to some capabilities, sharing and performance depend on the external system. Relationships use external lookups. Check current documentation.",
+   "topic": "Salesforce Connect",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the remote process invocation, request and reply pattern.",
+   "a": "Salesforce calls a remote system synchronously and waits for a response, such as a credit check on a button click. It's simple but couples availability and latency. Use for quick, essential lookups only.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the fire-and-forget pattern and a Salesforce implementation.",
+   "a": "Salesforce sends a message and doesn't wait for processing, such as publishing a platform event or an async callout. It decouples systems and improves user experience. You need monitoring for failures.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the batch data synchronization pattern?",
+   "a": "Data is moved on a schedule in bulk, such as a nightly ETL via Bulk API or MuleSoft. It suits large volumes with relaxed freshness. Plan for deltas, deletes and reconciliation.",
+   "topic": "Patterns",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the remote call-in pattern?",
+   "a": "An external system calls Salesforce APIs to create or query data, such as a web store pushing orders. Choose REST, SOAP or Bulk by volume and typing. Secure with OAuth and an integration user.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "Choose an integration pattern for each: a credit check at quote time, nightly inventory load, and order status updates to customers.",
+   "a": "Credit check is request and reply with timeouts and a fallback. Nightly inventory is batch sync, probably via Bulk API or MuleSoft. Status updates suit event-driven fire-and-forget with CDC or platform events. Justify by latency, volume and coupling.",
+   "topic": "Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design for eventual consistency between Salesforce, an ERP and billing system?",
+   "a": "Define a system of record for each entity, use events with idempotent consumers and correlation IDs, and add reconciliation jobs that detect drift. Make failure states visible with status fields. Avoid distributed transactions and use compensating actions.",
+   "topic": "Patterns",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is point-to-point integration and why is it criticized?",
+   "a": "Each system connects directly to others, creating many custom links. It becomes brittle and hard to change as systems grow. A middleware or API-led approach reduces this.",
+   "topic": "Patterns",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should an integration error-handling strategy include?",
+   "a": "Classify errors as retryable or not, log with correlation IDs, apply retries with backoff, and route failures to a dead-letter or error queue. Alert on thresholds and provide a reprocess path. Keep payloads secure in logs.",
+   "topic": "Error handling",
+   "level": "Mid"
+  },
+  {
+   "q": "Which HTTP status codes should an integration retry and which not?",
+   "a": "Retry transient ones such as 429, 502, 503, 504 and timeouts, with backoff. Don't retry 400 or validation errors, and handle 401 by refreshing credentials. Treat 409 as possible duplicate.",
+   "topic": "Error handling",
+   "level": "Mid"
+  },
+  {
+   "q": "What security practices apply to an integration user?",
+   "a": "Use a dedicated API-only user with a minimal permission set, restricted IP, strong auth such as JWT with certificates, and no shared logins. Rotate certificates and review audit trails. Avoid system administrator.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure inbound webhooks to a Salesforce Apex REST endpoint?",
+   "a": "Use OAuth with a connected app rather than open guest endpoints, or validate an HMAC signature on the payload if the sender signs. Enforce least privilege, validate input, and rate limit upstream. Avoid exposing sensitive responses.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you create a custom REST endpoint in Apex?",
+   "a": "Annotate a class with @RestResource(urlMapping='/orders/*') and methods with @HttpGet, @HttpPost and so on. Use RestContext for request and response. Version the contract and handle errors with proper status codes.",
+   "topic": "Apex REST",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you version an Apex REST API for consumers?",
+   "a": "Include a version in the URL mapping such as /v1/orders and maintain old versions until consumers migrate. Keep payloads backward compatible by only adding optional fields. Document deprecations.",
+   "topic": "Apex REST",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you return meaningful error responses in Apex REST?",
+   "a": "Set RestContext.response.statusCode and a JSON body with error code and message rather than letting exceptions produce generic 500. Log internally. Don't leak internals.",
+   "topic": "Apex REST",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a callout to a SOAP service using WSDL2Apex?",
+   "a": "Import the WSDL to generate Apex stub classes that you call like normal methods. It handles XML marshalling. Check limits on supported WSDL features.",
+   "topic": "Apex SOAP",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you parse a large JSON response in Apex safely?",
+   "a": "Use JSON.deserialize into typed wrapper classes when the schema is known, or JSON.deserializeUntyped for dynamic content. Watch heap size for large payloads. Validate and handle missing keys.",
+   "topic": "JSON",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is it a bad idea to call external services synchronously on record save?",
+   "a": "It couples user experience to remote availability and risks timeouts and limit issues. Callouts also can't run after DML in the same context. Use async processing.",
+   "topic": "Triggers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Streaming API?",
+   "a": "It pushes notifications to clients using PushTopics, generic streaming or events over CometD. Newer approaches include platform events, CDC and Pub/Sub API. Check current Salesforce documentation for which to use.",
+   "topic": "Streaming",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools can load data into Salesforce and when?",
+   "a": "Data Import Wizard for small simple loads, Data Loader for large CSV loads with Bulk or SOAP, and APIs or ETL tools for automation. Choose by volume and need for scheduling. Always load to a sandbox first.",
+   "topic": "Data load",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between insert, update and upsert in a load, and how are duplicates avoided?",
+   "a": "Insert always creates, update needs the Salesforce ID, and upsert matches on ID or an external ID to create or update. Upsert on an external ID prevents duplicates. Matching and duplicate rules offer extra protection.",
+   "topic": "Data load",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MuleSoft Anypoint Platform?",
+   "a": "It is an integration and API management platform used to build, deploy, secure and manage APIs and integrations. Components include Anypoint Studio, Exchange, Runtime Manager and API Manager. It is owned by Salesforce.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is API-led connectivity?",
+   "a": "It's an approach organising APIs in layers: system APIs expose core systems, process APIs orchestrate business logic, and experience APIs tailor data to channels. It promotes reuse and loose coupling. It reduces point-to-point sprawl.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "Give an example of system, process and experience APIs for order management.",
+   "a": "A system API wraps the ERP orders tables, a process API combines orders with customer and inventory data and applies business rules, and an experience API serves a mobile app with just needed fields. Each layer can be reused and changed independently.",
+   "topic": "MuleSoft",
+   "level": "Mid"
+  },
+  {
+   "q": "What is DataWeave?",
+   "a": "It is MuleSoft's functional language for transforming data between formats like JSON, XML and CSV. Scripts map fields, filter and aggregate. Example: payload map (o) -> { id: o.orderId, total: o.amount }.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a many-to-one transformation in DataWeave, such as grouping line items by order?",
+   "a": "Use groupBy on the line items, then map the groups to order objects, for example payload groupBy $.orderId mapObject ... . Use reduce for aggregates. Test with edge cases and nulls.",
+   "topic": "MuleSoft",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Mule flows and connectors?",
+   "a": "A Mule application is made of flows with a source such as an HTTP listener and processors that transform and route messages. Connectors integrate with systems like Salesforce, databases and SaaS. Flows can be reused via flow references.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are API policies in API Manager?",
+   "a": "Policies enforce non-functional requirements without changing code, such as client ID enforcement, rate limiting, IP allowlists, OAuth and JSON threat protection. They are applied to managed APIs at runtime. Check current documentation for available policies.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Anypoint Exchange?",
+   "a": "It is a catalog for publishing and discovering APIs, templates, connectors and assets. Teams reuse assets and document with API specs. It supports governance.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle errors in a Mule application?",
+   "a": "Use try scopes and error handlers with on-error-continue and on-error-propagate, mapping error types such as HTTP:TIMEOUT to responses. Log with correlation IDs and send failures to a dead-letter queue. Return standard error payloads.",
+   "topic": "MuleSoft",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a MuleSoft integration that syncs orders from an e-commerce platform to Salesforce and an ERP with failure handling.",
+   "a": "Use an experience or system API to receive orders, a process API to orchestrate, and publish to a queue for reliable delivery. Upsert to Salesforce by external ID, then create the ERP order with an idempotency key. Use retries, dead-letter queues and monitoring with correlation IDs.",
+   "topic": "MuleSoft",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Salesforce connector used for in Mule and what operations does it provide?",
+   "a": "It lets Mule flows query, create, update, upsert and delete Salesforce records, run bulk jobs and subscribe to events. It uses connected app authentication. Choose bulk operations for volume.",
+   "topic": "MuleSoft",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CloudHub and Runtime Fabric?",
+   "a": "CloudHub is MuleSoft-managed cloud runtime for Mule apps and Runtime Fabric deploys Mule runtimes on your own infrastructure with Kubernetes. Choose by control and compliance needs. Check current documentation for names and options.",
+   "topic": "MuleSoft",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make a Mule integration scale and stay reliable under peak load?",
+   "a": "Use asynchronous queues for decoupling, tune worker sizes and number, apply rate limiting, and process in batches or parallel with backpressure. Use idempotent processing and retries for failures. Monitor with metrics and alerts.",
+   "topic": "MuleSoft",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure a Mule API?",
+   "a": "Apply OAuth or client ID policies, TLS, IP restrictions and threat protection, and keep secrets in secure properties. Use API Manager to apply and audit policies. Follow least privilege.",
+   "topic": "MuleSoft",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Anypoint Studio?",
+   "a": "It is the Eclipse-based IDE for building Mule applications visually and with XML. It includes debugging and DataWeave tooling. Some teams use Anypoint Code Builder, check current documentation.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "MuleSoft versus Salesforce-native integration (Flow, Apex, External Services): how do you choose?",
+   "a": "Use native tools for simple, Salesforce-centric integrations with few systems. Choose MuleSoft when there are many systems, need for reuse, transformation, orchestration, governance and enterprise-grade monitoring. Cost and skills also matter.",
+   "topic": "MuleSoft",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the downsides of overusing process APIs and layers in API-led connectivity?",
+   "a": "Extra layers add latency, cost and complexity, and can create unnecessary hops for simple needs. Apply layers where reuse and separation add value. Judge case by case instead of dogma.",
+   "topic": "MuleSoft",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a correlation ID and how do you use it in integrations?",
+   "a": "A unique ID passed through all calls of a transaction so logs across systems can be tied together. Generate at entry and propagate in headers. It makes debugging distributed flows feasible.",
+   "topic": "MuleSoft",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you test a Mule application?",
+   "a": "Use MUnit to write unit tests with mocked connectors and assertions, plus integration tests against sandboxes. Include error paths. Run tests in CI.",
+   "topic": "MuleSoft",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design API versioning and deprecation in an API-led estate?",
+   "a": "Version via the URL or header, with contract-first specs in Exchange, only additive changes within a version, and a published deprecation policy and sunset date. Use API Manager analytics to see consumers. Communicate and support migration.",
+   "topic": "MuleSoft",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you govern integrations across an enterprise to avoid shadow integrations?",
+   "a": "Maintain an integration catalog, standards for security and error handling, and review boards. Use central tooling and monitoring. Provide reusable templates.",
+   "topic": "Governance",
+   "level": "Mid"
+  },
+  {
+   "q": "A web form must create a Lead in Salesforce in real time and survive Salesforce downtime. What do you do?",
+   "a": "Put the form submission on a queue or middleware, and have a worker upsert into Salesforce with retry. Return success to the user once queued. Use an external ID to avoid duplicates.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "Salesforce needs a customer's live account balance from a mainframe with two-second latency. Options?",
+   "a": "Use a real-time callout via MuleSoft or API with caching and timeouts, or Salesforce Connect if suitable. Cache short-lived values and degrade gracefully when unavailable. Avoid storing sensitive data unless needed.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "Two systems both update the same Account field. How do you avoid conflicts?",
+   "a": "Define one system of record per field, or use last-modified timestamps and rules for conflict resolution. Add loop prevention so synced changes don't bounce back. Reconcile and audit.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "An integration user's calls cause UNABLE_TO_LOCK_ROW errors. How do you troubleshoot?",
+   "a": "Identify which parents are hit concurrently, and reduce parallelism or sort loads by parent. Retry with backoff and review triggers and flows that update parents. Consider serial Bulk mode.",
+   "topic": "Scenarios",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you integrate with a SaaS tool that only supports webhooks?",
+   "a": "Expose an authenticated Apex REST endpoint or use middleware to receive the webhook, validate signature, and process asynchronously. Respond quickly with 200 and queue work. Handle duplicates.",
+   "topic": "Scenarios",
+   "level": "Mid"
+  },
+  {
+   "q": "What would you monitor for a production integration?",
+   "a": "Success and failure counts, latency, queue depth, retry counts, API consumption and event lag. Alert on thresholds. Provide dashboards and runbooks.",
+   "topic": "Monitoring",
+   "level": "Mid"
+  },
+  {
+   "q": "What logs help debug a failed Salesforce callout?",
+   "a": "Debug logs show callout request and response, and custom log records capture payload summaries. Use correlation IDs and the remote system's logs. Avoid logging secrets.",
+   "topic": "Monitoring",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a synchronous and asynchronous Apex callout approach?",
+   "a": "Synchronous runs in the user's transaction and blocks response, and async runs in Queueable or @future after the transaction. Async is more resilient and avoids user wait but needs status handling. Pick by whether the result is needed immediately.",
+   "topic": "Platform",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a high-volume, ordered outbound integration?",
+   "a": "Use platform events or CDC for the ordered stream, process with replay IDs, and consider partitioning by key in the consumer. Ensure idempotent handling and reconcile. Ordering across partitions isn't guaranteed, so design accordingly.",
+   "topic": "Platform",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the Salesforce Platform event bus?",
+   "a": "The event bus is the managed stream where events are published and from which subscribers receive them in order with retention. It supports decoupled architectures. Check current Salesforce documentation for retention and limits.",
+   "topic": "Platform",
+   "level": "Beginner"
+  }
+ ]
+}

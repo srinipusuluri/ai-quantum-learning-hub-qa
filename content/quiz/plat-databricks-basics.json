@@ -1,0 +1,115 @@
+{
+ "title": "Databricks Basics — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Databricks primarily described as?",
+   "options": [
+    "A managed relational database built for transactional OLTP workloads",
+    "A unified data and AI platform built on a lakehouse with Apache Spark",
+    "A business-intelligence dashboard tool that sits on top of warehouses",
+    "A hosted Git service for managing notebooks and code repositories"
+   ],
+   "answer": 1,
+   "explain": "Databricks combines data engineering, analytics and ML on a lakehouse architecture, with Spark at its core."
+  },
+  {
+   "q": "In Spark, which operation actually triggers computation of a DataFrame?",
+   "options": [
+    "A transformation such as filter() or select()",
+    "Defining a variable that references the DataFrame",
+    "Importing the pyspark library",
+    "An action such as count() or collect()"
+   ],
+   "answer": 3,
+   "explain": "Transformations are lazy; only actions force Spark to execute the plan."
+  },
+  {
+   "q": "What does Delta time travel let you do?",
+   "options": [
+    "Query or restore an earlier version of a Delta table",
+    "Schedule a job to run against the table at a future time",
+    "Replicate the table automatically into another cloud region",
+    "Cache recent table versions in memory to speed up reads"
+   ],
+   "answer": 0,
+   "explain": "Delta keeps a transaction log so earlier table versions can be queried or restored."
+  },
+  {
+   "q": "Which practice most directly helps control cluster cost?",
+   "options": [
+    "Keep clusters running continuously so jobs never wait for start-up",
+    "Pick the largest instance type so jobs finish and release sooner",
+    "Enable auto-termination and right-size or autoscale clusters",
+    "Disable autoscaling so that node counts and bills stay predictable"
+   ],
+   "answer": 2,
+   "explain": "Idle clusters waste money; auto-termination and sensible sizing cut spend."
+  },
+  {
+   "q": "What is the role of a checkpoint in Structured Streaming?",
+   "options": [
+    "It encrypts the stream's source data while it is held at rest",
+    "It caps how many rows each micro-batch may read from the source",
+    "It saves offsets and state so a failed query can resume",
+    "It snapshots the stream into a static table for ad hoc queries"
+   ],
+   "answer": 2,
+   "explain": "Checkpoints record offsets and state, enabling fault-tolerant restart without data loss or duplication."
+  },
+  {
+   "q": "What does Unity Catalog provide?",
+   "options": [
+    "Centralised governance for data and AI assets, with access control and lineage",
+    "An optimised shuffle engine that speeds up large joins and aggregations in Spark",
+    "A visual notebook editor for building and sharing pipelines without code",
+    "A managed storage layer that replaces cloud object storage for Delta tables"
+   ],
+   "answer": 0,
+   "explain": "Unity Catalog is the governance layer for tables, volumes, models and permissions across workspaces."
+  },
+  {
+   "q": "Why would you avoid partitioning a small Delta table by a high-cardinality column?",
+   "options": [
+    "Delta tables cannot be partitioned once they have been created",
+    "Partitioned Delta tables lose their ACID transaction guarantees",
+    "Partitioning by such a column makes the table read-only for writers",
+    "It creates many tiny files and partitions that hurt performance"
+   ],
+   "answer": 3,
+   "explain": "Over-partitioning leads to the small files problem and slow metadata operations."
+  },
+  {
+   "q": "What is a service principal used for in Databricks?",
+   "options": [
+    "A privileged human administrator account for the whole workspace",
+    "A non-human identity used for automation such as jobs and CI/CD",
+    "A cluster policy that limits which instance types users can launch",
+    "A shared personal access token that every team member can reuse"
+   ],
+   "answer": 1,
+   "explain": "Service principals let automated workloads authenticate without tying them to an individual user."
+  },
+  {
+   "q": "How does Delta Lake achieve ACID transactions on object storage?",
+   "options": [
+    "Through an ordered transaction log that records every commit",
+    "By locking the whole storage bucket during every read and write",
+    "By storing each table as one large file that is rewritten atomically",
+    "By relying on the cloud provider's versioning to roll back failures"
+   ],
+   "answer": 0,
+   "explain": "The _delta_log records atomic commits and enables optimistic concurrency control."
+  },
+  {
+   "q": "In a multi-task job, what does a task dependency control?",
+   "options": [
+    "Which cloud region and billing account each task is charged to",
+    "How many executors and workers each task is allowed to use",
+    "Run order: a task starts only after its upstream tasks succeed",
+    "Which language, Python or SQL, each notebook task must be written in"
+   ],
+   "answer": 2,
+   "explain": "Dependencies form a DAG that sequences tasks and determines what runs when upstream work completes."
+  }
+ ]
+}

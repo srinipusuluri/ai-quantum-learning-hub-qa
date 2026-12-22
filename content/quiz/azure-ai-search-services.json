@@ -1,0 +1,115 @@
+{
+ "title": "Azure AI Search & Azure AI Services — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "In Azure AI Search, what is an index?",
+   "options": [
+    "A schema-defined collection of searchable documents",
+    "A dedicated VM cluster that hosts the search service",
+    "A pricing tier setting that fixes replica and partition counts",
+    "A data source connection that the indexer crawls on a schedule"
+   ],
+   "answer": 0,
+   "explain": "An index holds documents and a field schema that determines how content is searched and retrieved."
+  },
+  {
+   "q": "What does an analyzer do during indexing and querying?",
+   "options": [
+    "Encrypts text fields with a service-managed key before storage",
+    "Splits text into normalized tokens, e.g. lowercased and stemmed",
+    "Reranks results with a neural model after keyword retrieval",
+    "Splits a large index evenly across multiple partitions"
+   ],
+   "answer": 1,
+   "explain": "Analyzers perform lexical tokenization and normalization so that queries match indexed terms."
+  },
+  {
+   "q": "What is the main purpose of an indexer?",
+   "options": [
+    "Rewrites user queries with synonyms before they are executed",
+    "Adds replicas and partitions automatically as load grows",
+    "Pulls data from a supported source and loads it into an index",
+    "Encrypts indexed content with customer-managed keys in Key Vault"
+   ],
+   "answer": 2,
+   "explain": "Indexers crawl data sources such as Blob Storage or SQL and populate the index, optionally running skillsets."
+  },
+  {
+   "q": "What does hybrid search combine in a single request?",
+   "options": [
+    "Two separate indexes stored in different Azure regions",
+    "Semantic ranking and spell correction in one query pass",
+    "Autocomplete suggestions and faceted navigation results",
+    "Keyword (BM25) and vector queries, fused into one ranking"
+   ],
+   "answer": 3,
+   "explain": "Hybrid search runs full-text and vector queries in parallel and merges rankings, typically using Reciprocal Rank Fusion."
+  },
+  {
+   "q": "Which algorithm does Azure AI Search commonly use for approximate vector search?",
+   "options": [
+    "HNSW graph-based approximate nearest neighbour",
+    "B-tree traversal over the embedding columns",
+    "Bloom filter lookups over hashed vector buckets",
+    "Inverted index scoring with BM25 on vector terms"
+   ],
+   "answer": 0,
+   "explain": "HNSW is a graph-based approximate nearest neighbour algorithm; exhaustive KNN is the alternative."
+  },
+  {
+   "q": "Why is chunking source documents important for RAG over a search index?",
+   "options": [
+    "It removes the need for generating embeddings entirely",
+    "Coherent, well-sized chunks retrieve precisely and fit in context",
+    "It ensures the model answers contain no hallucinations at all",
+    "It lets the index skip document-level permission trimming"
+   ],
+   "answer": 1,
+   "explain": "Well-sized chunks improve retrieval relevance and keep passages small enough to pass to the LLM."
+  },
+  {
+   "q": "What is the recommended way for an application to authenticate to Azure AI Search without storing keys?",
+   "options": [
+    "Embedding the admin key in client-side JavaScript code",
+    "Calling the endpoint anonymously over HTTPS with CORS enabled",
+    "Microsoft Entra ID with a managed identity and RBAC roles",
+    "Sharing one query key across every environment and app"
+   ],
+   "answer": 2,
+   "explain": "Role-based access with managed identities avoids distributing secrets and gives auditable, least-privilege access."
+  },
+  {
+   "q": "What does Azure AI Document Intelligence's Layout model extract that plain OCR does not?",
+   "options": [
+    "Only the detected language and the page count of each file",
+    "A vector embedding for each page image in the document",
+    "The author's identity and full edit history from the file metadata",
+    "Structure such as tables, paragraphs, headings and checkboxes"
+   ],
+   "answer": 3,
+   "explain": "Layout returns text plus structural elements, which helps preserve tables and sections for downstream chunking."
+  },
+  {
+   "q": "A skillset in an indexer pipeline is used to do what?",
+   "options": [
+    "Control which users and groups can submit search queries",
+    "Enrich content during ingestion, e.g. OCR or embeddings",
+    "Scale query throughput automatically by adding replicas",
+    "Define scoring profiles that boost matches in certain fields"
+   ],
+   "answer": 1,
+   "explain": "Skillsets apply AI enrichment steps to documents before they are written to the index or a knowledge store."
+  },
+  {
+   "q": "Which change generally improves query throughput and availability rather than storage capacity?",
+   "options": [
+    "Adding partitions",
+    "Enabling a suggester",
+    "Adding replicas",
+    "Increasing the analyzer count"
+   ],
+   "answer": 2,
+   "explain": "Replicas serve queries and provide high availability; partitions add storage and indexing capacity."
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Performance Testing: JMeter & k6 — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is stress testing?",
+   "options": [
+    "Running expected peak load for many hours to find memory leaks",
+    "Ramping users up to the expected peak to confirm response times",
+    "Repeating one user's journey to measure single-request latency",
+    "Pushing load beyond normal capacity to find the breaking point"
+   ],
+   "answer": 3,
+   "explain": "Stress tests reveal limits and how the system fails and recovers."
+  },
+  {
+   "q": "Why use percentiles like p95 rather than the average?",
+   "options": [
+    "Percentiles exclude failed requests, so error rates stay clean",
+    "Percentiles are cheaper to compute than averages at scale",
+    "Averages hide slow outliers that real users experience",
+    "Averages are skewed by fast cached responses, not slow ones"
+   ],
+   "answer": 2,
+   "explain": "Tail latency matters; a few slow requests barely move the mean."
+  },
+  {
+   "q": "What is think time?",
+   "options": [
+    "The time the server spends processing a request",
+    "A pause simulating user delay between actions",
+    "The network latency between client and server",
+    "The ramp-up time before all users are active"
+   ],
+   "answer": 1,
+   "explain": "Think time makes virtual users behave more like humans."
+  },
+  {
+   "q": "What is a Thread Group in JMeter?",
+   "options": [
+    "A group of virtual users executing a test plan scenario",
+    "The server's worker thread pool being tested under load",
+    "A listener that groups results by thread for reports",
+    "A config element that reads users from a CSV file"
+   ],
+   "answer": 0,
+   "explain": "It defines the number of users, ramp-up and loop count."
+  },
+  {
+   "q": "Why limit Listeners during a large JMeter run?",
+   "options": [
+    "They lock the target server's log files",
+    "They cannot save results to disk in GUI mode",
+    "They consume memory and CPU, skewing results",
+    "They send extra requests to the target system"
+   ],
+   "answer": 2,
+   "explain": "Heavy GUI listeners harm the load generator; use non-GUI mode and results files."
+  },
+  {
+   "q": "What are VUs in k6?",
+   "options": [
+    "Virtual users that run the script concurrently",
+    "Value units used to weight checks in reports",
+    "Validation utilities for asserting responses",
+    "Virtual URLs that k6 rotates across all requests"
+   ],
+   "answer": 0,
+   "explain": "Each VU executes the default function in a loop, forming iterations."
+  },
+  {
+   "q": "What is the difference between closed and open workload models?",
+   "options": [
+    "Closed fixes the arrival rate, while open fixes concurrent users",
+    "Closed fixes concurrent users, while open fixes the arrival rate",
+    "Closed runs on one machine, while open runs distributed load",
+    "Closed uses HTTPS traffic, while open uses plain HTTP traffic"
+   ],
+   "answer": 1,
+   "explain": "In k6, VU-based executors are closed; arrival-rate executors are open and avoid coordinated omission."
+  },
+  {
+   "q": "What does correlation mean in JMeter?",
+   "options": [
+    "Comparing server CPU with response times to find a statistical relationship",
+    "Merging results from several test plans into one combined report",
+    "Matching each request to its response in the results log",
+    "Extracting dynamic values from responses to reuse in later requests"
+   ],
+   "answer": 3,
+   "explain": "Tokens or session IDs must be captured, for example via regex or JSON extractors."
+  },
+  {
+   "q": "Throughput plateaus while server CPU and DB are idle. What might be the cause?",
+   "options": [
+    "A bottleneck in the load generator or a connection/thread limit",
+    "Server-side caching is serving responses, so requests barely touch the CPU",
+    "The test has think time set to zero, so requests are too fast",
+    "The database is idle because the app is skipping its queries"
+   ],
+   "answer": 0,
+   "explain": "Idle servers imply the limit is elsewhere, such as the generator, pools or rate limits."
+  },
+  {
+   "q": "What does steady memory growth that never drops in a soak test indicate?",
+   "options": [
+    "Healthy garbage collection",
+    "A likely memory leak",
+    "Proper caching only",
+    "A network outage"
+   ],
+   "answer": 1,
+   "explain": "Soak tests surface leaks through monotonically rising usage over time."
+  }
+ ]
+}

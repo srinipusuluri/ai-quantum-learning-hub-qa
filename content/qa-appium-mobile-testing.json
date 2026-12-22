@@ -1,0 +1,606 @@
+{
+ "title": "Appium & Mobile Test Automation — 100 Questions",
+ "category": "QA & Testing",
+ "questions": [
+  {
+   "q": "What is Appium?",
+   "a": "Appium is an open-source automation framework for native, hybrid and mobile web apps on iOS, Android and other platforms. It exposes the WebDriver protocol so tests can be written in any language with a client library. It automates apps without requiring you to modify or recompile them.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Describe Appium's client-server architecture.",
+   "a": "Test scripts use an Appium client library that sends WebDriver commands over HTTP to the Appium server (Node.js). The server routes them to a platform driver (e.g. UiAutomator2, XCUITest), which talks to the device's native automation framework. Results flow back as JSON responses.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Appium drivers and why are they separate in Appium 2?",
+   "a": "In Appium 2 the server is a lightweight core and each platform driver is installed separately, e.g. `appium driver install uiautomator2`. This lets drivers release independently and keeps installs small. Plugins can be added the same way; check current documentation for versions.",
+   "topic": "Appium 2",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which driver automates modern Android apps?",
+   "a": "UiAutomator2 is the standard Android driver, built on Google's UiAutomator2 framework with an on-device server. Espresso driver is an alternative for deeper in-app access. The older UiAutomator1 driver is legacy.",
+   "topic": "Drivers",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which driver automates iOS apps?",
+   "a": "XCUITest driver, which uses Apple's XCUITest framework through WebDriverAgent running on the device or simulator. It needs macOS and Xcode.",
+   "topic": "Drivers",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are desired capabilities (now just capabilities)?",
+   "a": "Capabilities are key/value pairs sent when creating a session that describe the target: platform, device, app and driver. Appium 2 requires vendor prefixing, e.g. `appium:deviceName`, `appium:app`, with standard `platformName`.",
+   "topic": "Capabilities",
+   "level": "Beginner"
+  },
+  {
+   "q": "Give an example set of Android capabilities.",
+   "a": "`{ 'platformName':'Android', 'appium:automationName':'UiAutomator2', 'appium:deviceName':'Pixel_7', 'appium:app':'/path/app.apk' }`. For installed apps use `appium:appPackage` and `appium:appActivity` instead of `app`.",
+   "topic": "Capabilities",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are appPackage and appActivity?",
+   "a": "`appPackage` is the Android application ID (e.g. `com.example.app`), and `appActivity` is the launch activity class. Together they let Appium start an already-installed app without reinstalling.",
+   "topic": "Capabilities",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the key iOS capabilities?",
+   "a": "`platformName: iOS`, `appium:automationName: XCUITest`, `appium:platformVersion`, `appium:deviceName`, `appium:udid` for real devices, and `appium:app` or `appium:bundleId`. Real devices also need code-signing config such as `xcodeOrgId` and `xcodeSigningId`.",
+   "topic": "Capabilities",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you start the Appium server and check your setup?",
+   "a": "Install with `npm i -g appium`, start with `appium`, and verify the environment with `appium-doctor` (or `appium driver doctor` in newer versions). The default port is 4723.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What locator strategies does Appium support?",
+   "a": "Accessibility ID, ID (resource-id), XPath, class name, Android UiAutomator, Android view tag, iOS predicate string and iOS class chain. Accessibility ID is preferred as it is cross-platform and fast.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why is Accessibility ID the preferred locator?",
+   "a": "It maps to `content-description` on Android and `accessibility identifier` on iOS, so one locator can serve both platforms. It's stable, fast, and doesn't depend on view hierarchy shape like XPath does.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Appium Inspector and what is it used for?",
+   "a": "A GUI tool that connects to a session and shows the app's UI hierarchy, element attributes and screenshot. It's used to find locators, try interactions and record basic actions. Use it to validate locators before putting them in code.",
+   "topic": "Tools",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find an element and click it with the Appium Python client?",
+   "a": "`driver.find_element(AppiumBy.ACCESSIBILITY_ID,'Login').click()` after creating the driver with the capabilities. Use `send_keys('text')` to type into fields.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an emulator, simulator and real device?",
+   "a": "Android emulators and iOS simulators run virtual devices on your computer; they're cheap and quick to reset but don't reflect real hardware, sensors or network. Real devices give true performance, battery, camera and OEM behavior but cost more to manage.",
+   "topic": "Devices",
+   "level": "Beginner"
+  },
+  {
+   "q": "When must you use real devices?",
+   "a": "For performance, battery, thermal, camera, biometrics, Bluetooth/NFC, push notification delivery, OEM-specific UI and carrier network behavior. Also for final release validation, since emulators can hide device-specific bugs.",
+   "topic": "Devices",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a cloud device farm?",
+   "a": "A service such as BrowserStack, Sauce Labs or AWS Device Farm that hosts real devices and emulators remotely. You point your Appium tests at their hub with credentials and capabilities, gaining device variety and parallelism without owning hardware.",
+   "topic": "Device farms",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a hybrid app and how does Appium test one?",
+   "a": "A hybrid app wraps web content in a native shell (WebView). Appium lists contexts via `driver.contexts` and switches with `driver.switch_to.context('WEBVIEW_com.app')` to interact with web elements, then returns to `NATIVE_APP`.",
+   "topic": "Hybrid",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a context in Appium?",
+   "a": "A context is the automation environment: `NATIVE_APP` or a `WEBVIEW_*` entry. Commands apply only to the current context, so you must switch before locating web elements in a WebView.",
+   "topic": "Hybrid",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you install, launch and reset an app in a session?",
+   "a": "Use `driver.install_app(path)`, `driver.activate_app(bundleId_or_package)`, `driver.terminate_app(id)` and `driver.remove_app(id)`. The `appium:noReset` and `appium:fullReset` capabilities control state between sessions.",
+   "topic": "App lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "What do noReset and fullReset do?",
+   "a": "`noReset: true` keeps app data between sessions and skips reinstall; `fullReset: true` uninstalls and clears data before and after. Behavior varies by platform and driver, so check current documentation.",
+   "topic": "App lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you take a screenshot and get page source?",
+   "a": "`driver.get_screenshot_as_file('s.png')` and `driver.page_source`. Page source is the XML UI hierarchy, handy for debugging locators.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle a simple tap, swipe or scroll with Appium 2?",
+   "a": "Use the W3C Actions API (`ActionChains` with a touch pointer) or driver-specific mobile commands such as `driver.execute_script('mobile: swipeGesture', {...})`. Older TouchAction and MultiTouchAction are deprecated.",
+   "topic": "Gestures",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are explicit waits and why are they needed in mobile tests?",
+   "a": "Mobile UIs animate and load asynchronously, so you wait for a condition with `WebDriverWait(driver,10).until(EC.visibility_of_element_located(...))`. Avoid `sleep`, and don't mix implicit and explicit waits.",
+   "topic": "Waiting",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the typical Android system tools Appium relies on?",
+   "a": "The Android SDK with `adb`, the platform tools, and `ANDROID_HOME` / `JAVA_HOME` environment variables. `adb devices` verifies that your device or emulator is visible.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the W3C WebDriver protocol relation to Appium?",
+   "a": "Appium implements the W3C WebDriver protocol plus mobile extensions. Appium 2 dropped the legacy JSONWP, so clients must be W3C-compliant and capabilities need the `appium:` prefix for non-standard keys.",
+   "topic": "Protocol",
+   "level": "Mid"
+  },
+  {
+   "q": "Compare the UiAutomator2 and Espresso drivers.",
+   "a": "UiAutomator2 is black-box and works across apps and system dialogs. Espresso runs in the app process, giving better synchronization with the UI thread and speed, but needs the app to be instrumentable and is less flexible outside the app. UiAutomator2 is the usual default.",
+   "topic": "Drivers",
+   "level": "Mid"
+  },
+  {
+   "q": "How does WebDriverAgent work for iOS?",
+   "a": "WDA is an XCUITest-based server that Appium builds and installs on the device or simulator; it receives commands and executes them with XCUITest APIs. On real devices it must be signed with a valid provisioning profile.",
+   "topic": "iOS",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common problems running Appium on real iOS devices?",
+   "a": "WDA signing failures, an untrusted developer profile, Xcode/iOS version mismatches and device not in developer mode. Fix by configuring `xcodeOrgId`/`xcodeSigningId`, pre-building WDA and trusting the profile on the device.",
+   "topic": "iOS",
+   "level": "Mid"
+  },
+  {
+   "q": "What are mobile: commands and why use them?",
+   "a": "Driver-specific extension commands called via `driver.execute_script('mobile: <name>', args)`, e.g. `mobile: shell`, `mobile: swipeGesture`, `mobile: scrollGesture`. They expose platform capabilities that WebDriver lacks and are the preferred replacement for deprecated touch actions.",
+   "topic": "Extensions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scroll to an element on Android?",
+   "a": "Use UiAutomator: `AppiumBy.ANDROID_UIAUTOMATOR` with `new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text(\"Settings\"))`, or `mobile: scrollGesture` in a loop. Always cap iterations to avoid infinite scrolling.",
+   "topic": "Gestures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you scroll or swipe on iOS?",
+   "a": "Use `mobile: scroll` with `direction` or `toVisible`, or `mobile: swipe`. You can also use W3C actions with explicit coordinates, computed from window size for different screens.",
+   "topic": "Gestures",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you write a robust XPath-free locator strategy?",
+   "a": "Ask developers to add accessibility IDs/testTags, use iOS class chain or predicate strings and Android UiSelector for structured queries, and reserve XPath for last resort since it's slow and fragile on mobile. Agree on a naming convention with developers.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "What is iOS class chain vs predicate string?",
+   "a": "Both are iOS-native locator strategies faster than XPath. Predicate: `label == 'Login' AND visible == 1`. Class chain: `**/XCUIElementTypeButton[`label == 'Login'`]`, which supports hierarchy navigation.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle runtime permission dialogs?",
+   "a": "Set `appium:autoGrantPermissions: true` on Android, or grant via `mobile: shell` with `pm grant`. On iOS use `appium:autoAcceptAlerts` or handle alerts with `driver.switch_to.alert`/`mobile: alert`, and for simulators `xcrun simctl privacy`.",
+   "topic": "Permissions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test permission denial paths?",
+   "a": "Start with permissions revoked (`adb shell pm revoke pkg android.permission.CAMERA`), deny the system prompt, and assert the app shows rationale and graceful degradation. Also test 'Don't ask again' and re-enabling from settings.",
+   "topic": "Permissions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle system alerts that appear unexpectedly?",
+   "a": "Use `autoAcceptAlerts`/`autoDismissAlerts` for predictable cases and explicit alert handling when you must assert content. For unexpected dialogs add a helper that checks for known popups before key actions, instead of sleeping.",
+   "topic": "Interruptions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test interruptions such as incoming calls, notifications and backgrounding?",
+   "a": "Send the app to background with `driver.background_app(5)` or `mobile: backgroundApp`, simulate calls/SMS on emulators via `adb emu gsm call`, open notification shade, then verify state restoration. Real devices need device-farm features for call simulation.",
+   "topic": "Interruptions",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you simulate different network conditions?",
+   "a": "On emulators use `driver.set_network_connection` (legacy) or `adb shell svc wifi/data` and emulator network speed/delay settings; device farms provide throttling profiles; for proxy-based control use Charles/mitmproxy. Verify offline mode, slow 3G and flaky transitions.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test offline behavior of a mobile app?",
+   "a": "Toggle airplane mode or disable wifi/data via `mobile: shell` or farm APIs, perform actions that should queue, restore network and assert sync and error messaging. Also test connectivity changes mid-request.",
+   "topic": "Network",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Appium offer for performance testing?",
+   "a": "`driver.get_performance_data` (Android) and `mobile: ` commands can pull CPU, memory and battery stats; combine with `adb shell dumpsys`, Android Profiler, Xcode Instruments or farm performance reports. Appium itself is not a load or profiling tool.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure app launch time?",
+   "a": "On Android use `adb shell am start -W pkg/.Activity` for TotalTime/WaitTime; on iOS use Instruments' App Launch template or XCTest metrics. Run multiple cold and warm launches on real devices and compare percentiles.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you run Appium tests in parallel?",
+   "a": "Run multiple Appium servers or one server with unique ports per device: set distinct `appium:udid`, `appium:systemPort` (Android), `appium:wdaLocalPort` (iOS) and `chromedriverPort`. Test runners like TestNG, pytest-xdist or WebdriverIO workers then run one session per device.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "What port conflicts arise in parallel Android runs?",
+   "a": "`systemPort` for UiAutomator2 server, `chromedriverPort` for webviews and `mjpegServerPort` can collide across sessions. Give each device unique values or use the farm's built-in allocation.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Appium Grid or Selenium Grid integration?",
+   "a": "Selenium Grid 4 can route Appium sessions to registered Appium nodes by capability. Alternatives are Appium's own cloud hubs and farms; check current documentation for supported setup.",
+   "topic": "Parallel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle WebViews on Android?",
+   "a": "Enable WebView debugging in the app (`setWebContentsDebuggingEnabled(true)`), ensure a compatible chromedriver (Appium can auto-download with `chromedriverAutodownload`), then switch context to the WEBVIEW entry. Mismatched Chrome/WebView versions are a frequent failure cause.",
+   "topic": "Hybrid",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test mobile web on devices with Appium?",
+   "a": "Set `browserName: Chrome` (Android) or `Safari` (iOS) in capabilities instead of `app`, then use `driver.get(url)` and standard Selenium commands. Real Safari automation uses the XCUITest driver; consider Playwright mobile emulation for quick viewport tests.",
+   "topic": "Mobile web",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Page Object Model in mobile tests and a twist for cross-platform?",
+   "a": "Page objects encapsulate screens and locators. For cross-platform apps, use a base class/interface with platform-specific implementations or annotations like `@AndroidFindBy`/`@iOSXCUITFindBy` (Java client PageFactory) to reuse tests across Android and iOS.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage test data and app state in mobile tests?",
+   "a": "Seed through backend APIs or deep links, use dedicated test accounts, reset app data with `noReset`/`pm clear`, and use feature flags. Avoid relying on UI to build prerequisite state, as that slows tests.",
+   "topic": "Test data",
+   "level": "Mid"
+  },
+  {
+   "q": "How do deep links help in mobile automation?",
+   "a": "`driver.get('myapp://product/42')` or `mobile: deepLink` opens a screen directly, skipping navigation steps. This speeds tests and lets you verify universal link routing, but still cover navigation via UI in a few flows.",
+   "topic": "Deep links",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of flaky Appium tests?",
+   "a": "Animations and slow transitions, implicit/explicit wait mix, stale elements after re-render, unreliable XPath, shared device state, emulator resource starvation and network variability. Stabilize with explicit waits, accessibility IDs, clean state and dedicated devices.",
+   "topic": "Flakiness",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle StaleElementReferenceException on mobile?",
+   "a": "Re-find the element right before use (or wrap in a retry helper) since the view hierarchy may refresh. Avoid caching elements across screen transitions or list updates.",
+   "topic": "Flakiness",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle biometrics such as fingerprint or Face ID?",
+   "a": "Emulators/simulators provide commands: `adb emu finger touch <id>` or `mobile: enrollBiometric` and `mobile: sendBiometricMatch` on iOS simulator. Real devices usually need farm-provided biometric injection; otherwise test via a debug bypass.",
+   "topic": "Biometrics",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you test push notifications?",
+   "a": "Trigger a push via the backend or provider test API, open the notification shade (`driver.open_notifications()` on Android) or Notification Center on iOS, and tap it to verify deep link and state. Simulators can accept `xcrun simctl push`.",
+   "topic": "Notifications",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you test geolocation features?",
+   "a": "Use `driver.set_location(lat,lon,alt)` (Android emulator/iOS simulator) or farm GPS spoofing on real devices. Grant location permissions first and verify map pins, geofences and permission-denied states.",
+   "topic": "Sensors",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test orientation changes and app state restore?",
+   "a": "Use `driver.orientation = 'LANDSCAPE'`, assert layout and preserved input, then rotate back. Also test low-memory kills and process death by `adb shell am kill` and relaunch.",
+   "topic": "State",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you integrate Appium tests into CI/CD?",
+   "a": "Build the app artifact (APK/IPA) in the pipeline, start Appium plus an emulator (or use a farm), run the suite with the app path as a capability, and publish JUnit/Allure reports and videos. iOS jobs need macOS runners.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the options to run Android emulators in CI?",
+   "a": "Use hosted macOS/Linux runners with hardware acceleration (KVM or Intel HAXM/Apple hypervisor) via actions like `reactivecircus/android-emulator-runner`, self-hosted devices, or cloud farms. Cache AVD snapshots and disable animations to speed boot.",
+   "topic": "CI",
+   "level": "Mid"
+  },
+  {
+   "q": "Why disable animations on test devices?",
+   "a": "Animations add timing variance and slow synchronization. Disable via `adb shell settings put global window_animation_scale 0` (and transition/animator scales) or device settings so interactions stabilize.",
+   "topic": "Stability",
+   "level": "Mid"
+  },
+  {
+   "q": "What reporting and diagnostics do you collect for failed mobile tests?",
+   "a": "Screenshots, page source, device logs (`adb logcat`, iOS syslog via `driver.get_log`), Appium server logs, screen recordings (`start_recording_screen`) and device/app metadata. They make post-failure triage possible without rerunning.",
+   "topic": "Reporting",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Appium and native frameworks like Espresso and XCUITest?",
+   "a": "Native frameworks run closer to the app, are faster and better synchronized but are platform-specific and need the app's language/tooling. Appium is cross-platform and language-agnostic with one test codebase, at the cost of speed and some flakiness.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Appium vs Maestro or Detox?",
+   "a": "Appium for broad native/hybrid/cross-language coverage and device-farm support. Maestro offers simple YAML flows; Detox is gray-box and strong for React Native with built-in synchronization. Choice depends on tech stack and team skills.",
+   "topic": "Comparison",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Appium plugin system?",
+   "a": "Plugins extend or alter server behavior, e.g. `images`, `relaxed-caps`, `execute-driver`. Install with `appium plugin install images` and enable with `--use-plugins=images`. Check current documentation for the official plugin list.",
+   "topic": "Appium 2",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use image-based locating and when is it useful?",
+   "a": "The images plugin or driver features find elements by template image (`-image` strategy) with OpenCV. It helps with canvas/game UIs lacking accessibility info, but is sensitive to resolution and theme, so use it as a fallback.",
+   "topic": "Locators",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you retrieve logs for debugging a crash?",
+   "a": "`adb logcat` for Android, `xcrun simctl spawn booted log stream` or `idevicesyslog` for iOS, and `driver.get_log('logcat')`. Combine with crash reporting tools (Crashlytics) and ANR traces.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test with different locales and languages?",
+   "a": "Set `appium:language` and `appium:locale` capabilities (or `appium:localeScript`) to start in a locale, and assert translations, RTL layout and date/number formats. Avoid text-based locators in multilingual suites.",
+   "topic": "Localization",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle test devices that are shared across a team?",
+   "a": "Use a device lab manager or farm with reservation, reset devices to a known state between sessions, and tag devices by OS version/size. Avoid manual interaction on devices under automation.",
+   "topic": "Infrastructure",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the security considerations when using cloud device farms?",
+   "a": "Don't upload builds with production secrets, use test accounts/data, restrict API keys in CI secrets, check data-retention and tunnel options for internal environments, and review compliance. Prefer private device pools for sensitive apps.",
+   "topic": "Device farms",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you choose which devices and OS versions to cover?",
+   "a": "Use analytics for top devices and OS versions in your user base, include low-end and a few oldest supported devices, both OEM skins on Android and latest and previous iOS. Maintain a tiered matrix: smoke on a few devices per PR, broad coverage nightly.",
+   "topic": "Strategy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you speed up a slow Appium suite?",
+   "a": "Reduce UI-driven setup via deep links and APIs, prefer fast locators, avoid reinstalling the app each test, parallelize across devices, run on real device pools nearby and cut unnecessary screenshots. Consider moving logic checks to unit and component tests.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how Appium finds an element under the hood on Android.",
+   "a": "The Appium server forwards the find command to the UiAutomator2 driver, which sends it to the on-device server; this queries the accessibility node tree (or runs a UiSelector) and returns an element ID. Later actions refer to that ID, which can go stale when the tree changes.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the performance difference between XPath and native locators, and why?",
+   "a": "XPath requires fetching and serializing the whole UI hierarchy to XML and evaluating the query on the server, which is slow, especially on deep or large screens (and on iOS). Native strategies are resolved by the platform framework directly and are significantly faster.",
+   "topic": "Locators",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the settings API (e.g. waitForIdleTimeout) help with flakiness?",
+   "a": "`driver.update_settings({...})` adjusts driver behavior at runtime such as `waitForIdleTimeout`, `snapshotMaxDepth` (iOS) or `actionAcknowledgmentTimeout`. Lowering idle waits helps with constantly animating screens, while limiting snapshot depth speeds iOS lookups.",
+   "topic": "Settings",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you handle an app with a constantly animating or polling UI that blocks Appium?",
+   "a": "Appium waits for the UI to be idle, which can hang with perpetual animations. Reduce `waitForIdleTimeout` or disable idle waiting via settings, turn off animations in a test build, or add a test mode flag in the app. Document trade-offs because less waiting can increase races.",
+   "topic": "Stability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you automate apps requiring SMS or email OTP?",
+   "a": "Use test numbers with fixed OTPs or a backend test hook, read messages via an API from a test inbox/SMS provider, or use a debug bypass flag. Don't automate real SMS on real SIMs in CI; keep a manual or limited path for true end-to-end verification.",
+   "topic": "Authentication",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a mobile test strategy for a banking app.",
+   "a": "Layer unit and component tests, API contract tests, and a thin set of Appium E2E journeys (login, transfer, biometrics) on a risk-based device matrix. Add security checks (jailbreak/root, SSL pinning behavior), accessibility, network-failure and interruption tests, plus performance baselines and device-farm real-device runs before release.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test certificate pinning or proxy-based interception in Appium?",
+   "a": "Pinned apps reject proxies, so build a debug variant with pinning relaxed or use tools like Frida for authorized testing, and test that the production build does fail when a fake cert is presented. Treat it as a security-test task and follow your org's rules.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the pitfalls of reusing sessions across tests?",
+   "a": "It saves startup time, but state leaks make tests order-dependent and failures hard to reproduce. If you reuse sessions, reset app state deterministically between tests with `terminate_app`/`activate_app` and cleanup APIs, and never share them across parallel workers.",
+   "topic": "Sessions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you build a self-healing or resilient locator layer for mobile?",
+   "a": "Define multiple fallback locators per element (accessibility ID, then attributes), log which one matched, and fail loudly when fallbacks are used so developers fix IDs. Avoid silent healing that masks real UI regressions.",
+   "topic": "Framework design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What differences do Android fragmentation and OEM skins introduce to test automation?",
+   "a": "Different OEM permission dialogs, battery optimizations, keyboard behaviours and system UI can break flows that pass on stock Android. Cover top OEMs (Samsung, Xiaomi etc.) on real devices and make helpers tolerant to varying system dialog text and IDs.",
+   "topic": "Android",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you automate system settings and other apps (e.g. toggling wifi, opening Settings)?",
+   "a": "With UiAutomator2 you can interact with system apps by package; use `mobile: shell` for adb commands where permitted, and `mobile: startActivity`. iOS has stricter limits but XCUITest can drive Settings via its bundle id (`com.apple.Preferences`).",
+   "topic": "System apps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What risks exist in using adb shell commands via Appium in CI?",
+   "a": "They require the `--allow-insecure=adb_shell` server flag, which expands the attack surface on shared servers. Restrict to trusted environments, avoid exposing the Appium port publicly and review capabilities. Check current documentation for the insecure features list.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is the Appium server port not meant to be exposed to the internet?",
+   "a": "Appium has no authentication by default and can run commands that control devices and possibly the host. Run it on localhost or behind a secured gateway/VPN and use farm-provided authenticated hubs.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the role of Appium clients in different languages?",
+   "a": "Clients (Java, Python, JS/WebdriverIO, C#, Ruby) wrap W3C and Appium extension endpoints in idiomatic APIs. Choose a client matching your team's language and keep it version-aligned with the server and drivers.",
+   "topic": "Clients",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you configure Appium with WebdriverIO?",
+   "a": "In `wdio.conf.js` set `capabilities` with `platformName` and `appium:` options and use `services:['appium']` to start the server automatically. Then write specs with `$('~Login').click()` (the `~` selects accessibility ID).",
+   "topic": "Clients",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you find elements by accessibility ID in WebdriverIO and Java?",
+   "a": "WebdriverIO: `$('~loginBtn')`. Java: `driver.findElement(AppiumBy.accessibilityId(\"loginBtn\"))`.",
+   "topic": "Locators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is `driver.quit()` vs `driver.close_app()`?",
+   "a": "`quit()` ends the session and releases the device; closing/terminating the app only stops the app while the session continues. Always quit in teardown to free devices and avoid orphan sessions.",
+   "topic": "Sessions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the `newCommandTimeout` capability?",
+   "a": "It sets how long the server waits for a new command before ending the session as idle (default 60 s, check current documentation). Raise it for debugging sessions and keep it modest in CI to free devices from stuck runs.",
+   "topic": "Capabilities",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you check which devices are visible?",
+   "a": "For Android run `adb devices`; for iOS simulators `xcrun simctl list devices`; for real iOS `idevice_id -l` or `xcrun xctrace list devices`. Use the IDs as `appium:udid`.",
+   "topic": "Setup",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you take care of keyboards on mobile when typing?",
+   "a": "Use `send_keys` for fields and hide the keyboard with `driver.hide_keyboard()` if it covers elements. For Android press keys with `driver.press_keycode(66)` for Enter; iOS use `\\n` in the text.",
+   "topic": "Input",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which Appium capability controls app installation from a URL or farm storage?",
+   "a": "`appium:app` can be a local path, URL or a farm storage reference like `bs://<id>` (BrowserStack). Farms require uploading the APK/IPA first, then referencing the returned ID.",
+   "topic": "Device farms",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you validate an app's accessibility with Appium?",
+   "a": "Check that elements have accessibility labels via the page source, run Android Accessibility Test Framework or Accessibility Scanner, and iOS Accessibility Inspector. For automated checks consider farm tools and tests asserting label presence and touch target sizes.",
+   "topic": "Accessibility",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test an app upgrade scenario?",
+   "a": "Install the previous version, create data, install the new build over it with `driver.install_app` (keeping data) or `adb install -r`, then verify migrations and settings persisted. Run this on real devices where storage behavior matters.",
+   "topic": "App lifecycle",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you assess and handle the maintenance cost of a mobile E2E suite?",
+   "a": "Keep E2E for critical journeys, push logic validation to lower layers, track flake rate and runtime per test, enforce ID conventions with developers and prune or quarantine unstable tests. Review the device matrix regularly based on analytics.",
+   "topic": "Strategy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are typical mistakes in Appium capabilities after upgrading to Appium 2?",
+   "a": "Forgetting `appium:` prefixes, using removed legacy capabilities, not installing drivers separately, and relying on deprecated TouchAction. Also the base path changed from `/wd/hub` to `/` by default; check current documentation.",
+   "topic": "Appium 2",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between `adb install` and Appium's install_app?",
+   "a": "`adb install` is a direct platform tool call, while `driver.install_app` routes through the driver which can handle options like grant permissions and replacement. Both work; in a farm only the Appium path is available.",
+   "topic": "App lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test background processing and app kills?",
+   "a": "Send the app to background and use `adb shell am kill` or `xcrun simctl terminate` to emulate system termination, then relaunch and verify restoration. For background tasks, check logs or backend effects instead of the UI.",
+   "topic": "State",
+   "level": "Advanced"
+  },
+  {
+   "q": "Which test types does mobile testing need beyond functional tests?",
+   "a": "Installation/upgrade, interruptions, permissions, network conditions, performance/battery, security, accessibility, localization, device compatibility and usability. Each has tooling that goes beyond a UI automation framework.",
+   "topic": "Strategy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are flakiness metrics you would monitor for mobile CI?",
+   "a": "Per-test pass rate, retry rate, duration percentiles, failures by device/OS and failure category (infra vs app). Trend them over time and tag infrastructure failures separately so they don't erode trust in results.",
+   "topic": "Reporting",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce instability from device farm infrastructure?",
+   "a": "Use retries only for session start failures, monitor farm status, pin device and OS versions, store artifacts, and keep a small local fallback pool. Don't blanket-retry whole tests since it hides product flakiness.",
+   "topic": "Device farms",
+   "level": "Advanced"
+  }
+ ]
+}

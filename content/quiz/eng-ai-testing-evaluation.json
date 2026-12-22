@@ -1,0 +1,115 @@
+{
+ "title": "AI Testing & Evaluation — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why is testing AI systems different from testing traditional software?",
+   "options": [
+    "AI systems rarely need regression tests once a model is trained",
+    "Traditional code cannot be tested by feeding it sample inputs",
+    "AI outputs are deterministic, so one exact-match test is enough",
+    "Outputs are probabilistic, so tests score quality over datasets"
+   ],
+   "answer": 3,
+   "explain": "Model behavior varies and generalizes, so you measure metrics over datasets."
+  },
+  {
+   "q": "What is data leakage in evaluation?",
+   "options": [
+    "Training data being deleted by accident during a pipeline run",
+    "Test data or near-duplicates reaching training, inflating scores",
+    "Users' private data being exposed through application logs",
+    "The evaluation set being too small to give a stable estimate"
+   ],
+   "answer": 1,
+   "explain": "Leakage inflates metrics because the model has effectively seen the answers."
+  },
+  {
+   "q": "When is accuracy a misleading metric?",
+   "options": [
+    "When the classes in the dataset are perfectly balanced",
+    "When the model outputs calibrated probabilities",
+    "When classes are heavily imbalanced and one dominates",
+    "When the model is trained on only two input features"
+   ],
+   "answer": 2,
+   "explain": "If 99% of cases are negative, a model that always says negative gets 99% accuracy while being useless."
+  },
+  {
+   "q": "What does recall measure?",
+   "options": [
+    "The fraction of actual positives the model finds",
+    "The fraction of predicted positives that are correct",
+    "The fraction of all predictions that are correct",
+    "The time taken per prediction"
+   ],
+   "answer": 0,
+   "explain": "Recall is true positives over actual positives; precision is the second option."
+  },
+  {
+   "q": "What is Cohen's kappa used for?",
+   "options": [
+    "Measuring annotator agreement beyond what chance would give",
+    "Measuring model latency and throughput under heavy load",
+    "Detecting statistical drift between training and production features",
+    "Scoring translation quality against reference outputs"
+   ],
+   "answer": 0,
+   "explain": "Kappa adjusts raw agreement for chance, helping validate label quality."
+  },
+  {
+   "q": "Why is a golden evaluation set kept fixed across model versions?",
+   "options": [
+    "So the model can be trained on it in a later release",
+    "So it can skip periodic review for relevance",
+    "So scores are comparable and regressions detected",
+    "So it stays hidden from the engineering team"
+   ],
+   "answer": 2,
+   "explain": "A stable benchmark enables apples-to-apples comparison between versions."
+  },
+  {
+   "q": "Which pair of tools is commonly used to detect input distribution drift?",
+   "options": [
+    "BLEU and ROUGE scores",
+    "PSI and KL divergence",
+    "Precision and recall curves",
+    "Latency and throughput metrics"
+   ],
+   "answer": 1,
+   "explain": "PSI and KL divergence quantify how far production data differs from a reference distribution."
+  },
+  {
+   "q": "In a RAG system, how do you separate retrieval failures from generation failures?",
+   "options": [
+    "Read only the final answer and infer which component must have failed",
+    "Raise the temperature and retry until the answer quality improves",
+    "Swap in a larger generator model and check if the errors persist",
+    "Check whether the right passages were retrieved, then judge the answer"
+   ],
+   "answer": 3,
+   "explain": "Metrics like recall@k on retrieved context isolate retrieval from the generator's faithfulness."
+  },
+  {
+   "q": "What is a pitfall of using an LLM as a judge?",
+   "options": [
+    "Judges are cheaper than humans and match their accuracy by default",
+    "Judges cannot evaluate any response longer than a short sentence",
+    "Judges can show position, verbosity or self-preference biases",
+    "Judges produce scores that cannot be calibrated against humans"
+   ],
+   "answer": 2,
+   "explain": "LLM judges should be validated against human labels and have bias controlled, for example by randomizing order."
+  },
+  {
+   "q": "What is a sound way to make agent tests reproducible?",
+   "options": [
+    "Call live production APIs in every test run for realism",
+    "Mock or record tool responses and fix sampling settings",
+    "Rely on manual inspection of transcripts after each run",
+    "Run each test once at high temperature to explore paths"
+   ],
+   "answer": 1,
+   "explain": "Controlling tool outputs and sampling reduces nondeterminism so failures can be reproduced."
+  }
+ ]
+}

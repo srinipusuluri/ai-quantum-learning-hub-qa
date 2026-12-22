@@ -1,0 +1,115 @@
+{
+ "title": "Amazon Bedrock Engineer Interview Prep — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is Amazon Bedrock?",
+   "options": [
+    "A managed service offering foundation models through a unified API",
+    "A managed vector database for storing and searching embeddings",
+    "A service for training custom foundation models from scratch on GPUs",
+    "A serverless runtime for hosting any open-source container image"
+   ],
+   "answer": 0,
+   "explain": "Bedrock provides serverless access to foundation models from multiple providers via API."
+  },
+  {
+   "q": "In a RAG application, what are embeddings used for?",
+   "options": [
+    "Compressing model weights so they fit in less GPU memory",
+    "Representing text as vectors for similarity search",
+    "Tokenizing prompts so the service can count billable usage",
+    "Encrypting retrieved documents before they enter the prompt"
+   ],
+   "answer": 1,
+   "explain": "Embeddings enable semantic similarity search in a vector store to fetch relevant context."
+  },
+  {
+   "q": "What do Guardrails for Amazon Bedrock provide?",
+   "options": [
+    "Automatic scaling of GPU capacity for model customization jobs",
+    "Rate limits that cap tokens per minute for each IAM role",
+    "Policies that filter harmful content, denied topics and PII",
+    "Response caching that reuses answers to repeated prompts"
+   ],
+   "answer": 2,
+   "explain": "Guardrails apply safety policies to model inputs and outputs."
+  },
+  {
+   "q": "When does provisioned throughput make the most sense?",
+   "options": [
+    "For occasional experiments that make only a few calls a day",
+    "For any workload that needs on-demand access to newly launched models",
+    "For batch jobs where the lowest cost per token matters most",
+    "For steady, high-volume workloads needing guaranteed capacity"
+   ],
+   "answer": 3,
+   "explain": "Provisioned throughput reserves model units for predictable performance, suited to sustained load."
+  },
+  {
+   "q": "How should you restrict which Bedrock models a team may invoke?",
+   "options": [
+    "Share one administrator access key with the whole team",
+    "Use IAM policies that allow only specific model ARNs",
+    "Rely on CloudTrail logs to block unauthorized model calls",
+    "Rename the model aliases so the team cannot find them"
+   ],
+   "answer": 1,
+   "explain": "IAM resource-level permissions on model ARNs control access."
+  },
+  {
+   "q": "What is a good retry strategy when Bedrock returns throttling errors?",
+   "options": [
+    "Immediate retries in a tight loop until the call succeeds",
+    "Fixed one-second retries on every thread with no upper limit",
+    "Exponential backoff with jitter and capped retries",
+    "Failing fast and returning the throttling error to every user"
+   ],
+   "answer": 2,
+   "explain": "Backoff with jitter reduces contention and respects service limits."
+  },
+  {
+   "q": "When is RAG usually preferable to fine-tuning?",
+   "options": [
+    "When you need to change the model's tone and output style",
+    "When no source documents exist and knowledge is in experts' heads",
+    "When the lowest possible latency is the only requirement",
+    "When answers must reflect frequently changing private documents"
+   ],
+   "answer": 3,
+   "explain": "RAG injects current knowledge at query time without retraining, and allows source citations."
+  },
+  {
+   "q": "What do Bedrock Agents do?",
+   "options": [
+    "Plan multi-step tasks and invoke actions such as Lambda functions",
+    "Store and index vector embeddings for knowledge base retrieval",
+    "Fine-tune a model automatically on each user's past conversations",
+    "Monitor model endpoints and scale capacity when traffic rises"
+   ],
+   "answer": 0,
+   "explain": "Agents orchestrate reasoning and action groups to complete tasks using APIs and knowledge bases."
+  },
+  {
+   "q": "What is the benefit of the Converse API over per-model InvokeModel payloads?",
+   "options": [
+    "Lower per-token pricing than the InvokeModel API",
+    "Automatic selection of the cheapest model for each request",
+    "A consistent request format across supported models",
+    "Access to models without needing AWS credentials"
+   ],
+   "answer": 2,
+   "explain": "Converse standardises messages and tool config so switching models needs fewer code changes."
+  },
+  {
+   "q": "A production answer is poor. What is the best first debugging step for a RAG app?",
+   "options": [
+    "Switch to the largest available model and compare the answers",
+    "Inspect the retrieved chunks and the final assembled prompt",
+    "Re-ingest the whole knowledge base with a smaller chunk size",
+    "Raise the temperature so the model explores more answers"
+   ],
+   "answer": 1,
+   "explain": "Separating retrieval quality from generation quality pinpoints the real cause."
+  }
+ ]
+}

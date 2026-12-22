@@ -1,0 +1,606 @@
+{
+ "title": "Java Basics: Zero to Hero — 100 Questions",
+ "category": "Programming",
+ "questions": [
+  {
+   "q": "What is the difference between JVM, JRE, and JDK?",
+   "a": "The JVM executes Java bytecode. The JRE is the JVM plus the standard class libraries needed to run programs. The JDK is the JRE plus development tools such as javac, jar, and jshell. Modern distributions mostly ship the JDK only.",
+   "topic": "JVM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'write once, run anywhere' mean in Java?",
+   "a": "javac compiles source to platform-independent bytecode in .class files. Each platform has its own JVM that interprets or JIT-compiles that bytecode to native code. So the same .class files run on any OS with a compatible JVM.",
+   "topic": "JVM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the JIT compiler do?",
+   "a": "The JVM starts by interpreting bytecode, profiles which methods are hot, and then compiles them to optimized native code at runtime. It can use runtime data for optimizations like inlining and escape analysis. This is why Java code often speeds up after a warm-up period.",
+   "topic": "JVM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the primitive types in Java?",
+   "a": "There are eight: byte, short, int, long, float, double, char, and boolean. They hold values directly and are not objects. Each has a wrapper class such as Integer or Double.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is autoboxing and what is a common pitfall?",
+   "a": "Autoboxing converts a primitive to its wrapper automatically, for example int to Integer, and unboxing does the reverse. A pitfall is unboxing a null wrapper, which throws NullPointerException. Another is comparing wrappers with == instead of equals().",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does `Integer a=127,b=127; a==b` give true but 128 gives false?",
+   "a": "Integer.valueOf caches instances for values from -128 to 127, so == compares the same object for small values. Larger values create new objects, so == compares different references. Always use equals() to compare wrapper values.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between == and equals() for objects?",
+   "a": "== compares references, meaning whether both variables point to the same object. equals() compares logical content if the class overrides it. The default Object.equals behaves like ==.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `final` mean on a variable, method, and class?",
+   "a": "A final variable can be assigned only once. A final method cannot be overridden. A final class cannot be subclassed, like String. Note that a final reference can still point to a mutable object.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "Is Java pass-by-value or pass-by-reference?",
+   "a": "Java is always pass-by-value. For objects, the value copied is the reference, so a method can mutate the object but cannot make the caller's variable point somewhere else. Reassigning the parameter only changes the local copy.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What happens when you divide an int by zero versus a double by zero?",
+   "a": "Integer division by zero throws ArithmeticException. Floating-point division gives Infinity, -Infinity, or NaN without throwing. Also, 5/2 is 2 because integer division truncates.",
+   "topic": "Types",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is `var` in Java and where can it be used?",
+   "a": "Since Java 10, `var` lets the compiler infer the type of a local variable from its initializer, such as `var list = new ArrayList<String>();`. It works only for locals (and lambda parameters), not fields, method parameters, or return types. The type is still static, not dynamic.",
+   "topic": "Types",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the four pillars of OOP?",
+   "a": "Encapsulation hides state behind methods, inheritance reuses behavior through subclassing, polymorphism lets one interface have many implementations, and abstraction exposes essentials while hiding details. In Java these map to access modifiers, extends, overriding/interfaces, and abstract classes/interfaces.",
+   "topic": "OOP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between overloading and overriding?",
+   "a": "Overloading means the same method name with different parameter lists in one class, resolved at compile time. Overriding means a subclass redefines an inherited method with the same signature, resolved at runtime by the object's actual type. Use @Override so the compiler checks you.",
+   "topic": "OOP",
+   "level": "Beginner"
+  },
+  {
+   "q": "Abstract class versus interface: when to choose which?",
+   "a": "An abstract class can hold state, constructors, and partial implementation, but a class can extend only one. An interface defines a contract, allows multiple implementation, and since Java 8 can have default and static methods. Prefer interfaces for capabilities and abstract classes for shared state and code.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the access modifiers in Java?",
+   "a": "private is visible in the same class, package-private (no modifier) in the same package, protected in the package plus subclasses, and public everywhere. Prefer the narrowest visibility that works.",
+   "topic": "OOP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does `static` mean?",
+   "a": "A static member belongs to the class rather than any instance, so it is shared and accessed via the class name. Static methods cannot access instance members directly. Static initializer blocks run once when the class is initialized.",
+   "topic": "OOP",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the order of initialization for an object with a superclass?",
+   "a": "Class initialization happens first (static fields and blocks, superclass before subclass), once per class. Then for each new object: superclass instance initializers and constructor, then subclass instance initializers and constructor. Calling an overridable method from a constructor can see uninitialized subclass fields.",
+   "topic": "OOP",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why prefer composition over inheritance?",
+   "a": "Inheritance couples a subclass tightly to the parent's implementation and can break when the parent changes. Composition holds a reference to another object and delegates, which is more flexible and testable. Use inheritance only for true is-a relationships designed for extension.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the diamond problem and how does Java handle it?",
+   "a": "With multiple inheritance, a class could inherit conflicting implementations of the same method. Java has single class inheritance, avoiding it for state. For interface default methods that conflict, the class must override and may call `A.super.method()` to choose one.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a sealed class?",
+   "a": "A sealed class or interface restricts which classes may extend or implement it via a `permits` clause, finalized in Java 17. Subtypes must be final, sealed, or non-sealed. It enables exhaustive switch pattern matching over a closed hierarchy.",
+   "topic": "OOP",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is String immutable and what are the benefits?",
+   "a": "Once created, a String's content cannot change; operations return new strings. This makes strings thread-safe, safe as HashMap keys, cacheable for hashCode, and enables the string pool. It also helps security since values like paths cannot be altered after validation.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between String, StringBuilder, and StringBuffer?",
+   "a": "String is immutable. StringBuilder is a mutable, non-synchronized builder, ideal for concatenation in loops. StringBuffer is the synchronized older equivalent and is rarely needed today.",
+   "topic": "Strings",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the string pool and what does `new String(\"a\") == \"a\"` give?",
+   "a": "String literals are interned in a pool so identical literals share one object. `new String(\"a\")` creates a separate heap object, so == gives false while equals() gives true. Call intern() to get the pooled instance.",
+   "topic": "Strings",
+   "level": "Mid"
+  },
+  {
+   "q": "What are text blocks?",
+   "a": "Text blocks, standard since Java 15, use triple quotes to write multi-line strings without escapes: `String s = \"\"\"\\n  hello\\n  \"\"\";`. Incidental indentation is stripped based on the closing delimiter position. They are handy for JSON, SQL, and HTML.",
+   "topic": "Strings",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the contract between equals() and hashCode()?",
+   "a": "If two objects are equal per equals(), they must return the same hashCode(). Unequal objects may share hash codes, but good distribution improves performance. equals() must be reflexive, symmetric, transitive, consistent, and false for null.",
+   "topic": "equals/hashCode",
+   "level": "Beginner"
+  },
+  {
+   "q": "What breaks if you override equals() but not hashCode()?",
+   "a": "Hash-based collections like HashMap and HashSet may fail to find equal objects, because equal instances land in different buckets. You can get duplicates in a HashSet or failed lookups. Always override both together, for example with Objects.hash(...).",
+   "topic": "equals/hashCode",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens if you mutate a field used in hashCode after putting the object in a HashSet?",
+   "a": "The object stays in the bucket for its old hash, but lookups compute the new hash and look in the wrong bucket. So contains() and remove() can fail and the entry effectively leaks. Use immutable keys to avoid this.",
+   "topic": "equals/hashCode",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does HashMap work internally?",
+   "a": "It uses an array of buckets indexed by the key's hash. Collisions are stored as linked nodes, which convert to balanced trees when a bucket gets large (Java 8+). When the load factor (default 0.75) is exceeded, the table resizes and entries are redistributed.",
+   "topic": "equals/hashCode",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between List, Set, and Map?",
+   "a": "A List is an ordered collection allowing duplicates and index access. A Set holds unique elements. A Map stores key-value pairs with unique keys, and is not part of the Collection interface.",
+   "topic": "Collections",
+   "level": "Beginner"
+  },
+  {
+   "q": "ArrayList versus LinkedList?",
+   "a": "ArrayList is backed by a resizable array with O(1) index access and amortized O(1) append, but O(n) middle inserts. LinkedList has O(1) insertion at known nodes but O(n) access and poor cache locality. ArrayList is the better default in practice.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "HashMap versus TreeMap versus LinkedHashMap?",
+   "a": "HashMap gives average O(1) operations with no order. LinkedHashMap keeps insertion (or access) order. TreeMap keeps keys sorted with O(log n) operations and needs Comparable keys or a Comparator.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ConcurrentModificationException and how do you avoid it?",
+   "a": "It is thrown when a collection is structurally modified while being iterated by a fail-fast iterator, such as removing inside a for-each. Use Iterator.remove(), removeIf(), collect results to a new list, or use concurrent collections like CopyOnWriteArrayList.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create an immutable list?",
+   "a": "Use `List.of(a, b, c)` (Java 9+) or `Collections.unmodifiableList(list)`. List.of rejects nulls and throws UnsupportedOperationException on modification. unmodifiableList is only a read-only view of the underlying list, which can still change.",
+   "topic": "Collections",
+   "level": "Beginner"
+  },
+  {
+   "q": "Comparable versus Comparator?",
+   "a": "Comparable defines a class's natural order via compareTo and lives in the class itself. Comparator is an external strategy, such as `Comparator.comparing(Person::name).thenComparing(Person::age)`. Use Comparator for multiple or ad-hoc orderings.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between HashMap, Hashtable, and ConcurrentHashMap?",
+   "a": "HashMap is unsynchronized and allows one null key. Hashtable synchronizes every method and disallows nulls, and is legacy. ConcurrentHashMap supports high-concurrency access with fine-grained locking or CAS and disallows null keys and values.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "What does PriorityQueue guarantee about iteration order?",
+   "a": "It is a binary heap, so poll() returns the smallest element by natural order or comparator in O(log n). Iterating or printing it does not give sorted order. Only the head is guaranteed to be the minimum.",
+   "topic": "Collections",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Arrays.asList() surprising?",
+   "a": "It returns a fixed-size list backed by the original array, so set() writes through but add() and remove() throw UnsupportedOperationException. With a primitive array like int[], it yields a List<int[]> with one element. Wrap with new ArrayList<>(...) for a resizable copy.",
+   "topic": "Collections",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are generics and why use them?",
+   "a": "Generics parameterize classes and methods by type, like List<String>. They give compile-time type safety and remove casts. Example: `<T> T first(List<T> l) { return l.get(0); }`.",
+   "topic": "Generics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is type erasure?",
+   "a": "The compiler removes generic type information after checking, replacing type parameters with their bounds or Object. So List<String> and List<Integer> are the same class at runtime. Consequences: no `new T()`, no `instanceof List<String>`, and no generic arrays.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain PECS: producer extends, consumer super.",
+   "a": "Use `? extends T` when the structure produces values you read, and `? super T` when it consumes values you write. For example, `copy(List<? super T> dst, List<? extends T> src)`. Generics are invariant, so List<Integer> is not a List<Number>, and wildcards bridge that.",
+   "topic": "Generics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between List<?> and List<Object>?",
+   "a": "List<Object> accepts any object but only a List<Object> can be passed to it. List<?> is a list of some unknown type, so any List<X> can be passed in, but you can only read as Object and add null. Use wildcards for read-only generic handling.",
+   "topic": "Generics",
+   "level": "Mid"
+  },
+  {
+   "q": "Checked versus unchecked exceptions?",
+   "a": "Checked exceptions extend Exception (not RuntimeException) and must be caught or declared, e.g. IOException. Unchecked exceptions extend RuntimeException or Error and need not be declared, e.g. NullPointerException. Use checked for recoverable conditions callers should handle.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does try-with-resources work?",
+   "a": "Resources implementing AutoCloseable declared in the try header are closed automatically, in reverse order, even on exceptions. `try (var in = Files.newBufferedReader(p)) { ... }`. Exceptions thrown on close are added as suppressed exceptions.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens if both try and finally return or throw?",
+   "a": "The finally block always runs (except on JVM exit or crash), and a return or throw in finally overrides the try's outcome and swallows the original exception. Avoid return in finally. Prefer try-with-resources over manual finally cleanup.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between throw and throws?",
+   "a": "`throw` actually raises an exception instance inside code. `throws` is a method declaration listing checked exceptions it may propagate. Example: `void read() throws IOException { throw new IOException(\"x\"); }`.",
+   "topic": "Exceptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you preserve context when wrapping exceptions?",
+   "a": "Pass the original as the cause: `throw new ServiceException(\"load failed\", e);`. This keeps the stack trace chain via getCause(). Never swallow exceptions with an empty catch block.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "Error versus Exception?",
+   "a": "Error represents serious JVM-level problems such as OutOfMemoryError or StackOverflowError, which applications generally should not try to recover from. Exception covers conditions an application may reasonably handle. Both extend Throwable.",
+   "topic": "Exceptions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a lambda expression and a functional interface?",
+   "a": "A lambda is a concise implementation of an interface with a single abstract method, such as `(a, b) -> a + b`. Such an interface is a functional interface, optionally annotated @FunctionalInterface, like Runnable, Comparator, Function.",
+   "topic": "Lambdas/Streams",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does this stream pipeline do? `list.stream().filter(n->n%2==0).map(n->n*n).toList()`",
+   "a": "It keeps even numbers, squares them, and collects to an immutable list (toList() since Java 16). Intermediate operations like filter and map are lazy and run only when a terminal operation is invoked. The original list is not modified.",
+   "topic": "Lambdas/Streams",
+   "level": "Beginner"
+  },
+  {
+   "q": "Intermediate versus terminal stream operations?",
+   "a": "Intermediate ops (filter, map, sorted) return a stream and are lazy. Terminal ops (collect, forEach, count, reduce) trigger processing and consume the stream. A stream can be consumed only once, otherwise IllegalStateException.",
+   "topic": "Lambdas/Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "map versus flatMap?",
+   "a": "map transforms each element to exactly one output element. flatMap maps each element to a stream and flattens the results into one stream. Example: `lists.stream().flatMap(List::stream)` flattens a list of lists.",
+   "topic": "Lambdas/Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you group elements with streams?",
+   "a": "Use `Collectors.groupingBy`: `people.stream().collect(Collectors.groupingBy(Person::city, Collectors.counting()))` returns a Map of city to count. A downstream collector customizes what is done per group. partitioningBy splits into true/false groups.",
+   "topic": "Lambdas/Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Optional and how should it be used?",
+   "a": "Optional<T> models a value that may be absent, forcing callers to handle it. Use map, orElse, orElseGet, orElseThrow instead of isPresent()+get(). Avoid it for fields, method parameters, or collections; it is intended mainly for return types.",
+   "topic": "Lambdas/Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "When should you avoid parallel streams?",
+   "a": "Parallel streams use the common ForkJoinPool, so blocking I/O or slow tasks can starve other work. They help only for CPU-bound, large, easily splittable data with stateless, non-interfering operations. Shared mutable state in lambdas causes race conditions; always measure.",
+   "topic": "Lambdas/Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What variables can a lambda capture?",
+   "a": "A lambda can capture local variables only if they are final or effectively final, meaning never reassigned. It can freely use instance and static fields. This keeps captured values consistent across threads.",
+   "topic": "Lambdas/Streams",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a method reference?",
+   "a": "A shorthand for a lambda that just calls a method, like `String::toUpperCase` or `System.out::println`. Forms include static, bound instance, unbound instance, and constructor references (`ArrayList::new`).",
+   "topic": "Lambdas/Streams",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between reduce and collect?",
+   "a": "reduce performs an immutable reduction, combining elements into a single value with an associative function. collect performs mutable reduction into a container like a List or StringBuilder, and is safe and efficient in parallel. Using reduce to build a list copies repeatedly and is wrong.",
+   "topic": "Lambdas/Streams",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a record?",
+   "a": "A record (Java 16+) is a concise immutable data carrier: `record Point(int x, int y) {}`. The compiler generates the constructor, accessors x() and y(), equals, hashCode, and toString. Records are implicitly final and can have extra methods and compact constructors for validation.",
+   "topic": "Modern Java",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are switch expressions and pattern matching for switch?",
+   "a": "Switch expressions use arrows and yield a value: `int n = switch(day){ case MON,TUE -> 1; default -> 0; };`. No fall-through. Pattern matching lets cases match types, like `case String s ->`, and guards; check current documentation for the Java version where it is final.",
+   "topic": "Modern Java",
+   "level": "Mid"
+  },
+  {
+   "q": "What is pattern matching for instanceof?",
+   "a": "`if (o instanceof String s && s.length() > 3)` tests and binds a typed variable in one step, removing the explicit cast. The variable is in scope where the match is guaranteed true.",
+   "topic": "Modern Java",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are virtual threads?",
+   "a": "Virtual threads (final in Java 21) are lightweight threads scheduled by the JVM onto a small pool of carrier threads. They let you write blocking-style code that scales to very many concurrent tasks. Create them with `Thread.ofVirtual().start(r)` or `Executors.newVirtualThreadPerTaskExecutor()`.",
+   "topic": "Modern Java",
+   "level": "Mid"
+  },
+  {
+   "q": "What are LTS releases and how should you choose a Java version?",
+   "a": "Long-term support releases get extended updates from vendors, and are the usual production choice. Check current documentation or your vendor for which versions are LTS and supported. New projects generally pick the latest LTS.",
+   "topic": "Modern Java",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are default and static methods in interfaces?",
+   "a": "Default methods provide a body so interfaces can evolve without breaking implementers, e.g. List.sort. Static methods are utility methods called as `Interface.method()`. Private interface methods (Java 9+) share code between them.",
+   "topic": "Modern Java",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the module system (JPMS)?",
+   "a": "Introduced in Java 9, module-info.java declares what a module requires and exports, giving strong encapsulation beyond packages. It also enables custom runtime images via jlink. Many applications still run on the classpath.",
+   "topic": "Modern Java",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a thread, and what is the difference between start() and run()?",
+   "a": "Create one with `new Thread(runnable).start()`. start() launches a new thread that calls run(), while calling run() directly just executes it on the current thread. Prefer executors over manual thread management.",
+   "topic": "Concurrency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does synchronized do?",
+   "a": "It acquires an object's monitor lock so only one thread at a time executes the block or method, and it also guarantees visibility of changes between threads. A synchronized instance method locks `this`; a static one locks the Class object. Keep critical sections small.",
+   "topic": "Concurrency",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does volatile guarantee?",
+   "a": "Writes to a volatile variable are visible to other threads, and it establishes happens-before ordering. It does not make compound actions like `count++` atomic. Use AtomicInteger or locks for that.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a race condition and how do you prevent one?",
+   "a": "It occurs when the outcome depends on unsynchronized thread timing, e.g. two threads doing read-modify-write on a counter. Prevent it with synchronized/locks, atomic classes, immutable objects, or thread confinement.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "How does ExecutorService work and why use it?",
+   "a": "It manages a pool of threads and a task queue, so you submit tasks via submit() instead of creating threads. It limits resources and reuses threads. Always shut it down with shutdown(), and handle Future results.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deadlock and how can you avoid it?",
+   "a": "A deadlock occurs when threads each hold a lock the other needs, forever. Avoid it by acquiring locks in a consistent global order, using tryLock with timeouts, minimizing lock scope, or avoiding nested locks. Thread dumps from jstack reveal deadlocks.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is CompletableFuture?",
+   "a": "It represents an async computation with composable stages: `supplyAsync(() -> load()).thenApply(this::parse).exceptionally(e -> def)`. It supports combining futures with thenCombine and allOf. Specify an executor for blocking work rather than relying on the common pool.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain the Java Memory Model's happens-before.",
+   "a": "It defines when one thread's writes are guaranteed visible to another's reads, such as unlock before a later lock of the same monitor, a volatile write before a later volatile read, and Thread.start before the thread's actions. Without happens-before, the compiler and CPU can reorder, causing stale reads.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "wait/notify versus sleep?",
+   "a": "wait() releases the monitor and waits until notified, and must be called inside synchronized code. sleep() pauses the thread without releasing any locks. Prefer higher-level tools like BlockingQueue or CountDownLatch over wait/notify.",
+   "topic": "Concurrency",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ThreadLocal and what is its danger?",
+   "a": "ThreadLocal gives each thread its own copy of a variable. In thread pools, threads are reused, so values can leak between tasks or retain memory unless you call remove(). It also needs care with virtual threads at scale.",
+   "topic": "Concurrency",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the heap and the stack?",
+   "a": "The stack holds per-thread frames with local variables and method calls, and is small and fast. The heap holds all objects and is shared and garbage collected. Deep recursion causes StackOverflowError; too many objects cause OutOfMemoryError.",
+   "topic": "Memory/GC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does garbage collection decide what to free?",
+   "a": "Objects unreachable from GC roots (thread stacks, static fields, etc.) are eligible for collection. There is no manual free. Calling System.gc() is only a hint and not recommended.",
+   "topic": "Memory/GC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is generational garbage collection?",
+   "a": "Most objects die young, so the heap is split into a young generation collected often and cheaply, and an old generation for long-lived objects collected less often. Surviving objects get promoted. This reduces total GC work.",
+   "topic": "Memory/GC",
+   "level": "Mid"
+  },
+  {
+   "q": "Name some GC algorithms and when to choose them.",
+   "a": "Common collectors include G1 (a balanced default in modern JDKs), ZGC and Shenandoah (low pause for large heaps), and Parallel (throughput). Check current documentation for defaults and status in your JDK version. Tune only after measuring with GC logs.",
+   "topic": "Memory/GC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can memory leaks happen in a garbage-collected language?",
+   "a": "Objects remain reachable though no longer needed: static collections that only grow, unremoved listeners, caches without eviction, un-removed ThreadLocals, unclosed resources. Use heap dumps and tools like VisualVM or Eclipse MAT to find retention paths.",
+   "topic": "Memory/GC",
+   "level": "Mid"
+  },
+  {
+   "q": "What are strong, soft, weak references?",
+   "a": "Strong references prevent collection. SoftReference is cleared only under memory pressure, which suits caches. WeakReference is cleared at the next GC when no strong refs remain, as used by WeakHashMap.",
+   "topic": "Memory/GC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is escape analysis?",
+   "a": "The JIT checks whether an object escapes its method or thread. If not, it may allocate the object on the stack or eliminate allocation via scalar replacement, and remove locks. This is an optimization and not something you can rely on semantically.",
+   "topic": "Memory/GC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between OutOfMemoryError and StackOverflowError?",
+   "a": "StackOverflowError arises from too-deep or infinite recursion exhausting a thread's stack. OutOfMemoryError means the heap (or metaspace or native memory) cannot satisfy an allocation. Check the message to see which area.",
+   "topic": "Memory/GC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are common NullPointerException causes and fixes?",
+   "a": "Calling a method or accessing a field on null, unboxing null, or indexing a null array. Fix by validating inputs, using Objects.requireNonNull, Optional for returns, and putting literals first in equals. Helpful NPE messages in newer JDKs name the null expression.",
+   "topic": "Traps",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why can `for (Integer i : list) list.remove(i)` misbehave, and what about list.remove(int) vs remove(Object)?",
+   "a": "Removing during for-each causes ConcurrentModificationException. Also, on List<Integer>, remove(1) removes by index while remove(Integer.valueOf(1)) removes the value. Use an Iterator or removeIf.",
+   "topic": "Traps",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the problem with using floating-point for money?",
+   "a": "double cannot represent many decimals exactly, e.g. 0.1+0.2 != 0.3. Use BigDecimal (built from strings or with valueOf) with an explicit rounding mode, or integer minor units like cents. Compare BigDecimal with compareTo, not equals, because scale matters.",
+   "topic": "Traps",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is a Singleton tricky in Java?",
+   "a": "Lazy double-checked locking needs a volatile field to be safe. Simpler options are an enum singleton or the initialization-on-demand holder idiom, both thread-safe via class loading. Reflection and serialization can also break naive singletons.",
+   "topic": "Traps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a shallow copy versus deep copy, and the clone() problem?",
+   "a": "A shallow copy duplicates references to nested objects, so changes are shared; a deep copy duplicates nested objects too. Object.clone() is shallow and awkward, so prefer copy constructors or factory methods.",
+   "topic": "Traps",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `char c='a'; c+=1;` do versus `c = c+1;`?",
+   "a": "`c += 1` compiles because compound assignment includes an implicit narrowing cast, giving 'b'. `c = c + 1` fails because c+1 is an int and needs an explicit cast. Same applies to byte and short.",
+   "topic": "Traps",
+   "level": "Mid"
+  },
+  {
+   "q": "How can serialization be a security risk?",
+   "a": "Deserializing untrusted data can instantiate arbitrary classes and trigger gadget chains leading to remote code execution. Avoid Java native serialization for untrusted input, use JSON or similar with strict schemas, or configure ObjectInputFilter.",
+   "topic": "Traps",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the switch statement fall-through trap work?",
+   "a": "In a classic switch with colon labels, execution continues into the next case unless you break. Forgetting break is a common bug. Arrow-form cases do not fall through.",
+   "topic": "Traps",
+   "level": "Mid"
+  },
+  {
+   "q": "How does class loading work and what is the parent-delegation model?",
+   "a": "A classloader first delegates to its parent before loading a class itself, so core classes come from the bootstrap loader and cannot be replaced by application classes. This avoids duplicates and spoofing. Containers like app servers modify this to isolate applications.",
+   "topic": "Traps",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Maven and Gradle?",
+   "a": "They are build tools that manage dependencies, compile, test, and package projects. Maven uses declarative pom.xml with a fixed lifecycle. Gradle uses a Groovy or Kotlin DSL with flexible, incremental builds.",
+   "topic": "Build",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you write a simple unit test in Java?",
+   "a": "Use JUnit: annotate a method with @Test and use assertions, like `assertEquals(4, calc.add(2,2));`. Check current documentation for the JUnit 5 imports. Mockito can mock dependencies.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why prefer constructor injection and interfaces for testability?",
+   "a": "Passing dependencies via the constructor makes them explicit and replaceable with fakes or mocks in tests. Coding to interfaces avoids hard-wired concrete classes. It also keeps objects immutable and fully initialized.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a constructor and what is the default constructor?",
+   "a": "A constructor initializes a new object and has the class name with no return type. If you declare none, the compiler supplies a no-argument default constructor. Once you declare any constructor, the default is not generated.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an enum and constants?",
+   "a": "An enum defines a type-safe fixed set of values and can have fields, constructors, and methods. It works in switch and with EnumMap and EnumSet. It is safer than int or String constants.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between an inner class, a static nested class, and an anonymous class?",
+   "a": "A static nested class has no reference to the outer instance. An inner class holds an implicit reference to its outer instance and can access its members. An anonymous class is an unnamed one-off subclass declared inline; lambdas often replace them.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What are annotations and how are they processed?",
+   "a": "Annotations are metadata like @Override or @Deprecated, attached to code elements. They may be read at compile time by annotation processors or at runtime via reflection depending on retention. Frameworks like Spring and JUnit rely on them heavily.",
+   "topic": "Basics",
+   "level": "Mid"
+  },
+  {
+   "q": "What is reflection and why use it carefully?",
+   "a": "Reflection inspects and manipulates classes, methods, and fields at runtime, e.g. Class.forName and Method.invoke. It powers frameworks but is slower, bypasses compile-time checks, and can break encapsulation. Strong encapsulation in newer JDKs restricts access to internals.",
+   "topic": "Basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of using Java's `Serializable` and `transient`?",
+   "a": "Serializable allows object state to be converted to bytes, but it exposes internal representation and is fragile across versions. `transient` fields are skipped, for example caches or secrets. Define serialVersionUID explicitly if you use it, and prefer alternative formats.",
+   "topic": "Basics",
+   "level": "Advanced"
+  }
+ ]
+}

@@ -1,0 +1,606 @@
+{
+ "title": "Azure DevOps & Pipelines — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What is the difference between a branch policy and a branch permission in Azure Repos?",
+   "a": "Permissions control who can perform actions like push, while branch policies enforce workflow rules such as required reviewers, build validation and linked work items. Policies apply to pull request completion.",
+   "topic": "Repos",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you require a successful build before a pull request can complete?",
+   "a": "Add a build validation branch policy that references a pipeline. The PR cannot complete until the build passes.",
+   "topic": "Repos",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the merge types available when completing a pull request?",
+   "a": "Merge (no fast-forward), squash merge, rebase and fast-forward, and rebase with merge commit. Admins can restrict which types are allowed per branch.",
+   "topic": "Repos",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you prevent secrets being committed to Azure Repos?",
+   "a": "Enable push protection or secret scanning with Advanced Security, and use pre-commit hooks. Rotate any leaked secret immediately.",
+   "topic": "Repos",
+   "level": "Mid"
+  },
+  {
+   "q": "What is trunk-based development?",
+   "a": "Developers integrate small changes into main frequently, using feature flags for incomplete work. It supports continuous integration and shorter lead time.",
+   "topic": "Repos",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the standard work item types in the Agile process?",
+   "a": "Epic, Feature, User Story, Task, Bug and Issue. Hierarchy flows from epic down to task.",
+   "topic": "Boards",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you link a commit to a work item?",
+   "a": "Mention it as `#123` in the commit message or PR description, or link in the PR UI. This builds traceability from work to code.",
+   "topic": "Boards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does a backlog area path and iteration path represent?",
+   "a": "Area path organises work by team or product area, while iteration path assigns it to sprints. Team settings use them to filter backlogs.",
+   "topic": "Boards",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the basic structure of an Azure Pipelines YAML file?",
+   "a": "It contains a trigger, pool, and stages, each with jobs and steps, or a simple list of steps. A minimal file is `trigger: [main]` and `steps: - script: echo hi`.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a task and a script step?",
+   "a": "A task is a packaged reusable action such as `DotNetCoreCLI@2`, while a script step runs shell commands directly. Tasks are versioned with the `@` suffix.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a stage, a job and a step?",
+   "a": "A stage is a major division like build or deploy, a job runs on one agent, and steps are individual tasks within it. Jobs in a stage can run in parallel.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you define variables in a YAML pipeline?",
+   "a": "Use the `variables:` block or variable groups and reference them as `$(name)`. Secret variables are masked in logs.",
+   "topic": "Pipelines",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run a pipeline on a schedule?",
+   "a": "Use a `schedules:` block with a cron expression and branches, for example `cron: \"0 2 * * *\"`. Schedules use UTC.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What does `dependsOn` do?",
+   "a": "It sets execution order between jobs or stages, and without it jobs run in parallel. Add `condition:` to control when it runs.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are pipeline templates?",
+   "a": "Templates are reusable YAML fragments for steps, jobs or stages referenced with `template:`. They enforce standards and reduce duplication.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Microsoft-hosted and self-hosted agents?",
+   "a": "Microsoft-hosted agents are fresh VMs maintained by Microsoft, while self-hosted agents run on your own machines for custom tooling or private network access. Self-hosted need maintenance.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an agent pool?",
+   "a": "A pool is a collection of agents that jobs target with `pool:`. Permissions govern which projects and pipelines can use it.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you choose a Microsoft-hosted agent image in YAML?",
+   "a": "Specify `pool: vmImage: ubuntu-latest` or another image such as windows-latest. Pin versions for reproducibility where needed.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why might a pipeline be waiting in a queue with no agent?",
+   "a": "There may be no free parallel jobs, offline self-hosted agents or demand mismatches. Check parallelism limits and agent capabilities.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an environment in Azure Pipelines?",
+   "a": "A named target such as dev or prod with deployment history, checks and resource links such as Kubernetes or VMs. Deployment jobs reference it.",
+   "topic": "Environments",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you require manual approval before deploying to production?",
+   "a": "Add an Approvals check on the environment and assign approvers. The pipeline pauses until approved.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deployment job?",
+   "a": "A special job type with a strategy such as runOnce, rolling or canary that records deployments to an environment. It automatically downloads artifacts.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between pipeline artifacts and Azure Artifacts feeds?",
+   "a": "Pipeline artifacts hold build outputs for a run, while feeds host versioned packages such as NuGet, npm and Maven for consumption across projects. Feeds support upstream sources.",
+   "topic": "Artifacts",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you publish a build output to be used in a later stage?",
+   "a": "Use the `publish` step or `PublishPipelineArtifact@1` and download it in later stages. Deployment jobs download automatically.",
+   "topic": "Artifacts",
+   "level": "Mid"
+  },
+  {
+   "q": "What are feed views such as prerelease and release?",
+   "a": "Views promote package versions through quality levels without copying them. Consumers subscribe to a view.",
+   "topic": "Artifacts",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a blue-green deployment?",
+   "a": "Two identical environments where traffic switches from blue to green after the new version is verified. Rollback is switching back.",
+   "topic": "Release",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a canary release?",
+   "a": "Deploying to a small percentage of users first and increasing gradually while monitoring. It limits impact of bad releases.",
+   "topic": "Release",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a feature flag and why use it?",
+   "a": "A runtime switch that enables code paths without redeploying, decoupling release from deployment. Azure App Configuration provides feature management.",
+   "topic": "Release",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deploy a Bicep file from a pipeline?",
+   "a": "Use `AzureCLI@2` with `az deployment group create` or the `AzureResourceManagerTemplateDeployment` task via a service connection. Run what-if first.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Terraform state and why is it important?",
+   "a": "State maps configuration to real resources and tracks metadata. Store it remotely, such as in Azure Storage with locking.",
+   "topic": "IaC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a GitHub Actions workflow authenticate to Azure without secrets?",
+   "a": "Use `azure/login` with OIDC federated credentials on an app registration or managed identity. Set `permissions: id-token: write`.",
+   "topic": "GitHub Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the basic structure of a GitHub Actions workflow?",
+   "a": "A YAML file in `.github/workflows` with `on` triggers, `jobs`, `runs-on` and `steps`. Steps use `uses:` for actions or `run:` for commands.",
+   "topic": "GitHub Actions",
+   "level": "Beginner"
+  },
+  {
+   "q": "What types of tests belong in a CI pipeline?",
+   "a": "Unit tests on every commit, integration tests next, and slower end-to-end tests later or on schedule. Publish results with `PublishTestResults@2`.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you publish code coverage in Azure Pipelines?",
+   "a": "Run tests with coverage collection and publish with `PublishCodeCoverageResults`. Coverage shows in the run summary.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a service connection?",
+   "a": "A secure, named connection from Azure DevOps to an external service such as an Azure subscription. Prefer workload identity federation over secrets.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you use Key Vault secrets in a pipeline?",
+   "a": "Use the `AzureKeyVault@2` task or a variable group linked to Key Vault. Secrets are retrieved at runtime and masked.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the four DORA metrics?",
+   "a": "Deployment frequency, lead time for changes, change failure rate and time to restore service (more recent guidance reframes some as failed deployment recovery time). They measure delivery performance.",
+   "topic": "DORA",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you configure required reviewers for specific paths?",
+   "a": "Add a branch policy for automatic reviewers with path filters, so changes to those folders require specific people or groups. This works like code owners.",
+   "topic": "Repos",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of a pull request template?",
+   "a": "It standardises descriptions with checklists for testing and links. Place it in the repo's `.azuredevops` or default template location.",
+   "topic": "Repos",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you protect the main branch from force pushes?",
+   "a": "Deny the Force push permission and set branch policies. Admins should not bypass policies casually.",
+   "topic": "Repos",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a custom work item type?",
+   "a": "Create an inherited process and add the new type with fields and states. System processes cannot be edited directly.",
+   "topic": "Boards",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you automate work item state changes on PR completion?",
+   "a": "Link work items and use the built-in rule to transition on merge, or use service hooks and rules. Workflow automation reduces manual updates.",
+   "topic": "Boards",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use conditions to run a step only on the main branch?",
+   "a": "Use `condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))`. Default is succeeded.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What are runtime parameters in YAML?",
+   "a": "Parameters declared in `parameters:` and set when queuing the run, referenced as `${{ parameters.name }}`. They are typed and can be restricted to values.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between compile-time and runtime variable syntax?",
+   "a": "`${{ }}` is expanded at compile time, `$(var)` at runtime when the task runs, and `$[ ]` at runtime in conditions and expressions. Mixing them causes empty values.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pass an output variable between jobs?",
+   "a": "Set it with `##vso[task.setvariable variable=x;isOutput=true]` and read via `dependencies.job.outputs['step.x']`. Use a step name.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you cache dependencies to speed up builds?",
+   "a": "Use the `Cache@2` task with a key based on a lockfile hash and a restore path. Cache hits skip downloads.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a matrix strategy?",
+   "a": "A strategy that runs a job multiple times with different variable values, for example OS or version combinations. It parallelises tests.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you trigger a pipeline from another pipeline?",
+   "a": "Use `resources: pipelines:` with a trigger on the source pipeline completion. It supports branch filters.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you register a self-hosted agent securely?",
+   "a": "Use a PAT or service principal with minimal agent pool permissions or run the agent as a managed service account. Run in containers for ephemeral isolation.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Managed DevOps Pools?",
+   "a": "A managed service running agents in your Azure subscription and network with autoscaling. Check current documentation for capabilities.",
+   "topic": "Agents",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why use a container job?",
+   "a": "It runs steps inside a specified container image for consistent toolchains on any agent. Docker must be available on the host.",
+   "topic": "Agents",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set exclusive lock on an environment deployment?",
+   "a": "Add an Exclusive Lock check so only one run deploys at a time. Others queue.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Invoke Azure Function or REST API check work?",
+   "a": "It calls an endpoint before deployment proceeds and waits for a success result. It integrates external gates like monitoring.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of branch control check?",
+   "a": "It limits deployments to specific branches, such as only main to production. It prevents deploying feature branches.",
+   "topic": "Environments",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you authenticate a build to an Azure Artifacts feed?",
+   "a": "Use the `NuGetAuthenticate@1` or `npmAuthenticate@0` tasks, which use the build identity. The build service identity needs feed permissions.",
+   "topic": "Artifacts",
+   "level": "Mid"
+  },
+  {
+   "q": "How do upstream sources work?",
+   "a": "A feed can proxy public registries such as npmjs and cache packages, giving a trusted single source. It protects against registry outages.",
+   "topic": "Artifacts",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a rolling deployment differ from canary?",
+   "a": "Rolling updates instances in batches until all have the new version, whereas canary shifts a monitored fraction first. Both reduce downtime.",
+   "topic": "Release",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you use deployment slots in an App Service pipeline?",
+   "a": "Deploy to staging, run tests, then `AzureAppServiceManage@0` to swap. Rolling back is another swap.",
+   "topic": "Release",
+   "level": "Mid"
+  },
+  {
+   "q": "What are release gates?",
+   "a": "Automated checks like queries or monitoring alerts before proceeding. They support progressive exposure.",
+   "topic": "Release",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you structure Terraform backend config for Azure?",
+   "a": "Use an `azurerm` backend with storage account, container and key, and Entra authentication. Blob lease provides state locking.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is drift and how do you detect it?",
+   "a": "Drift is a difference between deployed infrastructure and code. Use `terraform plan` or Bicep what-if on a schedule.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you test Bicep files in CI?",
+   "a": "Run `az bicep build` or lint, validate with `az deployment group validate`, then what-if. Use PSRule for Azure for best-practice checks.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a deployment stack in Azure?",
+   "a": "A resource that manages a set of resources as a unit and can delete unmanaged resources and deny changes. It is an alternative to complete mode.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between GitHub-hosted and self-hosted runners?",
+   "a": "Hosted runners are ephemeral VMs managed by GitHub, while self-hosted run on your infrastructure. Self-hosted need hardening, especially for public repos.",
+   "topic": "GitHub Actions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you deploy to Azure App Service from GitHub Actions?",
+   "a": "Use `azure/webapps-deploy` after `azure/login`, with a publish profile or OIDC. OIDC avoids stored credentials.",
+   "topic": "GitHub Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What are GitHub environments and protection rules?",
+   "a": "Environments with required reviewers, wait timers and branch restrictions, plus scoped secrets. Jobs reference them with `environment:`.",
+   "topic": "GitHub Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a reusable workflow?",
+   "a": "A workflow with `on: workflow_call` that other workflows call with `uses:`. It centralises CI logic.",
+   "topic": "GitHub Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pin actions securely?",
+   "a": "Pin to a full commit SHA instead of a tag, and use Dependabot to update. Tags can be moved.",
+   "topic": "GitHub Actions",
+   "level": "Mid"
+  },
+  {
+   "q": "What is shift-left testing?",
+   "a": "Moving testing earlier in the lifecycle with unit tests, static analysis and PR validation. It finds defects cheaper.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you run load tests in a pipeline?",
+   "a": "Use Azure Load Testing integrated with a pipeline task or Action and set pass/fail criteria. Run against a staging environment.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you deal with flaky tests?",
+   "a": "Quarantine and track them, fix the root cause such as shared state or timing, and use test retries sparingly. Test Analytics highlights flakiness.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Microsoft Defender for DevOps or GitHub Advanced Security provide?",
+   "a": "Code scanning, dependency scanning and secret scanning with PR feedback. Check current licensing in documentation.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SAST versus DAST?",
+   "a": "SAST analyses source code statically, while DAST tests the running app from outside. Combine both.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you scan container images in the pipeline?",
+   "a": "Use a scanner such as Trivy or Defender for Containers and fail on critical findings. Also scan the registry continuously.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a software bill of materials?",
+   "a": "A list of components and dependencies in a build for vulnerability and licence tracking. Generate it in the pipeline and store it with artifacts.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between secret variables and variable groups?",
+   "a": "Secret variables are masked and can be set in pipeline or group, while variable groups share sets of values across pipelines. Groups can link to Key Vault.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use workload identity federation for service connections?",
+   "a": "It eliminates stored secrets and expiring credentials by trusting tokens issued by Azure DevOps. It reduces rotation and exposure risk.",
+   "topic": "Secrets",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you measure lead time for changes?",
+   "a": "Measure time from commit (or PR open) to running in production. Pipeline and deployment timestamps provide data.",
+   "topic": "DORA",
+   "level": "Mid"
+  },
+  {
+   "q": "What does a high change failure rate indicate?",
+   "a": "Weak testing, large batches or poor release practices. Smaller changes and better automated checks lower it.",
+   "topic": "DORA",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a pipeline for a multi-environment promotion with immutable artifacts?",
+   "a": "Build once, publish the artifact, then deploy the same artifact through dev, test and prod stages with environment-specific config. This guarantees what was tested is what ships.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you enforce that every pipeline uses an approved template?",
+   "a": "Use extends templates with required template checks on resources or environments. This blocks pipelines that bypass the standard.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure pipeline permissions for the build identity?",
+   "a": "Use project-scoped build identities, limit job authorisation scope and restrict access to protected resources. Require approval for resource use.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the risk of running PR pipelines from forks?",
+   "a": "Forks might exfiltrate secrets, so secrets are not exposed by default. Require comment-triggered builds and avoid self-hosted agents there.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design pipeline performance improvements for a slow build?",
+   "a": "Parallelise jobs, cache dependencies, use incremental builds and shallow clones and right-size agents. Measure with run analytics.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle database schema changes in pipelines?",
+   "a": "Version migrations with tools like EF migrations or DACPAC, deploy them in order and make them backward compatible. Use expand and contract patterns for zero downtime.",
+   "topic": "Pipelines",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you run self-hosted agents on AKS or scale sets with autoscale?",
+   "a": "Use scale set agent pools with ephemeral VMs or KEDA-driven agent pods scaling on queue length. Keep images patched.",
+   "topic": "Agents",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you design approvals for separation of duties?",
+   "a": "Require approvers who are different from the committer, using groups and branch policies with prevent self-approval. Audit via logs.",
+   "topic": "Environments",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you automate rollback on failed health checks?",
+   "a": "Use post-deployment health gates and a `on: failure` lifecycle hook to redeploy the previous artifact or swap slots. Monitor with Application Insights alerts.",
+   "topic": "Environments",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does progressive exposure with feature flags and rings work?",
+   "a": "Release to rings of users such as internal, beta and everyone while monitoring each. Feature flags enable fast disablement.",
+   "topic": "Release",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage Terraform and Bicep drift across subscriptions at scale?",
+   "a": "Run scheduled plans or what-if, report diffs, and enforce changes via pipelines only with Policy to block manual edits. Use deployment stacks where appropriate.",
+   "topic": "IaC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle secrets and outputs securely in IaC pipelines?",
+   "a": "Use Key Vault references, mark outputs sensitive and keep state encrypted with restricted access. State can contain secrets.",
+   "topic": "IaC",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you migrate an Azure Pipelines YAML to GitHub Actions?",
+   "a": "Map triggers, jobs and tasks to workflows and actions, use OIDC for authentication, and consider GitHub Actions Importer to automate. Validate parity of secrets and approvals.",
+   "topic": "GitHub Actions",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you implement supply chain security in a build pipeline?",
+   "a": "Pin dependencies and actions, scan, sign artifacts and images, generate provenance and enforce checks at deploy. Frameworks like SLSA guide maturity.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you test infrastructure changes safely?",
+   "a": "Deploy to ephemeral environments, run policy and integration tests, then tear down. Use what-if and plan in PRs.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you improve time to restore service?",
+   "a": "Improve observability and alerting, runbooks and automated rollback, and practice incident response. Small deployments make diagnosis easier.",
+   "topic": "DORA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you avoid gaming DORA metrics?",
+   "a": "Use them for team learning rather than targets or comparisons, and combine with outcome measures. Define metrics consistently.",
+   "topic": "DORA",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure self-hosted agents with network access to production?",
+   "a": "Isolate them in a dedicated subnet with least-privilege identities, ephemeral runs and no inbound access. Monitor and patch them.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you rotate a secret used by many pipelines with no downtime?",
+   "a": "Store it in Key Vault, reference by name, add the new version and let pipelines pick it up, then revoke the old one. Dual credentials ease cutover.",
+   "topic": "Secrets",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design observability for pipelines?",
+   "a": "Collect run durations, failures and queue time, send telemetry to dashboards and alert on regressions. Link deployments to monitoring for correlation.",
+   "topic": "Pipelines",
+   "level": "Mid"
+  }
+ ]
+}

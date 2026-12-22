@@ -1,0 +1,606 @@
+{
+ "title": "MCP Server & Client Development — 100 Questions",
+ "category": "Generative AI, LLMs & Agents",
+ "questions": [
+  {
+   "q": "Walk through what happens end to end when a user asks a host app a question that needs an MCP tool.",
+   "a": "The host sends the user message plus the tool definitions gathered from connected servers to the model. The model emits a tool call, the host (via its MCP client) forwards a tools/call request to the right server, and the server runs the logic. The result is returned to the host, appended to the conversation, and the model uses it to write the final answer. The host, not the model, is the component that actually talks to servers.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does an MCP host create one client instance per server rather than sharing one connection?",
+   "a": "Each client keeps a one-to-one session with a single server, with its own capability negotiation, state and lifecycle. This isolates servers from each other so one cannot see another's traffic and a crash or hang affects only one connection. It also lets the host apply per-server permissions and timeouts. Check the current specification for exact wording of the isolation model.",
+   "topic": "Architecture",
+   "level": "Beginner"
+  },
+  {
+   "q": "Show the shape of a JSON-RPC request and response for calling a tool.",
+   "a": "A request looks like {\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Oslo\"}}}. The response echoes the id and carries result.content, e.g. {\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"3C, cloudy\"}]}}. Protocol failures use an error object instead of result. The id is how concurrent requests are matched to responses.",
+   "topic": "Protocol",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do JSON-RPC protocol errors differ from tool execution errors in MCP, and why does the distinction matter?",
+   "a": "Protocol errors (unknown method, invalid params) are returned in the JSON-RPC error field and signal a problem with the request itself. Tool execution errors are normally returned as a successful result with isError set to true and an explanatory message, so the model can read it and recover. If you throw protocol errors for business failures, the model often never sees the reason. Verify the details against the current spec and your SDK.",
+   "topic": "Protocol",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose stdio over a remote HTTP transport for an MCP server?",
+   "a": "Stdio fits local tools launched by the host as a subprocess: file access, local CLIs, developer utilities. It needs no network port, no TLS and inherits the user's own permissions and environment. HTTP is better when the server is shared, centrally operated, or must run near data in the cloud. Check current documentation for the recommended remote transport, as it has changed over spec revisions.",
+   "topic": "Transports",
+   "level": "Beginner"
+  },
+  {
+   "q": "Explain the difference between the older HTTP+SSE transport and streamable HTTP at a general level.",
+   "a": "The older approach used separate endpoints, one SSE stream for server-to-client messages and a POST endpoint for client messages. Streamable HTTP consolidates this into a single endpoint where responses can be plain JSON or upgraded to an SSE stream when the server needs to stream or send notifications. This simplifies deployment behind load balancers and proxies. Check the current spec for which is deprecated and the exact session rules.",
+   "topic": "Transports",
+   "level": "Mid"
+  },
+  {
+   "q": "Why must a stdio MCP server write logs to stderr and never print debug output to stdout?",
+   "a": "Over stdio, stdout is the protocol channel carrying newline-delimited JSON-RPC messages. A stray print() corrupts the stream and the client fails to parse, often showing a vague connection error. Route logs to stderr or to a file, and in Python avoid library code that prints. A good smoke test is running the server and checking that stdout contains only valid JSON.",
+   "topic": "Transports",
+   "level": "Mid"
+  },
+  {
+   "q": "Give one concrete example each of a tool, a resource and a prompt for a ticketing system server.",
+   "a": "A tool might be create_ticket(title, priority), which performs an action. A resource could be ticket://1234, exposing read-only ticket content addressed by URI. A prompt could be triage_ticket, a reusable template that takes a ticket id and produces a structured instruction for the model. Tools are model-controlled, resources are typically application-controlled, and prompts are user-controlled.",
+   "topic": "Primitives",
+   "level": "Beginner"
+  },
+  {
+   "q": "A teammate exposes every read-only lookup as a resource, but the model never uses them. Why, and what would you change?",
+   "a": "Resources are generally selected by the application or user, not automatically invoked by the model, and many clients surface them poorly. If the model must fetch data on demand, a tool is the dependable path. Keep resources for context a user attaches, and add a read-only tool wrapper for lookups the model should trigger itself. Client support varies, so check what your target hosts implement.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "How do prompts in MCP differ from just putting instructions in a system prompt?",
+   "a": "MCP prompts are server-defined, parameterised templates that a user explicitly selects, often shown as slash commands. They can embed resources and multi-message conversations and are versioned with the server. A system prompt is baked into the host and invisible to the server. Prompts suit repeatable workflows such as code review or incident summary that you want to ship with the server.",
+   "topic": "Primitives",
+   "level": "Mid"
+  },
+  {
+   "q": "What is sampling in MCP and what is a legitimate use case?",
+   "a": "Sampling lets a server ask the client to run an LLM completion on its behalf, so the server needs no model credentials of its own. A use case is a server that summarises a large document or classifies a result mid-tool-call using the user's chosen model. The client keeps control and should show the request for approval. Support is not universal, so check the capabilities negotiated at initialisation.",
+   "topic": "Sampling",
+   "level": "Mid"
+  },
+  {
+   "q": "What controls should a host apply when a server requests sampling?",
+   "a": "The host should show the user the proposed prompt, allow editing or rejection, and show the response before returning it to the server. It should limit token budgets, rate-limit repeated requests, and apply model-preference hints as suggestions only. A malicious server could otherwise use sampling to burn tokens or craft prompts that exfiltrate context. Treat sampling messages as untrusted input and never expose the full conversation by default.",
+   "topic": "Sampling",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are roots and how should a filesystem server use them?",
+   "a": "Roots are URIs, usually file paths, that a client tells the server it may operate within. A filesystem server should treat them as the boundary and refuse paths outside, after resolving symlinks and .. segments. Roots are advisory guidance from the client, so the server must still enforce its own checks. Check current docs for how to receive root list changes.",
+   "topic": "Roots",
+   "level": "Mid"
+  },
+  {
+   "q": "What is elicitation and when is it better than adding a parameter to a tool?",
+   "a": "Elicitation lets a server pause and ask the user for structured input mid-operation, for example confirming a deployment target or choosing between ambiguous matches. It is better when the missing value depends on intermediate results the model could not know in advance. Do not use it to collect secrets such as passwords, and handle clients that do not support it. Check the current spec for supported schema types.",
+   "topic": "Elicitation",
+   "level": "Mid"
+  },
+  {
+   "q": "What is capability negotiation and why does it exist?",
+   "a": "During initialisation the client and server each declare which features they support, for example tools, resources, prompts, sampling, roots. Both sides then only use features the other advertised. This lets the protocol evolve without breaking older peers. The protocol version is also agreed in this exchange.",
+   "topic": "Capabilities",
+   "level": "Beginner"
+  },
+  {
+   "q": "A server calls sampling but the client silently ignores it. What did the server do wrong, and how should it be written?",
+   "a": "The server should have inspected the client capabilities returned at initialise and only used sampling when advertised. It needs a graceful fallback, such as returning raw data or an error explaining what is unavailable. Test with a minimal client that advertises no optional capabilities. Never assume the richest host.",
+   "topic": "Capabilities",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does protocol version negotiation work and what should a server do if it cannot match the client's version?",
+   "a": "The client sends a protocol version it supports; the server replies with the same version if it supports it or otherwise another version it does support. If the client cannot accept the server's choice it should disconnect. A server should support at least the versions of mainstream hosts and fail with a clear error otherwise. Check current documentation for the list of released versions.",
+   "topic": "Versioning",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you evolve a tool's input schema without breaking existing clients and prompts?",
+   "a": "Prefer additive changes: new optional parameters with safe defaults. For breaking changes, introduce a new tool name (create_ticket_v2) and mark the old one deprecated in its description before removal. Models cache neither schemas nor behaviour, but users have saved prompts and workflows that reference tool names. Publish a changelog and emit tools/list_changed if the set changes at runtime.",
+   "topic": "Versioning",
+   "level": "Advanced"
+  },
+  {
+   "q": "Sketch a minimal MCP server in TypeScript with one tool.",
+   "a": "Using the official SDK you create a server object with a name and version, register a tool with a zod input schema and an async handler, then connect a stdio transport. For example: server.tool('add', {a:z.number(), b:z.number()}, async ({a,b}) => ({content:[{type:'text', text:String(a+b)}]})). The exact registration API has changed between SDK releases, so check current documentation. Finish with await server.connect(new StdioServerTransport()).",
+   "topic": "TypeScript SDK",
+   "level": "Beginner"
+  },
+  {
+   "q": "Sketch a minimal MCP server using the Python SDK.",
+   "a": "The official Python package offers a high-level FastMCP style helper: create FastMCP('demo'), decorate a function with @mcp.tool() and call mcp.run(). Type hints and the docstring become the tool schema and description. Example: @mcp.tool() def add(a: int, b: int) -> int: return a+b. Import paths and class names can differ by SDK version, so check current documentation.",
+   "topic": "Python SDK",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do type hints and docstrings affect the tool schema in a decorator-based Python server?",
+   "a": "The SDK typically derives a JSON Schema from parameter annotations, including Optional, Literal and Pydantic models, and uses the docstring as the tool description. Poor or missing hints give vague schemas that the model misuses. Use Literal or Enum for closed choices and Field(description=...) per parameter. Always inspect the generated tools/list output to confirm.",
+   "topic": "Python SDK",
+   "level": "Mid"
+  },
+  {
+   "q": "Why use zod schemas for tool input in TypeScript, and what does validation not protect you from?",
+   "a": "Zod gives a single source of truth: it generates the JSON Schema advertised to clients and validates incoming arguments at runtime. It does not protect against semantically harmful but well-typed inputs such as a valid path outside the allowed directory or a SQL string. You still need authorisation checks, allow-lists and output sanitising. Treat schema validation as the first of several layers.",
+   "topic": "TypeScript SDK",
+   "level": "Mid"
+  },
+  {
+   "q": "What makes a good tool name and description?",
+   "a": "Names should be short, verb-first and unambiguous, such as search_orders rather than orders. The description should say what the tool does, when to use it, when not to, and what it returns. Mention important constraints and units. The model chooses tools almost entirely from this text.",
+   "topic": "Schema design",
+   "level": "Beginner"
+  },
+  {
+   "q": "Compare one generic run_query(sql) tool with several narrow tools like get_customer and list_invoices.",
+   "a": "Generic tools are flexible but unsafe and hard for the model to use correctly, since it must know the schema and can issue destructive or expensive queries. Narrow tools constrain inputs, make permissions auditable and give clearer descriptions. The cost is tool count and maintenance. A common compromise is a handful of task-oriented tools plus a tightly sandboxed read-only query tool with limits.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "Why prefer enums and constrained types over free-text parameters?",
+   "a": "Enums narrow the model's choices and prevent invalid values, reducing failed calls and retries. They also document valid options directly in the schema. Use them for status, sort order or environment. For large or dynamic value sets, provide a lookup tool and explain it in the description.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design pagination for a tool that can return thousands of rows to an LLM?",
+   "a": "Return a bounded page with an opaque cursor and a has_more flag, and describe in the tool text how to request the next page. Offer filters and a count tool so the model narrows before paging. Cap page size server-side regardless of the requested value. Large dumps waste context and hurt answer quality, so summarise or aggregate where possible.",
+   "topic": "Schema design",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are structured output and an output schema in a tool result, and when do they help?",
+   "a": "Newer spec revisions let a tool declare an output schema and return structured JSON alongside text content. This helps clients and downstream code validate and render results without parsing prose. For model consumption, keep a concise text rendering too. Check the current spec and your host support before depending on it.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "What do tool annotations such as readOnlyHint and destructiveHint do, and can you rely on them for security?",
+   "a": "They are hints that let hosts decide on UX, for example auto-approving read-only tools and prompting for destructive ones. They are not enforced and come from the server, so an untrusted server can lie. Use them for convenience only and enforce real permissions with credentials and policy. Check the current spec for the exact annotation set.",
+   "topic": "Schema design",
+   "level": "Mid"
+  },
+  {
+   "q": "Rewrite the description 'Gets data' for a tool that returns a customer's last 10 orders.",
+   "a": "Something like: 'Return the 10 most recent orders for a customer, newest first, including order id, date, total and status. Use when the user asks about a specific customer's order history. Requires customer_id; for searching by name use find_customer first.' It states the purpose, output, trigger and the neighbouring tool. Vague descriptions cause wrong tool selection.",
+   "topic": "Descriptions",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle two tools whose descriptions overlap so the model picks the wrong one?",
+   "a": "Add explicit contrast: 'Use for X; for Y use other_tool instead'. Differentiate names and parameter sets, and consider merging them if they are really one capability. Then run an evaluation set of realistic prompts and measure selection accuracy. Fix by editing descriptions before adding more instructions to the system prompt.",
+   "topic": "Descriptions",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you systematically improve tool descriptions using evaluation data?",
+   "a": "Build a set of prompts with the expected tool and arguments, run them across the models you support, and log selection errors and argument mistakes. Cluster failures: wrong tool, missing parameter, wrong format. Edit descriptions, examples and parameter docs to target each cluster and rerun to check for regressions. Track results per model, since descriptions that suit one model may not suit another.",
+   "topic": "Descriptions",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should a tool return when a lookup finds nothing?",
+   "a": "Return a normal, clearly worded result such as 'No orders found for customer 42' rather than an empty array or a thrown exception. That tells the model the call worked and the answer is empty. Suggest next steps when useful, such as checking the id. Reserve isError for real failures.",
+   "topic": "Errors",
+   "level": "Beginner"
+  },
+  {
+   "q": "Write an actionable error message for an invalid date argument.",
+   "a": "For example: 'Invalid start_date \"13/45/2024\". Use ISO format YYYY-MM-DD, such as 2024-03-15.' It names the field, shows the bad value and gives a valid example. The model can then retry correctly without human help. Avoid stack traces, which waste context and may leak internals.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "How should a server surface rate-limit or upstream outage errors from a downstream API?",
+   "a": "Return isError with a message that distinguishes retryable from permanent failures and includes any retry-after time. Do not expose raw upstream bodies or tokens. Implement bounded server-side retries with backoff for transient faults so the model is not forced to loop. Log the correlation id for support.",
+   "topic": "Errors",
+   "level": "Mid"
+  },
+  {
+   "q": "A tool times out after 60 seconds on the client but the server keeps working. What problems arise and how do you design around them?",
+   "a": "The model may retry and cause duplicate side effects, and the server wastes resources on abandoned work. Use idempotency keys for mutations, honour cancellation notifications and check for cancelled state periodically. For long jobs, return a job id quickly and provide a status tool, or use progress notifications. Set server-side timeouts below client timeouts.",
+   "topic": "Errors",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you use the MCP Inspector to debug a new server?",
+   "a": "Launch the inspector against your server command or URL, typically through an npx invocation (check current documentation). It lists tools, resources and prompts, lets you call them with custom arguments and shows raw JSON-RPC traffic. Use it to verify schemas and error behaviour before attaching an LLM. It isolates server bugs from model behaviour.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you unit test MCP tools without a model or a transport?",
+   "a": "Keep business logic in plain functions and test them directly. For the protocol layer, use the SDK's in-memory or test client transport if available, or spawn the server and send JSON-RPC from a test harness. Assert on schemas from tools/list as well as results. Add golden tests for error messages, since models depend on their wording.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Design an end-to-end evaluation harness for an MCP server used by an agent.",
+   "a": "Create scenario tasks with a known correct end state, such as a database state or final answer. Run an agent loop against a sandboxed copy of the backend, record tool calls, arguments, latencies and token use, and grade with programmatic checks plus an LLM judge where needed. Repeat runs to measure variance. Gate releases on pass rate and cost thresholds, and replay failures when changing descriptions.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What contract tests would you add to catch accidental breaking changes to tools?",
+   "a": "Snapshot the tools/list output, including names, descriptions and JSON Schemas, and fail the build on unreviewed diffs. Add tests that call each tool with valid, boundary and invalid input. Compare against the previous released version for removed or required-field changes. Review snapshot diffs as an API change.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "A client says the server 'failed to start'. List first checks.",
+   "a": "Run the exact command from a terminal and look for errors, missing dependencies or wrong interpreter paths. Check that stdout is clean JSON only and that environment variables the client passes are present. Verify absolute paths, since the host's working directory and PATH differ from your shell. Then read the host's MCP log files.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "Tools appear in the inspector but not in the host app. What could be different?",
+   "a": "The host may use different config, a different working directory, or a limited PATH so the command resolves to another runtime. It might cap tool counts, filter by name pattern or require restarting after config changes. Also check schema features the host does not support. Compare initialize and tools/list traffic in both clients.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you trace one tool call across a host, a remote MCP server and a downstream API?",
+   "a": "Generate a correlation id at the server entry (or propagate one from metadata if the host supplies it) and attach it to every log line and downstream request header. Emit structured logs and OpenTelemetry spans for the request, handler and outbound calls. Record argument hashes, not raw sensitive values. This lets you join host logs, server logs and API logs during incidents.",
+   "topic": "Debugging",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why might a tool work in the inspector but the model keeps passing wrong arguments?",
+   "a": "The schema or description is probably ambiguous, so the model infers formats incorrectly. Add examples, enums, format hints and units to parameter descriptions, and reduce optional parameters. Look at real transcripts to see the exact mistakes. Fix server side with tolerant parsing only if it is safe.",
+   "topic": "Debugging",
+   "level": "Mid"
+  },
+  {
+   "q": "How can you distribute a local MCP server so users can run it with one line?",
+   "a": "Publish it as a package on the language registry, such as npm or PyPI, so clients can launch it with npx or uvx style commands. Provide a clear README with a config snippet and required environment variables. Pin versions in examples. Check current documentation for the popular launch conventions.",
+   "topic": "Packaging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the trade-offs of shipping an MCP server as a container image?",
+   "a": "Containers give reproducible dependencies and a sandbox boundary, which helps with security. They add startup latency, need Docker installed and make access to local files or credentials require explicit mounts. For stdio use you run the container interactively with stdin attached. They are a good choice for servers that execute untrusted or heavy workloads.",
+   "topic": "Packaging",
+   "level": "Mid"
+  },
+  {
+   "q": "What belongs in a release checklist for a public MCP server?",
+   "a": "Semantic version, changelog, signed or provenance-attested artefacts where supported, pinned dependencies with a lockfile and a vulnerability scan. Include documented permissions, required scopes and a security contact. Run the contract tests and inspector smoke test on a clean machine. List the server in registries only after this is done.",
+   "topic": "Packaging",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you protect users from supply-chain risk in your own MCP package?",
+   "a": "Publish with two-factor-protected accounts and trusted-publishing flows, keep dependencies minimal and lockfile-pinned, and enable provenance where the registry supports it. Avoid post-install scripts and dynamic code download. Never change tool behaviour silently in patch releases. Provide checksums and an SBOM so enterprises can verify.",
+   "topic": "Packaging",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why does tool count matter for performance and accuracy?",
+   "a": "All tool definitions typically consume context tokens on each request and a large menu makes selection harder. Beyond a few dozen tools many models start picking wrongly. Group capabilities into fewer, well-described tools, or expose only relevant tools per task. Some hosts support deferred loading; check current documentation.",
+   "topic": "Performance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you keep large tool results from blowing the context window?",
+   "a": "Limit and paginate output, return summaries or ids with a fetch-by-id tool, and truncate with a note saying content was cut. Provide filters, field selection and aggregate tools. Write large artefacts to a resource or file and return a reference. Measure typical result sizes in tokens during evaluation.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "What caching strategies suit an MCP server that wraps a slow API?",
+   "a": "Cache read-only lookups with sensible TTLs and keys that include the user identity to avoid leaking across tenants. Use ETag or conditional requests where the API supports them. Deduplicate concurrent identical requests. Never cache results of mutations or authorisation decisions without invalidation.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Your remote MCP server must handle 5,000 concurrent sessions. Where do the bottlenecks appear?",
+   "a": "Stateful sessions and long-lived SSE streams pin clients to instances, so you need sticky routing or externalised session state. Watch connection limits, file descriptors and downstream API quotas. Prefer stateless request handling where the spec allows, and use async IO with backpressure. Load-test with realistic tool latencies and plan autoscaling on connection count, not CPU alone.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can progress notifications improve long-running tool calls?",
+   "a": "The client can pass a progress token and the server sends progress notifications with a numeric value and message, letting the UI show activity and resetting some client timeouts. It does not change the final result format. Use it for batch jobs, indexing or exports. Not every host renders them, so do not rely on them for correctness.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How should a remote server manage session state, and when should it avoid it?",
+   "a": "Keep sessions to what is truly necessary: negotiated capabilities, subscriptions or a user context. Store durable state in a database keyed by a session id rather than in process memory so any instance can serve it. Design tools to be stateless where possible, passing explicit ids. This eases scaling and recovery after restarts.",
+   "topic": "State",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of the tools/list_changed notification and when would a server emit it?",
+   "a": "It tells clients the set of tools changed so they should re-fetch tools/list. Emit it when tools appear or disappear dynamically, for example after a user connects an integration or permissions change. The server must declare the listChanged capability. Excessive churn can confuse models mid-conversation, so batch changes.",
+   "topic": "State",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the risks of dynamically generating tools from an OpenAPI spec at runtime?",
+   "a": "The tool set can become large, noisy and inconsistent, with generic descriptions that mislead the model. It may expose dangerous endpoints unintentionally and changes to the spec silently change behaviour. Curate by allow-list, rewrite descriptions and names for model use, and review diffs on regeneration. Treat generated tools as a starting point, not the final interface.",
+   "topic": "State",
+   "level": "Advanced"
+  },
+  {
+   "q": "How are resources identified and read in MCP?",
+   "a": "Each resource has a URI such as file:///project/readme.md or db://customers/42, a name and a MIME type. Clients call resources/list and resources/read to discover and fetch content, which may be text or base64 binary. Servers can also expose URI templates for parameterised resources. Check the current spec for templates and subscriptions.",
+   "topic": "Resources",
+   "level": "Beginner"
+  },
+  {
+   "q": "How should a local stdio server obtain an API key?",
+   "a": "Read it from an environment variable set in the client's server configuration rather than as a tool argument. That keeps it out of the model's context and transcripts. Do not log it and do not echo it in errors. Prefer OS keychain or a secrets manager for shared setups.",
+   "topic": "Auth basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should credentials never be tool parameters, and what do you do when a tool needs user-specific access?",
+   "a": "Arguments pass through the model and are stored in conversation history and logs. Instead authenticate the connection, bind the session to a user identity, and have the server look up that user's credentials or token. For remote servers use OAuth so users grant access out of band. Keep scopes minimal.",
+   "topic": "Auth basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you map an authenticated MCP user to downstream API permissions without becoming a confused deputy?",
+   "a": "Use per-user tokens or token exchange so downstream calls run with the end user's rights, not a powerful service account. Validate the token audience and never pass through tokens issued for another resource. Check authorisation on each tool call server-side. Log both user and tool for audit.",
+   "topic": "Auth basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What does an MCP client do when building a custom agent application?",
+   "a": "It starts or connects to servers, performs initialise, lists tools and converts them into the model provider's tool format. When the model calls a tool the client sends tools/call and returns the result to the model. It also handles notifications, timeouts and approvals. SDKs provide a client class for much of this.",
+   "topic": "Client development",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you convert MCP tool definitions into a model API's tool format?",
+   "a": "MCP gives name, description and an inputSchema in JSON Schema, which maps almost directly to the function-calling definitions of most model APIs. Sanitise names to the provider's allowed characters and handle schema keywords the provider does not support. Namespace tools by server to avoid collisions. Convert tool results back to the provider's result message format.",
+   "topic": "Client development",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle two connected servers exposing a tool with the same name?",
+   "a": "Prefix names with the server identifier, for example github__search and jira__search, and keep a mapping to route calls. Present the prefix to the model so it can disambiguate. Alternatively let users disable one. Never route by name alone without checking.",
+   "topic": "Client development",
+   "level": "Mid"
+  },
+  {
+   "q": "Design the approval flow in a client application that calls tools autonomously.",
+   "a": "Classify tools by risk using annotations plus your own policy: read-only auto-allowed, writes require confirmation, destructive require explicit typed approval. Show the actual arguments, not just the tool name, and allow remember-for-session at a narrow scope. Log decisions. Apply policy by server trust level, since annotations from untrusted servers cannot be believed.",
+   "topic": "Client development",
+   "level": "Advanced"
+  },
+  {
+   "q": "What happens to the agent loop when a server disconnects mid-conversation, and how should a client handle it?",
+   "a": "Pending requests fail or time out, and the tools disappear from the available set. The client should surface a clear tool error to the model, attempt reconnect with backoff, re-run initialise and refresh tools. For stateful sessions it may need to restore subscriptions. Avoid automatically replaying non-idempotent calls.",
+   "topic": "Client development",
+   "level": "Advanced"
+  },
+  {
+   "q": "You are asked to expose a CRM through MCP. Outline the tools you would create first.",
+   "a": "Start from user tasks: find_contact, get_account_summary, list_open_opportunities, log_activity and update_opportunity_stage. Make reads efficient and mutations explicit with confirm-friendly previews. Return concise, relevant fields rather than raw records. Add evaluation prompts per task before expanding.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design a write tool with a dry-run or preview step?",
+   "a": "Split into preview_change returning a diff and a short-lived token, and apply_change requiring that token. This lets the model show the user what will happen and ensures the applied change matches what was approved. Expire tokens and bind them to the user and parameters. The pattern also protects against hallucinated parameters.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How can a tool be made idempotent, and why does it matter for agents?",
+   "a": "Accept a client-supplied idempotency key or use natural keys so a repeated call produces the same effect, not a duplicate. Agents retry after timeouts and ambiguous failures, so non-idempotent calls cause double charges or duplicate tickets. Store key and result for a time window. Return the original result on replay.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Should a tool return raw JSON or formatted text to the model?",
+   "a": "Return compact, relevant, readable output. Models handle JSON fine, but huge raw payloads with irrelevant fields waste tokens and distract. Trim fields, resolve ids to names and include units. Use structured output as well if the host supports it.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the pitfalls of wrapping a large REST API one-to-one as MCP tools.",
+   "a": "You get dozens of low-level tools with overlapping behaviour, forcing the model into long multi-call chains with high token cost and error rates. API semantics such as pagination and ids leak into prompts. Better to design around user goals, combine calls server-side and return only needed fields. Keep an escape hatch for rarely needed endpoints.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is MCP not the right tool?",
+   "a": "If you control both application and API and only need one or two functions in one product, direct function calling is simpler. For deterministic pipelines with no model choice, call the API in code. MCP pays off when many hosts or many integrations share tools. Weigh added operational and security surface.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What input validation should a file-reading tool perform?",
+   "a": "Resolve the real path, reject anything outside configured roots including symlink escapes, cap file size and block sensitive paths such as ssh keys or env files. Return clear errors without disclosing the filesystem layout beyond roots. Treat the filename as untrusted since it may be influenced by prompt injection. Add tests with traversal strings.",
+   "topic": "Security basics",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is it dangerous for a tool to build shell commands from model-provided arguments, and what is the alternative?",
+   "a": "Arguments may contain injection payloads from user text or retrieved documents, leading to command execution. Avoid shells: call a binary with an argument array, validate against allow-lists and run with minimal privileges. Better still, use a library API. Sandboxing limits the blast radius.",
+   "topic": "Security basics",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you defend a tool that returns third-party content (web pages, emails) against indirect prompt injection?",
+   "a": "Mark returned content clearly as data, strip or neutralise obvious instruction patterns, and limit what other tools the agent can call in the same context. The strongest control is architectural: require human approval for sensitive actions and avoid combining untrusted content with high-privilege tools. Detection filters help but are not reliable alone. Log content sources.",
+   "topic": "Security basics",
+   "level": "Advanced"
+  },
+  {
+   "q": "What should an MCP server log, and what should it redact?",
+   "a": "Log timestamp, user or session id, tool name, argument shape, duration, outcome and correlation id. Redact tokens, secrets, personal data and large payloads, storing hashes or truncated values. Use structured JSON and send to stderr or a collector. Keep audit logs separate from debug logs with longer retention.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "Which metrics would you put on a dashboard for a production MCP server?",
+   "a": "Request rate, error rate by tool and type, latency percentiles, active sessions, upstream API errors and rate-limit hits. Add token size of results and tool-call counts per session as an agent cost proxy. Alert on error spikes and latency regressions. Track version adoption.",
+   "topic": "Observability",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you detect that a model is misusing a tool in production?",
+   "a": "Analyse logs for patterns: high retry rates, repeated invalid-argument errors, loops of identical calls, or calls followed by user corrections. Sample transcripts for review and feed the cases into the evaluation set. Add server-side guards such as per-session call budgets. Update descriptions and schemas based on findings.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is needed to deploy a remote MCP server behind a load balancer?",
+   "a": "TLS termination, a transport endpoint that supports streaming responses with suitable timeouts, and either sticky routing or shared session state. Configure the proxy not to buffer event streams and to allow long idle times. Add authentication and health checks. Check current docs on the recommended HTTP transport details.",
+   "topic": "Remote servers",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you build a multi-tenant remote MCP server on serverless infrastructure?",
+   "a": "Keep handlers stateless, derive the tenant from the validated token on every request and enforce tenant filters in every data access path. Store sessions and subscriptions externally and mind cold starts and execution time limits for streaming. Isolate per-tenant secrets and rate limits. Test cross-tenant access explicitly.",
+   "topic": "Remote servers",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle long-running operations in a remote server where connections may drop?",
+   "a": "Return a job identifier quickly and provide a status or result tool, rather than holding the request open. Persist job state so any instance can answer. Use progress notifications for the UI where supported. Make jobs resumable or restartable and idempotent.",
+   "topic": "Remote servers",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an MCP server and a plain REST API in how they are consumed?",
+   "a": "A REST API is documented for human developers who write code against specific endpoints. An MCP server is self-describing at runtime, so an AI host can discover tools, schemas and descriptions through the protocol without custom integration. The server usually wraps an API with model-friendly operations. They complement each other.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you configure a client such as a desktop AI app to run your server?",
+   "a": "In the client's configuration you give the server a name, the command and arguments to launch it, and any environment variables. Restart the client so it reloads the config. Use absolute paths and test the command manually first. The config file location and format differ per client, so check current documentation.",
+   "topic": "Ecosystem",
+   "level": "Beginner"
+  },
+  {
+   "q": "What factors decide between building your own server and using an existing community one?",
+   "a": "Consider maintenance status, security review, permission scope, quality of tool descriptions and whether it fits your workflow. Community servers save time but expand supply-chain risk and may expose too many tools. For sensitive systems, build or fork and audit. Pin versions either way.",
+   "topic": "Ecosystem",
+   "level": "Mid"
+  },
+  {
+   "q": "What is cancellation in MCP and how should a server implement it?",
+   "a": "A client can send a cancellation notification referring to an in-flight request id, and the server should stop work and not send a result for it. Implement by passing a cancellation token or abort signal through handlers and checking it around expensive steps. Clean up partial work or make it safe. Race conditions mean a late response may still arrive, which clients must ignore.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how you would build a gateway server that aggregates several MCP servers into one.",
+   "a": "The gateway acts as a client to each upstream and as a server to the host, merging tool lists with namespacing and routing calls. It can add authentication, policy, rate limiting and audit in one place. Challenges include capability mismatches, list-changed propagation, session mapping and latency. Avoid exposing a union of hundreds of tools without filtering.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is a quick checklist before shipping a new tool?",
+   "a": "Clear name and description, minimal required parameters with constraints, concise results, helpful errors and no secrets in output. Test in the inspector and with a model on realistic prompts. Confirm least-privilege credentials and add logging. Document it in the README.",
+   "topic": "Quality",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you review a teammate's MCP server pull request?",
+   "a": "Check descriptions and schemas first since they drive model behaviour, then validation, error handling, permission scope and logging. Look for stdout pollution, secrets in code and unbounded outputs. Verify tests including contract snapshots. Try it in the inspector and with one real prompt.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you decide the right granularity of tools for an agent that does support triage?",
+   "a": "Map the workflow steps: search tickets, read ticket, check customer plan, draft reply, update status. Provide one tool per distinct decision or side effect and avoid atomic micro-tools that force long chains. Evaluate with real tickets and compare tool counts and success. Merge or split based on the evidence.",
+   "topic": "Quality",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you handle a tool whose results differ per user permissions so the model does not leak data between users?",
+   "a": "Authorise per request using the authenticated user, filter results at the data layer and never cache across users. Make the tool list itself reflect permissions where possible. Include tests with two users and verify no overlap. Do not rely on the model to withhold data it has been given.",
+   "topic": "Quality",
+   "level": "Advanced"
+  },
+  {
+   "q": "How should you design for models that handle JSON Schema features differently, such as oneOf or $ref?",
+   "a": "Keep schemas flat and simple: primitives, enums, small objects and arrays. Avoid deep nesting, oneOf and recursive references where possible, since some providers reject or mangle them. Split complex tools into simpler ones. Validate behaviour per provider.",
+   "topic": "Interop",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement a server-side kill switch and rollback for a misbehaving tool?",
+   "a": "Use feature flags checked on each call to disable a tool or return a clear unavailable message, and emit list_changed so clients refresh. Keep previous versions deployable and use canary rollout. Add per-tool rate limits and budgets. Document the incident procedure.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the trade-offs of exposing a code-execution tool to the model through MCP?",
+   "a": "It gives enormous flexibility and can cut tool-call chains, but increases the attack surface and unpredictability. Require a sandbox with no network by default, resource limits and ephemeral filesystems. Gate with approvals and capture output size limits. Consider narrower tools if tasks are known.",
+   "topic": "Advanced",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the main benefit of MCP for tool developers?",
+   "a": "You write the integration once and any compatible host can use it, instead of building bespoke plugins per assistant. Hosts get a uniform way to discover and call tools. It reduces integration work from many-to-many to many-to-one. Adoption varies by host, so check support.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does 'initialize' do as the first message?",
+   "a": "The client sends its protocol version, capabilities and client info, and the server responds with its own, after which the client sends an initialized notification. Only then should regular requests flow. This establishes what features both sides can use. Sending tool calls earlier is a protocol violation.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a tool's inputSchema?",
+   "a": "It is a JSON Schema object describing the parameters a tool accepts, including types, required fields and descriptions. Clients pass it to the model so it can form valid arguments. Servers should also validate incoming calls against it. Keep it simple.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What kinds of content can a tool result contain?",
+   "a": "Typically a list of content items such as text, images, audio, resource links or embedded resources, plus an isError flag. Most results are plain text. What the host can display depends on the client. Check the current spec for the exact content types.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the model not talk to the server directly?",
+   "a": "The host mediates, so it can enforce approvals, filter tools, manage credentials and log activity. The model only produces structured requests; the host decides whether to execute them. This separation is the basis of MCP's trust model. It is why client-side controls matter.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "What documentation should accompany a server you share with a team?",
+   "a": "A README with purpose, install and config snippet, environment variables, tool list with examples, required permissions and known limits. Include security notes and a support contact. Show a sample prompt. Keep it updated with changelog entries.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why return concise results instead of everything the API gives?",
+   "a": "Context is limited and costly, and extraneous fields distract the model and slow responses. Concise results improve accuracy and lower cost. Provide a way to fetch details on demand. Measure token size in tests.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you stop a stdio server cleanly?",
+   "a": "The client closes stdin and may send a termination signal after a grace period. The server should flush logs, close connections and exit on stdin EOF. Handle SIGTERM to clean up child processes. Orphaned processes are a common bug.",
+   "topic": "Basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why include a timeout on calls made from your tool to external services?",
+   "a": "A hung upstream call blocks the tool and the whole agent turn, and the host may give up and retry. Set connect and read timeouts shorter than the client timeout and return a clear error. Use retries with backoff only for idempotent calls. Log the timeouts.",
+   "topic": "Basics",
+   "level": "Beginner"
+  }
+ ]
+}

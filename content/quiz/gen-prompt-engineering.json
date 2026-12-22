@@ -1,0 +1,115 @@
+{
+ "title": "Prompt Engineering — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is few-shot prompting?",
+   "options": [
+    "Including a few worked input-output examples in the prompt to show the desired pattern",
+    "Fine-tuning the model on a small labelled dataset of a few hundred examples before deployment",
+    "Sending the same prompt several times and keeping the most common answer",
+    "Splitting a long task into a few short prompts that run one after another"
+   ],
+   "answer": 0,
+   "explain": "Few-shot prompting teaches format and behaviour through examples in the prompt itself; no weights change."
+  },
+  {
+   "q": "What is the main role of a system prompt?",
+   "options": [
+    "Holding the end user's latest question so the model answers it before anything else",
+    "Setting persistent instructions, role and constraints for the whole conversation",
+    "Storing the model's previous replies so it can remember earlier turns of the chat",
+    "Configuring sampling parameters such as temperature and max_tokens for the call"
+   ],
+   "answer": 1,
+   "explain": "The system prompt frames behaviour across turns; sampling settings are API parameters, not prompt text."
+  },
+  {
+   "q": "Why use delimiters such as triple quotes or XML-style tags in a prompt?",
+   "options": [
+    "To lower the token count, because tagged text is tokenized more compactly",
+    "To guarantee the model ignores any instructions hidden inside the content",
+    "To clearly separate instructions from the content the model should work on",
+    "To switch the model into a structured mode that returns JSON automatically"
+   ],
+   "answer": 2,
+   "explain": "Delimiters reduce confusion about what is instruction versus data, though they do not fully stop prompt injection."
+  },
+  {
+   "q": "What does setting temperature close to 0 generally do?",
+   "options": [
+    "Shortens the response by lowering the maximum number of output tokens",
+    "Makes the model more creative by flattening the probability distribution",
+    "Limits the context so that only the latest message is taken into account",
+    "Makes output more deterministic by favouring the most likely tokens"
+   ],
+   "answer": 3,
+   "explain": "Low temperature sharpens the token distribution; output may still vary slightly on some providers."
+  },
+  {
+   "q": "What is chain-of-thought prompting?",
+   "options": [
+    "Linking several model calls so each output becomes the next call's input",
+    "Asking the model to work through intermediate reasoning steps before answering",
+    "Running many independent reasoning paths and taking a majority vote on the answer",
+    "Giving the model a sequence of tools that it must call in a fixed order"
+   ],
+   "answer": 1,
+   "explain": "Chain-of-thought elicits step-by-step reasoning; linking calls is prompt chaining and voting is self-consistency."
+  },
+  {
+   "q": "What is indirect prompt injection?",
+   "options": [
+    "A user typing 'ignore previous instructions' directly into the chat box",
+    "Leaking the system prompt by asking the model to repeat its hidden instructions",
+    "Malicious instructions hidden in content the model reads, such as a web page",
+    "Overloading the context window so earlier safety rules are truncated away"
+   ],
+   "answer": 2,
+   "explain": "Indirect injection arrives through retrieved or tool-provided content rather than from the user's own message."
+  },
+  {
+   "q": "What are stop sequences used for?",
+   "options": [
+    "Blocking listed words from ever appearing in the model's output",
+    "Marking where the system prompt ends and the user message begins",
+    "Capping how many tokens the model may generate in its response",
+    "Ending generation as soon as a specified string is produced"
+   ],
+   "answer": 3,
+   "explain": "When the model emits a stop sequence, generation halts; the token cap is max_tokens."
+  },
+  {
+   "q": "What is LLM-as-a-judge?",
+   "options": [
+    "Using a language model with a rubric to score or compare other outputs",
+    "Letting the model decide which user requests break the content policy",
+    "Fine-tuning a model on human preference rankings to align its behaviour",
+    "Having two models debate a question until they agree on a final answer"
+   ],
+   "answer": 0,
+   "explain": "A judge model grades outputs against criteria; it has known biases such as position and length bias."
+  },
+  {
+   "q": "What is the 'lost in the middle' problem?",
+   "options": [
+    "Models forget the system prompt once a conversation grows past a few turns",
+    "Long prompts are truncated from the middle when they exceed the context window",
+    "Models use facts at the start and end of a long context better than those in the middle",
+    "Models lose track of the task when instructions sit between few-shot examples"
+   ],
+   "answer": 2,
+   "explain": "Put critical instructions and key facts at the top or bottom rather than burying them in long context."
+  },
+  {
+   "q": "How does prompt caching reduce cost and latency?",
+   "options": [
+    "Identical complete prompts return a stored answer without calling the model again",
+    "A repeated prompt prefix is processed once and reused, so stable content should come first",
+    "The provider compresses long prompts into fewer tokens before the model reads them",
+    "Frequently used prompts are gradually fine-tuned into the model's own weights"
+   ],
+   "answer": 1,
+   "explain": "Caching reuses the processed prefix, so any change early in the prompt invalidates the cache for what follows."
+  }
+ ]
+}

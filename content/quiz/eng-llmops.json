@@ -1,0 +1,115 @@
+{
+ "title": "LLMOps — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What does LLMOps primarily cover?",
+   "options": [
+    "Only pre-training foundation models from scratch on large GPU clusters",
+    "Designing novel neural network architectures and publishing research",
+    "Running LLM apps in production: deployment, evals, monitoring and cost",
+    "Labelling and curating image datasets for computer vision classifiers"
+   ],
+   "answer": 2,
+   "explain": "LLMOps applies operational discipline to the lifecycle of LLM-based applications."
+  },
+  {
+   "q": "Why should you pin a specific model version instead of using a 'latest' alias?",
+   "options": [
+    "Behaviour can change silently when the alias moves, breaking prompts and evals",
+    "Pinned versions are billed at a discounted rate compared with the latest alias",
+    "Aliases only work with an organisation admin key, not a standard project key",
+    "Pinned versions get a larger context window than the moving alias does"
+   ],
+   "answer": 0,
+   "explain": "Pinning gives reproducibility; an alias may point to a different model tomorrow."
+  },
+  {
+   "q": "Which asset should be versioned alongside code in an LLM app?",
+   "options": [
+    "Only the final user responses, since they are what customers actually see",
+    "Only the GPU driver and CUDA versions, because they determine model outputs",
+    "Nothing extra, since prompts are plain text that can be edited live in production",
+    "Prompts, together with model, parameters and retrieval configuration"
+   ],
+   "answer": 3,
+   "explain": "Prompt and config changes alter behaviour as much as code changes do."
+  },
+  {
+   "q": "What is the main idea of prompt caching?",
+   "options": [
+    "Storing each user's final answer so identical future questions replay it verbatim",
+    "Reusing the processed shared prompt prefix to cut latency and cost on repeat calls",
+    "Compressing the model weights on disk so that they load faster at startup time",
+    "Encrypting prompts client-side before they are sent on to the model provider"
+   ],
+   "answer": 1,
+   "explain": "Caching a stable prompt prefix avoids recomputing it on every call."
+  },
+  {
+   "q": "What distinguishes offline from online evaluation?",
+   "options": [
+    "Offline relies on human reviewers only, while online relies purely on LLM judges",
+    "Offline runs on a fixed dataset before release; online measures real traffic after",
+    "Offline tests run on a developer laptop; online tests run in a cloud staging environment",
+    "Offline measures latency and cost; online measures answer quality and accuracy"
+   ],
+   "answer": 1,
+   "explain": "Offline evals gate releases; online signals catch real-world drift and failures."
+  },
+  {
+   "q": "What is the purpose of an LLM gateway?",
+   "options": [
+    "A distillation service that converts large LLMs into smaller task-specific models",
+    "A vector database that stores embeddings and serves nearest-neighbour lookups",
+    "A compiler that turns prompt templates into optimised model-specific token sequences",
+    "A central layer for routing, auth, rate limits, logging and fallbacks across providers"
+   ],
+   "answer": 3,
+   "explain": "A gateway centralises cross-cutting concerns for model calls."
+  },
+  {
+   "q": "What problem does PagedAttention (as used in vLLM) address?",
+   "options": [
+    "Inefficient KV-cache memory use, enabling higher serving throughput",
+    "Poor tokenisation of rare words, which inflates prompt length and serving cost",
+    "Slow network transfer of long prompts between client and inference server",
+    "Hallucinated answers caused by attention drifting away from retrieved context"
+   ],
+   "answer": 0,
+   "explain": "It manages the KV cache in pages, reducing fragmentation and allowing larger batches."
+  },
+  {
+   "q": "A team swaps its embedding model in a live RAG system. What is the safest migration approach?",
+   "options": [
+    "Re-embed only newly added documents and store both vector sets in the same index",
+    "Swap only the query embedder and keep the existing document vectors unchanged",
+    "Build a new index with the new model in parallel, validate, then switch traffic",
+    "Delete the old index first to free storage, then re-embed all documents in place"
+   ],
+   "answer": 2,
+   "explain": "Vectors from different embedding models are not comparable, so the index must be rebuilt side by side."
+  },
+  {
+   "q": "Why is pairwise comparison useful for evaluating LLM outputs?",
+   "options": [
+    "It removes the need for a reference answer or rubric, so no evaluator is required",
+    "Judging which of two answers is better is often more reliable than absolute scores",
+    "It makes model outputs deterministic, so repeated evaluation runs give identical results",
+    "It measures per-request latency more precisely than single-output scoring does"
+   ],
+   "answer": 1,
+   "explain": "Relative judgments reduce scoring-scale inconsistency for both humans and LLM judges."
+  },
+  {
+   "q": "What is a sound way to stop an agent from running up cost in a runaway loop?",
+   "options": [
+    "Raise the temperature so the agent varies its actions and escapes the loop",
+    "Disable tracing and logging to cut overhead and lower each step's cost",
+    "Enforce step, token and budget limits with timeouts and alerts",
+    "Let it keep retrying until it succeeds, since partial runs waste spent tokens"
+   ],
+   "answer": 2,
+   "explain": "Hard caps and monitoring bound the damage of looping agents."
+  }
+ ]
+}

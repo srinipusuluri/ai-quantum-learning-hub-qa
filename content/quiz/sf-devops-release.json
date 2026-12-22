@@ -1,0 +1,115 @@
+{
+ "title": "Salesforce DevOps & Release Management Interview — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "Why keep Salesforce metadata in version control?",
+   "options": [
+    "It makes every single deployment run much faster",
+    "It removes the need for any kind of testing",
+    "It gives history, review and a source of truth",
+    "It lets every user edit production directly"
+   ],
+   "answer": 2,
+   "explain": "Version control is the foundation of reviewable, repeatable delivery."
+  },
+  {
+   "q": "What does a validation-only deployment do?",
+   "options": [
+    "Runs the deploy checks and tests without saving changes",
+    "Deploys the changes and also deletes the older components",
+    "Copies the record data between two separate orgs",
+    "Approves a pull request automatically on success"
+   ],
+   "answer": 0,
+   "explain": "A check-only deploy validates before a real release."
+  },
+  {
+   "q": "What is the purpose of a Dev Hub?",
+   "options": [
+    "It hosts the live production data for all of the users",
+    "It enables creating scratch orgs and packages",
+    "It stores the user passwords for the command line tool",
+    "It runs Apex tests on a fixed schedule"
+   ],
+   "answer": 1,
+   "explain": "Scratch orgs and packaging require an enabled Dev Hub."
+  },
+  {
+   "q": "What does .forceignore do?",
+   "options": [
+    "Forces all metadata into every deployment",
+    "Ignores all test failures during release",
+    "Deletes the listed metadata from the target org during each deploy",
+    "Excludes listed files and folders from tracking and deploys"
+   ],
+   "answer": 3,
+   "explain": "Similar to .gitignore, it keeps unwanted metadata out of retrieve and deploy."
+  },
+  {
+   "q": "How should CI pipelines store Salesforce credentials?",
+   "options": [
+    "As encrypted CI secrets with JWT or connected-app auth",
+    "Committed in plain text inside the shared source repository",
+    "Pasted into the pull request description for reviewers",
+    "Shared in a team chat channel for convenience"
+   ],
+   "answer": 0,
+   "explain": "Secrets belong in a secrets store, never in source control."
+  },
+  {
+   "q": "Does Salesforce provide a one-click undo for a deployment?",
+   "options": [
+    "Yes, through the Setup recycle bin for all metadata",
+    "Yes, using a Cancel/Undo button on the deployment status page",
+    "No; you redeploy the prior version from source control",
+    "No, and nothing can be done after a failure"
+   ],
+   "answer": 2,
+   "explain": "Rollback relies on having prior versions in version control and a tested plan."
+  },
+  {
+   "q": "A production deploy fails on a test that passes in sandbox. What is a likely cause?",
+   "options": [
+    "Production does not support Apex tests at all for deploys",
+    "The sandbox always has more code coverage",
+    "Tests only execute on weekends in production",
+    "Differences in data, configuration or test isolation between orgs"
+   ],
+   "answer": 3,
+   "explain": "Environment differences or tests relying on existing data often cause this."
+  },
+  {
+   "q": "What is configuration drift?",
+   "options": [
+    "Storage use increasing slowly as the months go by",
+    "Environments gradually diverging through untracked changes",
+    "A sudden spike in the API calls made to the org",
+    "The delay between two sandbox refreshes"
+   ],
+   "answer": 1,
+   "explain": "Drift happens when changes are made directly in an org outside the pipeline."
+  },
+  {
+   "q": "How can feature flags make Salesforce releases safer?",
+   "options": [
+    "They let changes skip code review because they start switched off",
+    "They make the unit tests run automatically on save",
+    "Deploy code with the feature off, then enable it gradually",
+    "They roll back data changes at deployment time"
+   ],
+   "answer": 2,
+   "explain": "Decoupling deploy from release reduces risk and enables quick disablement."
+  },
+  {
+   "q": "A hotfix is deployed straight to production. How do you keep it from being lost in the next release?",
+   "options": [
+    "Merge the hotfix back into the main development branches",
+    "Do nothing, since production always keeps the fix itself",
+    "Delete the hotfix again after about a week or so",
+    "Ask users to re-enter the fix manually by hand"
+   ],
+   "answer": 0,
+   "explain": "Without back-merging, the next release from older branches overwrites the hotfix."
+  }
+ ]
+}

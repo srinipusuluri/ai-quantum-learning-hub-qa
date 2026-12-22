@@ -1,0 +1,606 @@
+{
+ "title": "Azure Cosmos DB & Azure SQL — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What is a logical partition and a physical partition in Cosmos DB?",
+   "a": "A logical partition holds all items sharing one partition key value and is limited to 20 GB. Physical partitions are the internal storage and throughput units that host one or more logical partitions.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a good partition key?",
+   "a": "A good key has high cardinality, spreads requests and storage evenly, and appears in most query filters. Avoid keys that create hot partitions such as a date or status.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a request unit (RU)?",
+   "a": "An RU is a normalized cost of a database operation covering CPU, memory and IO. A 1 KB point read by id and partition key costs about 1 RU.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the provisioned, autoscale and serverless capacity modes?",
+   "a": "Provisioned reserves fixed RU/s, autoscale scales between 10 percent and the maximum RU/s, and serverless bills per RU consumed with no reserved throughput. Check current documentation for limits.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the Cosmos DB APIs?",
+   "a": "APIs include NoSQL, MongoDB, Cassandra, Gremlin and Table, with vCore options for MongoDB and PostgreSQL. The NoSQL API is the native one with the most features.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between a point read and a query?",
+   "a": "A point read fetches one item by id and partition key and is the cheapest operation. A query evaluates filters through the index and costs more RUs.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What happens when you exceed provisioned RU/s?",
+   "a": "Requests are rate limited and return HTTP 429 with a retry-after header. SDKs retry automatically up to a configured limit.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a container versus a database in Cosmos DB?",
+   "a": "A database is a namespace of containers, and a container is the unit of scale holding items, a partition key and indexing policy. Throughput can be set at either level.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the five consistency levels?",
+   "a": "Strong, Bounded Staleness, Session, Consistent Prefix and Eventual trade consistency against latency and availability. Session is the default and is scoped to a client session token.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the time to live (TTL) feature?",
+   "a": "TTL automatically deletes items after a number of seconds set on the container or item. Deletion consumes leftover RUs in the background.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Cosmos DB achieve low latency globally?",
+   "a": "You add read regions so data is replicated and served near users, with SLA-backed latency for reads and writes. Clients can set preferred regions.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Session consistency work with multiple clients?",
+   "a": "Within a session token, a client reads its own writes and sees monotonic reads. Different clients without a shared token may see older data.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What does Bounded Staleness guarantee?",
+   "a": "Reads lag writes by at most K versions or T time interval, otherwise reads behave like Strong. It is useful for ordering guarantees across regions with limited lag.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is Strong consistency restricted for multi-region accounts?",
+   "a": "Strong requires synchronous commit across regions, so latency grows with distance and it is limited by region distance. Check current documentation for supported configurations.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the cost trade-off of consistency levels in RU terms?",
+   "a": "Strong and Bounded Staleness reads cost about twice the RUs of weaker levels because of quorum reads. Session, Consistent Prefix and Eventual use single replica reads.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does the Cosmos DB indexing policy work?",
+   "a": "By default all properties are indexed using range indexes. You can include or exclude paths and add composite, spatial and vector indexes to lower write RUs or speed queries.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a composite index and when is it needed?",
+   "a": "A composite index covers multiple properties in order and is required for ORDER BY on several properties or some filters. It reduces RU cost for such queries.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the change feed?",
+   "a": "The change feed is a persistent ordered log of inserts and updates per container, consumable by Azure Functions or the change feed processor. Deletes are captured in all versions and deletes mode, so check current documentation.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the change feed processor scale?",
+   "a": "It uses a lease container to track progress and distributes partition ranges across multiple workers. Adding workers rebalances leases automatically.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between single-region write and multi-region write accounts?",
+   "a": "Multi-region writes allow writes in any region with conflict resolution but use more RUs. Single-region write has one write region and failover to others.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How are write conflicts resolved in multi-region writes?",
+   "a": "The default is last writer wins based on a timestamp property, or you can define a custom merge procedure or manage conflicts via the conflict feed. Custom policies are set per container.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is hierarchical partition keys?",
+   "a": "They allow up to three levels of partition key, such as tenant then user, to avoid hot partitions and enable targeted queries. This overcomes the 20 GB limit per single key value.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What are cross-partition queries and how do you reduce their cost?",
+   "a": "A query without the partition key fans out to all partitions and its RU cost grows with partition count. Include the key in the filter or redesign the key.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do stored procedures and transactions work in Cosmos DB?",
+   "a": "Server-side JavaScript stored procedures and transactional batch operations run atomically within a single logical partition. Cross-partition ACID transactions are not supported by default.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cosmos DB integrated cache and dedicated gateway?",
+   "a": "The dedicated gateway offers an in-memory item and query cache, reducing RU consumption for repeated reads. It is used through the gateway endpoint.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose and fix a hot partition?",
+   "a": "Use Insights and partition key metrics to see skewed throughput, then redesign the key, add a synthetic or hierarchical key, or change the access pattern. Raising RU/s alone does not help because throughput is divided per partition.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Cosmos DB split partitions and what are the implications?",
+   "a": "Partitions split automatically when storage or throughput exceeds limits, and the partition key hash range is divided. Throughput per partition decreases after splits, so design for even spread.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are continuous backup and point-in-time restore?",
+   "a": "Continuous backup lets you restore an account, database or container to any point within the retention window to a new account. It differs from periodic backup which restores via support.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you model data for a one-to-many relationship in Cosmos DB?",
+   "a": "Embed child items when they are read together and bounded in size, and reference them with a shared partition key when large or unbounded. Denormalize to avoid cross-partition joins.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cosmos DB vector search and how is it used?",
+   "a": "Vector indexes such as DiskANN support similarity search on embeddings stored in items, enabling RAG and recommendation. Check current documentation for supported index types and limits.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you design for regional failover in Cosmos DB?",
+   "a": "Configure multiple regions with failover priority, enable service-managed failover and test with manual failover. Clients using preferred regions and the SDK handle redirection.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the common SDK best practices for Cosmos DB performance?",
+   "a": "Use a singleton client, direct connection mode, preferred regions, handle 429 with retries, and request diagnostics for slow calls. Prefer point reads over queries.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the Cosmos DB analytical store work?",
+   "a": "It maintains a column-oriented copy of operational data automatically for analytics with Synapse Link without consuming RUs. Fabric mirroring is a related option, so check current documentation.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How are Cosmos DB items identified uniquely?",
+   "a": "An item is unique by the combination of its `id` and partition key value within a container. Two items may share an id if partition keys differ.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Cosmos DB account-level security options?",
+   "a": "Use Entra ID RBAC for data plane, restrict networks with firewall or private endpoints, and prefer keys rotation with Key Vault. Disabling local key authentication enforces Entra ID.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cosmos DB emulator?",
+   "a": "It is a local emulator for development and testing the NoSQL API without an Azure account. It is not for production.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What data format does the Cosmos DB NoSQL API use?",
+   "a": "Items are stored as JSON documents queried with a SQL-like language. Schema is flexible per item.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a unique key constraint in Cosmos DB?",
+   "a": "A unique key policy ensures values are unique within a logical partition and is set at container creation. It cannot be changed later.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the Azure SQL deployment options?",
+   "a": "Options are single database, elastic pool, Managed Instance and SQL Server on Azure VMs. They trade management effort against compatibility.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between DTU and vCore purchasing models?",
+   "a": "DTU bundles compute, memory and IO into a single measure, while vCore lets you choose cores and storage separately and use Hybrid Benefit. vCore is recommended for flexibility.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the service tiers General Purpose, Business Critical and Hyperscale?",
+   "a": "General Purpose uses remote storage, Business Critical uses local SSD with Always On replicas, and Hyperscale supports very large databases with fast scale and backups. Check current documentation for size limits.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the serverless compute tier?",
+   "a": "Serverless auto-scales compute within a vCore range and can auto-pause when idle, billing storage only while paused. It suits intermittent workloads.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is an elastic pool?",
+   "a": "An elastic pool shares resources among databases with varying usage, lowering cost compared with provisioning each separately. Per-database min and max limits control fairness.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the built-in backup in Azure SQL Database?",
+   "a": "Full, differential and log backups are automatic with point-in-time restore within the retention period. Long-term retention can keep backups up to years.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the logical server in Azure SQL?",
+   "a": "A logical server is the administrative container for databases, logins, firewall rules and policies. It does not mean a physical machine.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the server firewall rules?",
+   "a": "They allow specific IP ranges to connect to the logical server, and a toggle allows Azure services. Private endpoints can replace public access entirely.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What authentication methods does Azure SQL support?",
+   "a": "SQL authentication and Microsoft Entra authentication including managed identities and MFA. Entra-only authentication can disable SQL logins.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between SQL Database and Managed Instance in migration terms?",
+   "a": "Managed Instance offers near-full SQL Server compatibility including SQL Agent, cross-database queries and linked servers. SQL Database lacks some instance-level features.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Query Store?",
+   "a": "Query Store captures query text, plans and runtime statistics over time to find regressions. It is enabled by default in Azure SQL.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does zone redundancy work in Azure SQL?",
+   "a": "Replicas are placed across availability zones in one region so a zone failure does not cause downtime. It is available in several tiers, so check current documentation.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an auto-failover group?",
+   "a": "It manages geo-replication of a group of databases with a read-write and read-only listener endpoint that stays constant after failover. It supports policy for automatic failover.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How does active geo-replication differ from failover groups?",
+   "a": "Geo-replication is per database with up to four readable secondaries and manual endpoint changes. Failover groups add group-level failover and stable listener names.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Business Critical provide high availability?",
+   "a": "It uses an Always On availability group with local SSD replicas and a readable secondary for read scale-out. Failover is typically fast.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Hyperscale architecture?",
+   "a": "It separates compute, page servers and log service, enabling near-instant backups, fast restore and storage up to very large sizes. Named replicas provide read scale.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Dynamic Data Masking?",
+   "a": "It obfuscates sensitive column values for nonprivileged users at query time without changing stored data. It is not a replacement for encryption.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Always Encrypted and with secure enclaves?",
+   "a": "Always Encrypted encrypts columns client-side so the server never sees plaintext keys. Secure enclaves allow richer operations such as comparisons inside a protected region.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is row-level security?",
+   "a": "RLS filters rows returned to users by a predicate function and security policy. It enforces tenant isolation in the database.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Microsoft Defender for SQL help?",
+   "a": "It provides vulnerability assessment and threat detection for anomalous access and SQL injection. Alerts feed Defender for Cloud.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is auditing in Azure SQL Database?",
+   "a": "Auditing writes events to storage, Log Analytics or Event Hubs for compliance and investigation. Configure at the server level to cover all databases.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is automatic tuning?",
+   "a": "Automatic tuning can create or drop indexes and force last good plans based on Query Store analysis. It verifies improvements and reverts regressions.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are common causes of high DTU or vCore usage?",
+   "a": "Missing indexes, inefficient queries, parameter sniffing, and blocking commonly drive usage. Use Query Performance Insight and DMVs such as `sys.dm_db_resource_stats`.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is parameter sniffing and how do you mitigate it?",
+   "a": "The optimizer caches a plan based on the first parameter values, which can be poor for others. Use Query Store plan forcing, `OPTION (RECOMPILE)` or query hints.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Azure Database Migration Service?",
+   "a": "DMS performs online or offline migrations from SQL Server and other sources to Azure SQL targets. Online mode minimizes downtime using continuous sync.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does the Managed Instance link feature work?",
+   "a": "It replicates databases from SQL Server to Managed Instance using distributed availability groups for low-downtime migration and DR. Check current documentation for supported versions.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Azure Hybrid Benefit for SQL?",
+   "a": "It lets you use existing SQL Server licenses with Software Assurance to reduce vCore pricing. It applies to vCore and Managed Instance.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does read scale-out work?",
+   "a": "Business Critical and Premium tiers let read-only workloads connect to a secondary replica with `ApplicationIntent=ReadOnly`. This offloads reporting queries.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the networking options for SQL Managed Instance?",
+   "a": "It deploys into a dedicated subnet in your VNet with a private IP and optional public endpoint. It requires delegation and route tables managed by the service.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a transactional replication and geo-replication?",
+   "a": "Geo-replication is physical block-level replication for DR of whole databases. Transactional replication distributes selected tables logically and supports sync to other SQL versions.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you diagnose blocking and deadlocks in Azure SQL?",
+   "a": "Query `sys.dm_exec_requests` and Query Store wait stats, capture deadlock graphs with Extended Events, and review Intelligent Insights. Fix by indexing, shorter transactions and consistent access order.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does Intelligent Query Processing improve performance?",
+   "a": "Features such as adaptive joins, memory grant feedback and parameter sensitive plan optimization adjust execution at runtime. They depend on the database compatibility level.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you plan a migration from on-premises SQL Server to Azure SQL?",
+   "a": "Assess compatibility and sizing with Azure Migrate or the Azure SQL migration extension, choose the target, test, then migrate with DMS or Managed Instance link and cut over. Validate performance on the new tier.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do RPO and RTO compare for geo-restore, geo-replication and failover groups?",
+   "a": "Geo-restore has an RPO up to about one hour and long RTO, while geo-replication has seconds of RPO and minutes of RTO. Check current documentation for exact figures.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you right-size and cut costs for Azure SQL workloads?",
+   "a": "Use metrics and Query Store to match tier, move spiky databases to serverless or elastic pools, apply reserved capacity and Hybrid Benefit. Remove unused indexes and scale down after peaks.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the transaction log governance limit and how does it impact workloads?",
+   "a": "Log rate governance caps log generation per tier, so large bulk loads can show waits such as `LOG_RATE_GOVERNOR`. Batch inserts, use columnstore or scale up.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure Azure SQL end-to-end?",
+   "a": "Use private endpoints, Entra-only auth with managed identities, TDE with CMK, Always Encrypted for sensitive columns, auditing and Defender. Apply least privilege and Policy.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the options for cross-region DR when using Managed Instance?",
+   "a": "Use auto-failover groups for Managed Instance across regions with matching VNet connectivity and DNS zone. Failover groups provide a read-write listener.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle schema changes with zero downtime on geo-replicated databases?",
+   "a": "Use backward-compatible expand and contract migrations, run changes on the primary so they replicate, and avoid long-held locks with online operations. Test with a replica before production.",
+   "topic": "Azure SQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between in-memory OLTP and columnstore indexes in Azure SQL?",
+   "a": "In-memory OLTP uses memory-optimized tables for high-throughput transactions, while columnstore compresses columns for analytics scans. Business Critical tiers support in-memory OLTP.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the maximum retention for point-in-time restore?",
+   "a": "PITR retention can be configured up to 35 days, with a default of 7 days. Long-term retention extends further.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a contained database user?",
+   "a": "A contained user authenticates at the database level without a server login, improving portability for geo-replication. Entra contained users are common.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tools can you use to manage Azure SQL?",
+   "a": "You can use Azure portal, SQL Server Management Studio, Azure Data Studio or its successor, and VS Code, plus CLI and PowerShell. Check current documentation for tool status.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Fabric mirroring for Azure SQL Database?",
+   "a": "Azure SQL Database can be mirrored into Microsoft Fabric for near-real-time analytics without ETL. Check current documentation for product status.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between RU/s on database level and container level?",
+   "a": "Shared database throughput is pooled across up to 25 containers, while dedicated container throughput is reserved for that container. Choose dedicated for noisy-neighbor isolation.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you migrate data into Cosmos DB?",
+   "a": "Use Azure Data Factory, the Data Migration tool, the bulk executor library or Spark connector, and Azure Database Migration Service for MongoDB. Temporarily raise RU/s during load.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Cosmos DB for MongoDB vCore versus RU model?",
+   "a": "The RU model uses request units and Cosmos-native scaling, while vCore uses dedicated compute with MongoDB compatibility. Choose by workload and tooling needs.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What are Cosmos DB throughput control and priority-based execution?",
+   "a": "Client-side throughput control caps RU use per client group, and priority-based execution lets low-priority requests be throttled first. Check current documentation for availability.",
+   "topic": "Cosmos DB",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you monitor Cosmos DB?",
+   "a": "Use Azure Monitor metrics such as normalized RU consumption, 429s and latency, plus diagnostic logs in Log Analytics. Alert on sustained high normalized RU.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the maximum item size in Cosmos DB NoSQL?",
+   "a": "An item can be up to 2 MB, so large blobs should live in Blob storage with a reference in the item. Check current documentation for limit changes.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Cosmos DB free tier?",
+   "a": "One free tier account per subscription gives a monthly allowance of RU/s and storage. Check current documentation for the exact amounts.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "What SDK retry behavior applies to Cosmos DB 429 errors?",
+   "a": "SDKs retry throttled requests automatically honoring `x-ms-retry-after-ms` up to a configured limit, then surface the error. Tune the retry settings for your latency needs.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is multi-region read availability SLA in Cosmos DB?",
+   "a": "Accounts with multiple regions get a higher availability SLA, and multi-region writes raise it further. Check current documentation for the figures.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between SQL joins in Cosmos DB and relational joins?",
+   "a": "Cosmos joins are intra-document, joining an item with its own nested arrays, not across containers. Cross-container relationships require application logic.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a database and a managed instance in terms of size limits?",
+   "a": "Single databases scale by tier up to very large Hyperscale sizes, while Managed Instance has per-instance storage limits. Check current documentation for numbers.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is long-term backup retention?",
+   "a": "LTR keeps weekly, monthly and yearly full backups for up to ten years in redundant blob storage. It supports compliance requirements.",
+   "topic": "Azure SQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DBCC or maintenance needed in Azure SQL?",
+   "a": "Microsoft handles patching and backups, but you still manage indexes and statistics. Use online index maintenance and Query Store guidance.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Microsoft Entra-only authentication in Azure SQL?",
+   "a": "It disables SQL authentication so only Entra identities can sign in. This removes password-based logins.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Cosmos DB handle schema evolution?",
+   "a": "Because items are schemaless JSON, you add fields freely and version documents with a schema version property. The application must handle old and new shapes.",
+   "topic": "Cosmos DB",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you scale a Hyperscale database and use named replicas?",
+   "a": "Scaling compute is a quick operation, and named replicas are independent read replicas with their own service objectives. They isolate reporting workloads.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you choose between Cosmos DB and Azure SQL for a new workload?",
+   "a": "Choose Cosmos DB for global distribution, flexible schema and predictable low-latency at scale with known access patterns. Choose Azure SQL for relational integrity, complex joins, ad hoc queries and T-SQL ecosystem.",
+   "topic": "Cosmos DB",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle connection resiliency to Azure SQL transient faults?",
+   "a": "Use retry logic with exponential backoff for transient error codes like 40613 and 40501, and connection pooling. Use SDK or driver retry policies.",
+   "topic": "Azure SQL",
+   "level": "Mid"
+  }
+ ]
+}

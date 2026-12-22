@@ -1,0 +1,606 @@
+{
+ "title": "AWS Networking & Security Interview — 100 Questions",
+ "category": "AWS",
+ "questions": [
+  {
+   "q": "What is a VPC and what are its main components?",
+   "a": "A VPC is a logically isolated virtual network in a region where you define the IP range, subnets, route tables, gateways, and security controls. Core pieces include subnets, route tables, internet gateway, NAT gateway, security groups, and NACLs. Subnets live in one AZ each.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What makes a subnet public versus private?",
+   "a": "A public subnet has a route to an internet gateway in its route table (and instances need public IPs), while a private subnet has no direct route to the IGW. Private subnets typically reach the internet through a NAT gateway. It is the routing, not a label, that defines it.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a default VPC and should you use it for production?",
+   "a": "Each Region comes with a default VPC that has public subnets, an internet gateway and a default security group so that instances can launch quickly. Production workloads should use custom VPCs with planned CIDR ranges, private subnets and tailored routing. Many organisations delete the default VPCs or block their use through automation.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a NAT gateway and how does it differ from a NAT instance?",
+   "a": "A NAT gateway is a managed, scalable service that lets private-subnet resources initiate outbound IPv4 connections without allowing inbound. NAT instances are self-managed EC2 with manual scaling and HA. Use NAT gateways, one per AZ for resilience.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an internet gateway?",
+   "a": "A horizontally scaled, redundant VPC component that enables communication between VPC resources with public IPs and the internet. It performs one-to-one NAT for public addresses. It has no bandwidth constraint or availability risk to manage.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a VPC DHCP options set used for?",
+   "a": "A DHCP options set defines the DNS servers, domain name and NTP servers that instances in a VPC receive through DHCP. You customise it for hybrid DNS or a custom domain. Changes take effect when instances renew their lease, and each VPC uses one options set at a time.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is VPC peering and what are its limitations?",
+   "a": "Peering connects two VPCs for private routing using their IPs, across accounts and regions. It is non-transitive, requires non-overlapping CIDRs, and needs route table and security group updates on both sides. It does not scale well to many VPCs, where Transit Gateway is better.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What are VPC Flow Logs and what are they used for?",
+   "a": "They record accepted and rejected IP traffic metadata at VPC, subnet, or ENI level to CloudWatch Logs, S3, or Firehose. Used for troubleshooting connectivity, security analysis, and auditing. They do not capture packet payloads.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What routing policies does Route 53 support?",
+   "a": "Simple, weighted, latency-based, failover, geolocation, geoproximity, multivalue answer, and IP-based routing. Choose by need: weighted for canary, latency for performance, failover for DR. Health checks make routing responsive to outages.",
+   "topic": "Route 53",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an alias record and why use it over CNAME?",
+   "a": "An alias record maps a name to an AWS resource such as CloudFront, ALB, or S3 website, at no query charge and it works at the zone apex where CNAMEs are not allowed. It follows the resource IP changes automatically. Use it for apex domains pointed at AWS resources.",
+   "topic": "Route 53",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Route 53 private hosted zone?",
+   "a": "A hosted zone whose DNS records are only resolvable from associated VPCs, used for internal service names. It supports split-horizon DNS with a public zone of the same name. VPC DNS support and hostnames must be enabled.",
+   "topic": "Route 53",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does CloudFront do and what are typical benefits?",
+   "a": "CloudFront is a CDN that caches content at edge locations, reducing latency and origin load, and also provides TLS termination, DDoS absorption, and edge compute. It works with S3, ALB, or custom origins. Cache hit ratio is the key tuning metric.",
+   "topic": "CloudFront",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you restrict S3 content so only CloudFront can access it?",
+   "a": "Use Origin Access Control (the successor to OAI) and a bucket policy that allows only the CloudFront service principal for your distribution. Keep the bucket private with Block Public Access. Pair with signed URLs or cookies for user-level restriction.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between a dedicated and a hosted Direct Connect connection?",
+   "a": "A dedicated connection is a physical port (for example 1, 10 or 100 Gbps) ordered from AWS at a Direct Connect location. A hosted connection is provisioned by an AWS Direct Connect Partner, usually at smaller capacities and with shorter lead times. Choose based on bandwidth needs, lead time and cost, and check current documentation for available speeds.",
+   "topic": "Direct Connect",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a Site-to-Site VPN connection made of?",
+   "a": "A virtual private gateway or transit gateway on the AWS side, a customer gateway representing your device, and two redundant IPsec tunnels in different AZs. It supports static routing or BGP. Throughput per tunnel is limited; check current AWS documentation.",
+   "topic": "VPN",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the main IAM identity types?",
+   "a": "Users (long-term identities), groups (collections of users), roles (assumable identities with temporary credentials), and policies (permissions documents). Prefer roles and federation over IAM users with long-term keys. The root user should be locked down with MFA.",
+   "topic": "IAM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between identity-based and resource-based policies?",
+   "a": "Identity-based policies attach to users, groups, or roles and define what they can do. Resource-based policies attach to resources such as S3 buckets or KMS keys and define who can access them, including cross-account principals. For same-account access either can grant, while cross-account typically needs both.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the principle of least privilege and how do you apply it in AWS?",
+   "a": "Grant only the permissions needed for a task. Start narrow, use Access Analyzer policy generation from CloudTrail, scope with resource ARNs and conditions, and review unused access. Avoid wildcards on actions and resources.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How does IAM policy evaluation work at a high level?",
+   "a": "By default everything is implicitly denied, an explicit allow is needed, and any explicit deny overrides all allows. SCPs, permission boundaries, and session policies further restrict the maximum. The effective permissions are the intersection of those layers.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "Why should you avoid using the root account?",
+   "a": "Root has unrestricted access that cannot be limited by IAM policies, so compromise is catastrophic. Enable MFA, remove access keys, use it only for the few tasks that require it, and use an IAM Identity Center or role-based admin access otherwise. Alert on root usage.",
+   "topic": "IAM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS KMS and what are the key types?",
+   "a": "KMS creates and manages cryptographic keys with audited, policy-controlled use. KMS keys are AWS owned, AWS managed, or customer managed, and symmetric or asymmetric. Customer managed keys give control over policy, rotation, and deletion.",
+   "topic": "KMS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is envelope encryption?",
+   "a": "You encrypt data with a unique data key, then encrypt that data key with a KMS key and store the encrypted data key with the data. It avoids sending large data to KMS and limits exposure. AWS services and the encryption SDK use this pattern.",
+   "topic": "KMS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS CloudHSM and when would you choose it over KMS?",
+   "a": "CloudHSM provides dedicated, single-tenant hardware security modules that you control, for cases where compliance or contracts require customer-managed key custody. KMS is a managed, multi-tenant service that is simpler and integrates natively with most AWS services. KMS custom key stores can also be backed by CloudHSM when you want both.",
+   "topic": "KMS",
+   "level": "Mid"
+  },
+  {
+   "q": "What is AWS WAF and where can it be attached?",
+   "a": "A web application firewall filtering HTTP(S) requests using rules for SQL injection, XSS, rate limiting, IP sets, and bot control. It attaches to CloudFront, ALB, API Gateway, AppSync, and Cognito. Start in count mode before blocking.",
+   "topic": "WAF",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Shield?",
+   "a": "A DDoS protection service. Shield Standard is automatic and free for all customers at layers 3 and 4, while Shield Advanced adds enhanced detection, response team support, cost protection, and WAF integration. Advanced fits business-critical internet-facing apps.",
+   "topic": "Shield",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does GuardDuty do?",
+   "a": "It is a managed threat detection service analyzing CloudTrail, VPC Flow Logs, DNS logs, and other sources with ML and threat intelligence to flag compromised credentials, crypto-mining, and malicious communication. It needs no agents for core detection. Findings route to EventBridge and Security Hub.",
+   "topic": "GuardDuty",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Security Hub?",
+   "a": "It aggregates and normalizes findings from GuardDuty, Inspector, Macie, and partners, and runs security standard checks like CIS and AWS Foundational Security Best Practices. It provides a central, multi-account view. Pair it with automation for remediation.",
+   "topic": "Security Hub",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are AWS Organizations and SCPs?",
+   "a": "Organizations groups accounts into OUs with consolidated billing and central governance. Service control policies set maximum permissions guardrails for member accounts and never grant permissions themselves. They do not affect the management account.",
+   "topic": "Organizations",
+   "level": "Mid"
+  },
+  {
+   "q": "What does CloudTrail record and why enable it organization-wide?",
+   "a": "It logs AWS API calls and console actions (who, what, when, from where) for auditing and forensics. An organization trail delivers to a central S3 bucket with log file validation and optional data events. Protect the bucket from deletion.",
+   "topic": "CloudTrail",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is AWS Certificate Manager?",
+   "a": "ACM provisions, deploys, and automatically renews public TLS certificates for integrated services such as ALB, CloudFront, and API Gateway. Certificates for CloudFront must be in us-east-1. Private CA is a separate service for internal certificates.",
+   "topic": "ACM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is MFA and where should it be enforced?",
+   "a": "Multi-factor authentication adds a second factor to sign-in. Enforce it on root, human administrators, and sensitive actions via IAM conditions such as aws:MultiFactorAuthPresent. Prefer phishing-resistant FIDO2 keys for privileged users.",
+   "topic": "IAM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Amazon Inspector scan?",
+   "a": "It automatically scans EC2 instances, ECR images, and Lambda functions for software vulnerabilities and unintended network exposure, with risk scoring. It continuously rescans as new CVEs are published. Findings feed Security Hub.",
+   "topic": "Inspector",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Amazon Macie?",
+   "a": "Macie uses machine learning and pattern matching to discover and classify sensitive data such as PII in S3 and reports bucket security posture. It helps meet privacy compliance. Findings integrate with EventBridge and Security Hub.",
+   "topic": "Macie",
+   "level": "Beginner"
+  },
+  {
+   "q": "How many IPs does AWS reserve per subnet and why does CIDR planning matter?",
+   "a": "AWS reserves five IP addresses in each subnet (network, router, DNS, future use, broadcast). Because VPC CIDRs cannot overlap when peering or using Transit Gateway, plan address space early for growth and multi-account. Secondary CIDRs can be added later.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is an Elastic Network Interface?",
+   "a": "A virtual network card with private IPs, optional public/Elastic IP, security groups, and a MAC address that can be attached to instances. ENIs can be detached and moved for failover patterns. Many services like Lambda in VPC and interface endpoints use ENIs.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Route 53 health checking and failover work?",
+   "a": "Health checks probe endpoints (or CloudWatch alarms) and failover records route to a secondary when the primary is unhealthy. The secondary can be a static site or another region. TTL values affect how quickly clients see the change.",
+   "topic": "Route 53",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CloudFront cache behaviors and invalidations?",
+   "a": "Behaviors map path patterns to origins and define caching, TTL, and allowed methods. Invalidations remove cached objects before TTL expiry but cost beyond a free allotment. Versioned file names are a better approach to updates.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "What is IAM Identity Center?",
+   "a": "It provides centralized single sign-on to multiple AWS accounts and applications using permission sets and an internal directory or external IdP. It replaces per-account IAM users for people. Access is through short-lived credentials.",
+   "topic": "IAM",
+   "level": "Beginner"
+  },
+  {
+   "q": "Instance A in one subnet cannot connect to instance B in another subnet in the same VPC. How do you troubleshoot?",
+   "a": "Check security groups on both ends (inbound on B, and referencing the right source), NACLs in both subnets for both directions, local routing, OS firewall, and that the service is listening. Use Reachability Analyzer and Flow Logs to see ACCEPT or REJECT. Ephemeral port ranges in NACLs are a common miss.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you reduce NAT gateway costs?",
+   "a": "Add gateway endpoints for S3 and DynamoDB and interface endpoints for heavy AWS API traffic, keep traffic in the same AZ as the NAT, and cache or route large downloads differently. Consolidate with centralized egress where it saves hourly fees. Check current AWS documentation for rates.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use PrivateLink instead of VPC peering?",
+   "a": "PrivateLink exposes a specific service from a provider VPC through an NLB or GWLB to consumers without exposing the whole network and works with overlapping CIDRs. Peering gives full network-level routing between VPCs. PrivateLink fits SaaS and shared service patterns with unidirectional access.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What problems arise with overlapping CIDRs and how do you work around them?",
+   "a": "Peering and Transit Gateway cannot route between overlapping ranges. Options include PrivateLink for specific services, NAT or proxy translation, or re-IPing. Prevent it with a central IPAM plan, and use VPC IPAM.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you provide private access to S3 from on premises?",
+   "a": "Use an S3 interface endpoint, reachable across Direct Connect or VPN, because gateway endpoints are not routable from on premises. Alternatively route through a proxy in the VPC. Configure DNS resolution with Route 53 Resolver inbound endpoints.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Route 53 Resolver endpoints enable hybrid DNS?",
+   "a": "Inbound endpoints let on-premises DNS forward queries into the VPC to resolve private hosted zones, while outbound endpoints with forwarding rules send queries for on-premises domains to your DNS servers. Rules can be shared across accounts via RAM. They each use ENIs across AZs for HA.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Transit Gateway and what problem does it solve?",
+   "a": "A regional hub that connects VPCs, VPNs, and Direct Connect gateways with transitive routing, replacing complex mesh peering. Route tables per attachment enable segmentation such as isolating prod from dev. It has hourly and per-GB charges.",
+   "topic": "Transit Gateway",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design network segmentation on Transit Gateway?",
+   "a": "Create separate TGW route tables for prod, non-prod, and shared services, with attachment associations and selective propagations so spokes reach shared services but not each other. Use blackhole routes for explicit denial. Combine with security groups and inspection VPCs.",
+   "topic": "Transit Gateway",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a highly available Direct Connect design?",
+   "a": "Use two connections at separate Direct Connect locations (or for maximum resiliency four across two locations), with BGP and BFD, terminating on a Direct Connect gateway to a transit gateway, with VPN as backup. Test failover. Single connections are a single point of failure.",
+   "topic": "Direct Connect",
+   "level": "Advanced"
+  },
+  {
+   "q": "Do Direct Connect links encrypt traffic and how do you add encryption?",
+   "a": "Not by default. Add MACsec on supported dedicated connections or run an IPsec VPN over Direct Connect (public or transit VIF), or encrypt at the application with TLS. Choose based on compliance and throughput needs.",
+   "topic": "Direct Connect",
+   "level": "Mid"
+  },
+  {
+   "q": "Your CloudFront cache hit ratio is low. How do you improve it?",
+   "a": "Normalize cache keys by limiting forwarded headers, cookies, and query strings, raise TTLs, use cache policies and Origin Shield, and set origin Cache-Control headers properly. Compress responses and avoid personalized content in cached paths. Review the cache statistics reports.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you serve private content to authorized users via CloudFront?",
+   "a": "Use signed URLs for individual files or signed cookies for many files, with trusted key groups. Combine with Origin Access Control so the origin cannot be bypassed. Set expiry and optionally IP restrictions.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you do an edge-level redirect or header rewrite?",
+   "a": "Use CloudFront Functions for lightweight, low-latency viewer request/response logic like redirects and header manipulation, and Lambda@Edge for heavier logic that needs network calls or more compute. CloudFront Functions are cheaper and faster, but limited. Choose by complexity.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you do a canary release with Route 53?",
+   "a": "Create weighted records for old and new endpoints and shift weights gradually while monitoring health and metrics. Attach health checks and keep TTLs low. Roll back by reversing the weights.",
+   "topic": "Route 53",
+   "level": "Mid"
+  },
+  {
+   "q": "A Lambda role gets AccessDenied calling S3. How do you debug?",
+   "a": "Read the error and CloudTrail event, then check the role policy, bucket policy, explicit denies, SCPs, permission boundaries, and KMS key policy if the object is encrypted. Use the IAM policy simulator or Access Analyzer. Verify the resource ARN includes the object path suffix.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How does cross-account role assumption work?",
+   "a": "The target account's role trust policy names the source principal, and the source identity needs sts:AssumeRole permission on that role. STS returns temporary credentials scoped to the role's permissions. Add external ID for third parties and conditions like MFA or source IP.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "What are permission boundaries and when do you use them?",
+   "a": "A permission boundary sets the maximum permissions an identity-based policy can grant a user or role. It enables safe delegation, allowing developers to create roles without exceeding a boundary. The effective permission is the intersection with the identity policy.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure access keys that exist in an old application?",
+   "a": "Replace with roles where possible, otherwise rotate regularly, store in Secrets Manager, scope to least privilege, and monitor with credential reports and last-used data. Detect leaks via GuardDuty and git scanning. Plan to eliminate long-lived keys, for example with IAM Roles Anywhere.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ABAC in AWS and why use it?",
+   "a": "Attribute-based access control uses tags on principals and resources in policy conditions, so permissions scale without editing policies per project. For example, allow access when the principal tag team equals the resource tag team. It requires disciplined tagging and tag governance.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How do KMS key policies and IAM policies interact?",
+   "a": "The key policy is the primary authority and must allow access, either directly or by enabling IAM policies for the account. Without that statement, IAM policies alone cannot grant access. Cross-account use needs both the key policy and the caller's IAM permission.",
+   "topic": "KMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain key rotation options for KMS keys.",
+   "a": "Customer managed symmetric keys can rotate automatically (configurable period), keeping the same key ID and retaining older backing material to decrypt old data. Imported or asymmetric keys need manual rotation using a new key and alias. Use aliases so applications need no change.",
+   "topic": "KMS",
+   "level": "Mid"
+  },
+  {
+   "q": "You get KMS throttling errors. What do you do?",
+   "a": "KMS has per-account request quotas, so enable S3 bucket keys, use data key caching in the encryption SDK, and backoff retries. For high volume, spread across keys or request a quota increase. Check current AWS documentation for quotas.",
+   "topic": "KMS",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you rotate database credentials with no downtime?",
+   "a": "Use Secrets Manager rotation with the alternating users strategy or a single-user rotation Lambda, and make applications fetch the current secret at connection time with caching and retry on auth failure. RDS Proxy can fetch secrets itself. Test rotation in a lower environment.",
+   "topic": "Secrets Manager",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you protect an API from abuse and bots with WAF?",
+   "a": "Add rate-based rules, AWS managed rule groups, Bot Control, geo and IP restrictions, and custom rules on headers or bodies. Deploy in count mode, review logs in S3 or CloudWatch, then enforce. Use CAPTCHA or challenge actions for suspicious clients.",
+   "topic": "WAF",
+   "level": "Mid"
+  },
+  {
+   "q": "GuardDuty reports a finding of exfiltration from an EC2 instance. What is your response?",
+   "a": "Isolate the instance by swapping to a restrictive security group, snapshot disks and capture memory for forensics, revoke temporary credentials from its role, and review CloudTrail for lateral movement. Rotate secrets it could access and rebuild from a clean AMI. Automate containment with EventBridge and Lambda.",
+   "topic": "GuardDuty",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you structure accounts in an AWS Organization?",
+   "a": "Use multiple accounts as security boundaries: security/log archive, shared services, networking, and workload accounts per environment, grouped into OUs with SCPs. Control Tower can set up landing zone guardrails. Keep the management account minimal.",
+   "topic": "Organizations",
+   "level": "Mid"
+  },
+  {
+   "q": "Give an example of a useful SCP and its limitation.",
+   "a": "Deny actions outside approved regions or deny disabling CloudTrail, GuardDuty, or Config. SCPs only restrict and never grant, and do not apply to service-linked roles or the management account. Test in a sandbox OU first.",
+   "topic": "Organizations",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you set up multi-account security monitoring?",
+   "a": "Designate a delegated administrator, enable Security Hub, GuardDuty, and Config organization-wide with auto-enable for new accounts, aggregate regions to one view, and route high severity findings to ticketing via EventBridge. Standardize remediation with runbooks or automation.",
+   "topic": "Security Hub",
+   "level": "Mid"
+  },
+  {
+   "q": "How do security groups referencing other security groups help?",
+   "a": "A rule can use another security group as the source so any instance in that group matches without hard-coded IPs, which works well with autoscaling tiers like web to app to DB. It also works across peered VPCs in a region. It keeps rules readable and least privilege.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the effect of DNS TTL on failover and how do you choose?",
+   "a": "Resolvers cache records for the TTL, so low TTLs speed failover and change propagation but increase query volume and cost. Alias records to AWS resources use the target's TTL behavior. Choose short TTLs for critical failover records.",
+   "topic": "Route 53",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Global Accelerator differ from CloudFront?",
+   "a": "Global Accelerator gives static anycast IPs and routes TCP/UDP traffic over the AWS backbone to regional endpoints with fast failover, without caching. CloudFront caches HTTP content at the edge. Use Global Accelerator for non-HTTP or static IP and rapid failover needs.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you audit unused IAM permissions and users?",
+   "a": "Use the IAM credential report, last accessed information, and IAM Access Analyzer unused access findings. Remove stale users, keys, and permissions and generate least-privilege policies from CloudTrail activity. Schedule regular reviews.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "Design a multi-account network architecture for 100 accounts with centralized egress and inspection.",
+   "a": "Use Transit Gateway with segmented route tables, a central egress VPC with NAT gateways, and an inspection VPC with Network Firewall or Gateway Load Balancer appliances using appliance mode. Share resolver rules via RAM, centralize endpoints, and manage CIDRs with IPAM. Watch cost and cross-AZ traffic and keep single points of failure out.",
+   "topic": "VPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does appliance mode on Transit Gateway matter for inspection?",
+   "a": "Appliance mode keeps traffic flows symmetric by pinning both directions to the same AZ appliance, preventing asymmetric routing that stateful firewalls would drop. Without it, return traffic may take a different AZ. Enable it on the inspection VPC attachment.",
+   "topic": "VPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe how you'd implement private connectivity to a SaaS provider consumed by hundreds of customer VPCs.",
+   "a": "Expose the service via an NLB as a PrivateLink endpoint service, require acceptance, and give customers interface endpoints, with per-customer security groups and endpoint policies. This avoids CIDR overlaps and keeps access unidirectional. Handle DNS with private DNS names and scale NLB targets across AZs.",
+   "topic": "VPC",
+   "level": "Advanced"
+  },
+  {
+   "q": "Compare Direct Connect gateway, transit VIF, and private VIF for connecting many VPCs to on premises.",
+   "a": "A private VIF to a virtual private gateway reaches VPCs in one region, and a Direct Connect gateway lets one VIF reach VPCs across regions and accounts. A transit VIF to a Direct Connect gateway associated with Transit Gateways scales to many VPCs with central routing. Choose transit VIF for large hub-and-spoke designs, noting route advertisement limits; check current AWS documentation.",
+   "topic": "Direct Connect",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design DNS-based multi-region failover with low RTO?",
+   "a": "Use latency or failover records with health checks tied to application-level synthetic checks, low TTLs, and ideally Application Recovery Controller routing controls for deterministic failover. Combine with Global Accelerator when DNS caching is a concern. Rehearse failover and avoid dependency on a single region's control plane.",
+   "topic": "Route 53",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design a secure, globally distributed web application delivery stack.",
+   "a": "CloudFront with WAF and Shield Advanced at the edge, origin access control to S3 and a locked-down ALB origin using custom headers or managed prefix list, TLS with ACM, security headers, and origin failover groups. Add field-level encryption for sensitive fields and logs to S3 for analysis. Cache policy tuning controls cost and latency.",
+   "topic": "CloudFront",
+   "level": "Advanced"
+  },
+  {
+   "q": "Design IAM for a platform team that lets developers self-serve roles safely.",
+   "a": "Use permission boundaries or SCPs to cap delegated roles, require naming and tag conventions, and use ABAC for scalable scoping. Provide pre-approved IaC modules, restrict iam:PassRole to specific roles, and monitor via Access Analyzer and CloudTrail. Break-glass roles require MFA and alerts.",
+   "topic": "IAM",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain privilege escalation risks in IAM and how to guard against them.",
+   "a": "Permissions like iam:PassRole with powerful roles, iam:CreatePolicyVersion, iam:AttachUserPolicy, or sts:AssumeRole on admin roles let principals raise their own access. Restrict them, use permission boundaries, SCP deny rules, and condition keys on PassRole, and detect with Access Analyzer and tools like policy scanning. Review roles with trust to broad principals.",
+   "topic": "IAM",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you implement workload identity for on-premises servers without long-lived keys?",
+   "a": "Use IAM Roles Anywhere with an X.509 certificate from your PKI and a trust anchor so servers get temporary credentials via a credential helper. Scope with condition keys and rotate certificates. Alternatively use SSM hybrid activations for managed instances.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "Design KMS key strategy for a multi-region, multi-account DR setup.",
+   "a": "Use multi-Region keys with the same key material in each region for seamless decrypt after failover, with separate key policies per region and least-privilege grants. Segregate keys by environment and data class, and centralize audit via CloudTrail. Test cross-region restores that rely on the key.",
+   "topic": "KMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain the security implications of using a KMS key policy that delegates to IAM.",
+   "a": "The default statement enabling the account root principal allows IAM policies to control access, which is flexible but means anyone with IAM admin can grant key access. For highly sensitive keys, use explicit key policy principals and avoid delegating, with SCP restrictions. This supports separation of duties between key admins and users.",
+   "topic": "KMS",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you eliminate hard-coded secrets across a large engineering organization?",
+   "a": "Centralize in Secrets Manager or Parameter Store with IAM-based access, inject at runtime through ECS/EKS integrations, and scan repositories and images in CI. Prefer roles and short-lived credentials over secrets entirely. Rotate on a schedule and respond to leak detection by revoking.",
+   "topic": "Secrets Manager",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you tune WAF to avoid false positives while protecting a production app?",
+   "a": "Roll out managed rule groups in count mode, analyze sampled requests and full logs, and add scope-down statements or rule exclusions for known-safe patterns. Promote to block gradually, with alarms on blocked rate. Maintain custom rules under version control and revisit regularly.",
+   "topic": "WAF",
+   "level": "Advanced"
+  },
+  {
+   "q": "When is Shield Advanced worth the cost, and what do you do during an attack?",
+   "a": "It suits high-value internet-facing applications needing DDoS response team access, cost protection, and advanced detection; check current AWS documentation for pricing. During an attack, use rate-based WAF rules, scale out behind CloudFront and ELB, enable proactive engagement, and review mitigations. Design for resilience with Anycast and caching beforehand.",
+   "topic": "Shield",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe an automated incident response pipeline for compromised credentials.",
+   "a": "GuardDuty or Security Hub findings go to EventBridge, triggering Step Functions or Lambda that attach a deny-all inline policy or revoke role sessions, notify the team, snapshot evidence, and open a ticket. Rotate impacted keys and review CloudTrail for actions taken. Test the playbook and restrict the responder role itself.",
+   "topic": "GuardDuty",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you roll out SCP guardrails to an existing organization without breaking workloads?",
+   "a": "Start with detective controls and review CloudTrail and Access Analyzer for current usage, test SCPs in a sandbox OU, then apply to a pilot OU with monitoring for AccessDenied. Roll out OU by OU with documented exceptions using condition-based allowances. Keep a tested rollback and use deny-list instead of allow-list SCPs for manageability.",
+   "topic": "Organizations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does AWS Control Tower relate to Organizations, and what are its trade-offs?",
+   "a": "Control Tower automates landing zone setup on Organizations with account factory, guardrails, centralized logging, and IAM Identity Center. It speeds up compliant multi-account setup but is opinionated, with drift management and customization limits. Customizations can be added with Account Factory for Terraform or CfCT.",
+   "topic": "Organizations",
+   "level": "Mid"
+  },
+  {
+   "q": "Explain a defense-in-depth strategy for a regulated workload on AWS.",
+   "a": "Layer account isolation, least-privilege IAM and SCPs, private networking with endpoints and security groups, encryption with customer managed KMS keys, WAF and Shield at the edge, and continuous detection with GuardDuty, Inspector, Config, and Security Hub. Add immutable logging and tested incident response. Map controls to the compliance framework using Audit Manager.",
+   "topic": "Security Hub",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you troubleshoot intermittent connectivity drops across a Site-to-Site VPN?",
+   "a": "Check tunnel status and CloudWatch metrics, BGP session stability, dead peer detection and rekey settings, MTU and MSS clamping issues, and asymmetric routing on the customer side. Verify both tunnels are configured and failover is working, and review device logs. Consider Direct Connect for stable high-volume needs.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a bastion host and what is a more modern alternative?",
+   "a": "A bastion is a hardened public instance used to SSH or RDP into private instances. A better option is SSM Session Manager, which needs no inbound ports or public IPs and logs sessions to CloudTrail and S3. It removes key management.",
+   "topic": "VPC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between AWS managed, customer managed and inline policies?",
+   "a": "AWS managed policies are created and updated by AWS and are reusable but broad. Customer managed policies are ones you write, version and attach to many identities. Inline policies are embedded in a single identity and deleted with it, so they suit strict one-to-one relationships. Prefer customer managed policies for least privilege and reuse.",
+   "topic": "IAM",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do Network Firewall and security groups complement each other?",
+   "a": "Security groups are stateful per-ENI allow rules, while Network Firewall provides VPC-level stateful and stateless inspection, domain filtering, and IPS rules at the traffic path. Use Network Firewall for egress filtering and east-west inspection, and security groups for workload-level access. Place it in dedicated firewall subnets with route table changes.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "How does IPv6 work in a VPC and what is an egress-only internet gateway?",
+   "a": "IPv6 addresses are globally unique and public, so there is no NAT. An egress-only internet gateway lets instances initiate outbound IPv6 connections while blocking inbound. Security groups and NACLs still control access.",
+   "topic": "VPC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you resolve split-horizon DNS for internal and external users?",
+   "a": "Create a public hosted zone and a private hosted zone with the same domain name associated with the VPC, so internal clients get private IPs and external ones get public records. Make sure records exist in the private zone for all needed names, as it takes precedence. Use Resolver rules for on-premises.",
+   "topic": "Route 53",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure an ALB origin so users cannot bypass CloudFront?",
+   "a": "Allow only the CloudFront managed prefix list in the ALB security group, and require a secret custom header that the ALB listener rule or WAF checks. Rotate the header value. VPC origins can keep the ALB private; check current AWS documentation.",
+   "topic": "CloudFront",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you make audit logs tamper-resistant?",
+   "a": "Send organization trails to a dedicated log archive account bucket with Object Lock or restrictive bucket policy, enable log file validation, KMS encryption, and block deletions with SCPs. Limit access to security team roles and alert on trail changes. Replicate to another region if needed.",
+   "topic": "CloudTrail",
+   "level": "Mid"
+  },
+  {
+   "q": "How do AWS Config rules support compliance and remediation?",
+   "a": "Config records resource configuration history and evaluates it against managed or custom rules, flagging noncompliance. Auto-remediation via SSM Automation can fix issues like unencrypted volumes or public buckets. Conformance packs and organization aggregators scale it across accounts.",
+   "topic": "Config",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you federate corporate users into AWS?",
+   "a": "Connect the corporate IdP via SAML or OIDC to IAM Identity Center (preferred) or IAM identity providers, map groups to permission sets or roles, and issue short-lived credentials. This eliminates IAM users for people. Apply MFA at the IdP.",
+   "topic": "IAM",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you manage vulnerability patching across EC2, containers, and Lambda?",
+   "a": "Use Inspector for continuous scanning, prioritize by exploitability and exposure, then remediate through rebuilt AMIs or images and SSM Patch Manager. Track SLAs in Security Hub, and block vulnerable images in CI and via ECR scanning. Prefer immutable replacement over in-place patching.",
+   "topic": "Inspector",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you investigate a suspected data exfiltration over the network in AWS?",
+   "a": "Query VPC Flow Logs and Route 53 Resolver query logs with Athena for unusual destinations and volumes, review GuardDuty findings and CloudTrail data events for S3, and use traffic mirroring if packet detail is required. Contain with security group changes or NACL blocks and preserve evidence. Add egress filtering with Network Firewall and DNS Firewall afterward.",
+   "topic": "VPC",
+   "level": "Advanced"
+  }
+ ]
+}

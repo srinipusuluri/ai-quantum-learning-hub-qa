@@ -1,0 +1,606 @@
+{
+ "title": "Azure Security (Entra ID, Defender, Key Vault & Sentinel) — 100 Questions",
+ "category": "Azure",
+ "questions": [
+  {
+   "q": "What is the difference between Microsoft Entra ID and on-premises Active Directory?",
+   "a": "Entra ID is a cloud identity service using HTTP-based protocols such as OAuth 2.0, OpenID Connect and SAML, with a flat tenant structure. On-premises AD DS uses Kerberos/NTLM, LDAP, domain controllers, OUs and Group Policy.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Microsoft Entra Connect and why is it used?",
+   "a": "Entra Connect synchronizes on-premises AD users, groups and optionally password hashes to Entra ID so users get one hybrid identity. It supports password hash sync, pass-through authentication and federation sign-in options.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between password hash sync and pass-through authentication?",
+   "a": "Password hash sync stores a hash of the on-premises password hash in the cloud so authentication happens in Entra ID. Pass-through authentication validates the password against on-premises AD through lightweight agents, so no password hashes are stored in the cloud.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Entra ID app registrations versus enterprise applications?",
+   "a": "An app registration is the global definition of an application (client ID, redirect URIs, permissions) in its home tenant. An enterprise application is the service principal instance in a tenant that controls assignment, SSO and consent for that app.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a service principal versus an application object?",
+   "a": "The application object is the template defined once in the home tenant, while a service principal is the local identity created in each tenant where the app is used. Role assignments and Conditional Access apply to the service principal.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is self-service password reset (SSPR)?",
+   "a": "SSPR lets users reset or unlock their own passwords after verifying with registered methods such as authenticator app, phone or email. It reduces help desk load and can write passwords back to on-premises AD with Entra Connect.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Entra ID authentication methods like FIDO2 and passkeys?",
+   "a": "FIDO2 security keys and passkeys use public-key cryptography bound to a device or hardware key, which makes them phishing-resistant. They are stronger than SMS or voice codes and support passwordless sign-in.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the Microsoft Authenticator number matching feature?",
+   "a": "Number matching requires the user to type a number shown on the sign-in screen into the Authenticator app. This defends against MFA fatigue attacks where a user blindly taps Approve on a push prompt.",
+   "topic": "Entra ID",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between delegated and application permissions in Microsoft Graph?",
+   "a": "Delegated permissions act on behalf of a signed-in user and are limited to what that user can do. Application permissions run as the app itself with no user and usually require admin consent, so they are broader and riskier.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "How does the OAuth 2.0 authorization code flow with PKCE protect public clients?",
+   "a": "The client sends a hashed code challenge with the authorization request and later proves possession with the original code verifier when redeeming the code. This prevents an intercepted authorization code from being used by an attacker.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Entra ID Identity Protection?",
+   "a": "It detects risky users and risky sign-ins using signals such as leaked credentials, impossible travel and anonymous IPs. Risk levels can drive Conditional Access policies that require MFA or password change.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between user risk and sign-in risk?",
+   "a": "Sign-in risk is the probability that a particular authentication request was not made by the account owner. User risk is the probability that the identity itself is compromised, so remediation is usually a secure password change.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What are access reviews in Entra ID Governance?",
+   "a": "Access reviews periodically ask owners, managers or users to confirm continued access to groups, apps and roles. Denied access can be removed automatically, which supports least privilege and compliance audits.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is entitlement management and an access package?",
+   "a": "Entitlement management bundles groups, apps and sites into access packages that users request with approval workflows and expiry. It standardizes onboarding of internal users and external partners.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the purpose of break-glass emergency access accounts?",
+   "a": "They are cloud-only highly privileged accounts excluded from Conditional Access and MFA failures so admins can still sign in during an outage or lockout. They need strong long passwords, secure storage and alerting on any use.",
+   "topic": "Entra ID",
+   "level": "Mid"
+  },
+  {
+   "q": "How does token lifetime and Continuous Access Evaluation (CAE) affect session security?",
+   "a": "Access tokens are normally valid for roughly an hour, so revoked access could persist. CAE lets supported resources such as Exchange and Graph reject tokens near real time after events like account disable or location change.",
+   "topic": "Entra ID",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are federated identity credentials for workload identities?",
+   "a": "They let an external identity provider such as GitHub Actions or Kubernetes issue tokens that Entra ID trusts in exchange for access tokens, with no stored client secret. Subject and issuer claims must match exactly.",
+   "topic": "Entra ID",
+   "level": "Advanced"
+  },
+  {
+   "q": "What signals can Conditional Access policies use?",
+   "a": "Signals include user or group, application, device state, location, client app and sign-in or user risk. Controls then grant access, require MFA, require a compliant device or block access.",
+   "topic": "Conditional Access",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is report-only mode in Conditional Access?",
+   "a": "Report-only evaluates a policy and logs what would have happened without enforcing it. It is the safe way to test impact before turning a policy on.",
+   "topic": "Conditional Access",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between named locations and trusted IPs?",
+   "a": "Named locations define IP ranges or countries that policies can include or exclude. Marking one as trusted lets other features such as Identity Protection lower sign-in risk for it.",
+   "topic": "Conditional Access",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are authentication strengths in Conditional Access?",
+   "a": "Authentication strengths specify which combinations of methods satisfy a policy, such as phishing-resistant methods only. This is more precise than just requiring any MFA.",
+   "topic": "Conditional Access",
+   "level": "Mid"
+  },
+  {
+   "q": "How does a Conditional Access policy require a compliant device?",
+   "a": "The policy requires that the device is marked compliant by Intune or another MDM, evaluated at sign-in. Compliance policies define rules like encryption, OS version and no jailbreak.",
+   "topic": "Conditional Access",
+   "level": "Mid"
+  },
+  {
+   "q": "Why is blocking legacy authentication important?",
+   "a": "Legacy protocols such as POP, IMAP and basic SMTP cannot perform MFA, so password spray attacks bypass it. A Conditional Access policy blocking legacy authentication closes this gap.",
+   "topic": "Conditional Access",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you troubleshoot an unexpected Conditional Access block?",
+   "a": "Use the sign-in logs Conditional Access tab and the What If tool to see which policies applied and which grant control failed. Check exclusions, device filters, and whether the client app type matched.",
+   "topic": "Conditional Access",
+   "level": "Advanced"
+  },
+  {
+   "q": "What problem does Privileged Identity Management solve?",
+   "a": "PIM provides just-in-time, time-bound activation of privileged roles instead of permanent standing access. It adds approval, justification, MFA on activation and audit history.",
+   "topic": "PIM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between eligible and active assignments in PIM?",
+   "a": "An eligible user must activate the role to use it, usually with justification and MFA. An active assignment is in effect immediately without activation.",
+   "topic": "PIM",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which resources can PIM manage?",
+   "a": "PIM manages Entra ID roles, Azure resource RBAC roles at management group, subscription, resource group and resource scope, and group membership through PIM for Groups.",
+   "topic": "PIM",
+   "level": "Beginner"
+  },
+  {
+   "q": "What settings can you configure for a role in PIM?",
+   "a": "You can set maximum activation duration, require MFA, justification, ticket information, approval and notifications. You can also set expiration for assignments.",
+   "topic": "PIM",
+   "level": "Mid"
+  },
+  {
+   "q": "What is PIM for Groups?",
+   "a": "It lets members or owners of a role-assignable or security group be eligible and activate time-bound membership. This scales just-in-time access to many resources through one group.",
+   "topic": "PIM",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you design PIM to minimize standing privilege in a subscription?",
+   "a": "Make Owner and User Access Administrator eligible only, require approval and MFA, limit activation to a few hours, and run quarterly access reviews. Keep one monitored break-glass account permanently active.",
+   "topic": "PIM",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the difference between system-assigned and user-assigned managed identities?",
+   "a": "A system-assigned identity is tied to the lifecycle of one resource and deleted with it. A user-assigned identity is a standalone resource that can be attached to many resources.",
+   "topic": "Managed Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does an app use a managed identity to read a Key Vault secret?",
+   "a": "You enable the identity, grant it a Key Vault role such as Key Vault Secrets User, and the app obtains a token through the Azure SDK `DefaultAzureCredential`. No secret is stored in code or configuration.",
+   "topic": "Managed Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why prefer managed identities over service principal secrets?",
+   "a": "Credentials are created, rotated and protected by the platform, so nothing needs to be stored or leaked. This removes a common source of credential exposure.",
+   "topic": "Managed Identity",
+   "level": "Beginner"
+  },
+  {
+   "q": "When would you choose a user-assigned identity over system-assigned?",
+   "a": "Choose user-assigned when many resources need the same permissions, when access must be pre-provisioned before the resource exists, or when resources are recreated frequently. This reduces role assignment churn.",
+   "topic": "Managed Identity",
+   "level": "Mid"
+  },
+  {
+   "q": "How do managed identities work with AKS workloads?",
+   "a": "Microsoft Entra Workload ID federates a Kubernetes service account token with a user-assigned identity so pods get Entra tokens without secrets. It replaces the older pod identity approach.",
+   "topic": "Managed Identity",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the four fundamental Azure RBAC roles?",
+   "a": "Owner has full access including delegating access, Contributor manages resources but cannot assign roles, Reader views only, and User Access Administrator manages access only.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are the components of an Azure role assignment?",
+   "a": "A role assignment combines a security principal, a role definition and a scope. Assignments inherit down the management group, subscription, resource group and resource hierarchy.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Actions and DataActions in a role definition?",
+   "a": "Actions cover management plane operations through Azure Resource Manager. DataActions cover data plane operations such as reading blob contents or Key Vault secrets.",
+   "topic": "RBAC",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do deny assignments differ from RBAC allow assignments?",
+   "a": "Deny assignments block specified actions even when a role assignment would allow them. They are created by Azure features such as Blueprints or managed applications, not directly by most users.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "What are role assignment conditions (ABAC)?",
+   "a": "Conditions add attribute checks, such as blob index tags or container name, to a role assignment. This allows finer control, for example reading only blobs tagged project=alpha.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a custom role and when should you?",
+   "a": "Define a JSON role with allowed Actions, NotActions and assignable scopes, then create it with `az role definition create`. Use it only when no built-in role meets least privilege needs.",
+   "topic": "RBAC",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a Contributor still read Key Vault secrets in some configurations?",
+   "a": "With the legacy access policy model, a Contributor can modify vault access policies and grant themselves access. Using the RBAC permission model for vaults separates management from data access.",
+   "topic": "RBAC",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you audit who has elevated Azure access across many subscriptions?",
+   "a": "Query role assignments with Azure Resource Graph or the Activity Log, review PIM and access review reports, and export to Log Analytics. Alert on new Owner assignments at high scopes.",
+   "topic": "RBAC",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the two main pillars of Microsoft Defender for Cloud?",
+   "a": "Cloud Security Posture Management (CSPM) assesses configuration and gives recommendations and a secure score. Cloud workload protection (CWPP) adds threat detection through Defender plans.",
+   "topic": "Defender for Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Secure Score?",
+   "a": "Secure Score is a percentage measuring how many security recommendations you have implemented relative to the maximum. Fixing high-impact recommendations raises it most.",
+   "topic": "Defender for Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are Defender plans?",
+   "a": "Plans such as Defender for Servers, Storage, SQL, Containers and Key Vault enable resource-specific threat protection. They are billed per resource, so check current documentation for pricing.",
+   "topic": "Defender for Cloud",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is just-in-time VM access?",
+   "a": "JIT locks management ports such as RDP and SSH with NSG rules by default and opens them for a limited time on approved request. It reduces brute-force exposure.",
+   "topic": "Defender for Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the Defender CSPM attack path analysis?",
+   "a": "It graphs how an attacker could move from an internet-exposed resource to a critical asset using vulnerabilities and permissions. This helps prioritize fixes by real risk.",
+   "topic": "Defender for Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Defender for Cloud support multicloud environments?",
+   "a": "You connect AWS and GCP accounts through connectors so posture and threats from those clouds are shown alongside Azure. Standards can be applied across all of them.",
+   "topic": "Defender for Cloud",
+   "level": "Mid"
+  },
+  {
+   "q": "How can recommendations be automated or enforced via Defender for Cloud?",
+   "a": "Use the Fix and Enforce options, workflow automation with Logic Apps, and Azure Policy initiatives for deny or deployIfNotExists effects. Continuous export sends findings to Log Analytics or Event Hubs.",
+   "topic": "Defender for Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do agentless scanning and agent-based protection differ in Defender for Servers?",
+   "a": "Agentless scanning reads VM disk snapshots to find vulnerabilities and secrets with no agent. Agent-based protection with Defender for Endpoint adds runtime detection and response.",
+   "topic": "Defender for Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "What objects does Azure Key Vault store?",
+   "a": "It stores secrets, encryption keys and certificates. Keys can be software or HSM protected depending on tier.",
+   "topic": "Key Vault",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between Key Vault Standard and Premium?",
+   "a": "Premium supports HSM-protected keys validated to FIPS 140, while Standard uses software-protected keys. Secrets and certificates behave the same in both.",
+   "topic": "Key Vault",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are soft delete and purge protection in Key Vault?",
+   "a": "Soft delete keeps deleted vaults and objects recoverable for a retention period. Purge protection prevents permanent deletion until that period ends, even by administrators.",
+   "topic": "Key Vault",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Managed HSM versus Key Vault Premium?",
+   "a": "Managed HSM is a single-tenant fully managed HSM cluster with customer-controlled security domain. Key Vault Premium uses a multi-tenant service with HSM-backed keys.",
+   "topic": "Key Vault",
+   "level": "Mid"
+  },
+  {
+   "q": "How do Key Vault RBAC and access policies differ?",
+   "a": "Access policies are vault-level permission sets per principal. RBAC supports scoped assignments such as per secret and integrates with PIM and conditions, and is the recommended model.",
+   "topic": "Key Vault",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you secure Key Vault network access?",
+   "a": "Use private endpoints and disable public access, or restrict with the firewall and trusted services. Pair with Defender for Key Vault for anomaly alerts.",
+   "topic": "Key Vault",
+   "level": "Mid"
+  },
+  {
+   "q": "How does Key Vault key rotation work?",
+   "a": "You set a rotation policy for keys to create new versions automatically before expiry and emit Event Grid events. Consumers should reference the versionless URI to pick up the latest version.",
+   "topic": "Key Vault",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the throttling behavior of Key Vault and how do you design for it?",
+   "a": "Key Vault enforces per-vault transaction limits and returns 429 responses when exceeded. Cache secrets in the app, use exponential backoff, and split workloads across vaults per region and environment.",
+   "topic": "Key Vault",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do Key Vault references work in App Service?",
+   "a": "A setting value of `@Microsoft.KeyVault(SecretUri=...)` makes App Service resolve the secret using its managed identity. The app sees a normal setting and never handles credentials.",
+   "topic": "Key Vault",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are policy effects such as Deny, Audit and DeployIfNotExists?",
+   "a": "Deny blocks noncompliant creation, Audit only flags it, and DeployIfNotExists deploys a related resource such as diagnostic settings when missing. Modify can add or change tags and properties.",
+   "topic": "Azure Policy",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a policy initiative?",
+   "a": "An initiative groups multiple policy definitions into one assignable unit, such as a regulatory standard. It simplifies tracking compliance at scale.",
+   "topic": "Azure Policy",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why do DeployIfNotExists policies need a managed identity?",
+   "a": "The policy remediation deploys resources on your behalf, so the assignment needs an identity with the necessary roles. Remediation tasks can fix existing noncompliant resources.",
+   "topic": "Azure Policy",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between Azure Policy and RBAC?",
+   "a": "RBAC controls what a user is permitted to do, while Policy controls what state resources may be in regardless of who acts. Both are evaluated, and a Contributor can still be denied by Policy.",
+   "topic": "Azure Policy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do exemptions and enforcement mode work?",
+   "a": "Exemptions exclude a scope from an assignment with an expiry and reason. DoNotEnforce mode evaluates compliance without blocking, useful for staged rollout.",
+   "topic": "Azure Policy",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage Azure Policy as code?",
+   "a": "Store definitions and assignments in Git as Bicep or JSON, deploy through a pipeline, and test in DoNotEnforce first. Use management group assignments for inheritance.",
+   "topic": "Azure Policy",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of NSGs in securing Azure workloads?",
+   "a": "NSGs filter inbound and outbound traffic by source, destination, port and protocol at subnet or NIC level. Rules are processed by priority and the lowest number wins.",
+   "topic": "Network Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DDoS Protection and what tiers exist?",
+   "a": "Azure provides basic infrastructure DDoS protection by default, and a paid DDoS Protection tier adds adaptive tuning, telemetry and rapid response support. Check current documentation for tier names and features.",
+   "topic": "Network Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Azure Firewall Premium add security features?",
+   "a": "Premium adds TLS inspection, IDPS, URL filtering and web categories. It is suited to regulated environments.",
+   "topic": "Network Security",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a Web Application Firewall and which Azure services host it?",
+   "a": "WAF protects web apps from common attacks such as SQL injection and XSS using managed OWASP rules. It runs on Application Gateway and Azure Front Door.",
+   "topic": "Network Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do private endpoints reduce data exfiltration risk?",
+   "a": "They give PaaS services a private IP in your VNet, and you can disable the public endpoint entirely. Combined with NSG and firewall rules, traffic stays on the private network.",
+   "topic": "Network Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you prevent data exfiltration from a storage account?",
+   "a": "Disable public network access, use private endpoints, restrict with network security perimeter or firewall rules, and deny shared key and anonymous access. Add Defender for Storage and Policy guardrails.",
+   "topic": "Network Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is encryption at rest and in transit in Azure?",
+   "a": "At rest data is encrypted on disk, for example with AES-256 storage service encryption. In transit uses TLS for connections between clients and services.",
+   "topic": "Encryption",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between platform-managed and customer-managed keys?",
+   "a": "Platform-managed keys are handled entirely by Microsoft, while customer-managed keys are stored in your Key Vault so you control rotation and revocation. CMK adds operational responsibility.",
+   "topic": "Encryption",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Azure Disk Encryption versus server-side encryption with CMK?",
+   "a": "ADE uses BitLocker or dm-crypt inside the guest OS, while SSE with CMK encrypts at the platform storage layer using your key. SSE is the default approach, with encryption at host covering temp disks.",
+   "topic": "Encryption",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Transparent Data Encryption (TDE) in Azure SQL?",
+   "a": "TDE encrypts database files, backups and logs at rest and is on by default. It can use a service-managed key or a customer-managed key in Key Vault.",
+   "topic": "Encryption",
+   "level": "Mid"
+  },
+  {
+   "q": "What is confidential computing in Azure?",
+   "a": "Confidential VMs and containers use hardware trusted execution environments to protect data in use from the host and operators. Attestation verifies the environment before secrets are released.",
+   "topic": "Encryption",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the main building blocks of a Sentinel deployment?",
+   "a": "Sentinel is a cloud-native SIEM and SOAR built on Log Analytics. It collects data, detects threats with analytics rules, and supports investigation and automated response.",
+   "topic": "Sentinel",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are data connectors in Sentinel?",
+   "a": "Connectors ingest data from sources such as Entra ID, Microsoft 365, Defender, Azure activity, syslog and third-party products. Some are free and others billed by ingestion.",
+   "topic": "Sentinel",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are analytics rules in Sentinel?",
+   "a": "Rules run KQL queries or use built-in logic to create alerts and incidents. Types include scheduled, near-real-time, Fusion, Microsoft security and ML behavior.",
+   "topic": "Sentinel",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are playbooks in Sentinel?",
+   "a": "Playbooks are Logic Apps workflows triggered by alerts, incidents or entities to automate response, such as disabling a user or sending a notification. Automation rules decide when they run.",
+   "topic": "Sentinel",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between an alert and an incident in Sentinel?",
+   "a": "Alerts are individual detections, while an incident groups related alerts and entities for investigation. Incidents are what analysts triage and assign.",
+   "topic": "Sentinel",
+   "level": "Mid"
+  },
+  {
+   "q": "What are watchlists and threat intelligence in Sentinel?",
+   "a": "Watchlists are reference tables such as VIP users or known IPs that queries can join. Threat intelligence indicators match against logs for known malicious IPs and domains.",
+   "topic": "Sentinel",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you control Sentinel ingestion cost?",
+   "a": "Use basic logs and auxiliary tiers for high-volume low-value data, data collection rules to filter fields, commitment tiers and archive. Check current documentation for tier names and pricing.",
+   "topic": "Sentinel",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the basic structure of a KQL query?",
+   "a": "A query starts with a table name followed by operators chained with pipes, for example `SigninLogs | where ResultType != 0 | take 10`. Each operator transforms the result of the previous one.",
+   "topic": "KQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the summarize operator do in KQL?",
+   "a": "It aggregates rows by group, for example `| summarize count() by UserPrincipalName`. It is the equivalent of GROUP BY in SQL.",
+   "topic": "KQL",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you find failed sign-ins per user in the last 24 hours?",
+   "a": "`SigninLogs | where TimeGenerated > ago(24h) and ResultType != 0 | summarize Failures=count() by UserPrincipalName | order by Failures desc`. ResultType 0 indicates success.",
+   "topic": "KQL",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between join kinds in KQL?",
+   "a": "`inner` returns matching rows, `leftouter` keeps all left rows, and `leftanti` returns left rows with no match. The default kind is innerunique, which de-duplicates the left side.",
+   "topic": "KQL",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you optimize an expensive KQL query?",
+   "a": "Filter by time first, use `where` early, project only needed columns, and avoid wide regex or `contains` when `has` works. Prefer summarizing before joins.",
+   "topic": "KQL",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the role of a SOC in the cloud?",
+   "a": "A SOC monitors, triages and responds to threats, using tools such as Sentinel and Defender. Cloud SOCs rely on log centralization and automation.",
+   "topic": "Security Operations",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do Defender XDR and Sentinel work together?",
+   "a": "Defender XDR correlates endpoint, identity, email and app signals into incidents, which sync to Sentinel for broader SIEM correlation. Teams can investigate in either portal.",
+   "topic": "Security Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "What diagnostic settings should be enabled for security monitoring?",
+   "a": "Send resource logs and activity logs to Log Analytics, storage or Event Hubs through diagnostic settings, and enforce them with DeployIfNotExists policy. Missing logs create detection blind spots.",
+   "topic": "Security Operations",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you respond to a compromised service principal secret?",
+   "a": "Revoke or rotate the secret, review sign-in logs for the app, remove unauthorized role assignments and consent grants, and hunt for persistence. Then move to managed identity or federated credentials.",
+   "topic": "Security Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you hunt for suspicious OAuth consent grants?",
+   "a": "Query `AuditLogs` for consent events and review high-privilege application permissions granted by users. Restrict user consent and require admin approval workflow.",
+   "topic": "Security Operations",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Microsoft Purview and how does it relate to compliance?",
+   "a": "Purview provides data governance, sensitivity labels, data loss prevention and compliance management across Microsoft and other sources. It helps classify and protect data.",
+   "topic": "Compliance",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you build an evidence pipeline for continuous compliance?",
+   "a": "Use policy compliance data, Defender assessments and activity logs exported to a central workspace, with automated reports and immutable storage. Retain evidence per audit requirements.",
+   "topic": "Compliance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are the three principles of Zero Trust?",
+   "a": "Verify explicitly, use least privilege access, and assume breach. These shape identity, device and network design decisions.",
+   "topic": "Zero Trust",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does Conditional Access serve as a Zero Trust policy engine?",
+   "a": "It evaluates user, device, location and risk on every sign-in before granting access to a resource. Decisions are made per request instead of trusting network location.",
+   "topic": "Zero Trust",
+   "level": "Mid"
+  },
+  {
+   "q": "How do micro-segmentation and private networking support Zero Trust?",
+   "a": "NSGs, ASGs, firewalls and private endpoints limit lateral movement between workloads. East-west traffic is denied by default and allowed explicitly.",
+   "topic": "Zero Trust",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you apply Zero Trust to an Azure landing zone?",
+   "a": "Enforce MFA and compliant devices through Conditional Access, use PIM and managed identities, segment networks with hub firewalls and private endpoints, and monitor everything in Sentinel. Policy at management group level enforces the baseline.",
+   "topic": "Zero Trust",
+   "level": "Advanced"
+  }
+ ]
+}

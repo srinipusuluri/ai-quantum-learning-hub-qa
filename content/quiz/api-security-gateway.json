@@ -1,0 +1,115 @@
+{
+ "title": "API Security & API Gateways — 100 Questions — 10-question quiz",
+ "questions": [
+  {
+   "q": "What is the difference between authentication and authorization?",
+   "options": [
+    "Authentication grants permissions; authorization then verifies the identity",
+    "They are two names for exactly the same check",
+    "Authentication encrypts data while authorization compresses it",
+    "Authentication proves identity; authorization decides permitted actions"
+   ],
+   "answer": 3,
+   "explain": "Identity must be established first, then permissions are checked per action."
+  },
+  {
+   "q": "What does PKCE protect against in OAuth 2.0 authorization code flow?",
+   "options": [
+    "Interception and reuse of the authorization code",
+    "Slow database queries caused by large result sets",
+    "Cross-origin loading of fonts from other websites",
+    "Expired TLS certificates on the authorization server"
+   ],
+   "answer": 0,
+   "explain": "PKCE binds the code to a client-generated verifier so a stolen code is useless."
+  },
+  {
+   "q": "Which JWT claims should an API validate?",
+   "options": [
+    "Only the signature, since it proves everything else",
+    "The header's alg value and the token length",
+    "Signature, issuer, audience and expiry",
+    "Nothing, since JWTs are trusted by default"
+   ],
+   "answer": 2,
+   "explain": "Without verifying signature, iss, aud and exp, forged or misdirected tokens could be accepted."
+  },
+  {
+   "q": "What is BOLA (broken object level authorization)?",
+   "options": [
+    "A slow database index that delays every single request",
+    "Reaching other users' objects by changing an identifier",
+    "An invalid TLS certificate presented by a calling client",
+    "A missing CORS header on a public browser-facing endpoint"
+   ],
+   "answer": 1,
+   "explain": "APIs must check that the caller may access the specific object requested, not just that they are logged in."
+  },
+  {
+   "q": "How does rate limiting improve API security?",
+   "options": [
+    "It curbs brute force, scraping and denial-of-service attempts",
+    "It encrypts every request before it leaves the client",
+    "It fully replaces authentication on low-risk endpoints",
+    "It validates the JSON schema and content type of each request body"
+   ],
+   "answer": 0,
+   "explain": "Throttling reduces the impact of abusive or automated traffic."
+  },
+  {
+   "q": "What is SSRF?",
+   "options": [
+    "Stealing session cookies from users' browsers via injected script",
+    "Forcing a user's browser to send a forged request",
+    "Forging a TLS certificate for a trusted domain",
+    "Making a server request internal or unintended targets"
+   ],
+   "answer": 3,
+   "explain": "Defences include allowlists, blocking internal address ranges and not following redirects blindly."
+  },
+  {
+   "q": "What is the weakness of pure JWT access tokens regarding revocation?",
+   "options": [
+    "They cannot carry any custom claims about the user",
+    "They are revoked by the issuer instantly at user logout",
+    "They stay valid until expiry unless extra checks exist",
+    "They do not require any signature to be accepted"
+   ],
+   "answer": 2,
+   "explain": "Short lifetimes, refresh rotation and denylists help mitigate the gap."
+  },
+  {
+   "q": "Which technique best prevents SQL injection in an API?",
+   "options": [
+    "Stripping the word SELECT from user input",
+    "Parameterised queries or prepared statements",
+    "Switching the endpoint from POST to GET requests",
+    "Hiding the database name from error pages"
+   ],
+   "answer": 1,
+   "explain": "Separating code from data prevents injected input from altering the query."
+  },
+  {
+   "q": "What does mTLS add compared with ordinary TLS?",
+   "options": [
+    "Only the client's traffic is encrypted, not the server's",
+    "Passwords are sent in plaintext for easier debugging",
+    "Certificates are no longer needed for any peer",
+    "Both client and server authenticate with certificates"
+   ],
+   "answer": 3,
+   "explain": "Mutual TLS gives strong service-to-service identity."
+  },
+  {
+   "q": "What is excessive data exposure or property-level authorization failure?",
+   "options": [
+    "An API returns more fields than the caller should see",
+    "The API exposes far too many separate endpoints",
+    "The API rejects requests from too many clients at once",
+    "The API returns its data too slowly to be useful"
+   ],
+   "answer": 0,
+   "explain": "Responses should be filtered per caller; do not rely on the client to hide sensitive fields."
+  }
+ ]
+}

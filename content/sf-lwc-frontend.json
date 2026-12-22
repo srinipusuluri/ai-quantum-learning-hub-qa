@@ -1,0 +1,606 @@
+{
+ "title": "Lightning Web Components & Salesforce Frontend Interview — 100 Questions",
+ "category": "Salesforce",
+ "questions": [
+  {
+   "q": "What is a Lightning Web Component and what files make up a basic one?",
+   "a": "An LWC is a component built on modern web standards (custom elements, shadow DOM, ES modules). A basic bundle has an HTML template, a JavaScript class extending LightningElement, and a js-meta.xml file that controls where the component can be used. Optional files include a CSS file, SVG icons and Jest tests in a __tests__ folder. The folder name and file names must match, in camelCase.",
+   "topic": "LWC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why does the LWC folder use camelCase but the HTML markup use kebab-case?",
+   "a": "HTML attribute and tag names are case-insensitive, so a component named c/myCard is referenced in markup as <c-my-card>. Likewise a public property like recordId is set in markup as record-id. The framework converts between the two automatically. A common beginner error is writing camelCase tags or attributes in a template.",
+   "topic": "LWC basics",
+   "level": "Beginner"
+  },
+  {
+   "q": "List the main LWC lifecycle hooks in the order they run for a new component.",
+   "a": "constructor runs first, then connectedCallback when the component is inserted into the DOM, then the template renders, then renderedCallback after render. disconnectedCallback runs when the component is removed, and errorCallback catches errors from child components. Parent constructor and connectedCallback run before children, while renderedCallback runs children first. Use connectedCallback for setup and disconnectedCallback for cleanup.",
+   "topic": "Lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "What should you avoid doing in the constructor of an LWC?",
+   "a": "Always call super() first and do not touch attributes or child elements, because the component has not been rendered or attached yet. Do not inspect public properties either, since they are not set at that point. Move data loading and event subscriptions to connectedCallback. Keep the constructor for simple field initialisation only.",
+   "topic": "Lifecycle",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the @api decorator do?",
+   "a": "@api exposes a field or method as public so a parent component or App Builder can set or call it. Public properties are reactive and one-way: the parent owns the value. A child should not mutate a value passed in through an @api property. Public methods allow a parent to call child behaviour through this.template.querySelector.",
+   "topic": "Decorators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does @track do today, and when is it still needed?",
+   "a": "Since the Spring 20 release all fields are reactive when reassigned, so @track is not needed for simple values. @track is still required to observe mutations deep inside an object or array, such as changing a property of an object or pushing to an array in place. The usual modern practice is to replace the object or array with a new copy instead. Check current Salesforce documentation for the exact reactivity rules.",
+   "topic": "Decorators",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does @wire do?",
+   "a": "@wire connects a property or function to a reactive data source, such as an Apex method or a Lightning Data Service adapter. The framework provisions data and re-provisions it when reactive parameters (prefixed with $) change. The result has data and error properties when wired to a function or property. Wired data is read-only and cached on the client.",
+   "topic": "Decorators",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you call an Apex method from LWC, and what must the Apex method have?",
+   "a": "Import the method with import getAccounts from '@salesforce/apex/AccountController.getAccounts'. The Apex method must be static and annotated @AuraEnabled, and cacheable=true if it is used with @wire. You can then wire it or call it imperatively as a promise. Remember to enforce CRUD and field-level security in the Apex class.",
+   "topic": "Apex integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between wire and imperative Apex?",
+   "a": "Wire is declarative and reactive: it runs when the component loads and again when reactive parameters change, and it requires a cacheable method. Imperative calls run when you decide, for example on a button click, and can call methods that perform DML because they need not be cacheable. Imperative results are not cached on the client automatically. Use wire for reads that drive display and imperative for actions.",
+   "topic": "Apex integration",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you render a list in an LWC template?",
+   "a": "Use the for:each directive or the iterator directive on a template element, with a unique key attribute on the first element inside. The key must be a string or number and must not be the index. For example <template for:each={contacts} for:item=\"c\"><li key={c.Id}>{c.Name}</li></template>. Keys let the engine diff the list efficiently.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you conditionally render content in LWC?",
+   "a": "Use lwc:if, lwc:elseif and lwc:else on template or elements, which replaced the older if:true and if:false directives. The expression must be a simple property reference, not an inline expression. Compute the value in a getter if you need logic. Check current Salesforce documentation for the exact directive status in your API version.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can you write expressions like {a + b} in an LWC template?",
+   "a": "No. Templates only allow simple property references or getters, not JavaScript expressions. Put the logic in a getter in the JavaScript class and bind the template to it. This keeps templates declarative and easier to test.",
+   "topic": "Templates",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a child component send data to its parent in LWC?",
+   "a": "The child dispatches a CustomEvent with this.dispatchEvent(new CustomEvent('select', { detail: { id } })). The parent listens in markup with onselect={handleSelect} and reads event.detail. Event names should be lowercase with no spaces. Put only simple, serialisable data in detail.",
+   "topic": "Events",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between bubbles and composed on a custom event?",
+   "a": "bubbles lets the event travel up the DOM tree through parents. composed lets it cross shadow DOM boundaries. By default an event is neither, so only the immediate parent's listener on the child element sees it. Use the defaults when possible, because bubbling composed events leak across component boundaries and create tight coupling.",
+   "topic": "Events",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Lightning Data Service?",
+   "a": "Lightning Data Service is the client-side layer that loads, caches and saves Salesforce records without Apex. It respects CRUD, FLS and sharing, shares cached records across components and keeps them consistent after changes. Base components such as lightning-record-form, lightning-record-edit-form and lightning-record-view-form use it, as do wire adapters like getRecord. It is usually the first choice for single-record work.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between lightning-record-form, record-edit-form and record-view-form?",
+   "a": "lightning-record-form is the quickest: one component for view, edit or create with automatic layout. lightning-record-edit-form gives control over fields and layout while still handling save. lightning-record-view-form displays read-only fields with the same field-level control. Choose based on how much layout and behaviour customisation you need.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "Which wire adapter reads a single record, and how is it used?",
+   "a": "getRecord from lightning/uiRecordApi reads a record by recordId and a list of fields or layout types. A typical use is @wire(getRecord, { recordId: '$recordId', fields: [NAME_FIELD] }). Import field references from @salesforce/schema so the dependency is tracked. Use getFieldValue to read values safely.",
+   "topic": "Data",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is SLDS and how do you use it in LWC?",
+   "a": "The Salesforce Lightning Design System is the CSS framework and guidance behind the Lightning look and feel. In LWC you apply SLDS utility and component classes, such as slds-card or slds-m-around_small, directly in markup. Base lightning-* components already follow SLDS. Use styling hooks and SLDS rather than hard-coded colours so the component adapts to themes.",
+   "topic": "Styling",
+   "level": "Beginner"
+  },
+  {
+   "q": "Does a parent component's CSS affect a child's internal elements?",
+   "a": "No. LWC uses synthetic shadow DOM on Salesforce, which scopes CSS to the component, so parent styles do not reach into a child. Children can expose styling hooks (CSS custom properties) for controlled theming. Global SLDS classes still apply because they are provided by the platform. Check current documentation, as shadow DOM behaviour options evolve.",
+   "topic": "Styling",
+   "level": "Beginner"
+  },
+  {
+   "q": "What tool is used to unit test LWC and what does a simple test look like?",
+   "a": "Jest, run through the @salesforce/sfdx-lwc-jest package. A test creates the element with createElement, appends it to document.body, and asserts on the rendered DOM. Wire adapters and Apex are mocked with the provided test utilities. Tests sit in a __tests__ folder next to the component.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "Why should you clean up the DOM after each Jest test?",
+   "a": "Elements appended to document.body persist between tests in the same file and can cause leaking state and false results. An afterEach that removes children from document.body keeps tests independent. Also reset mocks between tests. Isolated tests are easier to debug.",
+   "topic": "Testing",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does the js-meta.xml file control?",
+   "a": "It sets the API version, whether the component is exposed, and the targets such as lightning__RecordPage, lightning__AppPage, lightning__HomePage, lightning__Tab, lightning__FlowScreen and lightningCommunity__Page. It also defines design properties for App Builder through targetConfigs. Without isExposed set to true the component cannot be dropped on a page. It can also restrict which objects a record page component supports.",
+   "topic": "Metadata",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you navigate to a record page from LWC?",
+   "a": "Use NavigationMixin from lightning/navigation. Apply it to your class, then call this[NavigationMixin.Navigate]({ type: 'standard__recordPage', attributes: { recordId, actionName: 'view' } }). This works across Lightning Experience, mobile and communities. Avoid building URLs by hand.",
+   "topic": "Navigation",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you show a toast message from LWC?",
+   "a": "Import ShowToastEvent from lightning/platformShowToastEvent and dispatch it with a title, message and variant such as success or error. For example this.dispatchEvent(new ShowToastEvent({ title: 'Saved', variant: 'success' })). In Experience Cloud toast support depends on the template, so check current documentation. Use toasts for brief feedback, not essential information.",
+   "topic": "UX",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the main difference between Aura components and LWC?",
+   "a": "Aura is the older proprietary framework while LWC is built on web standards, so it is lighter and faster. LWC uses ES modules, classes and standard events, whereas Aura uses its own component syntax and application events. Salesforce recommends LWC for new development, and the two can coexist. Aura is still needed for a few things that LWC does not cover, so check current documentation.",
+   "topic": "Aura interop",
+   "level": "Beginner"
+  },
+  {
+   "q": "Can an Aura component contain an LWC and the reverse?",
+   "a": "An Aura component can contain an LWC, passing properties and handling events. An LWC cannot contain an Aura component. Migration is therefore done from the leaves up: convert children first, then parents. Use this when planning a gradual migration.",
+   "topic": "Aura interop",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you debug an LWC in the browser?",
+   "a": "Enable debug mode for the user in Setup, which disables minification and gives readable source and better errors. Then use the browser dev tools with breakpoints, console.log and the Salesforce Lightning Inspector extension if needed. Use JSON.stringify or the proxy-aware approaches to inspect reactive objects. Turn debug mode off in production because it slows pages.",
+   "topic": "Debugging",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does Lightning Locker or Lightning Web Security do?",
+   "a": "They are the client-side security layers that isolate components from each other and restrict access to the DOM and globals. Lightning Web Security is the newer approach and works with standard web APIs more closely, while Locker is the older one. Both prevent a component reading another namespace's data. Check current Salesforce documentation for which is default in your org.",
+   "topic": "Security",
+   "level": "Beginner"
+  },
+  {
+   "q": "Name basic accessibility practices for an LWC.",
+   "a": "Use semantic HTML and base components, give inputs labels, and provide alternative text for images. Make sure all actions work by keyboard with sensible focus order, and do not rely on colour alone. Add ARIA attributes only where native semantics are not enough. Test with a keyboard and a screen reader.",
+   "topic": "Accessibility",
+   "level": "Beginner"
+  },
+  {
+   "q": "A wired property stays undefined after you change the reactive parameter. What do you check?",
+   "a": "First confirm the parameter is prefixed with $ and refers to a class field that is reassigned, because mutating inside an object is not detected. Check the wire config is a function-free object, that the Apex method is cacheable=true, and that error is not populated. Also check whether the component is connected, since wire does not provision for disconnected components. Look at the network and console to see if the call fired.",
+   "topic": "Wire",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you refresh data provisioned by a wire after a record is changed elsewhere?",
+   "a": "For Apex wires use refreshApex from @salesforce/apex, passing the whole wired result, not just data. For LDS adapters, updates to the record are propagated automatically, or you can use notifyRecordUpdateAvailable. Keep the original provisioned value in a field to pass to refreshApex. Platform events or message channels can trigger the refresh when another component changes data.",
+   "topic": "Wire",
+   "level": "Mid"
+  },
+  {
+   "q": "Why does a cacheable Apex method not allow DML?",
+   "a": "Cacheable methods are used by the client cache and may be called many times without hitting the server, so the platform requires them to be side-effect free. DML in a cacheable method throws an error. If you must write data, make an imperative non-cacheable call instead. Do not make a read method non-cacheable only to get fresher data; use refreshApex.",
+   "topic": "Wire",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle a wire result that returns both data and error?",
+   "a": "Wire to a function and destructure { data, error } so you can set separate fields. In the template use lwc:if on data and error states plus a loading state while both are undefined. Clear the opposite value when the other arrives so stale state is not shown. Surface a friendly message and log details.",
+   "topic": "Wire",
+   "level": "Mid"
+  },
+  {
+   "q": "Write an imperative call with proper error handling.",
+   "a": "Use async/await in a try/catch: try { this.rows = await getRows({ ownerId: this.ownerId }); } catch (e) { this.error = reduceErrors(e); } finally { this.loading = false; }. Errors from Apex arrive in e.body with message or fieldErrors. Normalise them with a helper so the UI shows a clean message. Set a loading flag for the spinner.",
+   "topic": "Imperative Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "What goes wrong when you call imperative Apex in a loop for each row?",
+   "a": "Each call is a server round trip and counts against limits, and the user waits for them all. It also creates race conditions on the order in which results return. Instead send the list of ids in a single call and process it in bulk on the server. If calls must be sequential, await them deliberately.",
+   "topic": "Imperative Apex",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you use Lightning Message Service instead of custom events?",
+   "a": "Use Lightning Message Service for communication between components that are not in a parent-child relationship, such as across a page, between LWC, Aura and Visualforce. You define a message channel as metadata, then publish and subscribe. Unsubscribe in disconnectedCallback. For parent-child pairs, plain events and public properties are simpler.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you pass data from a parent down to a deeply nested child?",
+   "a": "For a short chain, pass @api properties down each level. For deep trees, use a shared service module that exports state, Lightning Message Service, or context via events that bubble. Avoid passing through components that do not care about the data (prop drilling) if possible. Choose the lightest option that avoids tight coupling.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the risk of a composed, bubbling custom event?",
+   "a": "It crosses shadow boundaries and can be caught by any ancestor, so unrelated components may react and the event name becomes a global contract. It also makes it hard to know who consumes the event. Prefer a non-bubbling event handled by the direct parent, and namespace event names if you must bubble.",
+   "topic": "Events",
+   "level": "Mid"
+  },
+  {
+   "q": "What are the pitfalls of renderedCallback?",
+   "a": "It runs after every render, so code that changes reactive state inside it can cause an infinite render loop. Use a guard flag for one-off work such as loading a library or setting focus. Query elements there, not in connectedCallback, because the template is not yet rendered in the latter. Keep it light.",
+   "topic": "Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you handle cleanup in an LWC?",
+   "a": "Do it in disconnectedCallback: unsubscribe from message channels, empApi subscriptions, intervals and event listeners added with addEventListener. Forgotten subscriptions leak memory and keep firing for removed components. Make the cleanup symmetrical to what connectedCallback set up. Test by navigating away and back.",
+   "topic": "Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "What is errorCallback and what is it good for?",
+   "a": "errorCallback(error, stack) is a lifecycle hook that catches errors thrown in child components during their lifecycle, rendering or event handlers wired in the template. It lets a parent wrapper show a fallback UI and log the failure. It does not catch asynchronous errors such as rejected promises. Use it in a reusable error boundary component.",
+   "topic": "Lifecycle",
+   "level": "Mid"
+  },
+  {
+   "q": "When would you choose Apex over Lightning Data Service?",
+   "a": "Choose Apex when you need complex queries, aggregation, multi-object operations, or business logic that LDS cannot express, or to return a custom shape. LDS is better for single-record CRUD because it caches, shares data between components and enforces security automatically. If you use Apex, enforce CRUD, FLS and sharing yourself. Mixing both is common.",
+   "topic": "Lightning Data Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create a record from LWC without Apex?",
+   "a": "Use createRecord from lightning/uiRecordApi with an apiName and fields object, or use lightning-record-edit-form. For example createRecord({ apiName: ACCOUNT_OBJECT.objectApiName, fields }). Handle the returned promise for the new id and show errors. Validation rules and required fields are enforced on the server.",
+   "topic": "Lightning Data Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How does getRecordNotifyChange or notifyRecordUpdateAvailable help?",
+   "a": "When data is changed by Apex, flow or another path outside LDS, the LDS cache may be stale. Calling notifyRecordUpdateAvailable with the affected record ids tells LDS to refresh them, so every wired component updates. It avoids a full page reload. Check current Salesforce documentation for the preferred API name.",
+   "topic": "Lightning Data Service",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add custom validation to a lightning-input?",
+   "a": "Use built-in attributes such as required, pattern and min, and call reportValidity on the input. For custom rules use setCustomValidity with a message, and clear it with an empty string. Validate on blur and again before save. Server-side validation rules still apply and should not be replaced.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "How would you validate all inputs in a form before submitting?",
+   "a": "Query all inputs with this.template.querySelectorAll('lightning-input, lightning-combobox'), then reduce with reportValidity so every field shows its error: const ok = [...inputs].reduce((v, i) => i.reportValidity() && v, true). Submit only if ok is true. Move focus to the first invalid field for accessibility. Do not short-circuit, or later fields will not show errors.",
+   "topic": "Forms",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you build an editable lightning-datatable that saves changes?",
+   "a": "Define columns with editable: true and handle the onsave event, which delivers draftValues. Map them into record updates, then call updateRecord for each or one Apex method for the batch. On success clear draftValues and refresh the data, on failure show the errors using the errors attribute. Include key-field set to the record Id.",
+   "topic": "Datatable",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you do when a datatable needs to handle thousands of rows?",
+   "a": "Do not load all rows at once. Use server-side pagination or infinite loading with enable-infinite-loading and onloadmore, or filter and search on the server. Rendering large DOMs is slow, so limit rows per page. Add sorting on the server for correct ordering across pages. Check current documentation for datatable limits.",
+   "topic": "Datatable",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you add a custom cell type, such as a button or a link, to a datatable?",
+   "a": "Extend LightningDatatable to create a custom type and register it in customTypes with a template and optional editing template. Then use the type in column definitions. For simpler cases built-in types such as button, url and action may be enough. Custom types have limits, so check current documentation.",
+   "topic": "Datatable",
+   "level": "Mid"
+  },
+  {
+   "q": "What techniques improve LWC rendering performance?",
+   "a": "Avoid unnecessary re-renders by not changing reactive fields needlessly, and limit work in getters because they run on each render. Use lwc:if to avoid rendering hidden branches, paginate large lists and lazy-load heavy children. Cache Apex results with cacheable methods. Measure with browser performance tools before optimising.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "Why can a getter be a performance problem in a template?",
+   "a": "Getters are evaluated on each render when the template reads them, so an expensive computation or a sort in a getter repeats unnecessarily. Move heavy work to where data changes, such as the setter or the wire handler, and store the result in a field. Keep getters simple lookups. Profile to confirm.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you lazy load a component or a heavy library?",
+   "a": "Use dynamic import with import('c/heavyComponent') in code, or lwc:is with a dynamically imported constructor, so the bundle loads only when needed. For libraries use loadScript when first needed rather than in connectedCallback of every page. This speeds up initial load. Check support for dynamic components in current documentation.",
+   "topic": "Performance",
+   "level": "Mid"
+  },
+  {
+   "q": "How does an LWC hosted in an Aura component communicate with it?",
+   "a": "The LWC dispatches a CustomEvent, and the Aura parent handles it with an on-prefixed handler such as onselect and reads event.getParam('detail'). The Aura parent passes values through attributes mapped to @api properties. Use only serialisable data. The pattern is the standard way to migrate gradually.",
+   "topic": "Aura interop",
+   "level": "Mid"
+  },
+  {
+   "q": "What capabilities do teams keep Aura for?",
+   "a": "Historically Aura was needed for some quick actions, utility bar features, certain Visualforce or Console APIs and some community pages, but LWC coverage has widened. Check current Salesforce documentation to confirm whether a given capability is now supported by LWC. If a gap exists, build a thin Aura wrapper around the LWC. Revisit wrappers with each release.",
+   "topic": "Aura interop",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you navigate to a list view or a custom tab with NavigationMixin?",
+   "a": "For list views use type standard__objectPage with attributes objectApiName and actionName 'list' with state filterName. For a custom tab use standard__navItemPage with apiName. For external links use standard__webPage with a url. Use GenerateUrl to produce a link for an anchor tag with href.",
+   "topic": "Navigation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you read URL parameters in LWC?",
+   "a": "Wire CurrentPageReference from lightning/navigation and read pageRef.state, where parameters usually use the prefix c__ for custom values. This works in Lightning Experience and Experience Cloud, with some differences in sites. Do not parse window.location directly. Update the state through NavigationMixin when needed.",
+   "topic": "Navigation",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make an LWC usable in a screen flow?",
+   "a": "Expose it with the lightning__FlowScreen target in the meta file and declare targetConfig properties with the @api fields as inputs and outputs. To send values back, dispatch FlowAttributeChangeEvent. For navigation use FlowNavigationNextEvent or availableActions. Test validation by implementing a validate method on the component.",
+   "topic": "Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "How can LWC invoke a flow, and how would you pass inputs?",
+   "a": "Embed lightning-flow in the template and set flow-api-name and flow-input-variables, then handle onstatuschange for completion and outputs. This lets you reuse admin-built logic. Use it when a screen flow is the right unit but the surrounding UI is custom. For autolaunched logic, call Apex invocable or a flow through a different route.",
+   "topic": "Flow",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you make a component aware of its record context?",
+   "a": "Declare @api recordId and @api objectApiName on a component placed on a record page. The platform sets them automatically. Do not rely on them in the constructor. For quick actions a recordId is also supplied when the action is invoked on a record.",
+   "topic": "Record pages",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you let admins configure an LWC in App Builder?",
+   "a": "Define properties in targetConfigs of the js-meta.xml with @api fields in the class, including labels, defaults and datasource options. Admins then set them in the builder without code. Add objects restrictions to show the component only where valid. Document each property.",
+   "topic": "Record pages",
+   "level": "Mid"
+  },
+  {
+   "q": "What security duties does an @AuraEnabled Apex method have?",
+   "a": "It runs in system context by default, so you must enforce sharing with a with sharing class, and check CRUD and FLS with WITH USER_MODE or Security.stripInaccessible. Validate inputs and never concatenate user values into dynamic SOQL. LDS does these checks automatically, Apex does not. Consider returning only needed fields.",
+   "topic": "Apex security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you prevent cross-site scripting in LWC?",
+   "a": "LWC escapes values by default in templates, so avoid bypassing that with lwc:dom manual and innerHTML. If you must render rich text, use lightning-formatted-rich-text, which sanitises. Never build HTML from user input. Do not disable the security layer to work around a library.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you stop sensitive data being logged or exposed to the client?",
+   "a": "Only return fields the user needs from Apex, and strip inaccessible fields. Do not put secrets in static resources, labels or JavaScript, because the client can read them. Keep credentials in Named Credentials on the server. Remove console.log of personal data before release.",
+   "topic": "Security",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock a wire adapter in Jest?",
+   "a": "Use the adapter's test helper, for example registerApexTestWireAdapter or createApexTestWireAdapter, or the lwc-jest wire mocks for getRecord, and then call emit with the data. Create the element, emit the mock data, await a microtask and assert on the DOM. Also test the error emit. This tests rendering without a server.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you mock an imperative Apex call in Jest?",
+   "a": "Use jest.mock('@salesforce/apex/Ctrl.getRows', () => ({ default: jest.fn() }), { virtual: true }) and set getRows.mockResolvedValue(data) or mockRejectedValue for failures. After an interaction await Promise.resolve() or a flush helper before asserting. Assert on the call arguments with toHaveBeenCalledWith. Reset mocks in afterEach.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "Your Jest test asserts before the DOM updates and fails intermittently. Why?",
+   "a": "LWC renders asynchronously in microtasks, so assertions run immediately after a change see the old DOM. Await a resolved promise, such as await Promise.resolve(), or a flushPromises helper before asserting. For chains of async work flush more than once. Avoid arbitrary timeouts.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you test in LWC and what do you leave out?",
+   "a": "Test behaviour: rendering for key states, event dispatch, user interactions and error handling. Do not test the framework or base components internals. Mock server calls and verify the contract with Apex tests separately. Add accessibility checks with a tool such as jest-axe if the team uses it.",
+   "topic": "Testing",
+   "level": "Mid"
+  },
+  {
+   "q": "What are styling hooks and why prefer them over overriding classes?",
+   "a": "Styling hooks are documented CSS custom properties that a component exposes to change its look, such as colours and spacing, without relying on internal class names. Overriding internal SLDS classes is fragile and can break after a release. Use hooks first, and check current documentation for which hooks a component supports.",
+   "topic": "Styling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you manage focus after opening a modal in LWC?",
+   "a": "Move focus into the modal on open, trap focus inside while it is open and return focus to the trigger on close. Use the base lightning-modal in newer API versions, where available, or follow the SLDS modal pattern with aria-modal and role dialog. Make Escape close it. Test with the keyboard only.",
+   "topic": "Accessibility",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you announce dynamic updates to screen reader users?",
+   "a": "Use an aria-live region such as role status or aria-live polite for non-urgent updates, and assertive only for critical alerts. Update the text content inside the region to trigger an announcement. Do not rely on a toast alone. Test with a screen reader.",
+   "topic": "Accessibility",
+   "level": "Mid"
+  },
+  {
+   "q": "What are slots in LWC and when do you use them?",
+   "a": "Slots let a parent pass markup into a child, making the child a flexible container such as a card with header and footer areas. Named slots use slot='header' on content and <slot name='header'> in the child. Slotted content belongs to the parent's scope. Use them for layout components and use properties for data.",
+   "topic": "Slots",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you share code between components?",
+   "a": "Create a service module that exports functions or constants and import it, as in import { formatDate } from 'c/utils'. A folder with a js file and no template becomes a shared module. Keep state in modules only if a shared singleton is intended, since all importers share it. Add Jest tests for the module.",
+   "topic": "Modules",
+   "level": "Mid"
+  },
+  {
+   "q": "What do you need to consider for LWC in the Salesforce mobile app?",
+   "a": "Check that the target supports mobile, use responsive SLDS layouts and avoid hover-only interactions. Use the base components, which adapt, and consider offline needs. Device APIs such as barcode scanning are provided as lightning/mobileCapabilities modules. Test on a real device and check current documentation for support.",
+   "topic": "Mobile",
+   "level": "Mid"
+  },
+  {
+   "q": "What differs when an LWC runs in Experience Cloud?",
+   "a": "The guest or community user has fewer permissions, so apex classes must be granted by profile and sharing must be set correctly. Use the lightningCommunity targets and consider caching and public access rules. Some base components or APIs behave differently, so test as the actual user type. Guest user data access is high-risk, so review it carefully.",
+   "topic": "Experience Cloud",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does an LWC subscribe to platform events or CDC?",
+   "a": "Use the lightning/empApi module with subscribe(channel, replayId, callback) and handle the received message. Call unsubscribe in disconnectedCallback. Errors and reconnects need handling with onError. Check current documentation for supported channels and the user's permissions.",
+   "topic": "Platform events",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you create dynamic components or conditional components selected at runtime?",
+   "a": "Use lwc:is on a lwc:component with a constructor loaded by dynamic import, where the feature is enabled. The alternative is to render several components under lwc:if branches. Dynamic loading helps when the component name comes from configuration. Confirm availability in the current release.",
+   "topic": "Dynamic",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain how LWC reactivity works for objects and arrays, and why this matters for performance.",
+   "a": "Fields are reactive when they are reassigned. For nested changes the framework observes plain objects and arrays that are accessed in the template through a proxy, so mutation is tracked only where the template reads it. Replacing an array with a new one causes a rerender of the dependent template parts, and re-creating large structures on every change causes needless diffing. Prefer immutable updates with targeted copies, and avoid storing large data in reactive fields if it is not displayed.",
+   "topic": "Reactivity",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you architect a complex multi-component LWC page with shared state?",
+   "a": "Use a container component that owns state and passes it down via @api properties, with children raising events upward. When components are not directly related, add Lightning Message Service or a store module with subscribe functions. Keep the store small, immutable and unit tested, and clean up subscribers. Avoid global state that couples unrelated pages.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "A team has 40 LWCs with duplicated logic and inconsistent error handling. How do you restructure them?",
+   "a": "Extract shared services for Apex calls, error normalisation, formatting and toast helpers into utility modules. Introduce base presentational components for common patterns like cards, tables and empty states. Add a shared error boundary and a naming convention. Do it incrementally with tests, refactoring the most used components first.",
+   "topic": "Architecture",
+   "level": "Advanced"
+  },
+  {
+   "q": "A record page with many LWCs loads slowly. How do you diagnose and fix it?",
+   "a": "Use Lightning Usage and the Experience Page Time metrics and browser performance traces to find which components and server calls dominate. Common fixes include consolidating Apex calls, using cacheable methods, deferring non-visible tabs and components, reducing wires on the same record, and paginating. Remove unused components and consider rearranging regions so fewer render on load. Re-measure after each change.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you reduce duplicate server calls from many components on the same page?",
+   "a": "Have several components call the same cacheable Apex method with the same parameters so the client cache serves them, or use LDS for shared records. Another option is one container component that fetches and distributes the data. Be mindful of cache invalidation with refreshApex and notifyRecordUpdateAvailable. Confirm the effect in the network panel.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "Explain Lightning Web Security and how it differs in practice from Locker.",
+   "a": "Lightning Web Security virtualises globals and uses a sandbox per namespace, aiming to keep standard JavaScript APIs working, while Locker wrapped objects in secure proxies and often broke third-party libraries. LWS also isolates by namespace and enforces access controls for the DOM. Libraries that failed under Locker may work under LWS. Check current Salesforce documentation for the default, enablement and known differences.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you secure an Apex controller used by a guest user component in Experience Cloud?",
+   "a": "Grant only the minimum classes, objects and fields to the guest profile, use a with sharing class and sharing rules designed for guests, and use WITH USER_MODE or stripInaccessible. Validate and sanitise all inputs and avoid returning more fields than needed. Rate-limit or add checks for abuse and review against Salesforce guest user security guidance. Never rely on client-side checks.",
+   "topic": "Security",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design optimistic UI updates with rollback in LWC?",
+   "a": "Update the local state immediately for responsiveness, keep a copy of the previous state, then call the server and on success refresh or reconcile. On failure restore the previous state and show an error. Handle concurrent edits by comparing LastModifiedDate or using server-returned values. Use LDS where possible so cache stays consistent.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle record locking or concurrent edit conflicts from an LWC?",
+   "a": "Catch the error for UNABLE_TO_LOCK_ROW and for stale data, retry with a short backoff where safe, and otherwise tell the user. For updates check a version indicator such as LastModifiedDate to detect conflicts and let the user reload. Reduce contention on the server by avoiding unnecessary saves and batching changes. Avoid long loops that hold locks.",
+   "topic": "Data",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe the design of a custom wire adapter and when you'd create one.",
+   "a": "A custom wire adapter is a module registering a class with register that receives config updates and emits data through a callback, letting you provide data to wired components from non-Salesforce sources. It fits sharing of data fetched from a custom API where many components need reactive access. It is advanced and should be used sparingly, because standard wires and Apex cover most cases. Check current documentation for support in your target.",
+   "topic": "Wire",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you structure a test strategy covering LWC, Apex and end-to-end?",
+   "a": "Use Jest for component logic and rendering with mocks, Apex tests for server logic and security, and UTAM or another UI test framework for key end-to-end journeys. Keep the end-to-end set small because it is slower and more fragile. Run Jest on every commit in CI and the rest per merge. Track flakiness and keep data setup deterministic.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is UTAM and where does it fit?",
+   "a": "UTAM is the UI Test Automation Model, a page object approach that describes components in JSON so tests can find elements across shadow DOM. It is used for end-to-end tests against real orgs with WebdriverIO. It complements Jest rather than replacing it. Check current Salesforce documentation for maintenance status and setup.",
+   "topic": "Testing",
+   "level": "Advanced"
+  },
+  {
+   "q": "Plan a migration from Aura to LWC for a large org.",
+   "a": "Inventory the components and rank them by usage and risk. Convert leaf components first, keep Aura wrappers where capabilities are missing, and replace Aura application events with Lightning Message Service or standard events. Add tests as you convert, and release behind feature flags or permission sets where possible. Track progress and retire wrappers when the platform gap closes.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you migrate a Visualforce page with heavy JavaScript remoting to LWC?",
+   "a": "Identify what each remote action does and rebuild as @AuraEnabled methods or LDS operations. Replace page layout markup with SLDS and base components. Handle navigation and context differences and the security model. You can embed LWC in Visualforce via Lightning Out while migrating gradually.",
+   "topic": "Migration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you call an external API from LWC securely?",
+   "a": "Do not call external services from the browser with secrets. Route the call through Apex using a Named Credential, so credentials stay on the server, and return only the needed data. If a browser call is unavoidable, check CSP Trusted Sites and CORS and avoid sending secrets. Add error handling and timeouts.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are CSP and Trusted Sites and how do they affect LWC?",
+   "a": "Content Security Policy restricts which external hosts a page may load scripts, images or connect to. You allow hosts by adding them to Trusted URLs in Setup. Without it, fetch calls or external images are blocked in the console. Keep the list minimal and review it for risk.",
+   "topic": "Integration",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a reusable, configurable data table component for many objects?",
+   "a": "Drive it from configuration such as field sets or custom metadata, with the object and fields passed as properties. Use a generic Apex method with dynamic SOQL that validates the object and fields against the schema and enforces security, or use the UI API. Support pagination, sorting and search server-side. Provide events for row actions and keep presentation separate from data fetching.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build a component that works in LWC, Flow and a quick action consistently?",
+   "a": "Isolate the core logic and UI in a presentational component with @api inputs and events. Write thin adapters or wrappers for each host that map context, such as flow variables or quick action recordId, to the core component and handle completion. This avoids duplicating logic. Test the core in Jest and each adapter minimally.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "Describe a robust error-handling strategy across LWC and Apex.",
+   "a": "On the server, throw AuraHandledException with a user-safe message and log detail separately. On the client, normalise errors from different sources, such as Apex, LDS and network, into one structure and display with consistent UI. Log unexpected errors to a logging service. Use errorCallback boundaries for rendering errors and avoid swallowing promises.",
+   "topic": "Error handling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you manage LWC changes across release upgrades such as API version updates?",
+   "a": "Pin components to explicit API versions and test in a preview sandbox before each seasonal release. Review release notes for changes affecting LWC, security and base components. Update the API version in a controlled batch with regression tests. Check current Salesforce documentation for deprecations.",
+   "topic": "Release",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you monitor frontend errors and performance in production?",
+   "a": "Capture exceptions with an error boundary and send them to a log via Apex or a logging platform, including component, user and context. Use Event Monitoring and Lightning performance metrics where licensed, and review browser console data from test users. Set thresholds and alerts for key pages. Respect privacy when logging.",
+   "topic": "Observability",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you build an LWC that supports multiple languages and locales?",
+   "a": "Use custom labels with translations for text, and the @salesforce/i18n modules for locale, currency, time zone and direction. Use lightning-formatted-number and date components, which respect the user's locale. Avoid concatenating strings in code because word order varies, and test right-to-left layouts.",
+   "topic": "Internationalisation",
+   "level": "Advanced"
+  },
+  {
+   "q": "What factors would make you choose server-side processing over client-side in a data-heavy component?",
+   "a": "Large data sets, security-sensitive filtering, heavy aggregation and ordering across pages are best handled on the server with indexed SOQL, and the client receives only a page. Client-side suits small data sets and responsive interactions like instant filtering. Balance round trips against payload size. Measure with realistic data volumes.",
+   "topic": "Performance",
+   "level": "Advanced"
+  },
+  {
+   "q": "What tools do you use to develop LWC locally?",
+   "a": "VS Code with the Salesforce Extension Pack, the Salesforce CLI to deploy and retrieve source, and Jest for tests. Local Dev preview can show component changes quickly against an org, depending on availability. Use ESLint with the LWC rules and Prettier for consistency. Check current documentation for tooling status.",
+   "topic": "Tooling",
+   "level": "Beginner"
+  }
+ ]
+}

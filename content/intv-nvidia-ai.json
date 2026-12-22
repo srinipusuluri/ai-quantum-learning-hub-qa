@@ -1,0 +1,606 @@
+{
+ "title": "NVIDIA Interview Prep — 100 Questions",
+ "category": "AI Career & Interview Prep",
+ "questions": [
+  {
+   "q": "How should you prepare for an NVIDIA AI interview?",
+   "a": "Know GPU architecture and CUDA basics, deep learning fundamentals, performance optimisation, NVIDIA's software stack such as cuDNN, TensorRT and Triton, and be ready to discuss projects in depth. Interview formats vary by team, so ask your recruiter.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a GPU and why is it good for deep learning?",
+   "a": "A GPU has thousands of simple cores built for massively parallel arithmetic, which suits the matrix multiplications that dominate neural network training and inference.",
+   "topic": "GPU",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is CUDA?",
+   "a": "NVIDIA's parallel computing platform and programming model that lets developers run general-purpose code on GPUs using kernels, threads and memory management APIs.",
+   "topic": "CUDA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What are threads, blocks and grids in CUDA?",
+   "a": "Threads execute a kernel; they are grouped into blocks that share fast memory and synchronise, and blocks form a grid covering the whole problem.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a warp?",
+   "a": "A group of 32 threads that execute instructions together in SIMT fashion. Divergent branches within a warp reduce efficiency.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is warp divergence?",
+   "a": "When threads in the same warp take different branches, the paths execute serially, lowering throughput.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "Describe the GPU memory hierarchy.",
+   "a": "Registers per thread, shared memory per block, L1 and L2 caches, constant and texture memory and global memory (HBM) as the largest and slowest.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is memory coalescing?",
+   "a": "Arranging accesses so threads in a warp read consecutive addresses, letting the hardware combine them into few transactions and use bandwidth efficiently.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is shared memory used for?",
+   "a": "Fast on-chip memory for data reused within a block, such as tiles in matrix multiplication, reducing global memory traffic.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What are bank conflicts?",
+   "a": "When multiple threads access the same shared memory bank simultaneously, forcing serialised access.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is occupancy?",
+   "a": "The ratio of active warps to the maximum an SM supports. Higher occupancy can hide latency but is limited by registers and shared memory use.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you optimise a matrix multiplication kernel?",
+   "a": "Tile the work into shared memory, coalesce global loads, use registers for accumulation, unroll loops and use tensor cores or libraries like cuBLAS.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What are Tensor Cores?",
+   "a": "Specialised units that perform small matrix multiply-accumulate operations in mixed precision very fast, boosting deep learning throughput.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What precision formats are used in AI training?",
+   "a": "FP32, TF32, FP16, BF16 and increasingly FP8, with lower precision raising speed and cutting memory at some risk to accuracy.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is mixed precision training?",
+   "a": "Computing in FP16 or BF16 while keeping master weights in FP32, with loss scaling for FP16, for faster training and lower memory use.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is HBM?",
+   "a": "High Bandwidth Memory, stacked memory next to the GPU die offering far higher bandwidth than conventional GDDR, crucial for large models.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is NVLink?",
+   "a": "A high-speed GPU-to-GPU interconnect with much more bandwidth than PCIe, used for multi-GPU training and inference.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is NCCL?",
+   "a": "NVIDIA Collective Communications Library, providing optimised all-reduce, all-gather and other collectives for multi-GPU and multi-node training.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is data parallelism?",
+   "a": "Replicating the model on each GPU, splitting batches across them and averaging gradients with all-reduce.",
+   "topic": "Distributed",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is tensor parallelism?",
+   "a": "Splitting individual layers' matrices across GPUs so a layer too large for one device can be computed jointly.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is pipeline parallelism?",
+   "a": "Placing consecutive layers on different GPUs and streaming micro-batches through them to keep devices busy.",
+   "topic": "Distributed",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Megatron-LM?",
+   "a": "NVIDIA's framework for training large transformer models with tensor, pipeline and data parallelism.",
+   "topic": "Software",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is cuDNN?",
+   "a": "A GPU-accelerated library of deep learning primitives such as convolutions, attention and normalisation used by major frameworks.",
+   "topic": "Software",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is cuBLAS?",
+   "a": "NVIDIA's GPU implementation of the BLAS linear algebra routines, including optimised matrix multiplication.",
+   "topic": "Software",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is TensorRT?",
+   "a": "An SDK that optimises trained models for inference through layer fusion, precision calibration and kernel selection.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is TensorRT-LLM?",
+   "a": "A library for optimised LLM inference with features such as in-flight batching, paged KV cache, quantisation and multi-GPU support.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is Triton Inference Server?",
+   "a": "An open-source server to deploy models from many frameworks with dynamic batching, concurrent execution and metrics. It is now part of the NVIDIA Dynamo and Triton family of inference tools.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is dynamic batching?",
+   "a": "Combining incoming requests into batches on the fly to increase GPU utilisation while meeting latency limits.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the KV cache?",
+   "a": "Stored key and value tensors from earlier tokens in a transformer so they are not recomputed at each generation step, at the cost of memory.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is quantisation for inference?",
+   "a": "Using INT8, FP8 or INT4 weights and activations to reduce memory and increase speed with calibration to limit accuracy loss.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between latency and throughput?",
+   "a": "Latency is time per request; throughput is requests or tokens per second. Batching raises throughput but can raise latency.",
+   "topic": "Inference",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is RAPIDS?",
+   "a": "A suite of GPU-accelerated data science libraries such as cuDF and cuML that mirror pandas and scikit-learn APIs.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "What is NVIDIA NeMo?",
+   "a": "A framework and toolset for building, customising and deploying generative AI models, including LLMs, speech and multimodal.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "What are NIM microservices?",
+   "a": "Prebuilt, optimised containers for serving AI models with standard APIs on NVIDIA GPUs.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Omniverse?",
+   "a": "A platform for building 3D simulation and digital twin applications, used for robotics and industrial simulation.",
+   "topic": "Software",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is Isaac for robotics?",
+   "a": "NVIDIA's platform for developing, simulating and deploying AI-powered robots.",
+   "topic": "Software",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is DGX?",
+   "a": "NVIDIA's integrated AI systems and infrastructure, combining multiple GPUs, networking and software for large-scale training.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you profile GPU code?",
+   "a": "Use Nsight Systems for timelines and bottlenecks, Nsight Compute for kernel-level metrics and framework profilers for operator breakdown.",
+   "topic": "Profiling",
+   "level": "Mid"
+  },
+  {
+   "q": "A training job underuses the GPU. What do you check?",
+   "a": "Data loading bottlenecks, small batch sizes, CPU preprocessing, host-device transfers, synchronisation points and kernel launch overhead.",
+   "topic": "Profiling",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you diagnose out-of-memory errors on a GPU?",
+   "a": "Reduce batch size, use mixed precision, gradient checkpointing, activation offload, sharding with FSDP or ZeRO and check for memory leaks.",
+   "topic": "Profiling",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient checkpointing?",
+   "a": "Recomputing activations during backward instead of storing them, trading compute for lower memory.",
+   "topic": "Training",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FlashAttention?",
+   "a": "An IO-aware attention algorithm that tiles computation in on-chip memory to avoid materialising the full attention matrix, speeding up attention and saving memory.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why is attention memory-bound?",
+   "a": "Standard attention moves large intermediate matrices between GPU memory levels, so performance is limited by bandwidth rather than arithmetic.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the roofline model?",
+   "a": "A way to judge whether a kernel is limited by compute or memory bandwidth based on its arithmetic intensity.",
+   "topic": "Profiling",
+   "level": "Advanced"
+  },
+  {
+   "q": "Why do multi-GPU scaling efficiencies drop?",
+   "a": "Communication overhead, load imbalance, small per-GPU batches, synchronisation and network bottlenecks.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What behavioural themes might come up?",
+   "a": "Ownership, collaboration across hardware and software teams, handling ambiguity, learning quickly and delivering performance results. Prepare STAR stories with measurable impact.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you explain a complex GPU optimisation to a non-expert?",
+   "a": "Use an analogy, state the bottleneck, the change and the measured speedup, avoiding jargon.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "How would you design an LLM inference service on GPUs?",
+   "a": "Choose an optimised engine, quantise where acceptable, use continuous batching and KV cache management, scale across GPUs by parallelism and autoscale with monitoring of latency and utilisation.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you speed up a slow PyTorch training loop?",
+   "a": "Profile first, then fix data loading with workers and pinned memory, use mixed precision, torch.compile, larger batches, fused ops and efficient distributed settings.",
+   "topic": "Design",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a CUDA stream?",
+   "a": "A sequence of GPU operations that execute in order; using multiple streams lets copies and kernels overlap for better utilisation.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What kinds of questions do NVIDIA AI interviews emphasise?",
+   "a": "Expect fundamentals of GPU architecture, parallel programming, deep learning systems and performance reasoning, plus coding and design. Prepare to explain trade-offs with numbers.",
+   "topic": "Approach",
+   "level": "Beginner"
+  },
+  {
+   "q": "How does a GPU differ from a CPU architecturally?",
+   "a": "A GPU has thousands of simple cores optimised for throughput on data-parallel work, while a CPU has fewer complex cores optimised for low-latency serial tasks. GPUs hide latency with massive threading.",
+   "topic": "GPU",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a streaming multiprocessor (SM)?",
+   "a": "An SM is the basic compute unit of an NVIDIA GPU that schedules warps and holds registers, shared memory and execution units. Thread blocks run on SMs.",
+   "topic": "GPU",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is a CUDA kernel?",
+   "a": "A kernel is a function that runs on the GPU in parallel across many threads, launched with a grid and block configuration. It is marked with __global__.",
+   "topic": "CUDA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does cudaMemcpy do?",
+   "a": "It copies data between host and device memory. Transfers over PCIe are slow relative to on-device bandwidth, so minimise them.",
+   "topic": "CUDA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is unified memory in CUDA?",
+   "a": "Unified memory gives a single address space that migrates pages between CPU and GPU automatically. It simplifies code but may need prefetching for performance.",
+   "topic": "CUDA",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is batch size and how does it influence GPU utilisation?",
+   "a": "Larger batches give more parallel work and better utilisation but raise latency and memory use. Tune for the throughput and latency target.",
+   "topic": "Inference",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the NVIDIA NGC catalog?",
+   "a": "NGC provides GPU-optimised containers, models and tools. It offers tested, up-to-date framework images.",
+   "topic": "Software",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the NVIDIA Container Toolkit?",
+   "a": "It lets Docker containers access GPUs by exposing drivers and libraries. It is required for GPU workloads in containers.",
+   "topic": "Software",
+   "level": "Beginner"
+  },
+  {
+   "q": "What does nvidia-smi show?",
+   "a": "It reports GPU utilisation, memory use, temperature, power and running processes. It is the first tool for quick health checks.",
+   "topic": "Hardware",
+   "level": "Beginner"
+  },
+  {
+   "q": "How do you handle disagreement with a teammate on a technical approach?",
+   "a": "Use data and experiments to compare options, listen to concerns and agree on success criteria. Commit to the decision once made.",
+   "topic": "Behavioural",
+   "level": "Beginner"
+  },
+  {
+   "q": "What is the difference between __global__, __device__ and __host__ functions?",
+   "a": "__global__ is a kernel launched from host, __device__ runs on and is called from the GPU, and __host__ is normal CPU code. Functions can be marked both host and device.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a reduction and how do you implement it efficiently?",
+   "a": "A reduction combines many values into one, for example a sum. Use shared memory trees, warp shuffles and avoid divergence, with a final atomic or second pass across blocks.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What are atomic operations and their cost?",
+   "a": "Atomics perform safe read-modify-write on memory but serialise contended accesses. Reduce contention with hierarchical aggregation in shared memory.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is a warp shuffle?",
+   "a": "Shuffle instructions exchange register values between threads in a warp without shared memory. They are useful in reductions and scans.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What are constant and texture memory?",
+   "a": "Constant memory is cached read-only memory efficient when threads read the same address. Texture memory provides cached access optimised for spatial locality.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is register pressure and spilling?",
+   "a": "Each thread uses limited registers, and exceeding them spills to slower local memory. It lowers occupancy and performance, so check compiler output.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is thread block size selection guided by?",
+   "a": "Pick multiples of the warp size and balance occupancy, register and shared memory use. Profile a few configurations rather than guessing.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What are CUDA graphs?",
+   "a": "They capture a sequence of kernel launches as a graph that can be launched repeatedly with low overhead. They reduce CPU launch costs for small kernels.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is asynchronous execution and how do you debug it?",
+   "a": "Kernel launches return immediately, so errors can surface later. Use error checks after calls, synchronisation and tools like compute-sanitizer.",
+   "topic": "CUDA",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between FP16 and BF16?",
+   "a": "BF16 keeps FP32's exponent range with fewer mantissa bits, giving better stability for training. FP16 has more precision but a narrow range, often needing loss scaling.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is FP8 and why is it used?",
+   "a": "FP8 halves memory and boosts throughput relative to 16-bit on supporting hardware, with scaling to preserve accuracy. Check hardware generation support.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between GPU memory bandwidth and compute throughput?",
+   "a": "Bandwidth is bytes moved per second and throughput is operations per second. Whether a kernel is memory- or compute-bound depends on its arithmetic intensity.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is NVSwitch?",
+   "a": "A switch chip that connects many GPUs in all-to-all high-bandwidth fashion within a node or rack. It enables fast collectives.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is InfiniBand and GPUDirect RDMA?",
+   "a": "InfiniBand is a high-speed low-latency network, and GPUDirect RDMA lets NICs access GPU memory directly without CPU copies. Together they speed multi-node training.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is MIG (Multi-Instance GPU)?",
+   "a": "MIG partitions a supported GPU into isolated instances with dedicated resources. It improves utilisation for smaller workloads.",
+   "topic": "Hardware",
+   "level": "Mid"
+  },
+  {
+   "q": "What is all-reduce?",
+   "a": "A collective operation where all ranks combine values, such as summing gradients, and receive the result. Ring and tree algorithms optimise bandwidth and latency.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is ZeRO or FSDP?",
+   "a": "They shard optimizer state, gradients and parameters across GPUs to cut memory per device. Communication increases, so overlap it with compute.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is gradient accumulation?",
+   "a": "Gradients from several micro-batches are summed before an update to emulate a larger batch. It saves memory at the cost of more steps.",
+   "topic": "Distributed",
+   "level": "Mid"
+  },
+  {
+   "q": "What is continuous batching?",
+   "a": "Requests join and leave the running batch at each decoding step rather than waiting for a whole batch. It greatly improves LLM serving throughput.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is speculative decoding?",
+   "a": "A small draft model proposes several tokens that the large model verifies in one pass. It reduces latency when accepted tokens are frequent.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is paged attention?",
+   "a": "It stores the KV cache in non-contiguous blocks like virtual memory pages, reducing fragmentation and waste. It lets servers hold more concurrent sequences.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the difference between prefill and decode phases?",
+   "a": "Prefill processes the prompt in parallel and is compute-bound, while decode generates tokens one by one and is memory-bound. They are often tuned separately.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is time to first token versus tokens per second?",
+   "a": "TTFT is mostly prefill latency, and tokens per second reflects decode speed. Interactive apps need both to be good.",
+   "topic": "Inference",
+   "level": "Mid"
+  },
+  {
+   "q": "What is the CUDA toolkit versus the driver?",
+   "a": "The driver talks to the hardware, while the toolkit has the compiler and libraries. Driver versions must be compatible with the toolkit used.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "What are NVIDIA Nsight Systems and Nsight Compute?",
+   "a": "Nsight Systems shows a system-wide timeline of CPU, GPU and transfers, while Nsight Compute analyses individual kernels in depth. Use systems first, compute second.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "What is CUTLASS?",
+   "a": "A C++ template library for high-performance matrix multiplication and related primitives on tensor cores. It lets you build custom GEMM variants.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "What is Triton (the language) versus Triton Inference Server?",
+   "a": "Triton language is a Python-based DSL for writing GPU kernels, while Triton Inference Server serves models. They are different projects with a shared name.",
+   "topic": "Software",
+   "level": "Mid"
+  },
+  {
+   "q": "How do you minimise divergence in a data-dependent branch?",
+   "a": "Reorganise data so threads in a warp take the same path, use predication or sorting, and restructure the algorithm. Measure with a profiler.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is the tiling technique in matrix multiplication?",
+   "a": "Tiles of matrices are loaded into shared memory and reused by a block, cutting global memory traffic. Tile size balances reuse against resource use.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How does a scan (prefix sum) work on the GPU?",
+   "a": "Block-level scans use work-efficient up-sweep and down-sweep or warp shuffles, then block sums are scanned and added back. It is a building block for sorting and compaction.",
+   "topic": "CUDA",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you scale training from 8 to 1000 GPUs?",
+   "a": "Combine data, tensor and pipeline parallelism, overlap communication, use fast interconnects, tune batch size and handle fault tolerance with checkpoints. Measure scaling efficiency at each step.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is sequence parallelism or context parallelism?",
+   "a": "They split activations along the sequence dimension to reduce memory for long contexts. Communication patterns depend on the implementation.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you handle failures in long training runs?",
+   "a": "Checkpoint frequently, support elastic restarts, monitor hardware health and detect stragglers. Fast checkpointing reduces wasted compute.",
+   "topic": "Training",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you choose quantisation level for an LLM deployment?",
+   "a": "Compare accuracy on your tasks versus memory and throughput at INT8, FP8 or INT4, using calibration data. Test for regressions on long-context and reasoning outputs.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you serve a model too large for one GPU?",
+   "a": "Use tensor or pipeline parallelism across GPUs, quantisation or offloading, and sized KV cache. Balance interconnect bandwidth against latency.",
+   "topic": "Inference",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do you determine whether a kernel is compute-bound or memory-bound?",
+   "a": "Compare achieved FLOPs and bandwidth to hardware peaks using the roofline model or profiler metrics. Low arithmetic intensity usually means memory-bound.",
+   "topic": "Profiling",
+   "level": "Advanced"
+  },
+  {
+   "q": "How would you design a GPU cluster scheduler for mixed training and inference?",
+   "a": "Use priorities, gang scheduling, preemption, topology-aware placement and quotas, with MIG or time slicing for small jobs. Track utilisation and fairness.",
+   "topic": "Design",
+   "level": "Advanced"
+  },
+  {
+   "q": "How do GPU generations like Ampere, Hopper and Blackwell differ for AI?",
+   "a": "Each generation adds tensor core capability, new low-precision formats, more memory bandwidth and faster interconnects. Check current NVIDIA documentation for exact specifications.",
+   "topic": "Hardware",
+   "level": "Advanced"
+  },
+  {
+   "q": "What is loss scaling in FP16 training?",
+   "a": "The loss is multiplied by a factor so small gradients do not underflow in FP16, then gradients are unscaled before the update. BF16 usually removes the need.",
+   "topic": "Training",
+   "level": "Mid"
+  }
+ ]
+}
