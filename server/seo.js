@@ -9,11 +9,15 @@
  *   /course/<slug>             product page (first 10 questions as text)
  *   /course/<slug>/practice    interactive, noindex
  *   /course/<slug>/quiz        interactive, noindex
+ *   /roles                     all job-role tracks
+ *   /role/<key>                one job-role track (modules and banks)
+ *   /role/<key>/practice|quiz  interactive, noindex
  *   /how-it-works              readme page
  *   /login /signup /my-library /admin /success   app pages, noindex
  */
 const fs = require('fs');
 const path = require('path');
+const ROLES = require('./roles');
 
 const SITE = 'AI & Quantum, simplified Learning Hub';
 const OWNER = 'Srini Pusuluri';
@@ -87,11 +91,12 @@ module.exports = function mount(app, { db, formats, ROOT, CONTENT_DIR, baseUrl, 
       const items = ps.filter(p => groupOf(p.category) === g);
       return items.length ? `<h2><a href="/library/${g.key}">${h(g.name)}</a></h2>${listHtml(items)}` : '';
     }).join('');
+    const roleBlock = `<h2><a href="/roles">Browse by job role</a></h2><ul class="seo-list">${ROLES.roles().map(r => `<li><a href="/role/${h(r.key)}">${h(r.name)}</a></li>`).join('')}</ul><h2>Browse by module</h2>`;
     page(req, res, {
       path: '/',
       title: `${SITE} — ${ps.length} interview question banks with answers`,
       desc: `${ps.length} question banks and about ${Math.floor(total / 1000)},000 interview questions with full answers for AI, LLMs, machine learning, cloud, QA, quantum, Salesforce and more. Practice free online or download as PDF.`,
-      body: `<section class="section wrap seo"><h1>${h(SITE)}: interview question banks with full answers</h1><p>Practice free online, take a 10-question quiz, or download any bank as PDF, Word, PowerPoint, CSV, Excel or text.</p>${blocks}</section>`,
+      body: `<section class="section wrap seo"><h1>${h(SITE)}: interview question banks with full answers</h1><p>Practice free online, take a 10-question quiz, or download any bank as PDF, Word, PowerPoint, CSV, Excel or text.</p>${roleBlock}${blocks}</section>`,
       jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, url: base(req) + '/', publisher: { '@type': 'Person', name: OWNER } }]
     });
   });
@@ -109,6 +114,63 @@ module.exports = function mount(app, { db, formats, ROOT, CONTENT_DIR, baseUrl, 
       jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: g.name, url: base(req) + '/library/' + g.key }]
     });
   });
+
+  // ---- job-role tracks
+  const roleBanks = (r, bySlug) => r.modules.map(m => ({ name: m.name, items: m.banks.map(s => bySlug[s]).filter(Boolean) }));
+  const roleNav = () => `<nav aria-label="Job roles"><ul class="seo-list">${ROLES.roles().map(r => `<li><a href="/role/${h(r.key)}">${h(r.name)}</a></li>`).join('')}</ul></nav>`;
+  app.get('/roles', async (req, res) => {
+    const ps = await products();
+    const bySlug = Object.fromEntries(ps.map(p => [p.slug, p]));
+    const items = ROLES.roles().map(r => {
+      const n = new Set(r.modules.flatMap(m => m.banks).filter(s => bySlug[s])).size;
+      return `<li><a href="/role/${h(r.key)}">${h(r.name)}</a>: ${h(r.blurb)} (${n} question banks)</li>`;
+    }).join('');
+    page(req, res, {
+      path: '/roles',
+      title: `Interview questions by job role: ${ROLES.roles().length} AI and quantum roles | ${SITE}`,
+      desc: clip(`Interview prep by job role: AI engineer, RAG engineer, MLOps, LLMOps, data scientist, FDE, quantum AI and more. Each role combines its question banks into one track with practice, quizzes and downloads.`, 158),
+      body: `<section class="section wrap seo"><nav class="crumb"><a href="/">Library</a> / Job roles</nav><h1>Interview questions by job role</h1><p>Each role combines the question banks it needs into one track you can practice, quiz yourself on or download.</p><ul class="seo-list">${items}</ul><h2>Browse by module instead</h2>${groupNav()}</section>`,
+      jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Interview questions by job role', url: base(req) + '/roles' }]
+    });
+  });
+  app.get('/role/:key', async (req, res) => {
+    const r = ROLES.role(req.params.key);
+    if (!r) return notFound(req, res);
+    const ps = await products();
+    const bySlug = Object.fromEntries(ps.map(p => [p.slug, p]));
+    const mods = roleBanks(r, bySlug);
+    const all = [...new Set(mods.flatMap(m => m.items.map(p => p.slug)))];
+    const q = all.reduce((n, s) => n + ((counts()[s] || {}).count || 0), 0);
+    page(req, res, {
+      path: `/role/${r.key}`,
+      title: `${r.name} interview questions and answers: ${q.toLocaleString('en-US')} questions | ${SITE}`,
+      desc: clip(`${r.blurb} ${all.length} question banks, ${q} questions with answers, free to practice online.`, 158),
+      body: `<section class="section wrap seo"><nav class="crumb"><a href="/">Library</a> / <a href="/roles">Job roles</a> / ${h(r.name)}</nav>
+        <h1>${h(r.name)} interview questions</h1><p>${h(r.blurb)}</p>
+        <p><strong>${all.length} question banks, ${q} questions with full answers.</strong> <a href="/role/${h(r.key)}/practice">Practice the whole track</a> · <a href="/role/${h(r.key)}/quiz">Take a mixed quiz</a> · <a href="/api/roles/${h(r.key)}/download/pdf" rel="nofollow">Download the combined PDF</a></p>
+        ${mods.map(m => m.items.length ? `<h2>${h(m.name)}</h2>${listHtml(m.items)}` : '').join('')}
+        <h2>Other job roles</h2>${roleNav()}</section>`,
+      jsonld: [
+        { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${r.name} interview questions`, description: r.blurb, url: base(req) + '/role/' + r.key },
+        { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Library', item: base(req) + '/' },
+          { '@type': 'ListItem', position: 2, name: 'Job roles', item: base(req) + '/roles' },
+          { '@type': 'ListItem', position: 3, name: r.name, item: base(req) + '/role/' + r.key }] }
+      ]
+    });
+  });
+  for (const mode of ['practice', 'quiz']) {
+    app.get(`/role/:key/${mode}`, (req, res) => {
+      const r = ROLES.role(req.params.key);
+      if (!r) return notFound(req, res);
+      page(req, res, {
+        path: `/role/${r.key}/${mode}`, canonical: `/role/${r.key}`, noindex: true,
+        title: `${mode === 'quiz' ? 'Quiz' : 'Practice'}: ${r.name} | ${SITE}`,
+        desc: `${mode === 'quiz' ? 'A mixed multiple-choice quiz' : 'Interactive practice'} for the ${r.name} track.`,
+        body: `<section class="section wrap seo"><h1>${mode === 'quiz' ? 'Quiz' : 'Practice'}: ${h(r.name)}</h1><p><a href="/role/${h(r.key)}">Back to the ${h(r.name)} track</a></p></section>`
+      });
+    });
+  }
 
   // ---- course pages
   async function courseData(slug) {
@@ -194,7 +256,7 @@ module.exports = function mount(app, { db, formats, ROOT, CONTENT_DIR, baseUrl, 
   app.get('/sitemap.xml', async (req, res) => {
     const b = base(req);
     const ps = await products();
-    const urls = ['/', ...GROUPS.filter(g => ps.some(p => groupOf(p.category) === g)).map(g => `/library/${g.key}`), '/how-it-works', ...ps.map(p => `/course/${p.slug}`)];
+    const urls = ['/', ...GROUPS.filter(g => ps.some(p => groupOf(p.category) === g)).map(g => `/library/${g.key}`), '/roles', ...ROLES.roles().map(r => `/role/${r.key}`), '/how-it-works', ...ps.map(p => `/course/${p.slug}`)];
     res.type('application/xml').setHeader('Cache-Control', 'public, s-maxage=3600');
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${h(b + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
   });

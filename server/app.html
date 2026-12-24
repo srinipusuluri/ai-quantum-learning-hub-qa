@@ -329,6 +329,38 @@
   .chipbtn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
   .chipbtn:hover{border-color:var(--brand);color:var(--brand)}
   .chipbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  /* job-role view + switcher */
+  .viewsw{display:inline-flex;align-items:center;gap:4px;background:#eef2fd;border:1px solid var(--line);border-radius:999px;padding:4px}
+  .viewsw .vlabel{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 8px 0 10px}
+  .viewsw button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+  .viewsw button.on{background:var(--ink);color:#fff}
+  .rolegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .rolecard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;transition:.18s}
+  .rolecard::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--brand),#7b6bff,var(--accent))}
+  .rolecard:hover{transform:translateY(-3px);box-shadow:0 18px 34px -18px rgba(40,60,160,.45);border-color:var(--brand)}
+  .rolecard h3{margin:0;font-size:18px;line-height:1.3}
+  .rolecard h3 a{color:var(--ink)}
+  .rolecard .rnum{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.05em}
+  .rolecard p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
+  .rstats{display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+  .rstats b{color:var(--brand-d)}
+  .rmods{display:flex;flex-wrap:wrap;gap:6px}
+  .rmods span{font-size:11.5px;font-weight:600;background:#f1f4fb;border-radius:999px;padding:3px 9px;color:var(--ink2)}
+  .rolecard .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .rolehead{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end;margin:14px 0 18px}
+  .rolehead h1{margin:0;font-size:34px;letter-spacing:-.02em}
+  .rolehead p{margin:6px 0 0;color:var(--muted);max-width:720px}
+  .rolebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 26px}
+  .rolebar .fmts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .rolebar .fmts span{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px}
+  .modnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .modsec{margin:0 0 34px}
+  .modsec .modh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+  .modsec .modh h3{margin:0;font-size:21px}
+  .modsec .modh h3 small{opacity:.6;font-weight:600;margin-left:6px;font-size:14px}
+  .modsec .modh .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .ptag.bk{background:#fff0ea;color:#b4441f}
+  .rolenote{font-size:13.5px;color:var(--muted);margin:22px 0 0}
 
   /* catalogue colour bands */
   .catsec{border-radius:18px;padding:16px 16px 14px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 rgba(20,35,80,.03)}
@@ -428,8 +460,8 @@ function setAuth(token, user) {
 
 function renderNav() {
   const cur = location.pathname;
-  const link = (href, label) => { const on = href === '/' ? (cur === '/' || cur.startsWith('/library/') || cur.startsWith('/course/')) : cur === href; return `<a class="navlink ${on ? 'active' : ''}" href="${href}"${on ? ' aria-current="page"' : ''}>${label}</a>`; };
-  let html = link('/', 'Courses') + link('/my-library', 'My library');
+  const link = (href, label) => { const on = href === '/' ? (cur === '/' || cur.startsWith('/library/') || cur.startsWith('/course/')) : (cur === href || (href === '/roles' && cur.startsWith('/role/'))); return `<a class="navlink ${on ? 'active' : ''}" href="${href}"${on ? ' aria-current="page"' : ''}>${label}</a>`; };
+  let html = link('/', 'Courses') + link('/roles', 'Job roles') + link('/my-library', 'My library');
   if (state.user) {
     html += `<span class="muted" style="margin:0 8px 0 14px;font-size:13.5px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(state.user.email)}</span>`;
     html += `<button class="btn small ghost" id="logoutBtn">Sign out</button>`;
@@ -850,9 +882,117 @@ function renderLibrary(grid, live) {
   draw();
 }
 
+/* ================= job-role view ================= */
+const VIEW_KEY = 'qa_view';
+const getView = () => localStorage.getItem(VIEW_KEY) === 'modules' ? 'modules' : 'roles';
+function viewSwitch(cur) {
+  return `<div class="viewsw" role="group" aria-label="Browse the library by"><span class="vlabel">Browse by</span>
+    <button type="button" data-view="roles" class="${cur === 'roles' ? 'on' : ''}" aria-pressed="${cur === 'roles'}">Job role</button>
+    <button type="button" data-view="modules" class="${cur === 'modules' ? 'on' : ''}" aria-pressed="${cur === 'modules'}">Module (classic)</button></div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('.viewsw [data-view]'); if (!b) return;
+  localStorage.setItem(VIEW_KEY, b.dataset.view);
+  const onRoles = location.pathname === '/roles' || location.pathname.startsWith('/role/');
+  if (b.dataset.view === 'roles') go(location.pathname.startsWith('/library/') || location.pathname === '/' ? '/' : '/roles');
+  else go(onRoles ? '/' : (location.pathname.startsWith('/library/') ? location.pathname : '/'));
+  setTimeout(() => { const c = document.getElementById('courses'); if (c) c.scrollIntoView({ block: 'start' }); }, 60);
+});
+let ROLE_CACHE = null;
+async function loadRoles() { return ROLE_CACHE || (ROLE_CACHE = await api('/roles')); }
+const fmtN = n => Number(n || 0).toLocaleString('en-US');
+const FORMAT_LABELS = { pdf: 'PDF', docx: 'Word', pptx: 'PPT', csv: 'CSV', xlsx: 'Excel', txt: 'TXT' };
+const roleDl = (key, mod) => Object.entries(FORMAT_LABELS).map(([f, l]) => `<a class="btn small ghost" href="/api/roles/${esc(key)}/download/${f}${mod !== undefined ? '?module=' + mod : ''}" download rel="nofollow">${l}</a>`).join('');
+
+function roleCard(r, i) {
+  return `<div class="rolecard">
+    <div class="rnum">ROLE ${String(i + 1).padStart(2, '0')}</div>
+    <h3><a href="/role/${esc(r.key)}">${esc(r.name)}</a></h3>
+    <p>${esc(r.blurb)}</p>
+    <div class="rstats"><span><b>${r.modules.length}</b> modules</span><span><b>${r.bank_count}</b> banks</span><span><b>${fmtN(r.question_count)}</b> questions</span></div>
+    <div class="rmods">${r.modules.map(m => `<span>${esc(m.name)}</span>`).join('')}</div>
+    <div class="actions"><a class="btn primary small" href="/role/${esc(r.key)}">Open track</a><a class="btn small ghost" href="/role/${esc(r.key)}/practice?shuffle=1">Practice</a><a class="btn small ghost" href="/role/${esc(r.key)}/quiz">Quiz</a></div>
+  </div>`;
+}
+
+async function pageRoles() {
+  app.innerHTML = heroBlock() + freeBlock() + `<section class="section wrap" id="courses">
+      <div class="sec-head"><div>${viewSwitch('roles')}<h2 style="margin-top:14px">Interview prep by job role</h2>
+      <p class="sub" style="margin-bottom:0">Pick the job you are preparing for. Each role combines every question bank it needs into one track: practice it all, take a mixed quiz, or download it as one file.</p></div></div>
+      <div class="libbar"><input id="roleSearch" type="search" placeholder="Search roles or skills… e.g. RAG, MLOps, quantum, Kubernetes" aria-label="Search job roles" /></div>
+      <div id="roleGrid" class="rolegrid"><p class="muted">Loading…</p></div>
+      <p class="rolenote">Salesforce, QA and testing, company-specific prep and certification banks are in the <a href="/" data-goview="modules">classic module view</a>.</p></section>` + featureBlock() + howBlock() + instructorBlock();
+  let roles;
+  try { [roles, state.products] = await Promise.all([loadRoles(), state.products.length ? state.products : api('/products')]); }
+  catch (e) { $('#roleGrid').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  const titles = Object.fromEntries(state.products.map(p => [p.slug, p.title + ' ' + (p.description || '')]));
+  const grid = $('#roleGrid');
+  const draw = t => {
+    t = (t || '').toLowerCase();
+    const list = roles.map((r, i) => ({ r, i })).filter(({ r }) => !t || [r.name, r.blurb, ...r.modules.map(m => m.name), ...r.modules.flatMap(m => m.banks.map(s => titles[s] || ''))].join(' ').toLowerCase().includes(t));
+    grid.innerHTML = list.length ? list.map(({ r, i }) => roleCard(r, i)).join('') : '<p class="muted">No roles match that search.</p>';
+  };
+  $('#roleSearch').oninput = ev => draw(ev.target.value.trim());
+  const nl = document.querySelector('[data-goview="modules"]');
+  if (nl) nl.onclick = ev => { ev.preventDefault(); localStorage.setItem(VIEW_KEY, 'modules'); go('/'); };
+  draw('');
+}
+
+async function pageRole(key) {
+  app.innerHTML = `<section class="section wrap"><p class="muted">Loading…</p></section>`;
+  let roles;
+  try { [roles, state.products] = await Promise.all([loadRoles(), state.products.length ? state.products : api('/products')]); }
+  catch (e) { app.innerHTML = `<section class="section wrap"><div class="msg err">${esc(e.message)}</div></section>`; return; }
+  const idx = roles.findIndex(r => r.key === key), r = roles[idx];
+  if (!r) { app.innerHTML = `<section class="section wrap"><h2>Role not found</h2><p><a class="btn" href="/roles">See all job roles</a></p></section>`; return; }
+  const site = state.config?.siteName || 'AI & Quantum, simplified Learning Hub';
+  setMeta(`${r.name} interview questions and answers | ${site}`, r.blurb, '/role/' + r.key, false);
+  const bySlug = Object.fromEntries(state.products.map(p => [p.slug, p]));
+  let k = 0;
+  const mods = r.modules.map((m, mi) => {
+    const items = m.banks.map(s => bySlug[s]).filter(Boolean);
+    return `<section class="modsec" id="mod-${mi}">
+      <div class="modh"><h3>${esc(m.name)}<small>${items.length} banks · ${fmtN(m.question_count)} questions</small></h3>
+        <div class="actions"><a class="btn small" href="/role/${esc(r.key)}/practice?module=${mi}">Practice module</a><a class="btn small ghost" href="/role/${esc(r.key)}/quiz?module=${mi}">Quiz</a><a class="btn small ghost" href="/api/roles/${esc(r.key)}/download/pdf?module=${mi}" download rel="nofollow">PDF</a></div></div>
+      <div class="grid">${items.map(p => card(p, k++)).join('')}</div></section>`;
+  }).join('');
+  const prev = roles[(idx + roles.length - 1) % roles.length], next = roles[(idx + 1) % roles.length];
+  app.innerHTML = `<section class="section wrap">
+    <div class="crumb"><a href="/">Library</a> / <a href="/roles">Job roles</a> / ${esc(r.name)}</div>
+    <div class="rolehead"><div><span class="pill">Role ${idx + 1} of ${roles.length}</span><h1 style="margin-top:10px">${esc(r.name)}</h1><p>${esc(r.blurb)}</p></div>
+      <div class="rstats" style="font-size:14px"><span><b>${r.modules.length}</b> modules</span><span><b>${r.bank_count}</b> banks</span><span><b>${fmtN(r.question_count)}</b> questions</span></div></div>
+    <div class="rolebar">
+      <a class="btn primary" href="/role/${esc(r.key)}/practice?shuffle=1">Practice the whole track</a>
+      <a class="btn" href="/role/${esc(r.key)}/quiz">Mixed quiz (10 questions)</a>
+      <div class="fmts"><span>Download all:</span>${roleDl(r.key)}</div>
+    </div>
+    <nav class="modnav" aria-label="Modules">${r.modules.map((m, mi) => `<a class="chipbtn" href="#mod-${mi}">${esc(m.name)}</a>`).join('')}</nav>
+    ${mods}
+    <div class="prow" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><a class="btn ghost" href="/role/${esc(prev.key)}">← ${esc(prev.name)}</a><a class="btn ghost" href="/roles">All job roles</a><a class="btn ghost" href="/role/${esc(next.key)}">${esc(next.name)} →</a></div>
+  </section>`;
+  document.querySelectorAll('.modnav a').forEach(a => a.onclick = ev => { ev.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  bindStore();
+  window.scrollTo(0, 0);
+}
+
+function roleCtx(key, mode) {
+  const qs = new URLSearchParams(location.search);
+  const mod = qs.get('module');
+  const r = (ROLE_CACHE || []).find(x => x.key === key);
+  const name = r ? r.name : 'Job role';
+  const q = mod !== null && mod !== '' ? '?module=' + encodeURIComponent(mod) : '';
+  return {
+    api: `/roles/${encodeURIComponent(key)}/${mode}${q}`,
+    shuffle: mode === 'practice' && qs.get('shuffle') === '1',
+    back: '/role/' + key, backLabel: 'Back to the ' + name + ' track',
+    practice: `/role/${key}/practice${q || '?shuffle=1'}`,
+    crumb: `<a href="/">Library</a> / <a href="/roles">Job roles</a> / <a href="/role/${esc(key)}">${esc(name)}</a> / ${mode === 'quiz' ? 'Quiz' : 'Practice'}`
+  };
+}
+
 async function pageStore() {
   app.innerHTML = heroBlock() + freeBlock() + bundlesBlock() + `<section class="section wrap" id="courses">
-      <div class="sec-head"><div><h2>The library</h2>
+      <div class="sec-head"><div>${viewSwitch('modules')}<h2 style="margin-top:14px">The library</h2>
       <p class="sub" style="margin-bottom:0">Question banks and explainers on AI, quantum and data — 19,000+ questions with full answers across every area, at a nominal one-time price.</p></div></div>
       <div class="libbar"><input id="libSearch" type="search" placeholder="Search the library… e.g. Kubernetes, TCS, quantum, RAG" aria-label="Search the library" /><div class="libtabs" id="libTabs" role="tablist"></div></div>
       <div id="storeGrid" class="libgroups"><p class="muted">Loading…</p></div></section>` + featureBlock() + howBlock() + instructorBlock();
@@ -1021,7 +1161,7 @@ function pExplain(it, bank) {
   const sents = it.a.split(/(?<=[.!?])\s+/).filter(Boolean);
   const take = sents[0] || it.a;
   const rest = sents.slice(1);
-  const rel = bank.items.filter(x => x.n !== it.n && x.topic && x.topic === it.topic).slice(0, 2);
+  const rel = bank.items.filter(x => x.n !== it.n && x.topic && x.topic === it.topic && x.bank_slug === it.bank_slug).slice(0, 2);
   return `<div class="pexp"><h4>Explanation</h4>
     ${it.explain ? `<p style="margin:0 0 8px">${esc(it.explain)}</p>` : ''}
     <div class="take">Key takeaway: ${esc(take)}</div>
@@ -1030,28 +1170,32 @@ function pExplain(it, bank) {
     ${rel.length ? `<h4 style="margin-top:10px">Related in this course</h4><ul class="rel">${rel.map(x => `<li>${esc(x.q)}</li>`).join('')}</ul>` : ''}</div>`;
 }
 
-async function pagePractice(id) {  // id may be a slug or a numeric id
+async function pagePractice(id, ctx) {  // id may be a slug or a numeric id; ctx = combined job-role practice
   app.innerHTML = `<section class="section wrap"><p class="muted">Loading practice…</p></section>`;
   let bank;
-  try { bank = await api('/practice/' + id); }
+  try { bank = await api(ctx ? ctx.api : '/practice/' + id); }
   catch (e) {
     app.innerHTML = `<section class="section wrap"><div class="msg err">${esc(e.message)}</div>
       <p><a class="btn" href="/">Browse the library</a></p></section>`; return;
   }
+  if (ctx && ctx.shuffle) { for (let i = bank.items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank.items[i], bank.items[j]] = [bank.items[j], bank.items[i]]; } }
+  if (!bank.items.length) { app.innerHTML = `<section class="section wrap"><div class="msg err">No questions here yet.</div></section>`; return; }
+  const back = ctx ? ctx.back : '/course/' + bank.slug, backLabel = ctx ? ctx.backLabel : 'Back to the course';
+  const crumb = ctx ? ctx.crumb : `<a href="/">Library</a> / <a href="/course/${esc(bank.slug)}">${esc(bank.title)}</a> / Practice`;
   PRACTICE = { bank, i: 0, flipped: false, known: 0, seen: 0, hints: 0 };
   const total = bank.items.length;
   const draw = () => {
     const it = bank.items[PRACTICE.i];
     app.innerHTML = `<section class="section wrap" id="practicePage">
-      <div class="crumb"><a href="/">Library</a> / <a href="/course/${esc(bank.slug)}">${esc(bank.title)}</a> / Practice</div>
+      <div class="crumb">${crumb}</div>
       <div class="sec-head" style="align-items:flex-end;margin-top:14px">
-        <div><h2 style="margin:0">Practice mode</h2>
+        <div><h2 style="margin:0">${ctx ? esc(bank.title) + ': practice' : 'Practice mode'}</h2>
         <p class="sub" style="margin-bottom:0">Read the question, answer it in your head, ask for a hint if you are stuck, then reveal the model answer and a short explanation. No download needed.</p></div>
         <div class="pbar"><span id="pcount">Question ${PRACTICE.i + 1} of ${total}</span><span id="pscore" class="pknown">Known ${PRACTICE.known} / ${PRACTICE.seen}</span></div>
       </div>
       <div class="prog"><span style="width:${Math.round((PRACTICE.i / total) * 100)}%"></span></div>
       <div class="panel pcard">
-        <div class="ptags">${it.topic ? `<span class="ptag">${esc(it.topic)}</span>` : ''}${it.level ? `<span class="ptag lv">${esc(it.level)}</span>` : ''}</div>
+        <div class="ptags">${it.bank ? `<a class="ptag bk" href="/course/${esc(it.bank_slug)}">${esc(it.bank)}</a>` : ''}${it.topic ? `<span class="ptag">${esc(it.topic)}</span>` : ''}${it.level ? `<span class="ptag lv">${esc(it.level)}</span>` : ''}</div>
         <h3 class="pq">${esc(it.q)}</h3>
         ${!PRACTICE.flipped && PRACTICE.hints ? `<div class="phints">${pHints(it).slice(0, PRACTICE.hints).map((t, k) => `<div class="phint"><b>Hint ${k + 1}</b>${k === 1 ? t : (k === 2 ? t : esc(t))}</div>`).join('')}</div>` : ''}
         <div id="panswer" class="pa ${PRACTICE.flipped ? 'show' : ''}"><b>Model answer</b><p>${esc(it.a)}</p></div>
@@ -1065,7 +1209,7 @@ async function pagePractice(id) {  // id may be a slug or a numeric id
         </div>
         ${PRACTICE.flipped ? `<div class="prow pknow"><button class="btn ghost" id="pknew">Got it wrong</button><button class="btn" id="pknown">I knew this</button></div>` : ''}
       </div>
-      <p style="margin-top:18px"><a class="btn ghost" href="/course/${esc(bank.slug)}">← Back to the course</a></p>
+      <p style="margin-top:18px"><a class="btn ghost" href="${esc(back)}">← ${esc(backLabel)}</a></p>
     </section>`;
     const show = $('#pshow'); if (show) show.onclick = () => { PRACTICE.flipped = true; PRACTICE.seen++; draw(); };
     const hb = $('#phint'); if (hb) hb.onclick = () => { PRACTICE.hints++; draw(); };
@@ -1085,37 +1229,40 @@ async function pagePractice(id) {  // id may be a slug or a numeric id
         <h2 style="margin:0 0 8px">Round complete</h2>
         <p class="muted" style="margin:0 0 16px">You marked <b>${PRACTICE.known}</b> of ${PRACTICE.seen} as known — ${pct}%.</p>
         <div class="prow"><button class="btn primary" id="pagain">Practice again</button>
-        <a class="btn" href="/course/${esc(bank.slug)}">Back to the course</a></div>
+        <a class="btn" href="${esc(back)}">${esc(backLabel)}</a></div>
       </div>
     </section>`;
-    const a = $('#pagain'); if (a) a.onclick = () => pagePractice(bank.id);
+    const a = $('#pagain'); if (a) a.onclick = () => pagePractice(bank.id, ctx);
   };
   draw();
 }
 
 
-async function pageQuiz(id) {
+async function pageQuiz(id, ctx) {
   app.innerHTML = `<section class="section wrap"><p class="muted">Loading quiz…</p></section>`;
   let qz;
-  try { qz = await api('/quiz/' + id); }
+  try { qz = await api(ctx ? ctx.api : '/quiz/' + id); }
   catch (e) { app.innerHTML = `<section class="section wrap"><div class="msg err">${esc(e.message)}</div><p><a class="btn" href="/">Browse the library</a></p></section>`; return; }
   const total = qz.items.length;
+  const back = ctx ? ctx.back : '/course/' + qz.slug, backLabel = ctx ? ctx.backLabel : 'Back to the course';
+  const crumb = ctx ? ctx.crumb : `<a href="/">Library</a> / <a href="/course/${esc(qz.slug)}">${esc(qz.title)}</a> / Quiz`;
   let i = 0, score = 0, picked = -1;
   const letters = ['A', 'B', 'C', 'D'];
   const draw = () => {
     const it = qz.items[i], done = picked >= 0;
     app.innerHTML = `<section class="section wrap" id="quizPage">
-      <div class="crumb"><a href="/">Library</a> / <a href="/course/${esc(qz.slug)}">${esc(qz.title)}</a> / Quiz</div>
-      <div class="sec-head" style="margin-top:14px"><div><h2 style="margin:0">Quiz</h2>
+      <div class="crumb">${crumb}</div>
+      <div class="sec-head" style="margin-top:14px"><div><h2 style="margin:0">${ctx ? esc(qz.title) + ': mixed quiz' : 'Quiz'}</h2>
         <div class="pbar"><span>Question ${i + 1} of ${total}</span><span class="pknown">Score ${score} / ${i + (done ? 1 : 0)}</span></div></div></div>
       <div class="prog"><span style="width:${Math.round((i / total) * 100)}%"></span></div>
       <div class="panel pcard">
+        ${it.bank ? `<div class="ptags"><span class="ptag bk">${esc(it.bank)}</span></div>` : ''}
         <h3 class="pq">${esc(it.q)}</h3>
         <div class="qopts">${it.options.map((o, k) => `<button class="qopt${done ? (k === it.answer ? ' right' : (k === picked ? ' wrong' : '')) : ''}" data-k="${k}" ${done ? 'disabled' : ''}><b>${letters[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
         ${done ? `<div class="pa show"><b>${picked === it.answer ? 'Correct' : 'Not quite'}</b><p>${esc(it.explain || '')}</p></div>
           <div class="prow"><button class="btn primary" id="qnext">${i + 1 < total ? 'Next →' : 'See result'}</button></div>` : ''}
       </div>
-      <p style="margin-top:18px"><a class="btn ghost" href="/course/${esc(qz.slug)}">← Back to the course</a></p>
+      <p style="margin-top:18px"><a class="btn ghost" href="${esc(back)}">← ${esc(backLabel)}</a></p>
     </section>`;
     document.querySelectorAll('.qopt').forEach(b => b.onclick = () => { picked = +b.dataset.k; if (picked === it.answer) score++; draw(); });
     const n = $('#qnext'); if (n) n.onclick = () => { if (i + 1 >= total) return finish(); i++; picked = -1; draw(); window.scrollTo(0, 0); };
@@ -1126,9 +1273,9 @@ async function pageQuiz(id) {
       <h2 style="margin:0 0 8px">Quiz complete</h2>
       <p class="muted" style="margin:0 0 16px">You scored <b>${score}</b> out of ${total} — ${pct}%.</p>
       <div class="prow"><button class="btn primary" id="qagain">Try again</button>
-      <a class="btn" href="/course/${esc(qz.slug)}/practice">Practice questions</a>
-      <a class="btn" href="/course/${esc(qz.slug)}">Back to the course</a></div></div></section>`;
-    $('#qagain').onclick = () => pageQuiz(id);
+      <a class="btn" href="${ctx ? esc(ctx.practice) : '/course/' + esc(qz.slug) + '/practice'}">Practice questions</a>
+      <a class="btn" href="${esc(back)}">${esc(backLabel)}</a></div></div></section>`;
+    $('#qagain').onclick = () => pageQuiz(id, ctx);
   };
   draw();
 }
@@ -1375,12 +1522,21 @@ async function render() {
     if (seg[2] === 'practice') { setMeta('Practice | ' + site, '', '/course/' + slug, true); return pagePractice(slug); }
     if (seg[2] === 'quiz') { setMeta('Quiz | ' + site, '', '/course/' + slug, true); return pageQuiz(slug); }
   }
+  if (pathPart === '/roles') { setMeta(`Interview questions by job role | ${site}`, '', '/roles', false); return pageRoles(); }
+  if (seg[0] === 'role' && seg[1] && SLUG_RE.test(dec(seg[1]))) {
+    const key = dec(seg[1]);
+    if (!seg[2]) return pageRole(key);
+    try { await loadRoles(); } catch {}
+    if (seg[2] === 'practice') { setMeta('Practice | ' + site, '', '/role/' + key, true); return pagePractice(key, roleCtx(key, 'practice')); }
+    if (seg[2] === 'quiz') { setMeta('Quiz | ' + site, '', '/role/' + key, true); return pageQuiz(key, roleCtx(key, 'quiz')); }
+  }
   if (seg[0] === 'library' && seg[1]) { state.libTab = LIB_GROUPS.some(g => g.key === seg[1]) ? seg[1] : 'all'; }
   else state.libTab = 'all';
   if (pathPart === '/' || seg[0] === 'library') {
     const g = LIB_GROUPS.find(x => x.key === state.libTab);
     setMeta(g ? `${g.name}: interview question banks with answers | ${site}` : `${site}: interview question banks with full answers`, '', g ? '/library/' + g.key : '/', false);
   }
+  if (pathPart === '/' && getView() === 'roles') return pageRoles();
   return pageStore();
 }
 

@@ -25,6 +25,15 @@ Every bank can be browsed, practised in the browser (hints and explanations, "Ne
 
 Each bank is one JSON file in [`content/`](content/): `{ title, category, questions: [{ q, a, topic, level }] }`, with 100 questions each (200 for the two FDE banks). The index is [`content/banks.json`](content/banks.json).
 
+## Browse by job role
+
+The home page opens on **30 job-role tracks** (AI Engineer, RAG Engineer, MLOps Engineer, Data Scientist, Forward Deployed Engineer, Quantum AI Engineer and more). Each role combines the banks it needs into modules, and the whole track or any module can be practised, quizzed (mixed 10-question quiz) or downloaded as one PDF, DOCX, PPTX, CSV, XLSX or TXT file. A **Browse by: Job role / Module (classic)** switcher brings back the original module layout; the choice is remembered in the browser.
+
+- Roles are defined in [`content/roles.json`](content/roles.json): `{ key, name, blurb, modules: [{ name, banks: [slug] }] }`. A bank can sit in several roles. Nothing is copied; combined practice, quizzes and downloads are built from the member banks on request ([`server/roles.js`](server/roles.js)).
+- Pages: `/roles`, `/role/<key>`, `/role/<key>/practice?module=N&shuffle=1`, `/role/<key>/quiz?module=N`.
+- API: `GET /api/roles`, `GET /api/roles/:key/practice`, `GET /api/roles/:key/quiz`, `GET /api/roles/:key/download/:format` (each takes an optional `?module=N`).
+- Salesforce, QA, company-specific and certification banks are not in a role yet; they stay in the classic view.
+
 ## Tech stack
 
 - **Server:** Node.js 18+, Express 4, run as a single Vercel serverless function ([`api/index.js`](api/index.js))

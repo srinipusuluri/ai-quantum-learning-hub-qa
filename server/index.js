@@ -644,6 +644,9 @@ app.post('/api/admin/payments', requireAdmin, async (req, res) => {
 
 async function paySetting(key) { return await setting(key) || process.env[key.toUpperCase()] || ''; }
 
+/* ---------------- job-role tracks ---------------- */
+require('./roles').mount(app, { db, formats, CONTENT_DIR, isFree: isFreeProduct, bankCount, quizPathFor });
+
 /* ---------------- static frontend + search-engine pages ---------------- */
 const seo = require('./seo')(app, { db, formats, ROOT, CONTENT_DIR, baseUrl: PUBLIC_URL, isFree: isFreeProduct });
 app.use(express.static(path.join(ROOT, 'public')));

@@ -330,7 +330,11 @@ function toTxt(bank) {
 
 /* ---------- dispatcher ---------- */
 async function build(file, format) {
-  const bank = readSource(file);
+  return buildBank(readSource(file), format);
+}
+
+// Same as build(), for a bank that is already in memory (e.g. a combined job-role track).
+async function buildBank(bank, format) {
   const fmt = String(format || 'pdf').toLowerCase();
   switch (fmt) {
     case 'pdf': return { buf: toPdf(bank), mime: 'application/pdf', ext: 'pdf' };
@@ -343,4 +347,4 @@ async function build(file, format) {
   }
 }
 
-module.exports = { build, readSource, FORMATS };
+module.exports = { build, buildBank, readSource, normalize, FORMATS };
