@@ -360,6 +360,11 @@
   .modsec .modh h3 small{opacity:.6;font-weight:600;margin-left:6px;font-size:14px}
   .modsec .modh .actions{display:flex;gap:6px;flex-wrap:wrap}
   .ptag.bk{background:#fff0ea;color:#b4441f}
+  .pcode{margin:14px 0 4px;border-radius:14px;overflow:hidden;border:1px solid #1f2a44;background:#0f1729}
+  .pcode .pch{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#1a2440;color:#9fb0d4;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .pcode .pch button{border:1px solid #33415f;background:transparent;color:#dfe6f5;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  .pcode pre{margin:0;padding:14px 16px;overflow:auto;max-height:420px;color:#e6edf7;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre}
+  .codebadge{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:#0f1729;color:#fff}
   .rolenote{font-size:13.5px;color:var(--muted);margin:22px 0 0}
 
   /* catalogue colour bands */
@@ -678,6 +683,7 @@ function card(p, i = 0) {
       <p>${esc(p.description || '')}</p>
       <div class="meta">
         <span class="price">${!p.has_file && p.is_free ? '<small>In preparation</small>' : p.launch_free ? `<s class="was">$${esc(p.price_usd)} · ₹${esc(p.price_inr)}</s> Free <small>· launch offer</small>` : p.is_free ? 'Free <small>· $0</small>' : (p.has_file ? `$${esc(p.price_usd)} <small>· ₹${esc(p.price_inr)}</small>` : '<small>In preparation</small>')}</span>
+        ${p.has_code ? '<span class="codebadge" title="Practice mode includes code samples">&lt;/&gt; Code</span>' : ''}
         ${p.owned ? '<span class="owned-badge">Owned</span>' : (p.is_free ? '<span class="owned-badge" style="background:#e6f6ee;color:#0e7a4a">Free</span>' : '')}
       </div>
       ${p.owned && p.plan ? `<div class="planline">${p.plan === 'life' ? 'Lifetime access' : (p.plan === '1y' ? '1 year access' : '3 months access')}${p.expires_at ? ' · till ' + new Date(p.expires_at).toLocaleDateString() : ''}</div>` : ''}
@@ -1182,7 +1188,8 @@ async function pagePractice(id, ctx) {  // id may be a slug or a numeric id; ctx
   if (!bank.items.length) { app.innerHTML = `<section class="section wrap"><div class="msg err">No questions here yet.</div></section>`; return; }
   const back = ctx ? ctx.back : '/course/' + bank.slug, backLabel = ctx ? ctx.backLabel : 'Back to the course';
   const crumb = ctx ? ctx.crumb : `<a href="/">Library</a> / <a href="/course/${esc(bank.slug)}">${esc(bank.title)}</a> / Practice`;
-  PRACTICE = { bank, i: 0, flipped: false, known: 0, seen: 0, hints: 0 };
+  PRACTICE = { bank, i: 0, flipped: false, known: 0, seen: 0, hints: 0, code: false };
+  const withCode = bank.items.filter(x => x.code).length;
   const total = bank.items.length;
   const draw = () => {
     const it = bank.items[PRACTICE.i];
@@ -1190,7 +1197,7 @@ async function pagePractice(id, ctx) {  // id may be a slug or a numeric id; ctx
       <div class="crumb">${crumb}</div>
       <div class="sec-head" style="align-items:flex-end;margin-top:14px">
         <div><h2 style="margin:0">${ctx ? esc(bank.title) + ': practice' : 'Practice mode'}</h2>
-        <p class="sub" style="margin-bottom:0">Read the question, answer it in your head, ask for a hint if you are stuck, then reveal the model answer and a short explanation. No download needed.</p></div>
+        <p class="sub" style="margin-bottom:0">Read the question, answer it in your head, ask for a hint if you are stuck, then reveal the model answer and a short explanation.${withCode ? (withCode === total ? ' Every question also has a code sample.' : ` ${withCode} of these questions also have a code sample.`) : ''} No download needed.</p></div>
         <div class="pbar"><span id="pcount">Question ${PRACTICE.i + 1} of ${total}</span><span id="pscore" class="pknown">Known ${PRACTICE.known} / ${PRACTICE.seen}</span></div>
       </div>
       <div class="prog"><span style="width:${Math.round((PRACTICE.i / total) * 100)}%"></span></div>
@@ -1200,11 +1207,13 @@ async function pagePractice(id, ctx) {  // id may be a slug or a numeric id; ctx
         ${!PRACTICE.flipped && PRACTICE.hints ? `<div class="phints">${pHints(it).slice(0, PRACTICE.hints).map((t, k) => `<div class="phint"><b>Hint ${k + 1}</b>${k === 1 ? t : (k === 2 ? t : esc(t))}</div>`).join('')}</div>` : ''}
         <div id="panswer" class="pa ${PRACTICE.flipped ? 'show' : ''}"><b>Model answer</b><p>${esc(it.a)}</p></div>
         ${PRACTICE.flipped ? pExplain(it, bank) : ''}
+        ${it.code && (PRACTICE.code || PRACTICE.flipped) ? `<div class="pcode"><div class="pch"><span>Code sample · ${esc(it.code_lang || 'code')}</span><button type="button" id="pcopy">Copy</button></div><pre><code>${esc(it.code)}</code></pre></div>` : ''}
         <div class="prow">
           ${PRACTICE.flipped
             ? `<button class="btn" id="pnext">${PRACTICE.i + 1 < total ? 'Next →' : 'Finish'}</button>`
             : `<button class="btn primary" id="pshow">Show answer</button>
-               ${PRACTICE.hints < pHints(it).length ? `<button class="btn" id="phint">💡 ${PRACTICE.hints ? 'Another hint' : 'Give me a hint'}</button>` : ''}`}
+               ${PRACTICE.hints < pHints(it).length ? `<button class="btn" id="phint">💡 ${PRACTICE.hints ? 'Another hint' : 'Give me a hint'}</button>` : ''}
+               ${it.code ? `<button class="btn" id="pcodebtn">${PRACTICE.code ? 'Hide code sample' : '&lt;/&gt; Code sample'}</button>` : ''}`}
           ${PRACTICE.flipped ? '' : '<button class="btn ghost" id="pskip">Next →</button>'}
         </div>
         ${PRACTICE.flipped ? `<div class="prow pknow"><button class="btn ghost" id="pknew">Got it wrong</button><button class="btn" id="pknown">I knew this</button></div>` : ''}
@@ -1213,6 +1222,8 @@ async function pagePractice(id, ctx) {  // id may be a slug or a numeric id; ctx
     </section>`;
     const show = $('#pshow'); if (show) show.onclick = () => { PRACTICE.flipped = true; PRACTICE.seen++; draw(); };
     const hb = $('#phint'); if (hb) hb.onclick = () => { PRACTICE.hints++; draw(); };
+    const cb = $('#pcodebtn'); if (cb) cb.onclick = () => { PRACTICE.code = !PRACTICE.code; draw(); };
+    const cp = $('#pcopy'); if (cp) cp.onclick = () => { const t = it.code; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { cp.textContent = 'Copied'; }, () => { cp.textContent = 'Select and copy'; }); };
     const skip = $('#pskip'); if (skip) skip.onclick = () => next();
     const known = $('#pknown'); if (known) known.onclick = () => { PRACTICE.known++; next(); };
     const knew = $('#pknew'); if (knew) knew.onclick = () => next();
@@ -1220,7 +1231,7 @@ async function pagePractice(id, ctx) {  // id may be a slug or a numeric id; ctx
   };
   const next = () => {
     if (PRACTICE.i + 1 >= bank.items.length) return finish();
-    PRACTICE.i++; PRACTICE.flipped = false; PRACTICE.hints = 0; draw();
+    PRACTICE.i++; PRACTICE.flipped = false; PRACTICE.hints = 0; PRACTICE.code = false; draw();
   };
   const finish = () => {
     const pct = PRACTICE.seen ? Math.round((PRACTICE.known / PRACTICE.seen) * 100) : 0;

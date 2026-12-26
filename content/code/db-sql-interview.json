@@ -1,0 +1,406 @@
+{
+ "bank": "db-sql-interview.json",
+ "lang": "sql",
+ "samples": {
+  "What do COMMIT, ROLLBACK and SAVEPOINT do?": {
+   "lang": "sql",
+   "code": "BEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1;\nSAVEPOINT after_debit;\nUPDATE accounts SET balance = balance + 100 WHERE id = 2;\nROLLBACK TO SAVEPOINT after_debit;   -- undo only the second update\nCOMMIT;                              -- make the rest permanent"
+  },
+  "Swap the values of a gender column M and F using one UPDATE.": {
+   "lang": "sql",
+   "code": "UPDATE people\nSET gender = CASE gender WHEN 'M' THEN 'F' WHEN 'F' THEN 'M' ELSE gender END;"
+  },
+  "Explain how to write a query returning the median per group portably.": {
+   "lang": "sql",
+   "code": "WITH ranked AS (\n  SELECT dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary) AS rn,\n         COUNT(*)     OVER (PARTITION BY dept_id)                 AS cnt\n  FROM employees\n)\nSELECT dept_id, AVG(salary) AS median_salary\nFROM ranked\nWHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)\nGROUP BY dept_id;"
+  },
+  "How do you detect overlapping bookings for the same room?": {
+   "lang": "sql",
+   "code": "SELECT a.id AS booking_a, b.id AS booking_b, a.room_id\nFROM bookings a\nJOIN bookings b\n  ON a.room_id = b.room_id\n AND a.id < b.id\n AND a.start_at < b.end_at      -- overlap test:\n AND b.start_at < a.end_at;     -- each starts before the other ends"
+  },
+  "How do you insert rows from another table and avoid duplicates?": {
+   "lang": "sql",
+   "code": "INSERT INTO customers (email, name)\nSELECT s.email, s.name\nFROM staging_customers s\nWHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.email = s.email);"
+  },
+  "What is an execution plan and why do you look at it?": {
+   "lang": "sql",
+   "code": "EXPLAIN QUERY PLAN            -- PostgreSQL / MySQL: EXPLAIN (ANALYZE)\nSELECT * FROM orders WHERE customer_id = 42;\n-- look for full scans, the index used, join order and row estimates"
+  },
+  "How do you get the first and last day of the current month?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL\nSELECT date_trunc('month', CURRENT_DATE)::date                        AS first_day,\n       (date_trunc('month', CURRENT_DATE) + INTERVAL '1 month - 1 day')::date AS last_day;\n-- SQL Server: DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1), EOMONTH(GETDATE())"
+  },
+  "How do you find employees and the total number of people reporting to them, directly or indirectly?": {
+   "lang": "sql",
+   "code": "WITH RECURSIVE chain AS (\n  SELECT id AS manager_id, id AS report_id FROM employees\n  UNION ALL\n  SELECT c.manager_id, e.id\n  FROM chain c JOIN employees e ON e.manager_id = c.report_id\n)\nSELECT m.name, COUNT(*) - 1 AS total_reports\nFROM chain c JOIN employees m ON m.id = c.manager_id\nGROUP BY m.id, m.name\nORDER BY total_reports DESC;"
+  },
+  "What is the difference between a function applied to a column and a sargable predicate?": {
+   "lang": "sql",
+   "code": "-- not sargable: the function hides the column from the index\nSELECT * FROM orders WHERE strftime('%Y', order_date) = '2026';\n-- sargable: a range on the bare column can use an index on order_date\nSELECT * FROM orders\nWHERE order_date >= '2026-01-01' AND order_date < '2027-01-01';"
+  },
+  "What is the difference between a primary key and a unique key?": {
+   "lang": "sql",
+   "code": "CREATE TABLE users (\n  id    INTEGER PRIMARY KEY,   -- one per table, never NULL\n  email TEXT UNIQUE,           -- many allowed per table, NULL allowed\n  phone TEXT UNIQUE\n);"
+  },
+  "How do you group sales by month and year?": {
+   "lang": "sql",
+   "code": "SELECT strftime('%Y', order_date) AS yr,      -- PostgreSQL: EXTRACT(YEAR FROM order_date)\n       strftime('%m', order_date) AS mon,\n       SUM(amount) AS total_sales\nFROM orders\nGROUP BY yr, mon\nORDER BY yr, mon;"
+  },
+  "Write a query to find the Nth highest salary without using TOP or LIMIT.": {
+   "lang": "sql",
+   "code": "-- 3rd highest distinct salary (change 2 to N-1)\nSELECT DISTINCT salary\nFROM employees e1\nWHERE 2 = (SELECT COUNT(DISTINCT salary) FROM employees e2 WHERE e2.salary > e1.salary);"
+  },
+  "What is the difference between INNER JOIN and INTERSECT?": {
+   "lang": "sql",
+   "code": "-- INNER JOIN: combines columns from both tables on a condition\nSELECT c.id, c.name, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id;\n-- INTERSECT: rows (whole result rows) present in both queries, duplicates removed\nSELECT id FROM customers\nINTERSECT\nSELECT customer_id FROM orders;"
+  },
+  "What is an index scan versus an index seek?": {
+   "lang": "sql",
+   "code": "CREATE INDEX idx_orders_customer ON orders(customer_id);\n-- seek: jumps straight to matching keys\nSELECT * FROM orders WHERE customer_id = 42;\n-- scan: reads the whole index or table\nSELECT * FROM orders WHERE amount * 2 > 100;"
+  },
+  "How do you update rows with different values depending on a condition in one statement?": {
+   "lang": "sql",
+   "code": "UPDATE employees\nSET salary = CASE\n               WHEN dept_id = 1 THEN salary * 1.10\n               WHEN dept_id = 2 THEN salary * 1.05\n               ELSE salary\n             END;"
+  },
+  "How do you find the median salary?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL / Oracle\nSELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS median_salary\nFROM employees;"
+  },
+  "What is the difference between ISNULL, IFNULL, NVL and COALESCE?": {
+   "lang": "sql",
+   "code": "SELECT name,\n       COALESCE(phone, email, 'no contact') AS contact   -- standard, any number of args\nFROM customers;\n-- ISNULL(x, y): SQL Server · IFNULL(x, y): MySQL/SQLite · NVL(x, y): Oracle"
+  },
+  "How do you find customers who ordered in every month of a year?": {
+   "lang": "sql",
+   "code": "SELECT customer_id\nFROM orders\nWHERE order_date >= '2026-01-01' AND order_date < '2027-01-01'\nGROUP BY customer_id\nHAVING COUNT(DISTINCT strftime('%m', order_date)) = 12;"
+  },
+  "How do you handle division by zero in a query?": {
+   "lang": "sql",
+   "code": "SELECT product_id,\n       revenue / NULLIF(units, 0) AS price_per_unit   -- NULL instead of an error\nFROM sales;"
+  },
+  "What does WITH TIES or FETCH FIRST do?": {
+   "lang": "sql",
+   "code": "-- returns 3 rows plus any rows tied with the 3rd\nSELECT name, salary\nFROM employees\nORDER BY salary DESC\nFETCH FIRST 3 ROWS WITH TIES;      -- SQL Server: SELECT TOP 3 WITH TIES ..."
+  },
+  "How do you get the second most recent order per customer?": {
+   "lang": "sql",
+   "code": "SELECT customer_id, id AS order_id, order_date\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn\n  FROM orders o\n) t\nWHERE rn = 2;"
+  },
+  "What is a foreign key and what does ON DELETE CASCADE do?": {
+   "lang": "sql",
+   "code": "CREATE TABLE order_items (\n  id       INTEGER PRIMARY KEY,\n  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n  sku      TEXT\n);\n-- deleting an order now deletes its items automatically\nDELETE FROM orders WHERE id = 7;"
+  },
+  "What is an auto-increment or identity column?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL\nCREATE TABLE tickets (\n  id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  title TEXT NOT NULL\n);\nINSERT INTO tickets (title) VALUES ('Login fails');   -- id filled in for you\n-- MySQL: AUTO_INCREMENT · SQL Server: IDENTITY(1,1)"
+  },
+  "What does the CHECK constraint do?": {
+   "lang": "sql",
+   "code": "CREATE TABLE products (\n  id    INTEGER PRIMARY KEY,\n  price NUMERIC CHECK (price >= 0),\n  qty   INTEGER CHECK (qty BETWEEN 0 AND 10000)\n);\nINSERT INTO products VALUES (1, -5, 3);   -- rejected by the CHECK"
+  },
+  "How do you find employees who earn more than the average salary of their department?": {
+   "lang": "sql",
+   "code": "SELECT e.name, e.dept_id, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(salary) FROM employees x WHERE x.dept_id = e.dept_id);"
+  },
+  "What does the LIMIT with OFFSET clause do and what is its SQL Server equivalent?": {
+   "lang": "sql",
+   "code": "-- rows 21-30 (page 3, 10 per page)\nSELECT * FROM orders ORDER BY id LIMIT 10 OFFSET 20;\n-- SQL Server:\n-- SELECT * FROM orders ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY;"
+  },
+  "How do you get the department with the highest average salary?": {
+   "lang": "sql",
+   "code": "SELECT d.name, AVG(e.salary) AS avg_salary\nFROM employees e JOIN departments d ON d.id = e.dept_id\nGROUP BY d.id, d.name\nORDER BY avg_salary DESC\nLIMIT 1;"
+  },
+  "What are the isolation levels and which anomaly does each prevent?": {
+   "lang": "sql",
+   "code": "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;  -- stops dirty reads\n-- REPEATABLE READ: also stops non-repeatable reads\n-- SERIALIZABLE:    also stops phantom rows\nBEGIN;\nSELECT balance FROM accounts WHERE id = 1;\nCOMMIT;"
+  },
+  "What does the LIKE operator do and what are % and _ wildcards?": {
+   "lang": "sql",
+   "code": "SELECT name FROM customers WHERE name LIKE 'An%';     -- starts with \"An\"\nSELECT name FROM customers WHERE name LIKE '_a%';     -- 2nd letter is \"a\"\nSELECT sku  FROM products  WHERE sku  LIKE 'AB\\_%' ESCAPE '\\';   -- literal underscore"
+  },
+  "How do you find the first and last event per user in one pass?": {
+   "lang": "sql",
+   "code": "SELECT DISTINCT user_id,\n       FIRST_VALUE(event) OVER w AS first_event,\n       LAST_VALUE(event)  OVER w AS last_event\nFROM events\nWINDOW w AS (PARTITION BY user_id ORDER BY ts\n             ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING);"
+  },
+  "What is the difference between WHERE and QUALIFY?": {
+   "lang": "sql",
+   "code": "-- Snowflake / BigQuery / Databricks: filter on a window result directly\nSELECT customer_id, order_date, amount\nFROM orders\nQUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1;\n-- elsewhere: wrap the window in a subquery and filter it with WHERE"
+  },
+  "How do you find employees with the same salary as someone else in their department?": {
+   "lang": "sql",
+   "code": "SELECT e.name, e.dept_id, e.salary\nFROM employees e\nWHERE EXISTS (\n  SELECT 1 FROM employees o\n  WHERE o.dept_id = e.dept_id AND o.salary = e.salary AND o.id <> e.id\n);"
+  },
+  "How do you find missing numbers in a sequence of IDs?": {
+   "lang": "sql",
+   "code": "WITH RECURSIVE seq(n) AS (\n  SELECT (SELECT MIN(id) FROM orders)\n  UNION ALL\n  SELECT n + 1 FROM seq WHERE n < (SELECT MAX(id) FROM orders)\n)\nSELECT n AS missing_id FROM seq\nWHERE n NOT IN (SELECT id FROM orders);"
+  },
+  "How do you find the cumulative percentage of total sales per product?": {
+   "lang": "sql",
+   "code": "SELECT product_id, total,\n       100.0 * SUM(total) OVER (ORDER BY total DESC ROWS UNBOUNDED PRECEDING)\n             / SUM(total) OVER () AS cumulative_pct\nFROM (SELECT product_id, SUM(amount) AS total FROM sales GROUP BY product_id) t\nORDER BY total DESC;"
+  },
+  "How do you explode a bill of materials with a recursive CTE and guard against cycles?": {
+   "lang": "sql",
+   "code": "WITH RECURSIVE bom(parent, child, qty, path, depth) AS (\n  SELECT parent_id, child_id, qty, ',' || parent_id || ',' || child_id || ',', 1\n  FROM components WHERE parent_id = 1\n  UNION ALL\n  SELECT c.parent_id, c.child_id, b.qty * c.qty,\n         b.path || c.child_id || ',', b.depth + 1\n  FROM components c JOIN bom b ON c.parent_id = b.child\n  WHERE b.path NOT LIKE '%,' || c.child_id || ',%'   -- stop on a cycle\n    AND b.depth < 20\n)\nSELECT child, SUM(qty) AS total_qty FROM bom GROUP BY child;"
+  },
+  "How do you safely implement a 'get or create' under concurrency?": {
+   "lang": "sql",
+   "code": "-- needs a UNIQUE constraint on tags(name)\nINSERT INTO tags (name) VALUES ('python')\nON CONFLICT (name) DO NOTHING;          -- MySQL: INSERT IGNORE\nSELECT id FROM tags WHERE name = 'python';"
+  },
+  "What is a composite primary key and when is it used?": {
+   "lang": "sql",
+   "code": "CREATE TABLE enrollments (\n  student_id INTEGER,\n  course_id  INTEGER,\n  enrolled_on DATE,\n  PRIMARY KEY (student_id, course_id)   -- the pair must be unique\n);"
+  },
+  "How do you detect changed rows between two snapshots with NULLs present?": {
+   "lang": "sql",
+   "code": "SELECT n.id\nFROM snapshot_new n\nJOIN snapshot_old o ON o.id = n.id\nWHERE n.email IS DISTINCT FROM o.email      -- treats NULL vs NULL as equal\n   OR n.city  IS DISTINCT FROM o.city;\n-- SQLite: use IS NOT instead of IS DISTINCT FROM"
+  },
+  "How do you compare two tables to find rows that differ?": {
+   "lang": "sql",
+   "code": "(SELECT * FROM table_a EXCEPT SELECT * FROM table_b)   -- in A, not in B\nUNION ALL\n(SELECT * FROM table_b EXCEPT SELECT * FROM table_a);  -- in B, not in A"
+  },
+  "What is a view and what are its benefits?": {
+   "lang": "sql",
+   "code": "CREATE VIEW active_customers AS\nSELECT id, name, email FROM customers WHERE active = 1;\n\nSELECT * FROM active_customers WHERE name LIKE 'A%';   -- query it like a table"
+  },
+  "How do you concatenate strings and what happens with NULL?": {
+   "lang": "sql",
+   "code": "SELECT first_name || ' ' || last_name           AS full_name,    -- NULL if any part is NULL\n       CONCAT_WS(' ', first_name, middle_name, last_name) AS safe_name  -- skips NULLs\nFROM people;\n-- or: first_name || ' ' || COALESCE(last_name, '')"
+  },
+  "How do you compute a running count of distinct users over time?": {
+   "lang": "sql",
+   "code": "SELECT day,\n       COUNT(*) FILTER (WHERE first_seen = day) AS new_users,\n       SUM(COUNT(*) FILTER (WHERE first_seen = day)) OVER (ORDER BY day) AS running_distinct_users\nFROM (SELECT DISTINCT user_id, DATE(ts) AS day,\n             MIN(DATE(ts)) OVER (PARTITION BY user_id) AS first_seen\n      FROM events) t\nGROUP BY day\nORDER BY day;"
+  },
+  "What is the difference between a clustered index and a heap table?": {
+   "lang": "sql",
+   "code": "-- SQL Server: the clustered index stores the rows in key order\nCREATE CLUSTERED INDEX cx_orders_date ON orders(order_date);\n-- a table with no clustered index is a heap: rows sit in no order\nCREATE NONCLUSTERED INDEX ix_orders_cust ON orders(customer_id);"
+  },
+  "What is a surrogate key versus a natural key?": {
+   "lang": "sql",
+   "code": "CREATE TABLE countries (\n  country_id INTEGER PRIMARY KEY,   -- surrogate key: meaningless, never changes\n  iso_code   CHAR(2) UNIQUE NOT NULL,  -- natural key: real-world value\n  name       TEXT\n);"
+  },
+  "What is a trigger and when would you avoid one?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL: keep an audit trail automatically\nCREATE FUNCTION log_price() RETURNS trigger AS $$\nBEGIN\n  INSERT INTO price_audit(product_id, old_price, new_price, changed_at)\n  VALUES (OLD.id, OLD.price, NEW.price, now());\n  RETURN NEW;\nEND $$ LANGUAGE plpgsql;\n\nCREATE TRIGGER trg_price AFTER UPDATE OF price ON products\nFOR EACH ROW EXECUTE FUNCTION log_price();"
+  },
+  "How do you find the top 3 salaries in each department?": {
+   "lang": "sql",
+   "code": "SELECT dept_id, name, salary\nFROM (\n  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk\n  FROM employees e\n) t\nWHERE rnk <= 3;"
+  },
+  "What are the ACID properties and how does a database ensure durability?": {
+   "lang": "sql",
+   "code": "BEGIN;                                   -- Atomic: all or nothing\nUPDATE accounts SET balance = balance - 50 WHERE id = 1;\nUPDATE accounts SET balance = balance + 50 WHERE id = 2;\nCOMMIT;   -- Durable: written to the write-ahead log before COMMIT returns\n-- Consistent: constraints hold · Isolated: others never see half the transfer"
+  },
+  "How do you find duplicate email addresses in a users table?": {
+   "lang": "sql",
+   "code": "SELECT LOWER(email) AS email, COUNT(*) AS copies\nFROM users\nGROUP BY LOWER(email)\nHAVING COUNT(*) > 1;"
+  },
+  "What is a materialised view and how does it differ from a view?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL: results are stored and must be refreshed\nCREATE MATERIALIZED VIEW monthly_sales AS\nSELECT date_trunc('month', order_date) AS month, SUM(amount) AS total\nFROM orders GROUP BY 1;\n\nREFRESH MATERIALIZED VIEW monthly_sales;"
+  },
+  "Find customers who bought all products in a category (relational division).": {
+   "lang": "sql",
+   "code": "SELECT o.customer_id\nFROM orders o\nJOIN products p ON p.id = o.product_id\nWHERE p.category = 'Books'\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.id) = (SELECT COUNT(*) FROM products WHERE category = 'Books');"
+  },
+  "How do you find the department-wise count including departments with zero employees?": {
+   "lang": "sql",
+   "code": "SELECT d.name, COUNT(e.id) AS employees     -- COUNT(e.id) gives 0, not 1\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.id\nGROUP BY d.id, d.name;"
+  },
+  "How do you calculate year-over-year growth for each month?": {
+   "lang": "sql",
+   "code": "WITH m AS (\n  SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS total\n  FROM orders GROUP BY month\n)\nSELECT month, total,\n       LAG(total, 12) OVER (ORDER BY month) AS last_year,\n       ROUND(100.0 * (total - LAG(total, 12) OVER (ORDER BY month))\n             / LAG(total, 12) OVER (ORDER BY month), 1) AS yoy_pct\nFROM m;"
+  },
+  "What is the difference between TRUNCATE and DELETE regarding rollback and identity?": {
+   "lang": "sql",
+   "code": "DELETE FROM logs WHERE created_at < '2026-01-01';  -- row by row, fires triggers, can filter\nTRUNCATE TABLE logs;                                -- removes all rows fast, resets identity\n-- In PostgreSQL and SQL Server both can be rolled back inside a transaction;\n-- in MySQL and Oracle TRUNCATE commits immediately."
+  },
+  "How do you write a CASE expression and what are its two forms?": {
+   "lang": "sql",
+   "code": "SELECT name,\n       CASE dept_id WHEN 1 THEN 'Sales' WHEN 2 THEN 'IT' ELSE 'Other' END AS dept,   -- simple form\n       CASE WHEN salary >= 100000 THEN 'High'\n            WHEN salary >= 60000  THEN 'Mid'\n            ELSE 'Entry' END AS band                                               -- searched form\nFROM employees;"
+  },
+  "Why is keyset pagination faster than OFFSET and how do you write it?": {
+   "lang": "sql",
+   "code": "-- OFFSET reads and throws away 100000 rows:\nSELECT * FROM orders ORDER BY id LIMIT 20 OFFSET 100000;\n-- keyset: seek past the last id the client saw (uses the index)\nSELECT * FROM orders WHERE id > 100020 ORDER BY id LIMIT 20;"
+  },
+  "Write a query to find the difference between a row and the previous row.": {
+   "lang": "sql",
+   "code": "SELECT order_date, amount,\n       amount - LAG(amount) OVER (ORDER BY order_date) AS change_from_previous\nFROM orders;"
+  },
+  "What is the difference between normalisation 3NF and BCNF?": {
+   "lang": "sql",
+   "code": "-- 3NF but not BCNF: each student has one tutor per subject, each tutor teaches one subject\n-- tutoring(student, subject, tutor), key (student, subject), but tutor -> subject\n-- BCNF split: every determinant becomes a key\nCREATE TABLE tutors      (tutor TEXT PRIMARY KEY, subject TEXT);\nCREATE TABLE assignments (student TEXT, tutor TEXT REFERENCES tutors(tutor),\n                          PRIMARY KEY (student, tutor));"
+  },
+  "How do you return only the top row per group with a tie-breaker?": {
+   "lang": "sql",
+   "code": "SELECT * FROM (\n  SELECT e.*, ROW_NUMBER() OVER (PARTITION BY dept_id\n                                 ORDER BY salary DESC, hired_on ASC, id) AS rn\n  FROM employees e\n) t\nWHERE rn = 1;"
+  },
+  "What is the difference between OLTP and OLAP workloads?": {
+   "lang": "sql",
+   "code": "-- OLTP: many small, fast reads and writes on current rows\nUPDATE orders SET status = 'shipped' WHERE id = 1042;\n-- OLAP: few large scans and aggregates across history\nSELECT region, strftime('%Y', order_date) AS yr, SUM(amount)\nFROM orders GROUP BY region, yr;"
+  },
+  "How do you find the longest streak of consecutive wins per team?": {
+   "lang": "sql",
+   "code": "WITH g AS (\n  SELECT team, played_on, result,\n         ROW_NUMBER() OVER (PARTITION BY team ORDER BY played_on)\n       - ROW_NUMBER() OVER (PARTITION BY team, result ORDER BY played_on) AS grp\n  FROM matches\n)\nSELECT team, MAX(streak) AS longest_win_streak\nFROM (SELECT team, grp, COUNT(*) AS streak FROM g WHERE result = 'W' GROUP BY team, grp) s\nGROUP BY team;"
+  },
+  "What is the difference between RANK and DENSE_RANK on tied values 100, 100, 90?": {
+   "lang": "sql",
+   "code": "SELECT score,\n       RANK()       OVER (ORDER BY score DESC) AS rnk,        -- 1, 1, 3\n       DENSE_RANK() OVER (ORDER BY score DESC) AS dense_rnk   -- 1, 1, 2\nFROM (SELECT 100 AS score UNION ALL SELECT 100 UNION ALL SELECT 90) t;"
+  },
+  "What is a SQL injection and how do you prevent it?": {
+   "lang": "python",
+   "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE users (name TEXT, pw TEXT)\")\nuser_input = \"x' OR '1'='1\"\n# unsafe: f\"SELECT * FROM users WHERE name = '{user_input}'\"\nrows = conn.execute(\"SELECT * FROM users WHERE name = ?\", (user_input,)).fetchall()  # safe\nprint(rows)"
+  },
+  "Does an index help a query with LIKE '%abc'?": {
+   "lang": "sql",
+   "code": "CREATE INDEX idx_name ON customers(name);\nSELECT * FROM customers WHERE name LIKE 'abc%';  -- prefix: can use the index\nSELECT * FROM customers WHERE name LIKE '%abc';  -- leading wildcard: full scan\n-- PostgreSQL fix: CREATE EXTENSION pg_trgm; CREATE INDEX ... USING gin (name gin_trgm_ops);"
+  },
+  "Write a query to calculate a running total of sales by date.": {
+   "lang": "sql",
+   "code": "SELECT order_date,\n       SUM(amount) AS day_total,\n       SUM(SUM(amount)) OVER (ORDER BY order_date) AS running_total\nFROM orders\nGROUP BY order_date\nORDER BY order_date;"
+  },
+  "Find customers whose total order amount exceeds the average customer total.": {
+   "lang": "sql",
+   "code": "WITH totals AS (\n  SELECT customer_id, SUM(amount) AS total FROM orders GROUP BY customer_id\n)\nSELECT customer_id, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals);"
+  },
+  "How do you reverse a string or check whether it is a palindrome in SQL?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL / MySQL / SQL Server\nSELECT word,\n       REVERSE(word)                        AS reversed,\n       LOWER(word) = LOWER(REVERSE(word))   AS is_palindrome\nFROM words;"
+  },
+  "How would you implement a running balance that resets whenever a condition occurs?": {
+   "lang": "sql",
+   "code": "WITH flagged AS (\n  SELECT account_id, ts, amount,\n         SUM(CASE WHEN kind = 'reset' THEN 1 ELSE 0 END)\n           OVER (PARTITION BY account_id ORDER BY ts) AS period\n  FROM ledger\n)\nSELECT account_id, ts, amount,\n       SUM(amount) OVER (PARTITION BY account_id, period ORDER BY ts) AS running_balance\nFROM flagged;"
+  },
+  "What is the difference between a candidate key, a super key and a composite key?": {
+   "lang": "sql",
+   "code": "CREATE TABLE staff (\n  staff_id INTEGER PRIMARY KEY,   -- candidate key chosen as primary key\n  email    TEXT UNIQUE NOT NULL,  -- another candidate key\n  badge_site TEXT, badge_no INTEGER,\n  UNIQUE (badge_site, badge_no)   -- composite candidate key (two columns)\n);\n-- super key: any set containing a key, e.g. (staff_id, email)"
+  },
+  "How do you find rows where a string column contains only digits?": {
+   "lang": "sql",
+   "code": "SELECT * FROM codes WHERE code NOT GLOB '*[^0-9]*' AND code <> '';   -- SQLite\n-- PostgreSQL: WHERE code ~ '^[0-9]+$'\n-- MySQL:      WHERE code REGEXP '^[0-9]+$'"
+  },
+  "What is the difference between a CROSS JOIN and an INNER JOIN?": {
+   "lang": "sql",
+   "code": "SELECT s.size, c.color FROM sizes s CROSS JOIN colors c;            -- every pair\nSELECT c.name, o.amount FROM customers c INNER JOIN orders o\n  ON o.customer_id = c.id;                                          -- only matching rows"
+  },
+  "How do you unpivot columns into rows?": {
+   "lang": "sql",
+   "code": "-- sales(product, q1, q2, q3, q4) -> one row per quarter\nSELECT product, 'q1' AS quarter, q1 AS amount FROM sales\nUNION ALL SELECT product, 'q2', q2 FROM sales\nUNION ALL SELECT product, 'q3', q3 FROM sales\nUNION ALL SELECT product, 'q4', q4 FROM sales;\n-- SQL Server: SELECT ... FROM sales UNPIVOT (amount FOR quarter IN (q1, q2, q3, q4)) u;"
+  },
+  "How do you find customers whose order amounts strictly increased across their last three orders?": {
+   "lang": "sql",
+   "code": "WITH last3 AS (\n  SELECT customer_id, amount,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn,\n         LEAD(amount) OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS prev_amount\n  FROM orders\n)\nSELECT customer_id\nFROM last3\nWHERE rn <= 2\nGROUP BY customer_id\nHAVING COUNT(*) = 2 AND SUM(CASE WHEN amount > prev_amount THEN 1 ELSE 0 END) = 2;"
+  },
+  "What does a lateral join (CROSS APPLY) let you do that a normal join does not?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL: latest 2 orders per customer\nSELECT c.name, o.id, o.amount\nFROM customers c\nCROSS JOIN LATERAL (\n  SELECT id, amount FROM orders WHERE customer_id = c.id\n  ORDER BY order_date DESC LIMIT 2\n) o;\n-- SQL Server: CROSS APPLY (SELECT TOP 2 ...) o"
+  },
+  "What is the difference between a left anti join and NOT IN performance and correctness?": {
+   "lang": "sql",
+   "code": "-- NOT IN returns nothing if the subquery has a NULL\nSELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);\n-- NOT EXISTS is NULL-safe and usually planned as an anti join\nSELECT * FROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);"
+  },
+  "How do aggregates like SUM, AVG and COUNT treat NULLs?": {
+   "lang": "sql",
+   "code": "SELECT COUNT(*)      AS all_rows,        -- counts NULL rows too\n       COUNT(bonus)  AS rows_with_bonus,  -- skips NULL\n       SUM(bonus)    AS total_bonus,      -- ignores NULL\n       AVG(bonus)    AS avg_of_non_null,\n       AVG(COALESCE(bonus, 0)) AS avg_treating_null_as_zero\nFROM employees;"
+  },
+  "How do you find the employees and their managers using a self join?": {
+   "lang": "sql",
+   "code": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.id = e.manager_id;   -- LEFT keeps the CEO (no manager)"
+  },
+  "How do you find the percentage of each category's sales relative to the total?": {
+   "lang": "sql",
+   "code": "SELECT category,\n       SUM(amount) AS sales,\n       ROUND(100.0 * SUM(amount) / SUM(SUM(amount)) OVER (), 1) AS pct_of_total\nFROM sales\nGROUP BY category;"
+  },
+  "How do you do an as-of join, matching each trade with the latest price at or before its time?": {
+   "lang": "sql",
+   "code": "SELECT t.id, t.symbol, t.ts,\n       (SELECT p.price FROM prices p\n        WHERE p.symbol = t.symbol AND p.ts <= t.ts\n        ORDER BY p.ts DESC LIMIT 1) AS price_at_trade\nFROM trades t;\n-- Snowflake/DuckDB: ASOF JOIN prices p MATCH_CONDITION (t.ts >= p.ts) ON t.symbol = p.symbol"
+  },
+  "What is the difference between a correlated and an uncorrelated subquery in performance terms?": {
+   "lang": "sql",
+   "code": "-- uncorrelated: runs once\nSELECT * FROM employees WHERE dept_id IN (SELECT id FROM departments WHERE region = 'EU');\n-- correlated: logically runs per outer row (optimisers often rewrite it as a join)\nSELECT * FROM employees e\nWHERE salary > (SELECT AVG(salary) FROM employees x WHERE x.dept_id = e.dept_id);"
+  },
+  "How do you convert a comma-separated column into rows?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL\nSELECT id, TRIM(tag) AS tag\nFROM posts, UNNEST(string_to_array(tags, ',')) AS tag;\n-- SQL Server: CROSS APPLY STRING_SPLIT(tags, ',')"
+  },
+  "How do you merge overlapping date ranges into continuous periods?": {
+   "lang": "sql",
+   "code": "WITH s AS (\n  SELECT *, CASE WHEN start_date <= MAX(end_date) OVER (ORDER BY start_date\n                      ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)\n                 THEN 0 ELSE 1 END AS new_period\n  FROM ranges\n), g AS (\n  SELECT *, SUM(new_period) OVER (ORDER BY start_date) AS grp FROM s\n)\nSELECT MIN(start_date) AS period_start, MAX(end_date) AS period_end\nFROM g GROUP BY grp ORDER BY period_start;"
+  },
+  "Can you update data through a view?": {
+   "lang": "sql",
+   "code": "CREATE VIEW it_staff AS\nSELECT id, name, salary FROM employees WHERE dept_id = 2\nWITH CHECK OPTION;          -- PostgreSQL/MySQL: blocks rows that would leave the view\n\nUPDATE it_staff SET salary = salary * 1.05 WHERE id = 7;   -- simple views are updatable"
+  },
+  "What is the difference between a subquery in FROM, WHERE and SELECT?": {
+   "lang": "sql",
+   "code": "SELECT d.name,\n       (SELECT COUNT(*) FROM employees e WHERE e.dept_id = d.id) AS headcount  -- in SELECT: one value per row\nFROM departments d\nWHERE d.id IN (SELECT dept_id FROM employees WHERE salary > 100000);     -- in WHERE: a filter\nSELECT AVG(total) FROM (SELECT SUM(amount) AS total\n                        FROM orders GROUP BY customer_id) t;             -- in FROM: a derived table"
+  },
+  "What is a self-referencing foreign key and how do you query the hierarchy?": {
+   "lang": "sql",
+   "code": "CREATE TABLE categories (\n  id        INTEGER PRIMARY KEY,\n  name      TEXT,\n  parent_id INTEGER REFERENCES categories(id)\n);\nWITH RECURSIVE tree AS (\n  SELECT id, name, 0 AS depth FROM categories WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.id, c.name, t.depth + 1 FROM categories c JOIN tree t ON c.parent_id = t.id\n)\nSELECT * FROM tree;"
+  },
+  "How do you find the employees who joined in the last 30 days?": {
+   "lang": "sql",
+   "code": "SELECT name, hired_on\nFROM employees\nWHERE hired_on >= DATE('now', '-30 days');        -- SQLite\n-- PostgreSQL: hired_on >= CURRENT_DATE - INTERVAL '30 days'\n-- SQL Server: hired_on >= DATEADD(day, -30, CAST(GETDATE() AS date))"
+  },
+  "Can you use a column alias in the WHERE clause?": {
+   "lang": "sql",
+   "code": "-- WHERE runs before SELECT, so this fails in most databases:\n-- SELECT salary * 12 AS annual FROM employees WHERE annual > 100000;\nSELECT * FROM (SELECT name, salary * 12 AS annual FROM employees) t\nWHERE annual > 100000;"
+  },
+  "How do you delete duplicate rows while keeping one copy?": {
+   "lang": "sql",
+   "code": "DELETE FROM users\nWHERE id NOT IN (\n  SELECT MIN(id) FROM users GROUP BY email      -- keep the first copy of each email\n);"
+  },
+  "Does NULL = NULL return true?": {
+   "lang": "sql",
+   "code": "SELECT NULL = NULL        AS equals_result,   -- NULL (unknown), not true\n       NULL IS NULL      AS is_null_result;  -- 1 / true\nSELECT * FROM customers WHERE phone IS NULL; -- the right way to test"
+  },
+  "What is a deadlock in simple terms and how can you reduce them?": {
+   "lang": "sql",
+   "code": "-- Session A: locks account 1 then wants 2; Session B: locks 2 then wants 1 -> deadlock.\n-- Fix: always lock rows in the same order and keep transactions short.\nBEGIN;\nSELECT * FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;\nUPDATE accounts SET balance = balance - 10 WHERE id = 1;\nUPDATE accounts SET balance = balance + 10 WHERE id = 2;\nCOMMIT;"
+  },
+  "How do you get customers who have never placed an order?": {
+   "lang": "sql",
+   "code": "SELECT c.id, c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;"
+  },
+  "What does the HAVING clause do without GROUP BY?": {
+   "lang": "sql",
+   "code": "-- the whole table is one group\nSELECT COUNT(*) AS orders, SUM(amount) AS revenue\nFROM orders\nHAVING SUM(amount) > 1000;     -- returns one row, or no rows"
+  },
+  "How do you pivot rows into columns without a PIVOT keyword?": {
+   "lang": "sql",
+   "code": "SELECT product,\n       SUM(CASE WHEN quarter = 'Q1' THEN amount ELSE 0 END) AS q1,\n       SUM(CASE WHEN quarter = 'Q2' THEN amount ELSE 0 END) AS q2,\n       SUM(CASE WHEN quarter = 'Q3' THEN amount ELSE 0 END) AS q3,\n       SUM(CASE WHEN quarter = 'Q4' THEN amount ELSE 0 END) AS q4\nFROM quarterly_sales\nGROUP BY product;"
+  },
+  "Can you use aggregate functions in WHERE?": {
+   "lang": "sql",
+   "code": "-- not allowed: WHERE SUM(amount) > 500\nSELECT customer_id, SUM(amount) AS total\nFROM orders\nWHERE amount > 0                 -- filters rows before grouping\nGROUP BY customer_id\nHAVING SUM(amount) > 500;        -- filters groups after aggregation"
+  },
+  "How would you explain the order of operations in a SELECT with GROUP BY, HAVING and window functions?": {
+   "lang": "sql",
+   "code": "SELECT dept_id, SUM(salary) AS payroll,                -- 5. SELECT (window functions run here)\n       RANK() OVER (ORDER BY SUM(salary) DESC) AS rnk\nFROM employees                                        -- 1. FROM / JOIN\nWHERE active = 1                                      -- 2. WHERE\nGROUP BY dept_id                                      -- 3. GROUP BY\nHAVING COUNT(*) > 2                                   -- 4. HAVING\nORDER BY rnk                                          -- 6. ORDER BY\nLIMIT 5;                                              -- 7. LIMIT"
+  },
+  "What does the ANY and ALL operator do in a comparison?": {
+   "lang": "sql",
+   "code": "-- PostgreSQL / SQL Server / Oracle\nSELECT name FROM products\nWHERE price > ALL (SELECT price FROM products WHERE category = 'Books');  -- above every book\nSELECT name FROM products\nWHERE price > ANY (SELECT price FROM products WHERE category = 'Books');  -- above at least one"
+  },
+  "Explain LEFT JOIN with a filter on the right table in WHERE versus ON.": {
+   "lang": "sql",
+   "code": "-- filter in WHERE: unmatched customers are dropped (acts like INNER JOIN)\nSELECT c.name, o.amount FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid';\n-- filter in ON: every customer kept, only paid orders attached\nSELECT c.name, o.amount FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid';"
+  },
+  "How do you find the average of the top 5 values per group?": {
+   "lang": "sql",
+   "code": "SELECT dept_id, AVG(salary) AS avg_top5\nFROM (\n  SELECT dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn\n  FROM employees\n) t\nWHERE rn <= 5\nGROUP BY dept_id;"
+  },
+  "How do you copy a table's structure or contents to a new table?": {
+   "lang": "sql",
+   "code": "CREATE TABLE orders_copy AS SELECT * FROM orders;           -- structure + data\nCREATE TABLE orders_empty AS SELECT * FROM orders WHERE 1 = 0; -- structure only\n-- PostgreSQL: CREATE TABLE t (LIKE orders INCLUDING ALL);  SQL Server: SELECT * INTO t FROM orders;"
+  },
+  "How do you extract the domain from an email address?": {
+   "lang": "sql",
+   "code": "SELECT email,\n       SUBSTR(email, INSTR(email, '@') + 1) AS domain       -- SQLite\nFROM users;\n-- PostgreSQL: SPLIT_PART(email, '@', 2) · SQL Server: SUBSTRING(email, CHARINDEX('@', email) + 1, 255)"
+  },
+  "How do you find users who logged in on 3 or more consecutive days?": {
+   "lang": "sql",
+   "code": "WITH days AS (\n  SELECT DISTINCT user_id, DATE(login_at) AS d FROM logins\n), grp AS (\n  SELECT user_id, d,\n         JULIANDAY(d) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d) AS island\n  FROM days\n)\nSELECT user_id\nFROM grp\nGROUP BY user_id, island\nHAVING COUNT(*) >= 3;"
+  }
+ }
+}

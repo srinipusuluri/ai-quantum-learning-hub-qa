@@ -12,6 +12,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const codeSamples = require('./code');
 
 const FILE = path.join(__dirname, '..', 'content', 'roles.json');
 let ROLES = null;
@@ -71,8 +72,8 @@ function mount(app, { db, formats, CONTENT_DIR, isFree, bankCount, quizPathFor }
     for (const m of x.mods) for (const p of m.banks) {
       const abs = srcOf(p); if (!abs) continue;
       let src; try { src = formats.readSource(abs); } catch (e) { continue; }
-      const bank = shortTitle(p.title);
-      for (const it of src.questions || []) items.push({ n: items.length + 1, q: it.q || '', a: it.a || '', topic: it.topic || '', level: it.level || '', hint: '', explain: '', bank, bank_slug: p.slug, module: m.name });
+      const bank = shortTitle(p.title), samples = codeSamples.samplesFor(p.file_path);
+      for (const it of src.questions || []) items.push(codeSamples.attach({ n: items.length + 1, q: it.q || '', a: it.a || '', topic: it.topic || '', level: it.level || '', hint: '', explain: '', bank, bank_slug: p.slug, module: m.name }, samples));
     }
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.json({ role: x.r.key, slug: x.r.key, title: x.r.name + (x.moduleName ? ' · ' + x.moduleName : ''), module: x.moduleName, is_free: true, count: items.length, items });

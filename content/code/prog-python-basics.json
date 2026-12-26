@@ -1,0 +1,406 @@
+{
+ "bank": "prog-python-basics.json",
+ "lang": "python",
+ "samples": {
+  "What is Python and why is it popular?": {
+   "lang": "python",
+   "code": "# Readable syntax + batteries included\nwords = [\"python\", \"is\", \"popular\"]\nprint(\" \".join(w.capitalize() for w in words))"
+  },
+  "What is the difference between a list and a tuple?": {
+   "lang": "python",
+   "code": "nums_list = [1, 2, 3]      # mutable\nnums_list.append(4)\npoint = (10, 20)           # immutable, hashable\nlookup = {point: \"A\"}      # tuples can be dict keys\nprint(nums_list, lookup[(10, 20)])"
+  },
+  "What are Python's main built-in data types?": {
+   "lang": "python",
+   "code": "values = [42, 3.14, 2 + 3j, \"text\", True, None,\n          [1, 2], (1, 2), {1, 2}, {\"k\": \"v\"}, b\"bytes\"]\nfor v in values:\n    print(type(v).__name__, v)"
+  },
+  "What is the difference between a set and a dict?": {
+   "lang": "python",
+   "code": "tags = {\"ai\", \"ml\", \"ai\"}           # set: unique values only\nages = {\"ana\": 31, \"raj\": 28}       # dict: key -> value\nprint(tags, \"ml\" in tags, ages[\"raj\"])"
+  },
+  "What does 'mutable' mean?": {
+   "lang": "python",
+   "code": "a = [1, 2]\nb = a            # same object\nb.append(3)\nprint(a)         # [1, 2, 3]  list is mutable\ns = \"hi\"\nt = s + \"!\"      # strings are immutable: a new object is made\nprint(s, t)"
+  },
+  "How does the Python import system find modules?": {
+   "lang": "python",
+   "code": "import sys, importlib.util\nprint(sys.path[:3])                      # where Python looks, in order\nspec = importlib.util.find_spec(\"json\")\nprint(spec.origin)                       # file the import would load"
+  },
+  "What are weak references and when are they useful?": {
+   "lang": "python",
+   "code": "import weakref\n\nclass Cache: pass\n\nobj = Cache()\nref = weakref.ref(obj)   # does not keep obj alive\nprint(ref() is obj)      # True\ndel obj\nprint(ref())             # None once the object is collected"
+  },
+  "What is the difference between == and is?": {
+   "lang": "python",
+   "code": "a = [1, 2, 3]\nb = [1, 2, 3]\nprint(a == b)   # True: same value\nprint(a is b)   # False: different objects\nc = a\nprint(a is c)   # True: same object"
+  },
+  "What are *args and **kwargs?": {
+   "lang": "python",
+   "code": "def report(title, *args, **kwargs):\n    print(title, args, kwargs)\n\nreport(\"scores\", 90, 85, unit=\"%\", subject=\"math\")\n# scores (90, 85) {'unit': '%', 'subject': 'math'}"
+  },
+  "What is a default argument pitfall?": {
+   "lang": "python",
+   "code": "def add_bad(item, bucket=[]):      # one list shared by every call\n    bucket.append(item); return bucket\n\ndef add_good(item, bucket=None):\n    bucket = [] if bucket is None else bucket\n    bucket.append(item); return bucket\n\nprint(add_bad(1), add_bad(2))     # [1, 2] [1, 2]\nprint(add_good(1), add_good(2))   # [1] [2]"
+  },
+  "What is a lambda function?": {
+   "lang": "python",
+   "code": "square = lambda x: x * x\npeople = [(\"ana\", 31), (\"raj\", 28)]\nprint(square(5))\nprint(sorted(people, key=lambda p: p[1]))   # sort by age"
+  },
+  "What is a decorator?": {
+   "lang": "python",
+   "code": "import time, functools\n\ndef timed(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        result = fn(*args, **kwargs)\n        print(f\"{fn.__name__} took {time.perf_counter() - start:.4f}s\")\n        return result\n    return wrapper\n\n@timed\ndef total(n): return sum(range(n))\n\nprint(total(1_000_000))"
+  },
+  "What is a closure?": {
+   "lang": "python",
+   "code": "def make_counter():\n    count = 0\n    def increment():\n        nonlocal count     # remembers count between calls\n        count += 1\n        return count\n    return increment\n\nc = make_counter()\nprint(c(), c(), c())   # 1 2 3"
+  },
+  "What is a generator?": {
+   "lang": "python",
+   "code": "def countdown(n):\n    while n > 0:\n        yield n          # pauses here, resumes on next()\n        n -= 1\n\nfor x in countdown(3):\n    print(x)"
+  },
+  "What is the difference between an iterator and an iterable?": {
+   "lang": "python",
+   "code": "nums = [1, 2, 3]          # iterable\nit = iter(nums)           # iterator\nprint(next(it), next(it), next(it))\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"iterator exhausted; the list can be looped again\")"
+  },
+  "What is a list comprehension?": {
+   "lang": "python",
+   "code": "squares = [n * n for n in range(10) if n % 2 == 0]\nprint(squares)   # [0, 4, 16, 36, 64]"
+  },
+  "What is the difference between shallow and deep copy?": {
+   "lang": "python",
+   "code": "import copy\noriginal = [[1, 2], [3, 4]]\nshallow = copy.copy(original)\ndeep = copy.deepcopy(original)\noriginal[0].append(99)\nprint(shallow[0])   # [1, 2, 99]  shares the inner lists\nprint(deep[0])      # [1, 2]      fully independent"
+  },
+  "What are Python's scope rules (LEGB)?": {
+   "lang": "python",
+   "code": "x = \"global\"\ndef outer():\n    x = \"enclosing\"\n    def inner():\n        x = \"local\"\n        print(x)        # Local first\n    inner()\n    print(x)            # then Enclosing\nouter()\nprint(x)                # then Global, then Built-in (len, print...)"
+  },
+  "What is a module and a package?": {
+   "lang": "python",
+   "code": "# package layout\n# shop/\n#   __init__.py\n#   cart.py        -> def total(items): ...\n# usage:\n# from shop.cart import total\nimport math            # a module from the standard library\nprint(math.sqrt(16))"
+  },
+  "What does if __name__ == '__main__' do?": {
+   "lang": "python",
+   "code": "def main():\n    print(\"running as a script\")\n\nif __name__ == \"__main__\":   # True only when run directly,\n    main()                   # not when imported"
+  },
+  "What is a virtual environment?": {
+   "lang": "bash",
+   "code": "python -m venv .venv\nsource .venv/bin/activate      # Windows: .venv\\Scripts\\activate\npip install requests\ndeactivate"
+  },
+  "What is pip?": {
+   "lang": "bash",
+   "code": "pip install requests==2.32.3\npip list\npip freeze > requirements.txt\npip install -r requirements.txt\npip uninstall requests"
+  },
+  "What are classes and objects?": {
+   "lang": "python",
+   "code": "class Dog:\n    def bark(self):\n        return \"Woof\"\n\nrex = Dog()          # object (instance) of the class\nprint(rex.bark(), isinstance(rex, Dog))"
+  },
+  "What is __init__ and self?": {
+   "lang": "python",
+   "code": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner        # self is the new instance\n        self.balance = balance\n\nacct = Account(\"Ana\", 100)\nprint(acct.owner, acct.balance)"
+  },
+  "What is the difference between @staticmethod, @classmethod and instance methods?": {
+   "lang": "python",
+   "code": "class Temp:\n    unit = \"C\"\n    def __init__(self, deg): self.deg = deg\n    def show(self): return f\"{self.deg}{self.unit}\"          # instance\n    @classmethod\n    def from_f(cls, f): return cls(round((f - 32) * 5 / 9))   # alt constructor\n    @staticmethod\n    def is_valid(deg): return -273 <= deg                      # helper\n\nprint(Temp.from_f(212).show(), Temp.is_valid(25))"
+  },
+  "What is inheritance and multiple inheritance?": {
+   "lang": "python",
+   "code": "class Animal:\n    def speak(self): return \"...\"\nclass Flyer:\n    def fly(self): return \"flying\"\nclass Bird(Animal, Flyer):          # multiple inheritance\n    def speak(self): return \"tweet\"  # override\n\nb = Bird()\nprint(b.speak(), b.fly())"
+  },
+  "What are dunder (magic) methods?": {
+   "lang": "python",
+   "code": "class Vector:\n    def __init__(self, x, y): self.x, self.y = x, y\n    def __add__(self, other): return Vector(self.x + other.x, self.y + other.y)\n    def __len__(self): return 2\n    def __repr__(self): return f\"Vector({self.x}, {self.y})\"\n\nprint(Vector(1, 2) + Vector(3, 4), len(Vector(0, 0)))"
+  },
+  "What is the difference between __str__ and __repr__?": {
+   "lang": "python",
+   "code": "import datetime\nd = datetime.date(2026, 12, 25)\nprint(str(d))    # 2026-12-25          for users\nprint(repr(d))   # datetime.date(2026, 12, 25)  for developers"
+  },
+  "What is a property?": {
+   "lang": "python",
+   "code": "class Product:\n    def __init__(self, price): self.price = price\n    @property\n    def price(self): return self._price\n    @price.setter\n    def price(self, value):\n        if value < 0: raise ValueError(\"price must be >= 0\")\n        self._price = value\n\np = Product(10)\np.price = 25\nprint(p.price)"
+  },
+  "What is a dataclass?": {
+   "lang": "python",
+   "code": "from dataclasses import dataclass, field\n\n@dataclass\nclass Order:\n    id: int\n    items: list = field(default_factory=list)\n    paid: bool = False\n\no = Order(1, [\"book\"])\nprint(o, o == Order(1, [\"book\"]))   # __init__, __repr__, __eq__ for free"
+  },
+  "How does exception handling work?": {
+   "lang": "python",
+   "code": "def divide(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError as e:\n        print(\"error:\", e)\n        return None\n    else:\n        return result\n    finally:\n        print(\"done\")\n\nprint(divide(10, 2)); print(divide(1, 0))"
+  },
+  "What is the difference between an error and an exception?": {
+   "lang": "python",
+   "code": "# SyntaxError happens before the code runs;\n# exceptions such as ValueError happen while it runs and can be caught.\ntry:\n    int(\"abc\")\nexcept ValueError as e:\n    print(\"caught at run time:\", e)\ntry:\n    compile(\"x = (1,\", \"<demo>\", \"exec\")\nexcept SyntaxError as e:\n    print(\"syntax error:\", e.msg)"
+  },
+  "What is a context manager?": {
+   "lang": "python",
+   "code": "from contextlib import contextmanager\n\n@contextmanager\ndef opened(label):\n    print(\"open\", label)\n    try:\n        yield label\n    finally:\n        print(\"close\", label)   # runs even if the block fails\n\nwith opened(\"db\") as conn:\n    print(\"using\", conn)"
+  },
+  "How do you read and write files?": {
+   "lang": "python",
+   "code": "from pathlib import Path\nimport tempfile\npath = Path(tempfile.gettempdir()) / \"notes.txt\"\nwith open(path, \"w\", encoding=\"utf-8\") as f:\n    f.write(\"line 1\\nline 2\\n\")\nwith open(path, encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.strip())"
+  },
+  "What is the difference between append and extend?": {
+   "lang": "python",
+   "code": "a = [1, 2]; a.append([3, 4]); print(a)   # [1, 2, [3, 4]]\nb = [1, 2]; b.extend([3, 4]); print(b)   # [1, 2, 3, 4]"
+  },
+  "How do you sort a list of dictionaries?": {
+   "lang": "python",
+   "code": "from operator import itemgetter\npeople = [{\"name\": \"Raj\", \"age\": 28}, {\"name\": \"Ana\", \"age\": 31}, {\"name\": \"Li\", \"age\": 28}]\nprint(sorted(people, key=itemgetter(\"age\", \"name\")))\nprint(sorted(people, key=lambda p: p[\"age\"], reverse=True))"
+  },
+  "What is slicing?": {
+   "lang": "python",
+   "code": "s = \"machine learning\"\nprint(s[0:7])    # 'machine'\nprint(s[-8:])    # 'learning'\nprint(s[::2])    # every 2nd character\nprint(s[::-1])   # reversed"
+  },
+  "What are f-strings?": {
+   "lang": "python",
+   "code": "name, score = \"Ana\", 0.9373\nprint(f\"{name} scored {score:.1%}\")        # Ana scored 93.7%\nprint(f\"{name=}, {len(name) * 2 = }\")       # debug form"
+  },
+  "What is the walrus operator?": {
+   "lang": "python",
+   "code": "import re\ntext = \"order 4521 shipped\"\nif (m := re.search(r\"\\d+\", text)):        # assign and test in one step\n    print(\"order id:\", m.group())"
+  },
+  "What are type hints?": {
+   "lang": "python",
+   "code": "def average(values: list[float]) -> float:\n    return sum(values) / len(values)\n\nscore: float = average([80.0, 90.5])\nprint(score, average.__annotations__)"
+  },
+  "What is the difference between threading, multiprocessing and asyncio?": {
+   "lang": "python",
+   "code": "import asyncio, time\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef io_task(n): time.sleep(0.2); return n          # waits on I/O: threads help\n\nwith ThreadPoolExecutor() as pool:\n    print(list(pool.map(io_task, range(3))))\n\nasync def fetch(n): await asyncio.sleep(0.2); return n\nasync def main(): return await asyncio.gather(*(fetch(i) for i in range(3)))\nprint(asyncio.run(main()))\n# CPU-heavy work: use multiprocessing.Pool to use several cores"
+  },
+  "What is async/await?": {
+   "lang": "python",
+   "code": "import asyncio\n\nasync def download(name, secs):\n    await asyncio.sleep(secs)        # yields control while waiting\n    return f\"{name} done\"\n\nasync def main():\n    results = await asyncio.gather(download(\"a\", 0.2), download(\"b\", 0.1))\n    print(results)\n\nasyncio.run(main())"
+  },
+  "What is the difference between range and xrange?": {
+   "lang": "python",
+   "code": "# Python 3: range is lazy, like Python 2's xrange\nr = range(0, 10**12, 2)\nprint(len(r), r[5], 10 in r)   # no huge list is created"
+  },
+  "What is the difference between Python 2 and 3?": {
+   "lang": "python",
+   "code": "print(\"print is a function in Python 3\")\nprint(7 / 2, 7 // 2)          # 3.5 true division, 3 floor division\ntext = \"naïve\"                 # str is Unicode by default\nprint(type(text), text.encode(\"utf-8\"))"
+  },
+  "How do you handle JSON in Python?": {
+   "lang": "python",
+   "code": "import json\ndata = {\"name\": \"Ana\", \"skills\": [\"python\", \"sql\"], \"active\": True}\ntext = json.dumps(data, indent=2)      # Python -> JSON string\nback = json.loads(text)                # JSON string -> Python\nprint(text); print(back[\"skills\"][0])"
+  },
+  "What are some commonly used standard library modules?": {
+   "lang": "python",
+   "code": "import os, datetime, random, statistics, collections, pathlib\nprint(os.getcwd())\nprint(datetime.date.today().isoformat())\nprint(statistics.mean([1, 2, 3, 4]))\nprint(collections.Counter(\"banana\").most_common(1))\nprint(pathlib.Path(\"report.csv\").suffix, random.randint(1, 6))"
+  },
+  "What is the collections module useful for?": {
+   "lang": "python",
+   "code": "from collections import Counter, defaultdict, deque, namedtuple\nprint(Counter(\"mississippi\").most_common(2))\ngroups = defaultdict(list); groups[\"a\"].append(1); print(dict(groups))\nq = deque([1, 2, 3]); q.appendleft(0); q.pop(); print(q)\nPoint = namedtuple(\"Point\", \"x y\"); print(Point(1, 2).x)"
+  },
+  "What is a regular expression and how is it used?": {
+   "lang": "python",
+   "code": "import re\ntext = \"Contact: ana@example.com, raj@example.org\"\nprint(re.findall(r\"[\\w.]+@[\\w.]+\", text))\nprint(re.sub(r\"\\d{4}\", \"****\", \"card 1234\"))\nm = re.match(r\"(\\w+)-(\\d+)\", \"order-77\"); print(m.group(1), m.group(2))"
+  },
+  "How do you write unit tests in Python?": {
+   "lang": "python",
+   "code": "import unittest\n\ndef add(a, b): return a + b\n\nclass TestAdd(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n    def test_type_error(self):\n        with self.assertRaises(TypeError):\n            add(1, None)\n\nunittest.main(argv=[\"x\"], exit=False)\n# with pytest: def test_add(): assert add(2, 3) == 5"
+  },
+  "What are best practices for writing clean Python?": {
+   "lang": "python",
+   "code": "from pathlib import Path\n\ndef count_lines(path: Path) -> int:\n    \"\"\"Return the number of non-empty lines in a text file.\"\"\"\n    with path.open(encoding=\"utf-8\") as f:\n        return sum(1 for line in f if line.strip())\n# small functions, clear names, type hints, docstrings, context managers"
+  },
+  "Why is is None preferred over == None?": {
+   "lang": "python",
+   "code": "class AlwaysEqual:\n    def __eq__(self, other): return True\n\nx = AlwaysEqual()\nprint(x == None)   # True  (misleading: __eq__ can be overridden)\nprint(x is None)   # False (identity check, always reliable)"
+  },
+  "How do you remove duplicates from a list while keeping order?": {
+   "lang": "python",
+   "code": "items = [\"b\", \"a\", \"b\", \"c\", \"a\"]\nunique = list(dict.fromkeys(items))   # dicts keep insertion order\nprint(unique)   # ['b', 'a', 'c']"
+  },
+  "How do you merge two dictionaries?": {
+   "lang": "python",
+   "code": "a = {\"x\": 1, \"y\": 2}\nb = {\"y\": 20, \"z\": 3}\nprint(a | b)          # Python 3.9+: {'x': 1, 'y': 20, 'z': 3}\nprint({**a, **b})     # works on older versions\na.update(b); print(a) # in place"
+  },
+  "What does dict.get() do differently from square-bracket access?": {
+   "lang": "python",
+   "code": "config = {\"host\": \"localhost\"}\nprint(config.get(\"port\"))          # None, no error\nprint(config.get(\"port\", 8080))    # default value\ntry:\n    config[\"port\"]\nexcept KeyError as e:\n    print(\"KeyError:\", e)"
+  },
+  "Why must dictionary keys be hashable?": {
+   "lang": "python",
+   "code": "d = {}\nd[(1, 2)] = \"ok\"            # tuple is hashable\ntry:\n    d[[1, 2]] = \"fails\"     # list is not\nexcept TypeError as e:\n    print(e)                 # unhashable type: 'list'\nprint(hash((1, 2)) == hash((1, 2)))"
+  },
+  "What is the difference between sort() and sorted()?": {
+   "lang": "python",
+   "code": "nums = [3, 1, 2]\nnew = sorted(nums)      # returns a new list, works on any iterable\nprint(new, nums)        # [1, 2, 3] [3, 1, 2]\nnums.sort()             # sorts in place, returns None\nprint(nums)"
+  },
+  "What is a frozenset and when would you use it?": {
+   "lang": "python",
+   "code": "admins = frozenset({\"ana\", \"raj\"})      # immutable, hashable\npermissions = {admins: \"full access\"}   # usable as a dict key\nprint(\"ana\" in admins, permissions[frozenset({\"raj\", \"ana\"})])"
+  },
+  "How do you check whether a value is in a collection efficiently?": {
+   "lang": "python",
+   "code": "import timeit\nbig_list = list(range(100_000)); big_set = set(big_list)\nprint(timeit.timeit(lambda: 99_999 in big_list, number=200))   # O(n) scan\nprint(timeit.timeit(lambda: 99_999 in big_set, number=200))    # O(1) hash lookup"
+  },
+  "What does enumerate() do?": {
+   "lang": "python",
+   "code": "fruits = [\"apple\", \"banana\", \"cherry\"]\nfor i, fruit in enumerate(fruits, start=1):\n    print(i, fruit)"
+  },
+  "What does zip() do?": {
+   "lang": "python",
+   "code": "names = [\"ana\", \"raj\", \"li\"]\nscores = [91, 85, 78]\nfor name, score in zip(names, scores):\n    print(name, score)\nprint(dict(zip(names, scores)))"
+  },
+  "What is unpacking and extended unpacking?": {
+   "lang": "python",
+   "code": "a, b = 1, 2\na, b = b, a                       # swap\nfirst, *middle, last = [1, 2, 3, 4, 5]\nprint(a, b, first, middle, last)  # 2 1 1 [2, 3, 4] 5"
+  },
+  "What is the difference between break, continue and pass?": {
+   "lang": "python",
+   "code": "for n in range(6):\n    if n == 1:\n        continue      # skip the rest of this loop turn\n    if n == 4:\n        break         # leave the loop\n    if n == 2:\n        pass          # placeholder, does nothing\n    print(n)          # prints 0, 2, 3"
+  },
+  "What is the for-else construct?": {
+   "lang": "python",
+   "code": "def find(items, target):\n    for i, x in enumerate(items):\n        if x == target:\n            print(\"found at\", i)\n            break\n    else:                       # runs only if the loop did not break\n        print(\"not found\")\n\nfind([4, 5, 6], 5); find([4, 5, 6], 9)"
+  },
+  "What values are falsy in Python?": {
+   "lang": "python",
+   "code": "falsy = [False, None, 0, 0.0, 0j, \"\", [], (), {}, set(), range(0)]\nprint(all(not bool(v) for v in falsy))   # True\nprint(bool(\"0\"), bool([0]))              # True True: not empty"
+  },
+  "What is short-circuit evaluation?": {
+   "lang": "python",
+   "code": "def check(name):\n    print(\"checked\", name); return True\n\nuser = None\nprint(user is not None and user.startswith(\"a\"))   # stops early, no error\nprint(True or check(\"never called\"))"
+  },
+  "What is a dictionary or set comprehension?": {
+   "lang": "python",
+   "code": "words = [\"apple\", \"bob\", \"cat\", \"apple\"]\nlengths = {w: len(w) for w in words}       # dict comprehension\ninitials = {w[0] for w in words}           # set comprehension\nprint(lengths, initials)"
+  },
+  "What is the difference between a generator expression and a list comprehension?": {
+   "lang": "python",
+   "code": "import sys\nsquares_list = [n * n for n in range(1_000_000)]   # builds all values now\nsquares_gen = (n * n for n in range(1_000_000))    # lazy, one at a time\nprint(sys.getsizeof(squares_list), sys.getsizeof(squares_gen))\nprint(sum(squares_gen))"
+  },
+  "What is the match statement?": {
+   "lang": "python",
+   "code": "def handle(cmd):\n    match cmd.split():\n        case [\"go\", direction]:\n            return f\"moving {direction}\"\n        case [\"quit\" | \"exit\"]:\n            return \"bye\"\n        case _:\n            return \"unknown command\"\n\nprint(handle(\"go north\"), handle(\"exit\"), handle(\"dance\"))"
+  },
+  "How do you split and join strings?": {
+   "lang": "python",
+   "code": "csv_line = \"ana,31,python\"\nparts = csv_line.split(\",\")\nprint(parts)                    # ['ana', '31', 'python']\nprint(\" | \".join(parts))        # ana | 31 | python"
+  },
+  "Are strings mutable in Python?": {
+   "lang": "python",
+   "code": "s = \"hello\"\ntry:\n    s[0] = \"H\"\nexcept TypeError as e:\n    print(e)                 # strings are immutable\ns = \"H\" + s[1:]              # build a new string instead\nprint(s)"
+  },
+  "What is the difference between str and bytes?": {
+   "lang": "python",
+   "code": "text = \"café\"\ndata = text.encode(\"utf-8\")     # str -> bytes\nprint(data, len(text), len(data))  # 4 characters, 5 bytes\nprint(data.decode(\"utf-8\"))     # bytes -> str"
+  },
+  "How do you format numbers with f-strings?": {
+   "lang": "python",
+   "code": "price, ratio, big = 1234.5, 0.4567, 9876543\nprint(f\"{price:,.2f}\")    # 1,234.50\nprint(f\"{ratio:.1%}\")     # 45.7%\nprint(f\"{big:_}\")         # 9_876_543\nprint(f\"{42:08.3f}\")      # 0042.000"
+  },
+  "What is the difference between positional-only and keyword-only parameters?": {
+   "lang": "python",
+   "code": "def create(name, /, *, admin=False):\n    return f\"{name} admin={admin}\"\n\nprint(create(\"ana\", admin=True))   # name is positional-only, admin keyword-only\ntry:\n    create(name=\"ana\")\nexcept TypeError as e:\n    print(e)"
+  },
+  "What is functools.lru_cache?": {
+   "lang": "python",
+   "code": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(80))\nprint(fib.cache_info())"
+  },
+  "What does functools.wraps do?": {
+   "lang": "python",
+   "code": "import functools\n\ndef logged(fn):\n    @functools.wraps(fn)          # keeps the original name and docstring\n    def wrapper(*a, **k): return fn(*a, **k)\n    return wrapper\n\n@logged\ndef greet():\n    \"\"\"Say hello.\"\"\"\nprint(greet.__name__, greet.__doc__)   # greet Say hello."
+  },
+  "What is recursion and what is Python's limit?": {
+   "lang": "python",
+   "code": "import sys\ndef factorial(n):\n    return 1 if n <= 1 else n * factorial(n - 1)\n\nprint(factorial(10))\nprint(sys.getrecursionlimit())     # usually 1000\n# deep inputs: use a loop instead, or sys.setrecursionlimit with care"
+  },
+  "What are first-class functions?": {
+   "lang": "python",
+   "code": "def shout(text): return text.upper()\ndef whisper(text): return text.lower()\n\ndef speak(style, text):        # a function passed as an argument\n    return style(text)\n\nfor f in (shout, whisper):     # functions stored in a tuple\n    print(speak(f, \"Hello\"))"
+  },
+  "What do map(), filter() and reduce() do?": {
+   "lang": "python",
+   "code": "from functools import reduce\nnums = [1, 2, 3, 4, 5]\nprint(list(map(lambda n: n * 10, nums)))\nprint(list(filter(lambda n: n % 2, nums)))\nprint(reduce(lambda acc, n: acc + n, nums, 0))"
+  },
+  "What does the yield from expression do?": {
+   "lang": "python",
+   "code": "def inner():\n    yield 1\n    yield 2\n\ndef outer():\n    yield 0\n    yield from inner()     # delegate to another generator\n    yield 3\n\nprint(list(outer()))   # [0, 1, 2, 3]"
+  },
+  "What is itertools useful for?": {
+   "lang": "python",
+   "code": "import itertools\nprint(list(itertools.islice(itertools.count(10, 5), 4)))      # 10 15 20 25\nprint(list(itertools.combinations(\"abc\", 2)))\nprint(list(itertools.chain([1, 2], [3])))\nfor key, grp in itertools.groupby(\"aaabcc\"):\n    print(key, len(list(grp)))"
+  },
+  "What is the difference between composition and inheritance?": {
+   "lang": "python",
+   "code": "class Engine:\n    def start(self): return \"engine on\"\n\nclass Car:                       # composition: a Car HAS an Engine\n    def __init__(self): self.engine = Engine()\n    def drive(self): return self.engine.start() + \", driving\"\n\nprint(Car().drive())"
+  },
+  "What is the MRO?": {
+   "lang": "python",
+   "code": "class A:\n    def hi(self): return \"A\"\nclass B(A):\n    def hi(self): return \"B>\" + super().hi()\nclass C(A):\n    def hi(self): return \"C>\" + super().hi()\nclass D(B, C): pass\n\nprint([k.__name__ for k in D.__mro__])   # D, B, C, A, object\nprint(D().hi())                           # B>C>A"
+  },
+  "What is an abstract base class?": {
+   "lang": "python",
+   "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\nclass Square(Shape):\n    def __init__(self, s): self.s = s\n    def area(self): return self.s ** 2\n\nprint(Square(3).area())\ntry:\n    Shape()\nexcept TypeError as e:\n    print(e)"
+  },
+  "What is __slots__ and what is the trade-off?": {
+   "lang": "python",
+   "code": "class Point:\n    __slots__ = (\"x\", \"y\")      # no per-instance __dict__: less memory\n    def __init__(self, x, y): self.x, self.y = x, y\n\np = Point(1, 2)\ntry:\n    p.z = 3                      # trade-off: cannot add new attributes\nexcept AttributeError as e:\n    print(e)"
+  },
+  "What is a metaclass?": {
+   "lang": "python",
+   "code": "class Registry(type):\n    classes = []\n    def __new__(mcls, name, bases, ns):\n        cls = super().__new__(mcls, name, bases, ns)\n        mcls.classes.append(name)    # runs when a class is created\n        return cls\n\nclass Plugin(metaclass=Registry): pass\nclass Export(Plugin): pass\nprint(Registry.classes)   # ['Plugin', 'Export']"
+  },
+  "How does __eq__ interact with __hash__?": {
+   "lang": "python",
+   "code": "class User:\n    def __init__(self, uid): self.uid = uid\n    def __eq__(self, other): return isinstance(other, User) and self.uid == other.uid\n    def __hash__(self): return hash(self.uid)    # equal objects, equal hashes\n\nprint(len({User(1), User(1), User(2)}))   # 2\n# defining __eq__ without __hash__ makes the class unhashable"
+  },
+  "What is the difference between raise and raise from?": {
+   "lang": "python",
+   "code": "class ConfigError(Exception): pass\n\ndef load(text):\n    try:\n        return int(text)\n    except ValueError as e:\n        raise ConfigError(\"bad config value\") from e   # keeps the cause\n\ntry:\n    load(\"abc\")\nexcept ConfigError as e:\n    print(e, \"| caused by:\", repr(e.__cause__))"
+  },
+  "What does the finally block do?": {
+   "lang": "python",
+   "code": "def risky():\n    try:\n        return 1 / 0\n    except ZeroDivisionError:\n        return \"handled\"\n    finally:\n        print(\"cleanup always runs\")   # even after return\n\nprint(risky())"
+  },
+  "How do you create a custom exception?": {
+   "lang": "python",
+   "code": "class InsufficientFunds(Exception):\n    def __init__(self, needed):\n        super().__init__(f\"need {needed} more\")\n        self.needed = needed\n\ntry:\n    raise InsufficientFunds(25)\nexcept InsufficientFunds as e:\n    print(e, e.needed)"
+  },
+  "Why use pathlib instead of os.path?": {
+   "lang": "python",
+   "code": "from pathlib import Path\np = Path(\"data\") / \"reports\" / \"q1.csv\"\nprint(p, p.name, p.stem, p.suffix, p.parent)\nprint(Path.cwd().exists())\n# os.path equivalent: os.path.join(\"data\", \"reports\", \"q1.csv\")"
+  },
+  "How do you read a large file without loading it all into memory?": {
+   "lang": "python",
+   "code": "from pathlib import Path\nimport tempfile\npath = Path(tempfile.gettempdir()) / \"big.log\"\npath.write_text(\"\".join(f\"line {i}\\n\" for i in range(100_000)))\n\nerrors = 0\nwith path.open() as f:\n    for line in f:              # one line in memory at a time\n        if line.endswith(\"7\\n\"):\n            errors += 1\nprint(errors)"
+  },
+  "How do you work with dates and times?": {
+   "lang": "python",
+   "code": "from datetime import datetime, timedelta, timezone\nnow = datetime.now(timezone.utc)\ndue = now + timedelta(days=7)\nprint(due.strftime(\"%Y-%m-%d %H:%M %Z\"))\nparsed = datetime.strptime(\"2026-12-25 09:30\", \"%Y-%m-%d %H:%M\")\nprint(parsed.weekday())"
+  },
+  "What does the requests library do and how do you handle failures?": {
+   "lang": "python",
+   "code": "import requests\n\ntry:\n    r = requests.get(\"https://api.github.com\", timeout=5)\n    r.raise_for_status()               # raises on 4xx / 5xx\n    print(r.json().get(\"current_user_url\"))\nexcept requests.exceptions.Timeout:\n    print(\"timed out\")\nexcept requests.exceptions.RequestException as e:\n    print(\"request failed:\", e)"
+  },
+  "How do you parse command-line arguments?": {
+   "lang": "python",
+   "code": "import argparse\nparser = argparse.ArgumentParser(description=\"Resize images\")\nparser.add_argument(\"path\")\nparser.add_argument(\"--width\", type=int, default=800)\nparser.add_argument(\"-v\", \"--verbose\", action=\"store_true\")\nargs = parser.parse_args([\"photos/\", \"--width\", \"640\", \"-v\"])\nprint(args.path, args.width, args.verbose)"
+  },
+  "What is the difference between pip, venv and pipx?": {
+   "lang": "bash",
+   "code": "python -m venv .venv && source .venv/bin/activate   # venv: project sandbox\npip install pandas                                   # pip: install into it\npipx install black                                   # pipx: CLI tools, own isolated env\nblack --version"
+  },
+  "What is a requirements file versus pyproject.toml?": {
+   "lang": "toml",
+   "code": "# requirements.txt: a flat list of pinned packages\n# requests==2.32.3\n\n# pyproject.toml: project metadata + dependencies + tool config\n[project]\nname = \"my-app\"\nversion = \"0.1.0\"\ndependencies = [\"requests>=2.32\"]\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]"
+  },
+  "What are pytest fixtures?": {
+   "lang": "python",
+   "code": "import pytest\n\n@pytest.fixture\ndef cart():\n    return {\"apple\": 2}            # fresh test data for each test\n\ndef test_add_item(cart):\n    cart[\"pear\"] = 1\n    assert len(cart) == 2\n\ndef test_starts_with_apple(cart):\n    assert cart == {\"apple\": 2}"
+  },
+  "What is mocking and when is it useful?": {
+   "lang": "python",
+   "code": "from unittest.mock import patch\nimport random\n\ndef roll():\n    return random.randint(1, 6)\n\nwith patch(\"random.randint\", return_value=6):   # replace the real call\n    assert roll() == 6\nprint(\"mocked roll passed\")"
+  },
+  "What is PEP 8 and why does it matter?": {
+   "lang": "python",
+   "code": "# PEP 8: snake_case names, 4-space indents, spaces around operators\nMAX_RETRIES = 3\n\n\ndef fetch_user(user_id: int) -> dict:\n    \"\"\"Return the user record for user_id.\"\"\"\n    return {\"id\": user_id, \"retries\": MAX_RETRIES}\n\n# check automatically: ruff check .   or   flake8 ."
+  },
+  "How do you profile slow Python code?": {
+   "lang": "python",
+   "code": "import cProfile, pstats, io\n\ndef slow():\n    return sum(i * i for i in range(300_000))\n\npr = cProfile.Profile()\npr.enable(); slow(); pr.disable()\nout = io.StringIO()\npstats.Stats(pr, stream=out).sort_stats(\"cumulative\").print_stats(3)\nprint(out.getvalue()[:400])"
+  }
+ }
+}

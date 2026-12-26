@@ -34,6 +34,12 @@ The home page opens on **30 job-role tracks** (AI Engineer, RAG Engineer, MLOps 
 - API: `GET /api/roles`, `GET /api/roles/:key/practice`, `GET /api/roles/:key/quiz`, `GET /api/roles/:key/download/:format` (each takes an optional `?module=N`).
 - Salesforce, QA, company-specific and certification banks are not in a role yet; they stay in the classic view.
 
+## Code samples in practice mode
+
+Practice mode shows a **</> Code sample** button beside the hint when a question has one, and the sample also appears under the model answer, with a Copy button. Samples are in [`content/code/`](content/code/), one file per bank, keyed by the exact question text: `{ lang, samples: { "<question>": { lang, code } } }`. Banks with samples get a "</> Code" badge, and the first 10 samples appear on the course page for search engines.
+
+So far: Python Basics (100 samples, each run with Python 3) and SQL Interview Questions (100 samples; 78 run as-is in SQLite, the rest are marked with their dialect, for example PostgreSQL or SQL Server).
+
 ## Tech stack
 
 - **Server:** Node.js 18+, Express 4, run as a single Vercel serverless function ([`api/index.js`](api/index.js))

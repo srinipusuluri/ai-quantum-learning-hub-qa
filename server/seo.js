@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROLES = require('./roles');
+const codeSamples = require('./code');
 
 const SITE = 'AI & Quantum, simplified Learning Hub';
 const OWNER = 'Srini Pusuluri';
@@ -195,6 +196,7 @@ module.exports = function mount(app, { db, formats, ROOT, CONTENT_DIR, baseUrl, 
     const free = isFree(p);
     const g = groupOf(p.category);
     const related = (await products()).filter(x => x.category === p.category && x.slug !== p.slug).slice(0, 8);
+    const codes = codeSamples.samplesFor(p.file_path) || {};
     const sample = qs.slice(0, 10);
     const desc = clip(p.description || `${p.title}: ${n} questions with full answers.`, 158);
     const body = `<section class="section wrap seo">
@@ -203,7 +205,7 @@ module.exports = function mount(app, { db, formats, ROOT, CONTENT_DIR, baseUrl, 
       <p>${h(p.description || '')}</p>
       <p><strong>${n} questions with full answers.</strong> ${free ? 'Free to practice and download.' : ''}</p>
       <p><a href="/course/${h(p.slug)}/practice">Practice free</a> · <a href="/course/${h(p.slug)}/quiz">Take the 10-question quiz</a> · <a href="/api/free/${p.id}/pdf" rel="nofollow">Download PDF</a></p>
-      ${sample.length ? `<h2>Sample questions and answers</h2><ol class="seo-qa">${sample.map(x => `<li><h3>${h(x.q)}</h3><p>${h(x.a)}</p></li>`).join('')}</ol><p>This is a preview of the first ${sample.length} of ${n} questions. <a href="/course/${h(p.slug)}/practice">Practice all ${n} questions</a>.</p>` : ''}
+      ${sample.length ? `<h2>Sample questions and answers</h2><ol class="seo-qa">${sample.map(x => `<li><h3>${h(x.q)}</h3><p>${h(x.a)}</p>${codes[x.q] ? `<pre><code class="language-${h(codes[x.q].lang)}">${h(codes[x.q].code)}</code></pre>` : ''}</li>`).join('')}</ol><p>This is a preview of the first ${sample.length} of ${n} questions. <a href="/course/${h(p.slug)}/practice">Practice all ${n} questions</a>.</p>` : ''}
       ${related.length ? `<h2>More in ${h(p.category)}</h2>${listHtml(related)}` : ''}
     </section>`;
     page(req, res, {

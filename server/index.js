@@ -18,6 +18,7 @@ async function setSetting(key, value) {
   await db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, value);
 }
 const formats = require('./formats');
+const codeSamples = require('./code');
 
 const app = express();
 // Express 4 does not catch rejected promises from async handlers: forward them to the error handler.
@@ -96,6 +97,7 @@ async function publicProductFor(p, userId) {
   const out = publicProduct(p, userId ? await ownsProduct(userId, p.id) : false);
   out.question_count = bankCount(p.slug);
   out.has_quiz = !!quizPathFor(p);
+  out.has_code = codeSamples.hasCode(p.file_path);
   if (userId) {
     const e = await entitlementOf(userId, p.id);
     if (e) { out.plan = e.plan; out.expires_at = e.expires_at; out.expired = !out.owned; }
@@ -443,7 +445,8 @@ app.get('/api/practice/:productId', async (req, res) => {
     const abs = path.resolve(CONTENT_DIR, p.file_path);
     if (!abs.startsWith(path.resolve(CONTENT_DIR) + path.sep) || !fs.existsSync(abs)) return res.status(404).json({ error: 'File missing' });
     const src = formats.readSource(abs);
-    const items = (src.questions || []).map((it, i) => ({ n: i + 1, q: it.q || '', a: it.a || '', topic: it.topic || '', level: it.level || '', hint: it.hint || '', explain: it.explain || '' }));
+    const samples = codeSamples.samplesFor(p.file_path);
+    const items = (src.questions || []).map((it, i) => codeSamples.attach({ n: i + 1, q: it.q || '', a: it.a || '', topic: it.topic || '', level: it.level || '', hint: it.hint || '', explain: it.explain || '' }, samples));
     res.json({ id: p.id, slug: p.slug, title: p.title, is_free: isFreeProduct(p), count: items.length, items });
   } catch (e) { res.status(500).json({ error: 'Could not read the question bank' }); }
 });
